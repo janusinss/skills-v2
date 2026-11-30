@@ -10,7 +10,6 @@ import {
   adaptMarkdown,
   adaptPlaywrightRunner,
   formatDesignerPolicy,
-  formatDesignerLearnedInvariants,
   formatDesignerSecurityRule,
   generateCodexAgentToml
 } from './convert.mjs';
@@ -233,9 +232,7 @@ export function buildBundle() {
     }
     const adaptedRule = adaptMarkdown(text, original, duplicates);
     add(`rules/${name}`, adaptedRule, input);
-    if (name === 'learned-invariants.md') {
-      add('learned-invariants.designer.md', formatDesignerLearnedInvariants(adaptedRule), input);
-    } else if (name === 'security.md') {
+    if (name === 'security.md') {
       add('security.designer.md', formatDesignerSecurityRule(adaptedRule), input);
     }
   }
@@ -288,7 +285,7 @@ export function buildBundle() {
     const sourcePath = previous.files[old]?.source ? path.resolve(repoRoot, previous.files[old].source) : null;
     const isSourceRemoved = sourcePath && !fs.existsSync(sourcePath);
     const isExcluded = sourcePath && isBundleExcluded(slash(path.relative(sourceRoot, sourcePath)));
-    if (!isSourceRemoved && !isExcluded && old !== 'AGENTS.template.md') throw new Error(`Stale generated file ${old}; review it before rebuilding. No files were removed.`);
+    if (!isSourceRemoved && !isExcluded && old !== 'AGENTS.template.md' && old !== 'learned-invariants.designer.md') throw new Error(`Stale generated file ${old}; review it before rebuilding. No files were removed.`);
     const absolute = path.join(bundleRoot, old);
     assertNoSymlinkAncestors(absolute);
     if (fs.existsSync(absolute)) {

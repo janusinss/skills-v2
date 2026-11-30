@@ -23,7 +23,7 @@ All notable changes are recorded here. Format follows [Keep a Changelog](https:/
 
 ### Fixed
 - Eliminated AGY `/swarm` monitor quota spam: pinned optional `monitor` (`swarm_monitor`) strictly to `gemini-4-hydrogen-medium`, updated `.agents/scripts/swarm-stop-guard.cjs` to require `monitor` only on `swarm_wait{mentions_only: true}` peer-to-peer handoffs (not Turn-1 spawns or `mentions_only: false` waves), and added anti-spam monitor brief overrides (`since: <wave_start_seq>`, `*/6 * * * *`, `MaxIterations: 12`, and `kill` on final teardown).
-- Eliminated Harness leakage in Designer Mode across AGY, Claude Code, and Codex installs: emit Designer-clean `learned-invariants.md` (zero `[Harness-*]` baselines, `.harness/`, or `skeptic`), `security.md`, and Claude `/learn` command; exclude `continuous-agent-loop`, `skeptic`, and `hooks.example.json` in Designer installs; and keep `SessionStart` project memory injection working without `harness.mjs` via `agy-hook-runner.cjs` and `.claude/scripts/memory-brief.cjs`.
+- Made Designer Mode strictly pure-design across AGY, Claude Code, and Codex installs: stripped `Compounding Invariants`, `learned-invariants.md`, and `/learn` (`$learn`) from `AGENTS.designer.md` / `CLAUDE.designer.md` and AGY Designer `AGENTS.md`; excluded `continuous-agent-loop`, `learn`, `learned-invariants.md`, `skeptic`, `hooks.example.json`, and `SessionStart` memory-brief hooks from Designer installs; and enforced zero-leak checks in `validate.mjs`.
 - Fixed `tools/codex/export.mjs` minimal-profile resource filtering and eliminated edition path leaks.
 - Excluded `evals/` directories and `*.test.*` files from AGY installs in `install.mjs`.
 

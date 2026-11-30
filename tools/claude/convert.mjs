@@ -298,15 +298,14 @@ export function generateClaudeMd(agentsMdText) {
 
 export function formatDesignerPolicy(text) {
   let result = text.replace(/\r\n/g, '\n');
-  result = result.replace(
-    /^- \*\*Compounding Invariants & Progress Ledger\*\*: Read \[\.(agents|codex|claude)\/rules\/learned-invariants\.md\]\(\.\1\/rules\/learned-invariants\.md\)[^\n]*$/m,
-    (_, dir) => `- **Compounding Invariants**: Read [.${dir}/rules/learned-invariants.md](.${dir}/rules/learned-invariants.md) (when present) before editing code to enforce project-specific guardrails and prevent known regressions; use \`/learn\` to record bidirectional exemplars and anti-patterns.`
-  );
+  result = result.replace(/^- \*\*Compounding Invariants[^*\n]*\*\*:[^\n]*\n?/m, '');
+  result = result.replace(/^\| Learned Invariants & Guardrails \|[^\n]*\n?/m, '');
   result = result.replace(/\s*\(`harness\.mjs`[^)\n]*\)/g, '');
   result = result.replace(
     /After 2 consecutive failed verification receipts or Skeptic rejections on the same issue/g,
     'After 2 consecutive failed verification checks or audits on the same issue'
   );
+  result = result.replace(/, `\/learn`/g, '');
   result = result.replace(/, `\/contract`, `\/verify`, `\/flywheel`/g, '');
   result = result.replace(/,\s*`skeptic`,\s+and\b/g, ' and');
   result = result.replace(/,\s*`skeptic`(?=,|\s+and\b)/g, '');
@@ -315,48 +314,6 @@ export function formatDesignerPolicy(text) {
   result = result.replace(/`@skeptic`\s*\/\s*/g, '');
   result = result.replace(/\n---\n\n## 5\.[\s\S]*$/, '');
   return result.trimEnd() + '\n';
-}
-
-export function formatDesignerLearnedInvariants(text) {
-  const normalized = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
-  const section3Idx = normalized.indexOf('## 3. Promoted Project Invariants');
-  const tail = section3Idx >= 0
-    ? normalized.slice(section3Idx).trimEnd()
-    : [
-        '## 3. Promoted Project Invariants',
-        '',
-        '<!-- flywheel-promoted-rules-start -->',
-        '<!-- flywheel-promoted-rules-end -->',
-        '',
-        '## 4. Promoted Positive Exemplars',
-        '',
-        '<!-- flywheel-exemplars-start -->',
-        '<!-- flywheel-exemplars-end -->',
-        '',
-        '## 5. Staged Candidates (Pending Promotion)',
-        '',
-        '<!-- flywheel-staged-rules-start -->',
-        '<!-- flywheel-staged-rules-end -->',
-      ].join('\n');
-
-  return [
-    '# Learned Invariants & Project Memory',
-    '',
-    'Core project invariants and winning playbooks loaded before planning or code edits. See [learn](../skills/learn/SKILL.md) for the `/learn` workflow.',
-    '',
-    '## 1. Project Memory Tiers & Budget',
-    '',
-    '- **Tier 2 (This file)**: Promoted Project Invariants (Section 3, `<= 20` soft cap), Promoted Positive Exemplars (Section 4, `<= 8` soft cap), and Staged Candidates (Section 5). Stage new lessons here first and promote only after user approval—never auto-append raw reflections to root policy files. At `SessionStart`, a compact `<= 600 B` domain-matched brief is injected.',
-    '- **Tier 3 (`.claude/skills/project-<domain>/SKILL.md`)**: Graduate recurring clusters (`>= 3` verified hits) or relieve size pressure near `12 KB` into a dedicated project skill, then prune superseded bullets.',
-    '- **Repo Scope**: Keep project invariants, exemplars, and `project-*` skills local to target repos; commit only universal workflow invariants in a shared skills source repo.',
-    '',
-    '## 2. Core Baseline Invariants',
-    '',
-    '- **[Security-Boundary]**: Reviewers and auditors ([security-auditor.md](../agents/security-auditor.md)) must stay strictly read-only and never mutate workspace files during audits (Source: baseline-readonly-audit).',
-    '',
-    tail,
-    '',
-  ].join('\n');
 }
 
 export function formatDesignerSecurityRule(text) {

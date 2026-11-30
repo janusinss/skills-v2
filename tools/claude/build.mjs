@@ -23,7 +23,6 @@ import {
   adaptMarkdown,
   generateClaudeMd,
   formatDesignerPolicy,
-  formatDesignerLearnedInvariants,
   formatDesignerSecurityRule,
   adaptPlaywrightRunner
 } from './convert.mjs';
@@ -165,8 +164,9 @@ function buildClaudeHooks({ designer = false } = {}) {
     });
   }
 
-  const hooks = {
-    SessionStart: [
+  const hooks = {};
+  if (!designer) {
+    hooks.SessionStart = [
       {
         matcher: '',
         hooks: [
@@ -178,8 +178,8 @@ function buildClaudeHooks({ designer = false } = {}) {
           }
         ]
       }
-    ]
-  };
+    ];
+  }
 
   if (!designer) {
     hooks.PreToolUse = [
@@ -296,9 +296,7 @@ export function buildClaudeBundle() {
       }
       const text = adaptMarkdown(rawText, source);
       add(originalRelative, text, input);
-      if (name === 'learned-invariants.md') {
-        add('learned-invariants.designer.md', formatDesignerLearnedInvariants(text), input);
-      } else if (name === 'security.md') {
+      if (name === 'security.md') {
         add('security.designer.md', formatDesignerSecurityRule(text), input);
       }
     }
@@ -333,18 +331,6 @@ export function buildClaudeBundle() {
   if (fs.existsSync(memoryBriefSource)) {
     add('scripts/memory-brief.cjs', fs.readFileSync(memoryBriefSource), memoryBriefSource);
   }
-  add(
-    'learn.designer.md',
-    `---
-description: Record a bidirectional positive exemplar or negative anti-pattern into Project Memory
----
-Follow [.claude/skills/learn/SKILL.md](.claude/skills/learn/SKILL.md) to capture a reusable insight for: $ARGUMENTS.
-1. Classify the insight as a positive **exemplar** (verified technique, pattern, or workflow to repeat) or negative **regression** (bug root cause, user correction, or guardrail to prevent).
-2. Draft the single-sentence entry under Section 5 (\`Staged Candidates\`) of [.claude/rules/learned-invariants.md](.claude/rules/learned-invariants.md) using \`- **[<Domain>]**: <rule>\`, and after user approval promote it to Section 3 (\`Promoted Project Invariants\`, \`<= 20\`) or Section 4 (\`Promoted Positive Exemplars\`, \`<= 8\`).
-3. When a domain reaches \`>= 3\` recurring lessons or \`learned-invariants.md\` nears \`12 KB\`, graduate the cluster into \`.claude/skills/project-<domain>/SKILL.md\` and prune superseded bullets.
-`,
-    null
-  );
 
   // 3. Add profiles.json and project.gitignore
   const profilesSource = path.join(path.dirname(fileURLToPath(import.meta.url)), 'profiles.json');

@@ -37,11 +37,12 @@ export function planExport({ target, profile = 'all', includeHooks = true, mode 
   else if (profile === 'fullstack') selected = [...new Set([...profiles.frontend, ...profiles.backend])];
   else if (profiles[profile]) selected = [...profiles[profile]];
   else throw new Error(`Unknown profile ${profile}. Choose all, minimal, frontend, backend, security, or fullstack.`);
-  for (const core of ['swarm', 'learn']) {
+  const coreSkills = resolvedMode === 'designer' ? ['swarm'] : ['swarm', 'learn'];
+  for (const core of coreSkills) {
     if (all.includes(core) && !selected.includes(core)) selected.push(core);
   }
   if (resolvedMode === 'designer') {
-    selected = selected.filter(skill => skill !== 'continuous-agent-loop');
+    selected = selected.filter(skill => skill !== 'continuous-agent-loop' && skill !== 'learn');
   }
   const entries = [];
   const add = (source, relative) => {
@@ -55,7 +56,6 @@ export function planExport({ target, profile = 'all', includeHooks = true, mode 
     ? path.join(root, 'AGENTS.designer.md')
     : path.join(root, 'AGENTS.md');
   add(agentsSource, 'AGENTS.md');
-  const designerLearnedInvariants = path.join(root, 'learned-invariants.designer.md');
   const designerSecurityRule = path.join(root, 'security.designer.md');
   for (const area of ['rules', 'agents', 'resources']) {
     const dir = path.join(root, area);
@@ -63,13 +63,10 @@ export function planExport({ target, profile = 'all', includeHooks = true, mode 
       for (const source of filesIn(dir)) {
         const base = path.basename(source);
         if (resolvedMode === 'designer' && area === 'agents' && (base === 'skeptic.md' || base === 'skeptic.toml')) continue;
+        if (resolvedMode === 'designer' && area === 'rules' && base === 'learned-invariants.md') continue;
         let effectiveSource = source;
-        if (resolvedMode === 'designer') {
-          if (area === 'rules' && base === 'learned-invariants.md' && fs.existsSync(designerLearnedInvariants)) {
-            effectiveSource = designerLearnedInvariants;
-          } else if (area === 'rules' && base === 'security.md' && fs.existsSync(designerSecurityRule)) {
-            effectiveSource = designerSecurityRule;
-          }
+        if (resolvedMode === 'designer' && area === 'rules' && base === 'security.md' && fs.existsSync(designerSecurityRule)) {
+          effectiveSource = designerSecurityRule;
         }
         add(effectiveSource, slash(path.join('.codex', area, path.relative(dir, source))));
       }

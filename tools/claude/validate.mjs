@@ -37,15 +37,10 @@ const designerLeakPatterns = [
   { label: 'PROGRESS.md', regex: /PROGRESS\.md/ },
   { label: '/contract', regex: /\/contract\b/ },
   { label: '/verify', regex: /\/verify\b/ },
-  { label: '/flywheel', regex: /\/flywheel\b/ }
-];
-
-const designerInvariantsLeakPatterns = [
-  { label: '[Harness-*]', regex: /\[Harness-[A-Za-z]+\]/ },
-  { label: '.harness/', regex: /\.harness\// },
-  { label: 'harness.mjs', regex: /\bharness\.mjs\b/ },
-  { label: 'skeptic', regex: /\bskeptic\b/i },
-  { label: 'continuous-agent-loop', regex: /\bcontinuous-agent-loop\b/ }
+  { label: '/flywheel', regex: /\/flywheel\b/ },
+  { label: '/learn', regex: /\/learn\b/ },
+  { label: 'learned-invariants', regex: /learned-invariants/i },
+  { label: 'Compounding Invariants', regex: /Compounding Invariants/i }
 ];
 
 function checkLeaks(text, relative, patterns, errors) {
@@ -125,6 +120,20 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
       ? path.join(root, '.claude')
       : path.join(root, '.agents');
 
+  const installationPath = path.join(dataRoot, 'claude-install.json');
+  let installed = null;
+  if (fs.existsSync(installationPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(installationPath, 'utf8').replace(/^\uFEFF/, ''));
+      if (!isRecord(parsed)) errors.push('claude-install.json must be a JSON object');
+      else installed = parsed;
+    } catch (error) {
+      errors.push(`claude-install.json: ${error.message}`);
+    }
+  }
+  const partialProfile = Boolean(installed?.profile && installed.profile !== 'all');
+  const isDesignerInstall = installed?.mode === 'designer';
+
   // 1. Validate Skills
   const skillsRoot = path.join(dataRoot, 'skills');
   const manifests = filesIn(skillsRoot).filter(file => path.basename(file) === 'SKILL.md');
@@ -134,6 +143,7 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
       const { frontmatter, body } = parseFrontmatter(fs.readFileSync(file, 'utf8'), file);
       errors.push(...checkSkill(frontmatter, path.basename(path.dirname(file))).map(msg => `${relative}: ${msg}`));
       for (const link of missingLinks(body, file, dataRoot)) {
+        if (isDesignerInstall && /(?:^|\/)learn\/SKILL\.md$/.test(link)) continue;
         warnings.push(`${relative}: upstream or optional reference is unavailable: ${link}`);
       }
       skills.push({ name: frontmatter.name, path: relative, description: frontmatter.description });
@@ -151,19 +161,6 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
   }
   if (!manifests.length) errors.push('No skill manifests found');
 
-  const installationPath = path.join(dataRoot, 'claude-install.json');
-  let installed = null;
-  if (fs.existsSync(installationPath)) {
-    try {
-      const parsed = JSON.parse(fs.readFileSync(installationPath, 'utf8').replace(/^\uFEFF/, ''));
-      if (!isRecord(parsed)) errors.push('claude-install.json must be a JSON object');
-      else installed = parsed;
-    } catch (error) {
-      errors.push(`claude-install.json: ${error.message}`);
-    }
-  }
-  const partialProfile = Boolean(installed?.profile && installed.profile !== 'all');
-
   // 2. Validate Claude Agents
   const agentsRoot = path.join(dataRoot, 'agents');
   const agentFiles = filesIn(agentsRoot).filter(file => file.endsWith('.md'));
@@ -175,6 +172,7 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
       errors.push(...checkClaudeAgent(frontmatter, file).map(msg => `${relative}: ${msg}`));
       checkLeaks(raw, relative, crossEditionLeakPatterns, errors);
       for (const target of missingLinks(body, file, dataRoot)) {
+        if (isDesignerInstall && /(?:^|\/)learned-invariants\.md$/.test(target)) continue;
         if (partialProfile && /^(?:\.\.\/|\.claude\/|\.codex\/|\.agents\/)?skills\//.test(target)) {
           warnings.push(`${relative}: out-of-profile skill link ${target}`);
         } else {
@@ -205,26 +203,26 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
     }
   }
   if (installed?.mode === 'designer') {
-    for (const harnessCmd of ['contract.md', 'verify.md', 'flywheel.md']) {
+    for (const harnessCmd of ['contract.md', 'verify.md', 'flywheel.md', 'learn.md']) {
       if (fs.existsSync(path.join(commandsRoot, harnessCmd))) {
         errors.push(`Designer installation must not include harness-only command .claude/commands/${harnessCmd}`);
       }
     }
-    if (fs.existsSync(path.join(skillsRoot, 'continuous-agent-loop'))) {
-      errors.push('Designer installation must not include harness-only skill .claude/skills/continuous-agent-loop');
+    for (const harnessSkill of ['continuous-agent-loop', 'learn']) {
+      if (fs.existsSync(path.join(skillsRoot, harnessSkill))) {
+        errors.push(`Designer installation must not include harness-only skill .claude/skills/${harnessSkill}`);
+      }
+    }
+    if (fs.existsSync(path.join(dataRoot, 'rules', 'learned-invariants.md'))) {
+      errors.push('Designer installation must not include .claude/rules/learned-invariants.md');
     }
     if (fs.existsSync(path.join(agentsRoot, 'skeptic.md'))) {
       errors.push('Designer installation must not include harness-only agent .claude/agents/skeptic.md');
-    }
-    const installedLearnCmd = path.join(commandsRoot, 'learn.md');
-    if (fs.existsSync(installedLearnCmd) && /\bharness\.mjs\b/.test(fs.readFileSync(installedLearnCmd, 'utf8'))) {
-      errors.push('Designer .claude/commands/learn.md must not reference harness.mjs');
     }
   }
 
   // 4. Validate Rules and Instruction Files
   const designerClaudeMd = path.join(root, 'CLAUDE.designer.md');
-  const designerLearnedInvariants = path.join(root, 'learned-invariants.designer.md');
   const instructionFiles = [
     ...filesIn(path.join(dataRoot, 'rules')).filter(file => file.endsWith('.md')),
     path.join(root, 'CLAUDE.md'),
@@ -241,24 +239,12 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
     if (file === designerClaudeMd || (path.basename(file) === 'CLAUDE.md' && installed?.mode === 'designer')) {
       checkLeaks(text, relative, designerLeakPatterns, errors);
     }
-    if (path.basename(file) === 'learned-invariants.md' && installed?.mode === 'designer') {
-      checkLeaks(text, relative, designerInvariantsLeakPatterns, errors);
-    }
     for (const target of missingLinks(text, file, dataRoot)) {
       if (partialProfile && /^(?:\.\.\/|\.claude\/|\.codex\/|\.agents\/)?skills\//.test(target)) {
         warnings.push(`${relative}: out-of-profile skill link ${target}`);
       } else {
         errors.push(`${relative}: missing instruction link ${target}`);
       }
-    }
-  }
-  if (fs.existsSync(designerLearnedInvariants)) {
-    const relative = slash(path.relative(root, designerLearnedInvariants));
-    const text = fs.readFileSync(designerLearnedInvariants, 'utf8');
-    checkLeaks(text, relative, crossEditionLeakPatterns, errors);
-    checkLeaks(text, relative, designerInvariantsLeakPatterns, errors);
-    for (const target of missingLinks(text, path.join(dataRoot, 'rules', 'learned-invariants.md'), dataRoot)) {
-      errors.push(`${relative}: missing instruction link ${target}`);
     }
   }
 

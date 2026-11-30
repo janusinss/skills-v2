@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "0b6d1fec8e792fe03ed0fb441b77763ba2d388d2e942277501740bffd858065d",
+    "digest": "e94c01204a5e0bce13e59114a7e77e2eceef05cfbc33d1c78e0ccc58f8f3e599",
     "files": {
       ".agents/agents/a11y-architect.md": "944a665705954fc9a05e3a97907500e3ee57de8d72ebb81de961c866a3eb03ae",
       ".agents/agents/agent-evaluator.md": "5dda4f49234a5336c748256230a1faa76de5f8638a7b8522d8df1ee876420876",
@@ -39,7 +39,7 @@
       ".agents/agents/typescript-reviewer.md": "7d21edb2d83e2bb734234706afeda23a06d4698c3667656bad36c07f89117e47",
       ".agents/agents/vue-reviewer.md": "207853031470f6c9c8f256c06de2af428bfba7d8a9159c0bd1e573baa11d0a92",
       ".agents/hooks.example.json": "89d59514587b20635749f390a66ede38cfbe15b832c29ea6e86adbd6cc77d1dc",
-      ".agents/hooks.impeccable.example.json": "5c2a191d37944731416530cda4ec1c2c5ff3886cb3a132ef62ada4bc16343c42",
+      ".agents/hooks.impeccable.example.json": "065362d20c849d74bfda8845e7f0eb383c782b6247de34d3848de08e49ef0391",
       ".agents/resources/creative-libraries/README.md": "91d1df3bad28f7c31eedf7ecf662fd8821c43e474f97a800783ac25a4c382408",
       ".agents/resources/creative-libraries/components/LenisGsapBridge.tsx": "7379da0ae3e85143881bba6930393fb4542e66e600bc486dbf27a741caa317dd",
       ".agents/resources/creative-libraries/gsap/.gitignore": "e7ec355a07c394390a730f8d2bc570079d4402ac271c148b7d35727890cc5106",
@@ -3623,7 +3623,7 @@
     "discoverableSkills": 82,
     "duplicatesPreservedAsReferences": 2,
     "rules": 11,
-    "generatedFiles": 3272
+    "generatedFiles": 3271
   },
   "duplicateReferences": {
     "skills/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md": "skills/avoid-ai-writing/skills/avoid-ai-writing/REFERENCE.md",
@@ -19905,11 +19905,6 @@
       "sourceHash": "0602152cd995180f167db9a986aff30ba731703bbf6ad1b1a8abd7dbbe48bd88",
       "outputHash": "93bae2fb3e11e59c8273fd0a850761cd93ad6c88a3e67f9427b7196abb3b5686"
     },
-    "learned-invariants.designer.md": {
-      "source": ".agents/rules/learned-invariants.md",
-      "sourceHash": "0602152cd995180f167db9a986aff30ba731703bbf6ad1b1a8abd7dbbe48bd88",
-      "outputHash": "9e2fe144fba4ec4459e2e46c5c2a5b326611678e916f91392868dd1c12b23b55"
-    },
     "rules/MOTION.md": {
       "source": ".agents/rules/MOTION.md",
       "sourceHash": "94bf0fa193a78573a35af9a9223fb982612bf82000ec3e39703b007078a0d4e2",
@@ -19973,7 +19968,7 @@
     "AGENTS.designer.md": {
       "source": "AGENTS.md",
       "sourceHash": "6f8cc15567e64f99701de699842222bc1db5426d280924eb342a69ff30e38e54",
-      "outputHash": "09955261d5de82a7be9def601ed3526c7af736e4a9eb2c762204d83f665efada"
+      "outputHash": "56963658b185b24fb96a1613e087fd052d211d562f3bdbee57f14dbbc76536aa"
     },
     "project.gitignore": {
       "source": ".gitignore",

@@ -1,12 +1,5 @@
 {
   "skills-v2-designer": {
-    "SessionStart": [
-      {
-        "type": "command",
-        "command": "node scripts/agy-hook-runner.cjs memory-brief",
-        "timeout": 10
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "edit_file|write_file",
