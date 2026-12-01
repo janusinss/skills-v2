@@ -91,10 +91,37 @@ export function applyClaudeSettingsHooks(target, root = bundleRoot, modeOrOption
   return { path: '.claude/settings.json', action };
 }
 
+export function loadModes(root = bundleRoot) {
+  const candidates = [
+    path.join(root, 'modes.json'),
+    path.join(repoRoot, 'tools', 'modes.json')
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return JSON.parse(stripBom(fs.readFileSync(candidate, 'utf8')));
+    }
+  }
+  throw new Error(`Missing modes.json in ${root} or tools/modes.json`);
+}
+
+function allowedSetFor(section, mode) {
+  const shared = Array.isArray(section?.shared) ? section.shared : [];
+  const modeKey = mode === 'designer' ? 'designerOnly' : 'harnessOnly';
+  const specific = Array.isArray(section?.[modeKey]) ? section[modeKey] : [];
+  return new Set([...shared, ...specific]);
+}
+
 export function planExport({ target, profile = 'all', includeHooks = true, mode = 'harness' }, root = bundleRoot) {
   const destination = resolveTarget(target, root);
   const resolvedMode = normalizeMode(mode);
-  const hookSet = !includeHooks ? 'none' : resolvedMode === 'designer' ? 'impeccable' : 'all';
+  const hookSet = !includeHooks ? 'none' : resolvedMode === 'designer' ? 'designer' : 'harness';
+  const modes = loadModes(root);
+  const allowedSkills = allowedSetFor(modes.skills, resolvedMode);
+  const allowedRules = allowedSetFor(modes.rules, resolvedMode);
+  const allowedAgents = allowedSetFor(modes.agents, resolvedMode);
+  const allowedCommands = allowedSetFor(modes.claudeCommands, resolvedMode);
+  const allowedResources = allowedSetFor(modes.resources, resolvedMode);
+
   const profiles = JSON.parse(stripBom(fs.readFileSync(path.join(root, 'profiles.json'), 'utf8')));
   const all = fs.readdirSync(path.join(root, 'skills'), { withFileTypes: true })
     .filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, 'skills', entry.name, 'SKILL.md')))
@@ -105,9 +132,16 @@ export function planExport({ target, profile = 'all', includeHooks = true, mode 
   else if (profile === 'fullstack') selected = [...new Set([...(profiles.frontend || []), ...(profiles.backend || [])])];
   else if (profiles[profile]) selected = [...profiles[profile]];
   else throw new Error(`Unknown profile ${profile}. Choose all, minimal, frontend, backend, security, or fullstack.`);
-  if (resolvedMode !== 'designer' && all.includes('learn') && !selected.includes('learn')) selected.push('learn');
-  if (resolvedMode === 'designer') {
-    selected = selected.filter(skill => skill !== 'continuous-agent-loop' && skill !== 'learn');
+
+  for (const skill of selected) {
+    if (!all.includes(skill)) throw new Error(`Missing skill ${skill} in profile ${profile}`);
+  }
+  selected = selected.filter(skill => allowedSkills.has(skill));
+  if (resolvedMode === 'harness' && all.includes('learn') && allowedSkills.has('learn') && !selected.includes('learn')) {
+    selected.push('learn');
+  }
+  if (!selected.length) {
+    throw new Error(`Profile ${profile} contains no skills compatible with ${resolvedMode} mode.`);
   }
 
   const entries = [];
@@ -123,41 +157,53 @@ export function planExport({ target, profile = 'all', includeHooks = true, mode 
     ? path.join(root, 'CLAUDE.designer.md')
     : path.join(root, 'CLAUDE.md');
   add(claudeMdSource, 'CLAUDE.md');
-  const harnessOnlyCommands = new Set(['contract.md', 'verify.md', 'flywheel.md']);
-  const includeHarnessCommands = resolvedMode !== 'designer' && selected.includes('continuous-agent-loop');
-  const designerSecurityRule = path.join(root, 'security.designer.md');
+
+  const harnessLoopCommands = new Set(['contract.md', 'verify.md', 'flywheel.md']);
+  const includeHarnessLoopCommands = resolvedMode === 'harness' && selected.includes('continuous-agent-loop');
+  const designerSwarmRule = path.join(root, 'swarm.designer.md');
+
   for (const area of ['rules', 'agents', 'commands', 'resources', 'scripts']) {
     const dir = path.join(root, area);
     if (fs.existsSync(dir)) {
       for (const source of filesIn(dir)) {
         const base = path.basename(source);
-        if (area === 'commands' && !includeHarnessCommands && harnessOnlyCommands.has(base)) continue;
-        if (resolvedMode === 'designer' && area === 'commands' && base === 'learn.md') continue;
-        if (resolvedMode === 'designer' && area === 'agents' && base === 'skeptic.md') continue;
-        if (resolvedMode === 'designer' && area === 'rules' && base === 'learned-invariants.md') continue;
-        let effectiveSource = source;
-        if (resolvedMode === 'designer' && area === 'rules' && base === 'security.md' && fs.existsSync(designerSecurityRule)) {
-          effectiveSource = designerSecurityRule;
+        const relInArea = slash(path.relative(dir, source));
+        if (area === 'rules' && !allowedRules.has(base)) continue;
+        if (area === 'agents' && !allowedAgents.has(path.basename(source, '.md'))) continue;
+        if (area === 'commands') {
+          if (!allowedCommands.has(base)) continue;
+          if (resolvedMode === 'harness' && !includeHarnessLoopCommands && harnessLoopCommands.has(base)) continue;
+          if (resolvedMode === 'harness' && base === 'learn.md' && !selected.includes('learn')) continue;
         }
-        add(effectiveSource, slash(path.join('.claude', area, path.relative(dir, source))));
+        if (area === 'resources') {
+          const topSegment = relInArea.split('/')[0];
+          if (!allowedResources.has(topSegment)) continue;
+        }
+        if (resolvedMode === 'designer' && area === 'scripts' && (base === 'memory-brief.cjs' || base === 'harness-hook.cjs')) continue;
+        if (resolvedMode === 'harness' && area === 'scripts' && base === 'designer-hook.cjs') continue;
+        let effectiveSource = source;
+        if (resolvedMode === 'designer' && area === 'rules' && base === 'swarm.md' && fs.existsSync(designerSwarmRule)) {
+          effectiveSource = designerSwarmRule;
+        }
+        add(effectiveSource, slash(path.join('.claude', area, relInArea)));
       }
     }
   }
 
   for (const skill of selected) {
-    if (!all.includes(skill)) throw new Error(`Missing skill ${skill} in profile ${profile}`);
     const directory = path.join(root, 'skills', skill);
     for (const source of filesIn(directory)) {
       add(source, slash(path.join('.claude/skills', skill, path.relative(directory, source))));
     }
   }
 
-  if (resolvedMode !== 'designer') {
+  if (resolvedMode === 'harness') {
     add(path.join(root, 'hooks.example.json'), '.claude/hooks.example.json');
-  }
-  const impeccableHooksExample = path.join(root, 'hooks.impeccable.example.json');
-  if (fs.existsSync(impeccableHooksExample)) {
-    add(impeccableHooksExample, '.claude/hooks.impeccable.example.json');
+  } else {
+    const impeccableHooksExample = path.join(root, 'hooks.impeccable.example.json');
+    if (fs.existsSync(impeccableHooksExample)) {
+      add(impeccableHooksExample, '.claude/hooks.impeccable.example.json');
+    }
   }
   if (includeHooks) {
     const activeHooksSource = resolveHooksSourceFile(resolvedMode, root);

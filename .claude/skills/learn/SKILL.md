@@ -38,17 +38,21 @@ Inspect raw artifacts before drafting any lesson:
 Stage the candidate locally before touching promoted rules:
 
 ```bash
-# Harness Mode: stage a regression or exemplar in Tier 1 + Tier 2 Section 5
+# Harness Mode: stage a regression or exemplar ({cue, scope-type, attribution, evidence}) in Tier 1 + Tier 2 Section 5
 harness.mjs flywheel record \
   --kind <regression|exemplar> \
   --source <user|skeptic|verify|evaluator|swarm> \
   --domain <domain> \
+  --scope-type <invariant|domain> \
+  --attribution <verified|isolated|confounded> \
+  --cue "<trigger situation (>= 12 chars) matched against git status/diff/untracked files>" \
   --cause "<root cause or verified win>" \
-  --rule "<single-sentence reusable guardrail or playbook>" \
+  --rule "<single-sentence concrete guardrail or playbook (>= 20 chars)>" \
   --repro "<optional verification command>"
 ```
 
-- **Feedback Voting**: Upvote or downvote existing staged or promoted entries based on real task outcomes:
+- **Situational Cue (`--cue`) & Scope/Attribution**: Supply a concrete trigger situation (`>= 12` chars) so `harness.mjs memory brief` boosts matching entries (`+60` weight, stopword-filtered, indexing untracked text files and active contract paths) with zero false positives on unrelated edits. Use `--scope-type invariant` for process/hook/workflow rules vs. `domain` for subject-matter rules, and mark multi-edit ambiguous findings `--attribution confounded` so they stay staged until isolated.
+- **Feedback Voting & Instant Auto-Demotion**: Upvote or downvote entries based on real task outcomes; any promoted entry whose `harmful > helpful` is immediately demoted (`promoted = false`) and removed from [learned-invariants.md](../../rules/learned-invariants.md):
   ```bash
   harness.mjs flywheel feedback --id <id> --vote <helpful|harmful>
   ```
@@ -56,30 +60,32 @@ harness.mjs flywheel record \
 
 ### Step 3: Gate Before Promotion
 
-Promotion into always-loaded Tier 2 memory requires either a passing deterministic replay or explicit user approval:
+`harness.mjs flywheel promote` enforces programmatic admission gates and a hard `24,000 B` cap on [learned-invariants.md](../../rules/learned-invariants.md):
 
-1. If the candidate has a `repro_cmd`, run the replay gate first:
+1. If the candidate has a `repro_cmd`, run the replay gate first (`flywheel test` records `last_test_status: PASS|FAIL` and sets `last_verified` only on `PASS`):
    ```bash
-   harness.mjs flywheel test
+   harness.mjs flywheel test --id <id>
    ```
-2. Present the staged candidate (polarity, domain, evidence, and proposed rule) for user confirmation unless replay already passed and the user explicitly requested auto-promotion.
-3. Promote approved candidates into [learned-invariants.md](../../rules/learned-invariants.md):
+2. Promotion requires: concrete `cue` (`>= 12` chars), non-boilerplate `rule` (`>= 20` chars), `attribution !== "confounded"`, `harmful <= helpful`, and `flywheel test` PASS (for entries without `repro_cmd`, pass `--force-manual --evidence "<citation>"` after user confirmation):
    ```bash
    harness.mjs flywheel promote --id <id>
+   # Without repro_cmd (manual evidence override):
+   harness.mjs flywheel promote --id <id> --force-manual --evidence "<receipt/diff/user citation>"
    ```
    - `regression` rules land in **Section 3** (`Promoted Project Invariants`, soft cap `<= 20`).
    - `exemplar` playbooks land in **Section 4** (`Promoted Positive Exemplars`, soft cap `<= 8`).
 
-### Step 4: Graduate & Prune
+### Step 4: Graduate, Validate & Prune
 
 Prevent context rot as lessons accumulate:
 
-1. **Graduate Hot Domains**: When a domain reaches `>= 3` verified hits, or [learned-invariants.md](../../rules/learned-invariants.md) nears `12 KB`, graduate the cluster into an on-demand skill (`project-<domain>/SKILL.md`) and remove superseded bullets:
+1. **Graduate Hot Domains**: When a domain reaches `>= 3` verified hits, or [learned-invariants.md](../../rules/learned-invariants.md) nears `12 KB`, graduate the cluster into an on-demand skill (`project-<domain>/SKILL.md`), auto-validate its frontmatter, and remove superseded bullets:
    ```bash
    harness.mjs flywheel digest --graduate <domain>
    ```
-2. **Decay Pruning**: Expire stale 1-hit staged items and net-harmful entries so active memory stays sharp:
+2. **Validate Surface & Decay Prune**: Check harness surface integrity (`policy <= 8 KB`, `learned-invariants <= 24 KB`, hooks/scripts, `project-*` skills, JSONL) and expire stale 1-hit staged or net-harmful entries:
    ```bash
+   harness.mjs surface check
    harness.mjs flywheel prune
    ```
 

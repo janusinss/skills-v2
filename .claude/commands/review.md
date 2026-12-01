@@ -1,4 +1,4 @@
 ---
-description: Review code quality, type safety, and framework conventions using @typescript-reviewer or @code-reviewer
+description: Review code quality, stack conventions, and silent failures using @code-reviewer
 ---
-Please invoke @typescript-reviewer (or @code-reviewer) to perform a thorough code quality and security review on recent changes.
+Please invoke @code-reviewer to perform a thorough code quality, stack convention, and silent-failure review on recent changes.

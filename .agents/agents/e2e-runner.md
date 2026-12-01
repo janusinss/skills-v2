@@ -142,8 +142,10 @@ Common causes: race conditions (use auto-wait accessible locators), network timi
 
 ## Reference
 
-- Skills: [e2e-testing-patterns](../skills/e2e-testing-patterns/SKILL.md), [agent-browser](../skills/agent-browser/SKILL.md), [playwright-skill](../skills/playwright-skill/SKILL.md)
-- Rules: [UI_Always.md](../rules/UI_Always.md)
+- Shared Skills: [agent-browser](../skills/agent-browser/SKILL.md), [playwright-skill](../skills/playwright-skill/SKILL.md)
+- Mode-Conditional References:
+  - In Harness Mode, also apply `e2e-testing-patterns` and `learned-invariants.md`.
+  - In Designer Mode, also verify responsive layout, touch targets, and interactive control states per `UI_Always.md`.
 
 ---
 

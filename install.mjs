@@ -21,6 +21,21 @@ import { applyGitignore } from './tools/codex/gitignore.mjs';
 import { installBundle as installCodexBundle, setupAgentBrowser } from './tools/codex/install.mjs';
 import { installBundle as installClaudeBundle } from './tools/claude/install.mjs';
 
+const modesPath = path.join(repoRoot, 'tools', 'modes.json');
+const modeConfig = JSON.parse(fs.readFileSync(modesPath, 'utf8'));
+
+function buildModeExclusionSets(mode) {
+  const normalized = normalizeMode(mode);
+  const oppositeKey = normalized === 'harness' ? 'designerOnly' : 'harnessOnly';
+  return {
+    rules: new Set(modeConfig.rules?.[oppositeKey] || []),
+    skills: new Set(modeConfig.skills?.[oppositeKey] || []),
+    agents: new Set((modeConfig.agents?.[oppositeKey] || []).map(name => `${name}.md`)),
+    resources: new Set(modeConfig.resources?.[oppositeKey] || []),
+    retiredAgents: new Set((modeConfig.retiredAgents || []).map(name => `${name}.md`))
+  };
+}
+
 const isAgyBundleExcluded = relative =>
   relative === 'hooks.json'
   || relative === 'agy-install.json'
@@ -29,37 +44,32 @@ const isAgyBundleExcluded = relative =>
   || /\.test\.(?:js|mjs|cjs)$/.test(relative);
 
 export function formatAgyPolicy(rawAgents, mode = 'harness') {
+  const normalizedMode = normalizeMode(mode);
   let result = rawAgents
     .replace(/^\uFEFF/, '')
     .replaceAll('\r\n', '\n')
     .split(/\n<!-- source-repository-only -->/)[0];
-  result = result.replace(/^<!-- edition-(?:subtitle|routing)-(?:start|end) -->\n?/gm, '');
-  if (normalizeMode(mode) === 'designer') {
-    result = result
-      .replace(/^- \*\*Compounding Invariants[^*\n]*\*\*:[^\n]*\n?/m, '')
-      .replace(/^\| Learned Invariants & Guardrails \|[^\n]*\n?/m, '')
-      .replace(/\s*\(`harness\.mjs`[^)\n]*\)/g, '')
-      .replace(
-        /After 2 consecutive failed verification receipts or Skeptic rejections on the same issue/g,
-        'After 2 consecutive failed verification checks or audits on the same issue'
-      )
-      .replace(/verifiers\/security\/skeptic:/g, 'verifiers/security:')
-      .replace(/`security-auditor`, `skeptic`, `agent-evaluator`/g, '`security-auditor`, `agent-evaluator`')
-      .replace(/`skeptic` \/ `agent-evaluator` before final delivery/g, '`agent-evaluator` before final delivery')
-      .replace(/\n---\n\n## 5\.[\s\S]*$/, '');
+  if (normalizedMode === 'harness') {
+    result = result.replace(/<!-- mode-designer-start -->[\s\S]*?<!-- mode-designer-end -->\n?/g, '');
+  } else {
+    result = result.replace(/<!-- mode-harness-start -->[\s\S]*?<!-- mode-harness-end -->\n?/g, '');
   }
+  result = result
+    .replace(/<!-- (?:mode|edition)-[a-z0-9_-]+ -->\r?\n?/g, '')
+    .replace(/\n{3,}/g, '\n\n');
   return result.trimEnd() + '\n';
 }
 
 function formatDesignerAgyRule(rel, rawText) {
-  if (rel === 'rules/security.md') {
-    return rawText.replace(/\s*·\s*\[skeptic\]\([^\n)]*skeptic\.md\)/g, '');
-  }
   if (rel === 'rules/swarm.md') {
     return rawText
-      .replace(/\[skeptic\.md\]\([^\n)]*skeptic\.md\),\s*/g, '')
-      .replace(/,\s*`skeptic`/g, '')
-      .replace(/high-stakes `skeptic`,\s*/g, '');
+      .replace(/`tdd-guide`,\s*`penetration-tester`,\s*/g, '')
+      .replace(/`brain` Review & Security: `qa-verifier`, `code-reviewer`, `agent-evaluator`, `skeptic`, `security-auditor`\./g, '`brain` Review & QA: `qa-verifier`, `code-reviewer`, `agent-evaluator`.')
+      .replace(/for auth\/crypto\/exploit surfaces, `security-auditor`, high-stakes `skeptic`, or Strike-2 failures\./g, 'for complex architectural reviews or Strike-2 failures.')
+      .replace(/dedicated reviewers, auditors, or skeptics:/g, 'dedicated reviewers or auditors:')
+      .replace(/\s*\(plus `skeptic\.md` and `security-auditor\.md` in Harness Mode\)/g, '')
+      .replace(/,\s*`(?:security-auditor|skeptic|tdd-guide|penetration-tester)`/g, '')
+      .replace(/`(?:security-auditor|skeptic|tdd-guide|penetration-tester)`,\s*/g, '');
   }
   return rawText;
 }
@@ -366,11 +376,22 @@ function planAgyEntries(destination, mode, includeHooks) {
     addEntry('skills-lock.json', payloadData(fs.readFileSync(skillsLockPath)));
   }
 
+  const normalizedMode = normalizeMode(mode);
+  const excluded = buildModeExclusionSets(normalizedMode);
+
   for (const source of filesIn(sourceRoot)) {
     const rel = slash(path.relative(sourceRoot, source));
     if (isAgyBundleExcluded(rel)) continue;
-    if (mode === 'designer' && (rel.startsWith('skills/continuous-agent-loop/') || rel.startsWith('skills/learn/') || rel === 'rules/learned-invariants.md' || rel === 'agents/skeptic.md' || rel === 'hooks.example.json')) continue;
-    if (mode === 'designer' && (rel === 'rules/security.md' || rel === 'rules/swarm.md')) {
+    if (normalizedMode === 'harness' && rel === 'hooks.impeccable.example.json') continue;
+    if (normalizedMode === 'designer' && rel === 'hooks.example.json') continue;
+    if (rel.startsWith('rules/') && excluded.rules.has(rel.slice('rules/'.length))) continue;
+    if (rel.startsWith('skills/') && excluded.skills.has(rel.split('/')[1])) continue;
+    if (rel.startsWith('agents/')) {
+      const agentFile = rel.slice('agents/'.length);
+      if (excluded.agents.has(agentFile) || excluded.retiredAgents.has(agentFile)) continue;
+    }
+    if (rel.startsWith('resources/') && excluded.resources.has(rel.split('/')[1])) continue;
+    if (normalizedMode === 'designer' && rel === 'rules/swarm.md') {
       addEntry(`.agents/${rel}`, payloadData(formatDesignerAgyRule(rel, fs.readFileSync(source, 'utf8'))));
       continue;
     }
@@ -600,7 +621,7 @@ function printUsage() {
 
 Options:
   --edition <agy|codex|claude>   Target edition to install
-  --mode <harness|designer>      Hook & policy mode: harness (all hooks + git pre-commit + full Harness lifecycle, default) or designer (non-harness hooks only + Designer AGENTS/CLAUDE; alias: normal)
+  --mode <harness|designer>      Hook & policy mode: harness (pure engineering harness hooks + git pre-commit + engineering rules/skills + 10 agents, default) or designer (pure creative UI/UX hooks + creative rules/skills/resources + 6 agents; alias: normal)
   --target <absolute-dir>        Target project directory
   --profile <name>               Profile for codex/claude (all, minimal, frontend, backend, security, fullstack)
   --no-hooks                     Disable all active hooks
@@ -641,8 +662,8 @@ async function resolveInteractiveCliOptions(options) {
     }
     if (needMode) {
       console.error('\nQuestion 2/2 — Select mode:');
-      console.error('  1) HARNESS MODE (default) - Installs all hooks (Harness + Impeccable + design-taste-frontend + avoid-ai-writing), .git/hooks/pre-commit, and full Harness lifecycle in AGENTS.md / CLAUDE.md');
-      console.error('  2) DESIGNER MODE          - Activates non-harness hooks (Impeccable, design-taste-frontend, avoid-ai-writing, plus SessionStart memory brief, AGY swarm-stop-guard.cjs, and Claude SubagentStop swarm-subagent-guard.cjs), skips Harness hooks/.git pre-commit, and installs Designer AGENTS.md / CLAUDE.md');
+      console.error('  1) HARNESS MODE (default) - Pure engineering harness: Harness hooks, .git/hooks/pre-commit receipt gate, engineering rules/skills, 10 lean agents, and Harness AGENTS.md / CLAUDE.md (no Impeccable or design-taste-frontend hooks)');
+      console.error('  2) DESIGNER MODE          - Pure creative UI/UX: Impeccable, design-taste-frontend, and avoid-ai-writing hooks (plus AGY swarm-stop-guard.cjs / Claude SubagentStop swarm-subagent-guard.cjs), creative rules/skills/resources, 6 lean agents, and Designer AGENTS.md / CLAUDE.md (no Harness hooks or .git pre-commit)');
       for (;;) {
         const answer = (await rl.question('Select mode [1-2 or harness/designer, default: harness]: ')).trim().toLowerCase();
         if (!answer || answer === '1' || answer === 'harness') { resolved.mode = 'harness'; break; }

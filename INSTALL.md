@@ -14,20 +14,28 @@ If the user has not already specified the edition for this installation, ask:
 
 Wait for the answer. If the user already specified "for AGY", "for Antigravity", "for Gemini", "for Codex", "for GPT", "for Claude", or "for Claude Code", reuse that choice without asking Question 1 again.
 
-- **AGY (`AGY / GEMINI`)** installs `.agents/`, clean `AGENTS.md`, and `skills-lock.json` for Antigravity / Gemini.
-- **CODEX (`GPT / CODEX`)** installs `.codex/` and clean `AGENTS.md` for a supported local Codex client (CLI/IDE/desktop; a model name alone does not give web ChatGPT filesystem installation — see [Codex edition guide](.codex/README.md#use-the-installed-edition)).
-- **CLAUDE (`ANTHROPIC / CLAUDE CODE`)** installs `.claude/` (`skills/`, `agents/`, `commands/`, `rules/`, `resources/`, `scripts/`) and clean `CLAUDE.md` for Anthropic Claude Code (`claude`).
+- **AGY (`AGY / GEMINI`)** installs `.agents/`, mode-compiled `AGENTS.md`, and `skills-lock.json` for Antigravity / Gemini.
+- **CODEX (`GPT / CODEX`)** installs `.codex/` and mode-compiled `AGENTS.md` for a supported local Codex client (CLI/IDE/desktop; a model name alone does not give web ChatGPT filesystem installation — see [Codex edition guide](.codex/README.md#use-the-installed-edition)).
+- **CLAUDE (`ANTHROPIC / CLAUDE CODE`)** installs `.claude/` (`skills/`, `agents/`, `commands/`, `rules/`, `resources/` in Designer mode, `scripts/`) and mode-compiled `CLAUDE.md` for Anthropic Claude Code (`claude`).
 
 ### Question 2: Select hook mode
 
 After the edition is resolved, if the user has not already specified the hook mode, ask:
 
-> Which hook mode would you like to install: **HARNESS MODE** (full Harness + Impeccable + `design-taste-frontend` + `avoid-ai-writing` hooks, `.git/hooks/pre-commit` receipt gate, and full Harness lifecycle in `AGENTS.md`/`CLAUDE.md`) or **DESIGNER MODE** (activates Impeccable, `design-taste-frontend`, and `avoid-ai-writing` hooks — plus `SessionStart` + `swarm-stop-guard.cjs` via `agy-hook-runner.cjs` on AGY and `SessionStart` + `SubagentStop` `swarm-subagent-guard.cjs` on Claude — disables Harness hooks/git pre-commit, and installs Designer `AGENTS.md`/`CLAUDE.md`)?
+> Which hook mode would you like to install: **HARNESS MODE** (pure engineering harness: Harness hooks, `.git/hooks/pre-commit` receipt gate, engineering rules/skills, 10 lean agents, and Harness `AGENTS.md`/`CLAUDE.md` — no Impeccable/`design-taste-frontend` hooks) or **DESIGNER MODE** (pure creative UI/UX design: Impeccable, `design-taste-frontend`, and `avoid-ai-writing` hooks — plus `swarm-stop-guard.cjs` on AGY and `SubagentStop` `swarm-subagent-guard.cjs` on Claude — Designer rules/skills/`creative-libraries`, 6 lean agents, and Designer `AGENTS.md`/`CLAUDE.md`; zero Harness/backend/pentest hooks or `.git/hooks/pre-commit`)?
 
-Wait for the answer before running installation. Skills (including universal `/learn` / `$learn`) and rules stay intact in both modes, while hooks and root policy instructions differ by mode (`--mode normal` is accepted as a backward-compatible alias for `--mode designer`):
+Wait for the answer before running installation. Modes are partitioned cleanly via [tools/modes.json](tools/modes.json) (`--mode normal` is accepted as a backward-compatible alias for `--mode designer`):
 
-- **HARNESS MODE (`--mode harness`)**: Activates Harness (`harness.mjs`, including `SessionStart` Active Memory Brief), Impeccable (`impeccable hook`), `design-taste-frontend` (`gate.mjs`), and `avoid-ai-writing` (`avoid-ai-writing-gate.js`) lifecycle hooks in `hooks.json` (using AGY's native `hooks.md` schema with `agy-hook-runner.cjs`, and `.claude/settings.json` with `SessionStart` + `SubagentStop` for Claude), installs/chains the `.git/hooks/pre-commit` receipt gate when `.git` is present, and installs full `AGENTS.md`/`CLAUDE.md` including the 6-Stage Self-Improving Harness Lifecycle. This is the default for non-interactive CI flags when `--mode` is omitted.
-- **DESIGNER MODE (`--mode designer`, alias `--mode normal`)**: Activates **all non-harness hooks** — Impeccable (`impeccable hook`), `design-taste-frontend` (`gate.mjs`), and `avoid-ai-writing` (`avoid-ai-writing-gate.js`) from `hooks.impeccable.example.json` (retaining `SessionStart`, `PostToolUse`, flat `Stop`, `agy-hook-runner.cjs`, and `swarm-stop-guard.cjs` on AGY; `SessionStart` + `SubagentStop` `swarm-subagent-guard.cjs` on Claude) — in `hooks.json` (and `.claude/settings.json` for Claude), omits all `harness.mjs` hooks, skips `.git/hooks/pre-commit`, keeps universal `/learn` (`$learn`) active, and installs Designer `AGENTS.md`/`CLAUDE.md` (`AGENTS.designer.md` / `CLAUDE.designer.md`) without the 6-Stage Harness Lifecycle section or `.harness/PROGRESS.md` ledger instructions.
+- **HARNESS MODE (`--mode harness`)** — Pure engineering harness:
+  - **Hooks**: Harness-only lifecycle hooks from `hooks.example.json` (`SessionStart` Active Memory Brief via `harness.mjs memory brief` on AGY and Claude, `PreToolUse`/`PostToolUse` scope sensor via `harness.mjs sensor check-file`, `Stop` receipt check via `harness.mjs verify status-check` plus `swarm-stop-guard.cjs` on AGY and `SubagentStop` `swarm-subagent-guard.cjs` on Claude) and chains `.git/hooks/pre-commit` when `.git` is present. Zero Impeccable, `design-taste-frontend`, or `avoid-ai-writing` hooks.
+  - **Agents (`10` lean subagents)**: `6` shared (`explorer`, `architect`, `code-reviewer`, `agent-evaluator`, `build-resolver`, `e2e-runner`) + `4` Harness-only (`security-auditor`, `skeptic`, `tdd-guide`, `penetration-tester`).
+  - **Skills & Rules**: `55` skills (`56` in Codex including `$swarm`; `19` shared + `36` Harness-only including `learn` and `continuous-agent-loop`) and engineering rules (`backend.md`, `security.md`, `penetrating-and-testing.md`, `learned-invariants.md`, plus shared `swarm.md`). Zero `creative-libraries`.
+  - **Policy & Commands**: Full Harness `AGENTS.md`/`CLAUDE.md` (with 6-Stage Self-Improving Harness Lifecycle) and `10` Claude commands (`4` shared + `6` Harness-only). This is the default for non-interactive CI flags when `--mode` is omitted.
+- **DESIGNER MODE (`--mode designer`, alias `--mode normal`)** — Pure creative UI/UX web design:
+  - **Hooks**: Designer-only hooks from `hooks.impeccable.example.json` (`impeccable`, `design-taste-frontend` `gate.mjs`, and `avoid-ai-writing` `avoid-ai-writing-gate.js`, plus `swarm-stop-guard.cjs` via `agy-hook-runner.cjs` on AGY and `SubagentStop` `swarm-subagent-guard.cjs` on Claude). Zero `harness.mjs`, `SessionStart`, `PreToolUse`, or `.git/hooks/pre-commit` hooks.
+  - **Agents (`6` lean subagents)**: `explorer`, `architect`, `code-reviewer`, `agent-evaluator`, `build-resolver`, `e2e-runner`.
+  - **Skills, Rules & Resources**: `42` skills (`43` in Codex including `$swarm`; `19` shared + `23` Designer-only), creative rules (`starting-brandnew.md`, `starting-existing.md`, `frontend.md`, `UI_Always.md`, `MOTION.md`, plus shared `swarm.md`), and `resources/creative-libraries/` (`interaction-catalog.md`, Lenis, GSAP). Zero backend, pentest, Harness, or `learned-invariants.md` files.
+  - **Policy & Commands**: Designer `AGENTS.md`/`CLAUDE.md` (`AGENTS.designer.md` / `CLAUDE.designer.md` with 4-Stage Creative Web Delivery Loop) and `4` shared Claude commands (`/swarm`, `/plan`, `/review`, `/eval`).
 - **No Hooks Opt-Out (`--no-hooks`)**: Skips active `hooks.json` / `.claude/settings.json` hook installation and disables `.git/hooks/pre-commit`.
 
 ## Identify the source and target
@@ -63,13 +71,20 @@ After **CODEX** and the mode are selected, automatically read and execute the so
 # Harness mode (default when --mode is omitted in non-TTY/CI)
 node tools/codex/install.mjs --target "C:/Projects/my-project" --profile all --mode harness
 
-# Designer mode (Impeccable, design-taste-frontend, and avoid-ai-writing hooks only; Designer AGENTS.md; skips Harness hooks and git pre-commit gate)
+# Designer mode (pure creative UI/UX hooks, rules, skills, creative-libraries, 6 agents, Designer AGENTS.md)
 node tools/codex/install.mjs --target "C:/Projects/my-project" --profile all --mode designer
 ```
 
 Running `node tools/codex/install.mjs` directly in an interactive TTY without `--mode` prompts for HARNESS MODE vs DESIGNER MODE (non-TTY/CI invocations default to `harness` without blocking).
 
-The installer verifies and copies the committed bundle, creating `.codex/skills/` (`76` top-level / `82` discoverable manifests under `--profile all`, including Codex-native `$swarm` and universal `$learn` across all profiles), `.codex/rules/` (including `.codex/rules/swarm.md`), `.codex/agents/` (`.md` plus 32 native `.codex/agents/*.toml` role files), `.codex/resources/`, `.codex/config.example.toml`, `.codex/hooks.example.json`, `.codex/hooks.impeccable.example.json`, active `.codex/hooks.json` (from `hooks.example.json` in `harness` mode or `hooks.impeccable.example.json` in `designer` mode, unless `--no-hooks` is passed), and root `AGENTS.md` (`AGENTS.md` in `harness` mode or `AGENTS.designer.md` without Harness lifecycle in `designer` mode). It creates or non-destructively merges `.codex/config.toml` (`[features.multi_agent_v2]`, preserving existing user settings) and records `mode` (`harness` or `designer`) and `hookSet` in `.codex/codex-install.json`. It creates or merges the root `.gitignore` using [.codex/project.gitignore](.codex/project.gitignore) (preserving existing rules and keeping exception ordering). In `harness` mode (with hooks enabled), `install.mjs` and `tools/{codex,claude}/install.mjs` chain any existing `.git/hooks/pre-commit` non-destructively via a subshell before running `harness.mjs pre-commit-check` when `.git` exists (whereas `harness.mjs install-git-hook` alone overwrites); in `designer` mode, it skips `.git/hooks/pre-commit`. It then runs local Playwright and Chromium setup, verifies the runner headlessly, checks or installs the `agent-browser` CLI and its browser runtime non-fatally, and deletes only the target's `.codex/rules/install.md`.
+The installer verifies and copies the mode-filtered committed bundle (`79` top-level / `85` discoverable manifests across the full Codex catalog under `--profile all`), creating:
+- `.codex/skills/`: `56` skills in Harness mode (`19` shared + `36` Harness-only + `$swarm`) or `43` skills in Designer mode (`19` shared + `23` Designer-only + `$swarm`), intersected with any smaller named `--profile`.
+- `.codex/rules/`: Mode-filtered rules (including `.codex/rules/swarm.md`; Designer mode exports `swarm.designer.md` as `swarm.md` without Harness-only agent names).
+- `.codex/agents/`: `.md` plus lean native `.codex/agents/*.toml` role profiles (`10` in Harness mode, `6` in Designer mode).
+- `.codex/resources/`: `creative-libraries/` in Designer mode only (omitted in Harness mode).
+- `.codex/config.example.toml`, `.codex/config.toml` (created or non-destructively merged with `[features.multi_agent_v2]`), mode-matched hook template (`.codex/hooks.example.json` in `harness` mode; `.codex/hooks.impeccable.example.json` in `designer` mode), active `.codex/hooks.json` (unless `--no-hooks` is passed), `.codex/codex-install.json` (recording `mode` and `hookSet`), and mode-specific root `AGENTS.md` (`AGENTS.md` in `harness` mode or `AGENTS.designer.md` in `designer` mode, both within the `8 KB` budget).
+
+It creates or merges the root `.gitignore` using [.codex/project.gitignore](.codex/project.gitignore) (preserving existing rules and exception ordering). In `harness` mode (with hooks enabled), `install.mjs` and `tools/{codex,claude}/install.mjs` chain any existing `.git/hooks/pre-commit` non-destructively via a subshell before running `harness.mjs pre-commit-check` when `.git` exists (whereas `harness.mjs install-git-hook` alone overwrites); in `designer` mode, `.git/hooks/pre-commit` is skipped. It then runs local Playwright and Chromium setup, verifies the runner headlessly, checks or installs the `agent-browser` CLI and its browser runtime non-fatally, and deletes only the target's `.codex/rules/install.md`.
 
 Paths are already correct; do not rename folders or rewrite files or hashes afterward. Existing payload files and symlink destinations are refused; an existing `.gitignore` is merged. Add `--dry-run` only when a preview is needed. Use a smaller named profile only when requested. If setup or verification fails, retry with `node tools/codex/install.mjs --target <absolute-project-path> --resume` (mode/profile consistency is enforced if `--mode` or `--profile` is passed on `--resume`).
 
@@ -85,13 +100,17 @@ After **AGY** and the mode are selected, run the unified installer from the sour
 # Harness mode
 node install.mjs --edition agy --mode harness --target "C:/Projects/my-project"
 
-# Designer mode (Impeccable, design-taste-frontend, and avoid-ai-writing hooks only; Designer AGENTS.md; skips Harness hooks and git pre-commit gate)
+# Designer mode (pure creative UI/UX hooks, rules, skills, creative-libraries, 6 agents, Designer AGENTS.md)
 node install.mjs --edition agy --mode designer --target "C:/Projects/my-project"
 ```
 
-This copies `.agents/` (excluding `evals/` and `*.test.*` files), mode-specific root `AGENTS.md` (full policy before `<!-- source-repository-only -->` in `harness` mode, or without Harness lifecycle sections in `designer` mode), and `skills-lock.json`, activates `.agents/hooks.json` using AGY's native `hooks.md` schema (`SessionStart` Active Memory Brief, `PreToolUse` in harness mode, `PostToolUse`, and flat `Stop` with `.agents/scripts/agy-hook-runner.cjs` and `swarm-stop-guard.cjs` — from `.agents/hooks.example.json` in `harness` mode or `.agents/hooks.impeccable.example.json` in `designer` mode), creates/merges `.gitignore` (`/.agents/*`, `!/.agents/rules/`, `!/.agents/agents/`, `/AGENTS.md`, `/scratch/`, `/.impeccable/`, `/.harness/`, `/.agent_worktrees/`), installs/chains `.git/hooks/pre-commit` **only** in `harness` mode when `.git` is present, sets up `playwright-skill` dependencies and Chromium, verifies Playwright headlessly, checks or installs `agent-browser` CLI and its browser runtime non-fatally, and removes only the target's `.agents/rules/install.md` on completion.
+This copies mode-filtered `.agents/` (excluding `evals/`, `*.test.*`, opposite-mode skills/rules/agents/resources, and the opposite hook template), mode-compiled root `AGENTS.md` (compiled before `<!-- source-repository-only -->` with opposite `<!-- mode-*-start/end -->` blocks stripped), and `skills-lock.json`. It activates `.agents/hooks.json` using AGY's native `hooks.md` schema:
+- **HARNESS MODE**: copies `.agents/hooks.example.json` (`SessionStart` Active Memory Brief, `PreToolUse`/`PostToolUse` `harness.mjs sensor check-file`, and flat `Stop` with `swarm-stop-guard.cjs` + `harness.mjs verify status-check`) and installs/chains `.git/hooks/pre-commit` when `.git` is present.
+- **DESIGNER MODE**: copies `.agents/hooks.impeccable.example.json` (`PostToolUse` `agy-hook-runner.cjs impeccable`, flat `Stop` with `impeccable`, `tasteskill-gate`, `avoid-ai-writing`, and `swarm-stop-guard.cjs`; zero `SessionStart`, `PreToolUse`, `harness.mjs`, or `.git/hooks/pre-commit`).
 
-If performing a manual copy instead, copy `.agents/`, clean `AGENTS.md` (before `<!-- source-repository-only -->`, omitting Section 5 in `designer` mode), and `skills-lock.json` into the target after checking for conflicts, then follow the target's `.agents/rules/install.md` for your chosen mode.
+It also creates/merges `.gitignore` (`/.agents/*`, `!/.agents/rules/`, `!/.agents/agents/`, `/AGENTS.md`, `/scratch/`, `/.impeccable/`, `/.harness/`, `/.agent_worktrees/`), sets up `playwright-skill` dependencies and Chromium, verifies Playwright headlessly, checks or installs `agent-browser` CLI and its browser runtime non-fatally, and removes only the target's `.agents/rules/install.md` on completion.
+
+If performing a manual copy instead, copy the mode-appropriate `.agents/` files, compiled `AGENTS.md` (before `<!-- source-repository-only -->`), and `skills-lock.json` into the target after checking for conflicts, then follow the target's `.agents/rules/install.md` for your chosen mode.
 
 Confirm the selected host sees the installed skills and workspace policy. Report the edition, selected mode, target path, and checks that actually ran.
 
@@ -103,25 +122,25 @@ After **CLAUDE** and the mode are selected, run the automated installer from the
 # Harness mode (default when --mode is omitted in non-TTY/CI)
 node tools/claude/install.mjs --target "C:/Projects/my-project" --profile all --mode harness
 
-# Designer mode (Impeccable, design-taste-frontend, and avoid-ai-writing hooks only; Designer CLAUDE.md; skips Harness hooks and git pre-commit gate)
+# Designer mode (pure creative UI/UX hooks, rules, skills, creative-libraries, 6 agents, Designer CLAUDE.md)
 node tools/claude/install.mjs --target "C:/Projects/my-project" --profile all --mode designer
 ```
 
 Running `node tools/claude/install.mjs` directly in an interactive TTY without `--mode` prompts for HARNESS MODE vs DESIGNER MODE (non-TTY/CI invocations default to `harness` without blocking).
 
-The installer verifies and copies the committed bundle into the target workspace:
-- `.claude/skills/`: Skills automatically discoverable via `/skill-name` inside Claude Code.
-- `.claude/agents/`: Subagents with native Claude tools (`Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob`) and Advisor-First model defaults (`sonnet` for Rungs 1–3, `haiku` for `explorer`, Strike-2 `opus` escalation; compatible with user-global `advisorModel: "opus"`).
-- `.claude/commands/`: 10 custom workflow commands (`/plan`, `/tdd`, `/audit`, `/review`, `/eval`, `/contract`, `/verify`, `/flywheel`, `/learn`, `/swarm`; `/learn` stays active in both Harness and Designer modes).
-- `.claude/rules/`: Workspace development rules and architecture policies (including `.claude/rules/swarm.md`).
-- `.claude/resources/`: Shared creative libraries and reference catalogs (including `creative-libraries/interaction-catalog.md`).
-- `.claude/scripts/`: Hook helper scripts (including `.claude/scripts/swarm-subagent-guard.cjs`).
+The installer verifies and copies the mode-filtered committed bundle into the target workspace:
+- `.claude/skills/`: Mode-filtered skills (`55` in Harness mode; `42` in Designer mode), discoverable via `/skill-name` inside Claude Code.
+- `.claude/agents/`: Lean subagents (`10` in Harness mode; `6` in Designer mode) with native Claude tools (`Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob`) and Advisor-First model defaults (`sonnet` for Rungs 1–3, `haiku` for `explorer`, Strike-2 `opus` escalation; compatible with user-global `advisorModel: "opus"`).
+- `.claude/commands/`: `4` shared commands (`/swarm`, `/plan`, `/review`, `/eval`) in both modes, plus `6` Harness-only commands (`/contract`, `/tdd`, `/audit`, `/verify`, `/flywheel`, `/learn`) = `10` total in Harness mode, `4` in Designer mode.
+- `.claude/rules/`: Mode-filtered workspace rules (`5` ongoing in Harness mode; `6` ongoing in Designer mode, with `swarm.designer.md` exported as `swarm.md`).
+- `.claude/resources/`: Creative libraries and reference catalogs (`creative-libraries/`, including `interaction-catalog.md`) in Designer mode only.
+- `.claude/scripts/`: Hook helper scripts (including `.claude/scripts/swarm-subagent-guard.cjs` in both modes, and `memory-brief.cjs` in Harness mode only).
 - `.claude/hooks.json` & `.claude/settings.json`:
-  - In **HARNESS MODE**: copies `.claude/hooks.example.json` to `.claude/hooks.json`, merges all hooks (including `SessionStart` Active Memory Brief and `SubagentStop` `swarm-subagent-guard.cjs`) into `.claude/settings.json` (preserving existing settings), and installs/chains `.git/hooks/pre-commit` when `.git` is present.
-  - In **DESIGNER MODE**: copies `.claude/hooks.impeccable.example.json` to `.claude/hooks.json`, merges **only** `hooks.impeccable.example.json` (including `SessionStart` and `SubagentStop` `swarm-subagent-guard.cjs`) into `.claude/settings.json`, and skips `.git/hooks/pre-commit`.
+  - In **HARNESS MODE**: copies `.claude/hooks.example.json` to `.claude/hooks.json` (`SessionStart` Active Memory Brief, `PreToolUse`/`PostToolUse` scope sensor, `Stop` receipt check, `SubagentStop` `swarm-subagent-guard.cjs`), merges those hooks into `.claude/settings.json` (preserving existing settings), and installs/chains `.git/hooks/pre-commit` when `.git` is present.
+  - In **DESIGNER MODE**: copies `.claude/hooks.impeccable.example.json` to `.claude/hooks.json` (`PostToolUse` Impeccable, `Stop` Impeccable + `design-taste-frontend` + `avoid-ai-writing`, `SubagentStop` `swarm-subagent-guard.cjs`; zero `SessionStart`, `PreToolUse`, or Harness hooks), merges **only** `hooks.impeccable.example.json` into `.claude/settings.json`, and skips `.git/hooks/pre-commit`.
   - Pass `--no-hooks` to skip all hook activation.
   - Personal preferences (`model`, `advisorModel`, `env`, `statusLine`, `modelSettings`) belong in user-global `~/.claude/settings.json` and remain untouched; project `.claude/settings.json` merges hooks non-destructively and sets `"outputStyle": "Concise"` by default unless `outputStyle` is already configured.
-- `CLAUDE.md`: Root configuration and memory loaded on every Claude Code session (`CLAUDE.md` in `harness` mode; `CLAUDE.designer.md` without Harness lifecycle in `designer` mode).
+- `CLAUDE.md`: Root configuration and memory loaded on every Claude Code session (`CLAUDE.md` in `harness` mode; `CLAUDE.designer.md` in `designer` mode, both within the `8 KB` policy budget).
 
 It creates or merges the root `.gitignore` using `.claude/project.gitignore`, protecting `.claude/*` while preserving rules, agents, commands, and `CLAUDE.md`. Mode (`harness` or `designer`) and `hookSet` are recorded in `.claude/claude-install.json`. When the profile includes `playwright-skill` or `agent-browser`, it installs local Playwright and Chromium dependencies, verifies headless browser execution, and checks or installs the `agent-browser` CLI and its browser runtime non-fatally. On failure, retry with `--resume` to complete setup without re-copying existing files.
 

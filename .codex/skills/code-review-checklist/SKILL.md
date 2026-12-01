@@ -432,6 +432,12 @@ The “separated concerns” order example demonstrates structure only: real pay
 This is great because [explain why]
 ```
 
+## On-Demand Reference Checklists
+
+Load these targeted references only when reviewing the matching stack or failure class:
+- [references/stack-reviews.md](references/stack-reviews.md) — TypeScript, React, Vue, Go, Rust, PHP/Laravel, FastAPI, PostgreSQL, and structural/dead-code cleanup checks
+- [references/silent-failures.md](references/silent-failures.md) — Empty catches, bad fallbacks, broken error propagation, and missing telemetry/boundary handling
+
 ## Related Skills
 
 - `@requesting-code-review` - Prepare code for review

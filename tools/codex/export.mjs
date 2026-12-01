@@ -26,23 +26,73 @@ export function resolveHooksSourceFile(mode = 'harness', root = bundleRoot) {
     : path.join(root, 'hooks.example.json');
 }
 
+export function loadModes(root = bundleRoot) {
+  const candidates = [
+    path.join(root, 'modes.json'),
+    path.join(bundleRoot, 'modes.json'),
+    path.join(repoRoot, 'tools/modes.json'),
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return JSON.parse(fs.readFileSync(candidate, 'utf8'));
+    }
+  }
+  throw new Error(`Missing modes.json in ${root} or tools/modes.json`);
+}
+
+export function allowedSetForMode(modes, category, mode, edition = 'codex') {
+  const resolvedMode = normalizeMode(mode);
+  const section = modes?.[category];
+  if (!section) return new Set();
+  const modeKey = resolvedMode === 'designer' ? 'designerOnly' : 'harnessOnly';
+  const allowed = new Set([...(section.shared || []), ...(section[modeKey] || [])]);
+  if (category === 'skills' && modes?.editionExtraSkills?.[edition]) {
+    const extra = modes.editionExtraSkills[edition];
+    for (const item of [...(extra.shared || []), ...(extra[modeKey] || [])]) {
+      allowed.add(item);
+    }
+  }
+  return allowed;
+}
+
+export function forbiddenSetForMode(modes, category, mode, edition = 'codex') {
+  const resolvedMode = normalizeMode(mode);
+  const section = modes?.[category];
+  if (!section) return new Set();
+  const oppositeKey = resolvedMode === 'designer' ? 'harnessOnly' : 'designerOnly';
+  const forbidden = new Set(section[oppositeKey] || []);
+  if (category === 'skills' && modes?.editionExtraSkills?.[edition]) {
+    const extra = modes.editionExtraSkills[edition];
+    for (const item of extra[oppositeKey] || []) {
+      forbidden.add(item);
+    }
+  }
+  return forbidden;
+}
+
 export function planExport({ target, profile = 'all', includeHooks = true, mode = 'harness' }, root = bundleRoot) {
   const destination = resolveTarget(target, root);
   const resolvedMode = normalizeMode(mode);
-  const hookSet = !includeHooks ? 'none' : resolvedMode === 'designer' ? 'impeccable' : 'all';
+  const modes = loadModes(root);
+  const allowedSkills = allowedSetForMode(modes, 'skills', resolvedMode, 'codex');
+  const allowedRules = allowedSetForMode(modes, 'rules', resolvedMode, 'codex');
+  const allowedAgents = allowedSetForMode(modes, 'agents', resolvedMode, 'codex');
+  const allowedResources = allowedSetForMode(modes, 'resources', resolvedMode, 'codex');
+  const hookSet = !includeHooks ? 'none' : resolvedMode === 'designer' ? 'impeccable' : 'harness';
   const profiles = JSON.parse(fs.readFileSync(path.join(root, 'profiles.json'), 'utf8'));
   const all = fs.readdirSync(path.join(root, 'skills'), { withFileTypes: true }).filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, 'skills', entry.name, 'SKILL.md'))).map(entry => entry.name);
-  let selected;
-  if (profile === 'all') selected = [...all];
-  else if (profile === 'fullstack') selected = [...new Set([...profiles.frontend, ...profiles.backend])];
-  else if (profiles[profile]) selected = [...profiles[profile]];
+  let requested;
+  if (profile === 'all') requested = [...all];
+  else if (profile === 'fullstack') requested = [...new Set([...profiles.frontend, ...profiles.backend])];
+  else if (profiles[profile]) requested = [...profiles[profile]];
   else throw new Error(`Unknown profile ${profile}. Choose all, minimal, frontend, backend, security, or fullstack.`);
+  for (const skill of requested) {
+    if (!all.includes(skill)) throw new Error(`Missing skill ${skill} in profile ${profile}`);
+  }
+  let selected = requested.filter(skill => allowedSkills.has(skill));
   const coreSkills = resolvedMode === 'designer' ? ['swarm'] : ['swarm', 'learn'];
   for (const core of coreSkills) {
-    if (all.includes(core) && !selected.includes(core)) selected.push(core);
-  }
-  if (resolvedMode === 'designer') {
-    selected = selected.filter(skill => skill !== 'continuous-agent-loop' && skill !== 'learn');
+    if (all.includes(core) && allowedSkills.has(core) && !selected.includes(core)) selected.push(core);
   }
   const entries = [];
   const add = (source, relative) => {
@@ -52,44 +102,56 @@ export function planExport({ target, profile = 'all', includeHooks = true, mode 
     if (fs.existsSync(output)) throw new Error(`Destination already exists: ${output}. Export to a new directory or review and merge manually.`);
     entries.push({ source, destination: output, relative });
   };
-  const agentsSource = resolvedMode === 'designer' && fs.existsSync(path.join(root, 'AGENTS.designer.md'))
+  const agentsSource = resolvedMode === 'designer'
     ? path.join(root, 'AGENTS.designer.md')
     : path.join(root, 'AGENTS.md');
+  if (!fs.existsSync(agentsSource)) {
+    throw new Error(`Missing ${path.basename(agentsSource)} in Codex bundle at ${root}. Rebuild the bundle or use a complete release checkout.`);
+  }
   add(agentsSource, 'AGENTS.md');
-  const designerSecurityRule = path.join(root, 'security.designer.md');
-  for (const area of ['rules', 'agents', 'resources']) {
+  const designerSwarmRule = path.join(root, 'swarm.designer.md');
+  for (const area of ['rules', 'agents', 'resources', 'scripts']) {
     const dir = path.join(root, area);
     if (fs.existsSync(dir)) {
       for (const source of filesIn(dir)) {
-        const base = path.basename(source);
-        if (resolvedMode === 'designer' && area === 'agents' && (base === 'skeptic.md' || base === 'skeptic.toml')) continue;
-        if (resolvedMode === 'designer' && area === 'rules' && base === 'learned-invariants.md') continue;
+        const relInArea = slash(path.relative(dir, source));
         let effectiveSource = source;
-        if (resolvedMode === 'designer' && area === 'rules' && base === 'security.md' && fs.existsSync(designerSecurityRule)) {
-          effectiveSource = designerSecurityRule;
+        if (area === 'rules') {
+          if (!allowedRules.has(relInArea)) continue;
+          if (resolvedMode === 'designer' && relInArea === 'swarm.md') {
+            if (!fs.existsSync(designerSwarmRule)) {
+              throw new Error(`Missing swarm.designer.md in Codex bundle at ${root}. Rebuild the bundle or use a complete release checkout.`);
+            }
+            effectiveSource = designerSwarmRule;
+          }
+        } else if (area === 'agents') {
+          const agentName = path.basename(source).replace(/\.(?:md|toml)$/i, '');
+          if (!allowedAgents.has(agentName)) continue;
+        } else if (area === 'resources') {
+          const topEntry = relInArea.split('/')[0];
+          if (!allowedResources.has(topEntry)) continue;
+        } else if (area === 'scripts') {
+          if (resolvedMode === 'harness' && path.basename(source) === 'designer-hook.cjs') continue;
         }
-        add(effectiveSource, slash(path.join('.codex', area, path.relative(dir, source))));
+        add(effectiveSource, slash(path.join('.codex', area, relInArea)));
       }
     }
   }
   for (const skill of selected) {
-    if (!all.includes(skill)) throw new Error(`Missing skill ${skill} in profile ${profile}`);
     const directory = path.join(root, 'skills', skill);
     for (const source of filesIn(directory)) add(source, slash(path.join('.codex/skills', skill, path.relative(directory, source))));
   }
   const configExample = path.join(root, 'config.example.toml');
   if (fs.existsSync(configExample)) add(configExample, '.codex/config.example.toml');
-  if (resolvedMode !== 'designer') {
-    add(path.join(root, 'hooks.example.json'), '.codex/hooks.example.json');
+  const modeHookExample = resolveHooksSourceFile(resolvedMode, root);
+  if (fs.existsSync(modeHookExample)) {
+    add(modeHookExample, `.codex/${path.basename(modeHookExample)}`);
   }
-  const impeccableHooksExample = path.join(root, 'hooks.impeccable.example.json');
-  if (fs.existsSync(impeccableHooksExample)) add(impeccableHooksExample, '.codex/hooks.impeccable.example.json');
   if (includeHooks) {
-    const activeHooksSource = resolveHooksSourceFile(resolvedMode, root);
-    if (!fs.existsSync(activeHooksSource)) {
-      throw new Error(`Missing ${path.basename(activeHooksSource)} in Codex bundle at ${root}. Rebuild the bundle or use a complete release checkout.`);
+    if (!fs.existsSync(modeHookExample)) {
+      throw new Error(`Missing ${path.basename(modeHookExample)} in Codex bundle at ${root}. Rebuild the bundle or use a complete release checkout.`);
     }
-    add(activeHooksSource, '.codex/hooks.json');
+    add(modeHookExample, '.codex/hooks.json');
   }
   const installManifest = path.join(destination, '.codex/codex-install.json');
   assertNoSymlinkAncestors(installManifest);

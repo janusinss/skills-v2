@@ -1,33 +1,39 @@
 {
   "minimal": [
-    "concise-planning", "systematic-debugging", "code-review-checklist", "lint-and-validate", "learn",
-    "ui-styling", "anti-ai-slop", "backend-dev-guidelines", "api-security-best-practices", "playwright-skill", "agent-browser",
-    "continuous-agent-loop", "archify", "untangle-codebase", "git-pushing"
+    "concise-planning", "spec-driven-delivery", "systematic-debugging", "code-review-checklist", "lint-and-validate",
+    "performance-profiling", "agent-self-evaluation", "playwright-skill", "agent-browser", "git-pushing",
+    "continuous-agent-loop", "learn", "backend-dev-guidelines", "api-security-best-practices", "archify", "untangle-codebase",
+    "impeccable", "design-taste-frontend", "avoid-ai-writing", "ui-styling", "anti-ai-slop"
   ],
   "frontend": [
-    "concise-planning", "systematic-debugging", "code-review-checklist", "lint-and-validate", "learn",
-    "prompt-enhancer", "prompt-enhancer-frontend", "3d-web-experience",
-    "frontend-developer", "frontend-security-coder", "impeccable", "ui-ux-pro-max", "ui-styling",
-    "anti-ai-slop", "unslop", "design-taste-frontend", "design-system", "awesome-design-md", "brandkit", "tailwind-patterns", "react-best-practices",
-    "react-patterns", "nextjs-best-practices", "nextjs-app-router-patterns", "javascript-pro", "typescript-expert",
-    "scroll-experience", "scrollytelling", "image-to-code", "imagegen-frontend-web", "avoid-ai-writing", "playwright-skill", "agent-browser", "e2e-testing-patterns",
-    "archify", "untangle-codebase", "seo-audit", "programmatic-seo", "competitor-alternatives", "content-creator", "modern-web-guidance", "chrome-extensions"
+    "concise-planning", "spec-driven-delivery", "systematic-debugging", "code-review-checklist", "lint-and-validate",
+    "performance-profiling", "agent-self-evaluation", "prompt-enhancer", "frontend-developer", "modern-web-guidance",
+    "react-best-practices", "react-patterns", "nextjs-best-practices", "nextjs-app-router-patterns",
+    "javascript-pro", "typescript-expert", "playwright-skill", "agent-browser", "git-pushing",
+    "3d-web-experience", "anti-ai-slop", "avoid-ai-writing", "awesome-design-md", "brandkit",
+    "competitor-alternatives", "content-creator", "design", "design-system", "design-taste-frontend",
+    "image-to-code", "imagegen-frontend-web", "impeccable", "programmatic-seo", "prompt-enhancer-frontend",
+    "scroll-experience", "scrollytelling", "seo-audit", "tailwind-patterns", "ui-styling",
+    "ui-ux-pro-max", "unslop", "web-accessibility",
+    "learn", "frontend-security-coder", "e2e-testing-patterns", "archify", "untangle-codebase", "chrome-extensions"
   ],
   "backend": [
-    "concise-planning", "systematic-debugging", "code-review-checklist", "lint-and-validate", "learn",
-    "prompt-enhancer", "prompt-enhancer-backend", "backend-dev-guidelines", "api-patterns", "api-security-best-practices",
-    "architecture-patterns", "architecture-decision-records", "database-design",
-    "postgres-best-practices", "auth-implementation-patterns", "nodejs-best-practices", "typescript-expert",
-    "javascript-pro", "python-patterns", "python-testing-patterns", "async-python-patterns",
-    "fastapi-templates", "django-pro", "golang-pro", "go-concurrency-patterns", "observability-engineer", "test-driven-development",
-    "test-fixing", "docker-expert", "playwright-skill", "agent-browser",
-    "archify", "untangle-codebase", "mcp-builder", "git-pushing"
+    "concise-planning", "spec-driven-delivery", "systematic-debugging", "code-review-checklist", "lint-and-validate",
+    "performance-profiling", "agent-self-evaluation", "prompt-enhancer", "typescript-expert", "javascript-pro",
+    "playwright-skill", "agent-browser", "git-pushing",
+    "continuous-agent-loop", "learn", "prompt-enhancer-backend", "backend-dev-guidelines", "api-patterns",
+    "api-security-best-practices", "architecture-patterns", "architecture-decision-records", "database-design",
+    "postgres-best-practices", "auth-implementation-patterns", "nodejs-best-practices", "python-patterns",
+    "python-testing-patterns", "async-python-patterns", "fastapi-templates", "django-pro", "golang-pro",
+    "go-concurrency-patterns", "observability-engineer", "test-driven-development", "test-fixing",
+    "e2e-testing-patterns", "docker-expert", "archify", "untangle-codebase", "mcp-builder", "chrome-extensions"
   ],
   "security": [
-    "concise-planning", "systematic-debugging", "code-review-checklist", "lint-and-validate", "learn",
-    "security-audit", "frontend-security-coder", "api-security-best-practices",
+    "concise-planning", "spec-driven-delivery", "systematic-debugging", "code-review-checklist", "lint-and-validate",
+    "agent-self-evaluation", "playwright-skill", "agent-browser", "git-pushing",
+    "continuous-agent-loop", "learn", "security-audit", "frontend-security-coder", "api-security-best-practices",
     "auth-implementation-patterns", "ethical-hacking-methodology", "top-web-vulnerabilities",
     "penetration-testing-with-strix", "application-security-testing",
-    "fix-security-vulnerabilities-with-strix", "ci-security-scanning-with-strix", "playwright-skill", "agent-browser"
+    "fix-security-vulnerabilities-with-strix", "ci-security-scanning-with-strix"
   ]
 }

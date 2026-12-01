@@ -2,6 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundleRoot, filesIn, parseSkill, checkSkill, parseYaml, checkOpenai, snapshotSource, payloadHash, slash, json, isRecord, verifyBundleFiles } from './lib.mjs';
+import { loadModes, forbiddenSetForMode, normalizeMode } from './export.mjs';
+
+const MAX_POLICY_BYTES = 8192;
 
 function missingLinks(text, absolute, root) {
   const body = text.replace(/^```[^\n]*\n[\s\S]*?^```[^\n]*$/gm, '');
@@ -15,9 +18,29 @@ function missingLinks(text, absolute, root) {
   return [...new Set(missing)];
 }
 
-function checkHookFile(hookFile, label, dataRoot, partialProfile, errors, warnings) {
+function isOppositeModeLink(link, fromFile, dataRoot, installedMode, modes) {
+  if (!installedMode || !modes) return false;
+  const resolved = /^(?:\.agents|\.codex|\.claude)\//.test(link)
+    ? path.join(dataRoot, link.replace(/^(?:\.agents|\.codex|\.claude)\//, ''))
+    : path.resolve(path.dirname(fromFile), link);
+  const rel = slash(path.relative(dataRoot, resolved));
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return false;
+
+  const [bucket, entry] = rel.split('/');
+  if (!bucket || !entry) return false;
+
+  if (bucket === 'skills') return forbiddenSetForMode(modes, 'skills', installedMode, 'codex').has(entry);
+  if (bucket === 'rules') return forbiddenSetForMode(modes, 'rules', installedMode, 'codex').has(entry);
+  if (bucket === 'agents') return forbiddenSetForMode(modes, 'agents', installedMode, 'codex').has(entry.replace(/\.(?:md|toml)$/i, ''));
+  if (bucket === 'resources') return forbiddenSetForMode(modes, 'resources', installedMode, 'codex').has(entry);
+  return false;
+}
+
+function checkHookFile(hookFile, label, dataRoot, partialProfile, errors, warnings, leakChecks = []) {
   try {
-    const parsed = JSON.parse(fs.readFileSync(hookFile, 'utf8'));
+    const raw = fs.readFileSync(hookFile, 'utf8');
+    if (leakChecks.length) checkLeaks(raw, label, leakChecks, errors);
+    const parsed = JSON.parse(raw);
     if (!isRecord(parsed.hooks)) {
       errors.push(`${label} must contain hooks`);
       return;
@@ -63,16 +86,51 @@ const policyLeakChecks = [
   { pattern: /`ask_question`/, message: 'leaks AGY `ask_question` tool name' },
   { pattern: /`@e2e-runner`/, message: 'leaks Claude `@e2e-runner` mention' },
   { pattern: /<!--\s*edition-/, message: 'leaks leftover edition HTML marker' },
+  { pattern: /<!--\s*mode-/, message: 'leaks leftover mode HTML marker' },
+];
+
+const harnessLeakChecks = [
+  { pattern: /\bimpeccable\b/i, message: 'Harness policy must not reference impeccable' },
+  { pattern: /\bdesign-taste-frontend\b/i, message: 'Harness policy must not reference design-taste-frontend' },
+  { pattern: /\bMOTION\.md\b/, message: 'Harness policy must not reference MOTION.md' },
+  { pattern: /\bUI_Always\.md\b/, message: 'Harness policy must not reference UI_Always.md' },
+  { pattern: /\b3d-web-experience\b/i, message: 'Harness policy must not reference 3d-web-experience' },
+  { pattern: /\bscrollytelling\b/i, message: 'Harness policy must not reference scrollytelling' },
+  { pattern: /\bunslop\b/i, message: 'Harness policy must not reference unslop' },
+  { pattern: /\bstarting-brandnew\.md\b/, message: 'Harness policy must not reference starting-brandnew.md' },
+  { pattern: /\bstarting-existing\.md\b/, message: 'Harness policy must not reference starting-existing.md' },
+  { pattern: /\bweb-accessibility\b/i, message: 'Harness policy must not reference web-accessibility' },
+  { pattern: /\bavoid-ai-writing\b/i, message: 'Harness policy must not reference avoid-ai-writing' },
 ];
 
 const designerLeakChecks = [
-  { pattern: /^## 5\./m, message: 'Designer policy must not include Section 5 Harness lifecycle' },
+  { pattern: /Self-Improving Harness Lifecycle/i, message: 'Designer policy must not include Harness lifecycle' },
+  { pattern: /\bbackend\.md\b/, message: 'Designer policy must not reference backend.md' },
+  { pattern: /\bsecurity\.md\b/, message: 'Designer policy must not reference security.md' },
+  { pattern: /\bpenetrating-and-testing\.md\b/, message: 'Designer policy must not reference penetrating-and-testing.md' },
+  { pattern: /\bstrix\b/i, message: 'Designer policy must not reference strix' },
   { pattern: /\bskeptic\b/i, message: 'Designer policy must not mention skeptic' },
+  { pattern: /\btdd-guide\b/i, message: 'Designer policy must not mention tdd-guide' },
+  { pattern: /\bpenetration-tester\b/i, message: 'Designer policy must not mention penetration-tester' },
+  { pattern: /\bsecurity-auditor\b/i, message: 'Designer policy must not mention security-auditor' },
   { pattern: /PROGRESS\.md/, message: 'Designer policy must not mention PROGRESS.md' },
   { pattern: /\bharness\.mjs\b/, message: 'Designer policy must not mention harness.mjs' },
   { pattern: /learned-invariants/i, message: 'Designer policy must not reference learned-invariants' },
   { pattern: /Compounding Invariants/i, message: 'Designer policy must not mention Compounding Invariants' },
   { pattern: /\$learn\b/, message: 'Designer policy must not reference $learn' },
+];
+
+const harnessHookLeakChecks = [
+  { pattern: /\bimpeccable\b/i, message: 'Harness hooks must not reference impeccable' },
+  { pattern: /\bdesign-taste-frontend\b/i, message: 'Harness hooks must not reference design-taste-frontend' },
+  { pattern: /\bavoid-ai-writing\b/i, message: 'Harness hooks must not reference avoid-ai-writing' },
+  { pattern: /\bdesigner-hook\.cjs\b/i, message: 'Harness hooks must not reference designer-hook.cjs' },
+];
+
+const designerHookLeakChecks = [
+  { pattern: /\bharness\.mjs\b/i, message: 'Designer hooks must not reference harness.mjs' },
+  { pattern: /"PreToolUse"\s*:/, message: 'Designer hooks must not define PreToolUse harness guard' },
+  { pattern: /\[\s*!\s*-f\b/, message: 'Designer hooks must not use POSIX "[ ! -f ... ]" shell syntax; use node .codex/scripts/designer-hook.cjs' },
 ];
 
 const ruleLeakChecks = [
@@ -113,7 +171,14 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
     } catch (error) { errors.push(`codex-install.json: ${error.message}`); }
   }
   const partialProfile = Boolean(installed?.profile && installed.profile !== 'all');
-  const isDesignerInstall = installed?.mode === 'designer';
+  const installedMode = installed ? normalizeMode(installed.mode || 'harness') : null;
+  const isDesignerInstall = installedMode === 'designer';
+  let modes = null;
+  try {
+    modes = loadModes(dataRoot);
+  } catch (error) {
+    errors.push(error.message);
+  }
   const skillsRoot = path.join(dataRoot, 'skills');
   const manifests = filesIn(skillsRoot).filter(file => path.basename(file) === 'SKILL.md');
   for (const file of manifests) {
@@ -127,7 +192,8 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
       if (!fs.existsSync(metadata)) errors.push(`${relative}: missing agents/openai.yaml`);
       else errors.push(...checkOpenai(parseYaml(fs.readFileSync(metadata, 'utf8'), metadata), frontmatter.name).map(message => `${relative}: ${message}`));
       for (const link of missingLinks(body, file, dataRoot)) {
-        if (isDesignerInstall && /(?:^|\/)learn\/SKILL\.md$/.test(link)) continue;
+        if (isOppositeModeLink(link, file, dataRoot, installedMode, modes)) continue;
+        if (isDesignerInstall && /(?:^|\/)(?:learn|continuous-agent-loop)\/SKILL\.md$/.test(link)) continue;
         warnings.push(`${relative}: upstream or optional reference is unavailable: ${link}`);
       }
       skills.push({ name: frontmatter.name, path: relative, description: frontmatter.description });
@@ -137,6 +203,7 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
   if (!manifests.length) errors.push('No skill manifests found');
   const instruction = path.join(root, 'AGENTS.md');
   const designerInstruction = path.join(root, 'AGENTS.designer.md');
+  const designerSwarmRule = path.join(root, 'swarm.designer.md');
   const ruleFiles = filesIn(path.join(dataRoot, 'rules')).filter(file => file.endsWith('.md'));
   for (const file of [...ruleFiles, instruction]) {
     if (!fs.existsSync(file)) { errors.push(`Missing instructions: ${file}`); continue; }
@@ -147,34 +214,75 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
       else errors.push(`${rel}: missing instruction link ${target}`);
     }
     if (file === instruction) {
+      const policyBytes = Buffer.byteLength(text, 'utf8');
+      if (policyBytes > MAX_POLICY_BYTES) {
+        errors.push(`${rel}: exceeds ${MAX_POLICY_BYTES}-byte harness2 always-on cap (${policyBytes} bytes)`);
+      }
       checkLeaks(text, rel, policyLeakChecks, errors);
-      if (installed?.mode === 'designer') checkLeaks(text, rel, designerLeakChecks, errors);
+      if (isDesignerInstall) checkLeaks(text, rel, designerLeakChecks, errors);
+      else checkLeaks(text, rel, harnessLeakChecks, errors);
     } else {
       checkLeaks(text, rel, ruleLeakChecks, errors);
+      if (installed && path.basename(file) !== 'install.md') {
+        checkLeaks(text, rel, isDesignerInstall ? designerLeakChecks : harnessLeakChecks, errors);
+      }
     }
   }
   if (fs.existsSync(designerInstruction)) {
     const rel = slash(path.relative(root, designerInstruction));
     const text = fs.readFileSync(designerInstruction, 'utf8');
+    const designerBytes = Buffer.byteLength(text, 'utf8');
+    if (designerBytes > MAX_POLICY_BYTES) {
+      errors.push(`${rel}: exceeds ${MAX_POLICY_BYTES}-byte harness2 always-on cap (${designerBytes} bytes)`);
+    }
     for (const target of missingLinks(text, designerInstruction, dataRoot)) {
       if (partialProfile && /^(?:\.\.\/|\.codex\/|\.agents\/)?skills\//.test(target)) warnings.push(`${rel}: out-of-profile skill link ${target}`);
       else errors.push(`${rel}: missing instruction link ${target}`);
     }
     checkLeaks(text, rel, [...policyLeakChecks, ...designerLeakChecks], errors);
   }
-  if (installed?.mode === 'designer') {
-    for (const harnessSkill of ['continuous-agent-loop', 'learn']) {
-      if (fs.existsSync(path.join(skillsRoot, harnessSkill))) {
-        errors.push(`Designer installation must not include harness-only skill .codex/skills/${harnessSkill}`);
+  if (fs.existsSync(designerSwarmRule)) {
+    const rel = slash(path.relative(root, designerSwarmRule));
+    const text = fs.readFileSync(designerSwarmRule, 'utf8');
+    const virtualSwarmPath = path.join(dataRoot, 'rules', 'swarm.md');
+    for (const target of missingLinks(text, virtualSwarmPath, dataRoot)) {
+      errors.push(`${rel}: missing instruction link ${target}`);
+    }
+    checkLeaks(text, rel, [...ruleLeakChecks, ...designerLeakChecks], errors);
+  }
+  if (installed && modes) {
+    const oppositeLabel = isDesignerInstall ? 'harness-only' : 'designer-only';
+    const modeLabel = isDesignerInstall ? 'Designer' : 'Harness';
+    for (const forbiddenSkill of forbiddenSetForMode(modes, 'skills', installedMode, 'codex')) {
+      if (fs.existsSync(path.join(skillsRoot, forbiddenSkill))) {
+        errors.push(`${modeLabel} installation must not include ${oppositeLabel} skill .codex/skills/${forbiddenSkill}`);
       }
     }
-    if (fs.existsSync(path.join(dataRoot, 'rules', 'learned-invariants.md'))) {
-      errors.push('Designer installation must not include .codex/rules/learned-invariants.md');
-    }
-    for (const skepticFile of ['skeptic.md', 'skeptic.toml']) {
-      if (fs.existsSync(path.join(dataRoot, 'agents', skepticFile))) {
-        errors.push(`Designer installation must not include harness-only agent .codex/agents/${skepticFile}`);
+    for (const forbiddenRule of forbiddenSetForMode(modes, 'rules', installedMode, 'codex')) {
+      if (fs.existsSync(path.join(dataRoot, 'rules', forbiddenRule))) {
+        errors.push(`${modeLabel} installation must not include ${oppositeLabel} rule .codex/rules/${forbiddenRule}`);
       }
+    }
+    for (const forbiddenAgent of forbiddenSetForMode(modes, 'agents', installedMode, 'codex')) {
+      for (const ext of ['.md', '.toml']) {
+        if (fs.existsSync(path.join(dataRoot, 'agents', `${forbiddenAgent}${ext}`))) {
+          errors.push(`${modeLabel} installation must not include ${oppositeLabel} agent .codex/agents/${forbiddenAgent}${ext}`);
+        }
+      }
+    }
+    for (const forbiddenResource of forbiddenSetForMode(modes, 'resources', installedMode, 'codex')) {
+      if (fs.existsSync(path.join(dataRoot, 'resources', forbiddenResource))) {
+        errors.push(`${modeLabel} installation must not include ${oppositeLabel} resource .codex/resources/${forbiddenResource}`);
+      }
+    }
+    if (isDesignerInstall && fs.existsSync(path.join(dataRoot, 'hooks.example.json'))) {
+      errors.push('Designer installation must not include harness-only .codex/hooks.example.json');
+    }
+    if (!isDesignerInstall && fs.existsSync(path.join(dataRoot, 'hooks.impeccable.example.json'))) {
+      errors.push('Harness installation must not include designer-only .codex/hooks.impeccable.example.json');
+    }
+    if (!isDesignerInstall && fs.existsSync(path.join(dataRoot, 'scripts', 'designer-hook.cjs'))) {
+      errors.push('Harness installation must not include designer-only .codex/scripts/designer-hook.cjs');
     }
   }
   const projectIgnorePath = path.join(root, 'project.gitignore');
@@ -195,6 +303,9 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
   }
   const manifestPath = path.join(root, 'manifest.json');
   if (checkManifest && fs.existsSync(manifestPath)) {
+    if (!fs.existsSync(path.join(root, 'modes.json'))) errors.push('Missing modes.json in Codex bundle');
+    if (!fs.existsSync(designerSwarmRule)) errors.push('Missing swarm.designer.md in Codex bundle');
+    if (fs.existsSync(path.join(root, 'security.designer.md'))) errors.push('Obsolete security.designer.md must be retired from Codex bundle');
     try {
       const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
       try { verifyBundleFiles(root); } catch (error) { errors.push(error.message); }
@@ -215,11 +326,20 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
     if (installed.hooksIncluded) {
       const activeHooksPath = path.join(dataRoot, 'hooks.json');
       if (!fs.existsSync(activeHooksPath)) errors.push('Missing active .codex/hooks.json in hooks-enabled installation');
-      else checkHookFile(activeHooksPath, '.codex/hooks.json', dataRoot, partialProfile, errors, warnings);
+      else checkHookFile(activeHooksPath, '.codex/hooks.json', dataRoot, partialProfile, errors, warnings, isDesignerInstall ? designerHookLeakChecks : harnessHookLeakChecks);
     }
   }
   const agentsDir = path.join(dataRoot, 'agents');
   if (fs.existsSync(agentsDir)) {
+    if (Array.isArray(modes?.retiredAgents)) {
+      for (const retiredAgent of modes.retiredAgents) {
+        for (const ext of ['.md', '.toml']) {
+          if (fs.existsSync(path.join(agentsDir, `${retiredAgent}${ext}`))) {
+            errors.push(`Retired agent must not exist: ${slash(path.relative(root, path.join(agentsDir, `${retiredAgent}${ext}`)))}`);
+          }
+        }
+      }
+    }
     const mdAgents = filesIn(agentsDir).filter(file => file.endsWith('.md'));
     const tomlAgents = filesIn(agentsDir).filter(file => file.endsWith('.toml'));
     const validEfforts = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
@@ -292,10 +412,13 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
       }
     }
   }
-  for (const hookName of ['hooks.example.json', 'hooks.impeccable.example.json']) {
+  for (const [hookName, hookLeakChecks] of [
+    ['hooks.example.json', harnessHookLeakChecks],
+    ['hooks.impeccable.example.json', designerHookLeakChecks],
+  ]) {
     for (const hookCandidate of [path.join(root, hookName), path.join(dataRoot, hookName)]) {
       if (fs.existsSync(hookCandidate)) {
-        checkHookFile(hookCandidate, hookName, dataRoot, partialProfile, errors, warnings);
+        checkHookFile(hookCandidate, hookName, dataRoot, partialProfile, errors, warnings, hookLeakChecks);
         break;
       }
     }

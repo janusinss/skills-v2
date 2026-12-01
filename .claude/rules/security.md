@@ -10,7 +10,7 @@ Inspect only the 1-2 skills matching the active surface using the Read tool:
 | **Static Audit & Methodology** | [security-audit](../skills/security-audit/SKILL.md) · [ethical-hacking-methodology](../skills/ethical-hacking-methodology/SKILL.md) |
 | **APIs & OWASP Top 10** | [api-security-best-practices](../skills/api-security-best-practices/SKILL.md) · [top-web-vulnerabilities](../skills/top-web-vulnerabilities/SKILL.md) |
 | **Auth & Browser Security** | [auth-implementation-patterns](../skills/auth-implementation-patterns/SKILL.md) · [frontend-security-coder](../skills/frontend-security-coder/SKILL.md) |
-| **Subagents** | [security-auditor](../agents/security-auditor.md) · [penetration-tester](../agents/penetration-tester.md) · [silent-failure-hunter](../agents/silent-failure-hunter.md) · [skeptic](../agents/skeptic.md) |
+| **Subagents** | [security-auditor](../agents/security-auditor.md) · [penetration-tester](../agents/penetration-tester.md) · [code-reviewer](../agents/code-reviewer.md) · [skeptic](../agents/skeptic.md) |
 
 ## Phase 0: Attack Surface & Recon Defense
 1. **Routing & File Exposure**: Use clean paths without raw script extensions; serve static assets from dedicated public folders. Disable directory listing (`Options -Indexes` / `autoindex off`) and deny web access to `.git/`, `.env*`, `.htaccess`, manifests/lockfiles, `*.sql`/`*.sqlite`/`*.db`, logs, backups, and configs.

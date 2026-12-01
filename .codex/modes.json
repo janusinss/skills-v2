@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "description": "Canonical declarative mode partition for Harness Mode vs Designer Mode across AGY, Claude Code, and Codex editions.",
+  "modes": [
+    "harness",
+    "designer"
+  ],
+  "rules": {
+    "shared": [
+      "install.md",
+      "swarm.md"
+    ],
+    "harnessOnly": [
+      "backend.md",
+      "learned-invariants.md",
+      "penetrating-and-testing.md",
+      "security.md"
+    ],
+    "designerOnly": [
+      "MOTION.md",
+      "UI_Always.md",
+      "frontend.md",
+      "starting-brandnew.md",
+      "starting-existing.md"
+    ]
+  },
+  "skills": {
+    "shared": [
+      "agent-browser",
+      "agent-self-evaluation",
+      "code-review-checklist",
+      "concise-planning",
+      "frontend-developer",
+      "git-pushing",
+      "javascript-pro",
+      "lint-and-validate",
+      "modern-web-guidance",
+      "nextjs-app-router-patterns",
+      "nextjs-best-practices",
+      "performance-profiling",
+      "playwright-skill",
+      "prompt-enhancer",
+      "react-best-practices",
+      "react-patterns",
+      "spec-driven-delivery",
+      "systematic-debugging",
+      "typescript-expert"
+    ],
+    "harnessOnly": [
+      "api-patterns",
+      "api-security-best-practices",
+      "application-security-testing",
+      "archify",
+      "architecture-decision-records",
+      "architecture-patterns",
+      "async-python-patterns",
+      "auth-implementation-patterns",
+      "backend-dev-guidelines",
+      "chrome-extensions",
+      "ci-security-scanning-with-strix",
+      "continuous-agent-loop",
+      "database-design",
+      "django-pro",
+      "docker-expert",
+      "e2e-testing-patterns",
+      "ethical-hacking-methodology",
+      "fastapi-templates",
+      "fix-security-vulnerabilities-with-strix",
+      "frontend-security-coder",
+      "go-concurrency-patterns",
+      "golang-pro",
+      "learn",
+      "mcp-builder",
+      "nodejs-best-practices",
+      "observability-engineer",
+      "penetration-testing-with-strix",
+      "postgres-best-practices",
+      "prompt-enhancer-backend",
+      "python-patterns",
+      "python-testing-patterns",
+      "security-audit",
+      "test-driven-development",
+      "test-fixing",
+      "top-web-vulnerabilities",
+      "untangle-codebase"
+    ],
+    "designerOnly": [
+      "3d-web-experience",
+      "anti-ai-slop",
+      "avoid-ai-writing",
+      "awesome-design-md",
+      "brandkit",
+      "competitor-alternatives",
+      "content-creator",
+      "design",
+      "design-system",
+      "design-taste-frontend",
+      "image-to-code",
+      "imagegen-frontend-web",
+      "impeccable",
+      "programmatic-seo",
+      "prompt-enhancer-frontend",
+      "scroll-experience",
+      "scrollytelling",
+      "seo-audit",
+      "tailwind-patterns",
+      "ui-styling",
+      "ui-ux-pro-max",
+      "unslop",
+      "web-accessibility"
+    ]
+  },
+  "editionExtraSkills": {
+    "codex": {
+      "shared": [
+        "swarm"
+      ],
+      "harnessOnly": [],
+      "designerOnly": []
+    }
+  },
+  "agents": {
+    "shared": [
+      "agent-evaluator",
+      "architect",
+      "build-resolver",
+      "code-reviewer",
+      "e2e-runner",
+      "explorer"
+    ],
+    "harnessOnly": [
+      "penetration-tester",
+      "security-auditor",
+      "skeptic",
+      "tdd-guide"
+    ],
+    "designerOnly": []
+  },
+  "claudeCommands": {
+    "shared": [
+      "eval.md",
+      "plan.md",
+      "review.md",
+      "swarm.md"
+    ],
+    "harnessOnly": [
+      "audit.md",
+      "contract.md",
+      "flywheel.md",
+      "learn.md",
+      "tdd.md",
+      "verify.md"
+    ],
+    "designerOnly": []
+  },
+  "resources": {
+    "shared": [],
+    "harnessOnly": [],
+    "designerOnly": [
+      "creative-libraries"
+    ]
+  },
+  "retiredAgents": [
+    "a11y-architect",
+    "build-error-resolver",
+    "code-architect",
+    "code-simplifier",
+    "cpp-build-resolver",
+    "database-reviewer",
+    "django-build-resolver",
+    "fastapi-reviewer",
+    "go-build-resolver",
+    "go-reviewer",
+    "performance-optimizer",
+    "php-reviewer",
+    "planner",
+    "pytorch-build-resolver",
+    "react-build-resolver",
+    "react-reviewer",
+    "refactor-cleaner",
+    "rust-build-resolver",
+    "rust-reviewer",
+    "silent-failure-hunter",
+    "spec-miner",
+    "typescript-reviewer",
+    "vue-reviewer"
+  ]
+}

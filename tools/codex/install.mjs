@@ -189,7 +189,7 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
     throw new Error('--resume uses the installed profile, mode, and hook selection');
   }
   const installedMode = normalizeMode(manifest.mode || 'harness');
-  const installedHookSet = manifest.hookSet || (manifest.hooksIncluded === false ? 'none' : installedMode === 'designer' ? 'impeccable' : 'all');
+  const installedHookSet = manifest.hookSet || (manifest.hooksIncluded === false ? 'none' : installedMode === 'designer' ? 'impeccable' : 'harness');
   let gitignore = exported?.gitignore;
   if (!gitignore) {
     const ignorePlan = planGitignore(target, root);
@@ -251,7 +251,7 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
     const gitHook = installGitPreCommitHook(execute, target, manifest);
     const completed = finishSetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser);
     const resolvedCompletedMode = normalizeMode(completed.mode || 'harness');
-    return { target, profile: completed.profile, mode: resolvedCompletedMode, hookSet: completed.hookSet || (completed.hooksIncluded === false ? 'none' : resolvedCompletedMode === 'designer' ? 'impeccable' : 'all'), topLevelSkills: completed.topLevelSkills, files: Object.keys(completed.files).length + 2, gitignore, configToml, dryRun: false, setup: completed.setup };
+    return { target, profile: completed.profile, mode: resolvedCompletedMode, hookSet: completed.hookSet || (completed.hooksIncluded === false ? 'none' : resolvedCompletedMode === 'designer' ? 'impeccable' : 'harness'), topLevelSkills: completed.topLevelSkills, files: Object.keys(completed.files).length + 2, gitignore, configToml, dryRun: false, setup: completed.setup };
   } catch (error) {
     throw new Error(`${error.message}\nSetup is incomplete; the installed ${installRule} is retained. Retry from the source checkout with node tools/codex/install.mjs --target ${JSON.stringify(target)} --resume.`, { cause: error });
   }
@@ -271,8 +271,8 @@ async function resolveInteractiveCliOptions(options) {
     const resolved = { ...options };
     if (needMode) {
       console.error('\nSelect hook mode:');
-      console.error('  1) HARNESS MODE (default) - Installs all hooks (Harness + Impeccable + design-taste-frontend + avoid-ai-writing), .git/hooks/pre-commit, and full Harness lifecycle in AGENTS.md');
-      console.error('  2) DESIGNER MODE          - Activates non-harness hooks (Impeccable, design-taste-frontend, avoid-ai-writing), skips Harness hooks/.git pre-commit, and installs Designer AGENTS.md');
+      console.error('  1) HARNESS MODE (default) - Pure engineering harness: Harness hooks, .git/hooks/pre-commit, 10 lean agents, engineering rules/skills, and Harness AGENTS.md (no Impeccable/design-taste-frontend hooks)');
+      console.error('  2) DESIGNER MODE          - Pure creative UI/UX design: Impeccable, design-taste-frontend, and avoid-ai-writing hooks, 6 lean agents, Designer rules/skills/creative-libraries, and Designer AGENTS.md (no Harness hooks/.git pre-commit)');
       for (;;) {
         const answer = (await rl.question('Enter choice [1-2 or harness/designer, default: harness]: ')).trim().toLowerCase();
         if (!answer || answer === '1' || answer === 'harness') { resolved.mode = 'harness'; break; }

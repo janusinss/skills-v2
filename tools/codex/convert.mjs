@@ -53,113 +53,97 @@ export function openaiMetadata(original, skill) {
   return result;
 }
 
-const rung1Agents = new Set(['a11y-architect', 'architect', 'code-architect', 'planner', 'spec-miner']);
-const rung2ReadOnlyAgents = new Set([
-  'security-auditor', 'skeptic', 'agent-evaluator', 'code-reviewer',
-  'database-reviewer', 'fastapi-reviewer', 'go-reviewer', 'php-reviewer',
-  'react-reviewer', 'rust-reviewer', 'silent-failure-hunter', 'typescript-reviewer',
-  'vue-reviewer',
-]);
-const rung2WritableAgents = new Set(['tdd-guide', 'performance-optimizer', 'penetration-tester']);
-const rung3Agents = new Set([
-  'code-simplifier', 'refactor-cleaner', 'e2e-runner',
-  'build-error-resolver', 'cpp-build-resolver', 'django-build-resolver',
-  'go-build-resolver', 'pytorch-build-resolver', 'react-build-resolver',
-  'rust-build-resolver',
-]);
-const rung4Agents = new Set(['explorer']);
+const rung1Config = Object.freeze({
+  model: 'gpt-6.2-sol',
+  model_tier: 'reasoning',
+  reasoning_effort: 'high',
+  target_model: 'gpt-6.2-sol (high/xhigh)',
+  sandbox_mode: 'read-only',
+});
+const rung2ReadOnlyConfig = Object.freeze({
+  model: 'gpt-6.2-sol',
+  model_tier: 'reasoning',
+  reasoning_effort: 'high',
+  target_model: 'gpt-6.2-sol (high)',
+  sandbox_mode: 'read-only',
+});
+const rung2WritableConfig = Object.freeze({
+  model: 'gpt-6.2-sol',
+  model_tier: 'codex',
+  reasoning_effort: 'high',
+  target_model: 'gpt-6.2-sol (high)',
+  sandbox_mode: 'workspace-write',
+});
+const rung3WritableConfig = Object.freeze({
+  model: 'gpt-6.2-sol',
+  model_tier: 'codex',
+  reasoning_effort: 'medium',
+  target_model: 'gpt-6.2-sol (medium)',
+  sandbox_mode: 'workspace-write',
+});
+const rung4ReadOnlyConfig = Object.freeze({
+  model: 'gpt-6.2-sol',
+  model_tier: 'mini',
+  reasoning_effort: 'medium',
+  target_model: 'gpt-6.2-sol (medium)',
+  sandbox_mode: 'read-only',
+});
+
+export const codexAgentConfigMap = Object.freeze({
+  // Rung 1 (read-only architect)
+  'architect': rung1Config,
+  // Rung 2 read-only (reviewers, evaluator, security, skeptic)
+  'code-reviewer': rung2ReadOnlyConfig,
+  'agent-evaluator': rung2ReadOnlyConfig,
+  'security-auditor': rung2ReadOnlyConfig,
+  'skeptic': rung2ReadOnlyConfig,
+  // Rung 2 writable (complex builders)
+  'tdd-guide': rung2WritableConfig,
+  'penetration-tester': rung2WritableConfig,
+  // Rung 3 writable (routine builders)
+  'build-resolver': rung3WritableConfig,
+  'e2e-runner': rung3WritableConfig,
+  // Rung 4 read-only (recon)
+  'explorer': rung4ReadOnlyConfig,
+});
 
 export function resolveCodexAgentConfig(name, tier) {
-  if (rung1Agents.has(name)) {
-    return {
-      model: 'gpt-6.2-sol',
-      model_tier: 'reasoning',
-      reasoning_effort: 'high',
-      target_model: 'gpt-6.2-sol (high/xhigh)',
-      sandbox_mode: 'read-only',
-    };
+  if (Object.prototype.hasOwnProperty.call(codexAgentConfigMap, name)) {
+    return { ...codexAgentConfigMap[name] };
   }
-  if (rung2ReadOnlyAgents.has(name)) {
-    return {
-      model: 'gpt-6.2-sol',
-      model_tier: 'reasoning',
-      reasoning_effort: 'high',
-      target_model: 'gpt-6.2-sol (high)',
-      sandbox_mode: 'read-only',
-    };
-  }
-  if (rung2WritableAgents.has(name)) {
-    return {
-      model: 'gpt-6.2-sol',
-      model_tier: 'codex',
-      reasoning_effort: 'high',
-      target_model: 'gpt-6.2-sol (high)',
-      sandbox_mode: 'workspace-write',
-    };
-  }
-  if (rung3Agents.has(name)) {
-    return {
-      model: 'gpt-6.2-sol',
-      model_tier: 'codex',
-      reasoning_effort: 'medium',
-      target_model: 'gpt-6.2-sol (medium)',
-      sandbox_mode: 'workspace-write',
-    };
-  }
-  if (rung4Agents.has(name)) {
-    return {
-      model: 'gpt-6.2-sol',
-      model_tier: 'mini',
-      reasoning_effort: 'medium',
-      target_model: 'gpt-6.2-sol (medium)',
-      sandbox_mode: 'read-only',
-    };
-  }
-  if (tier === 'reflex') {
-    return {
-      model: 'gpt-6.2-sol',
-      model_tier: 'mini',
-      reasoning_effort: 'medium',
-      target_model: 'gpt-6.2-sol (medium)',
-      sandbox_mode: 'read-only',
-    };
-  }
-  if (tier === 'builder') {
-    return {
-      model: 'gpt-6.2-sol',
-      model_tier: 'codex',
-      reasoning_effort: 'medium',
-      target_model: 'gpt-6.2-sol (medium)',
-      sandbox_mode: 'workspace-write',
-    };
-  }
-  return {
-    model: 'gpt-6.2-sol',
-    model_tier: 'reasoning',
-    reasoning_effort: 'high',
-    target_model: 'gpt-6.2-sol (high)',
-    sandbox_mode: 'read-only',
-  };
+  if (tier === 'reflex') return { ...rung4ReadOnlyConfig };
+  if (tier === 'builder') return { ...rung3WritableConfig };
+  return { ...rung2ReadOnlyConfig };
 }
 
 const codexSubtitle = 'Instructions, operating rules, and workspace routing for OpenAI Codex.';
 
-const codexRoutingBlock = [
-  '- **Invocation & Multi-Agent V2 (`$swarm`, `$learn`)**: Configure `[features.multi_agent_v2]` in `.codex/config.toml` and spawn specialists from `.codex/agents/<role>.toml` with `fork_turns: "none"` and native parent `wait` (`default_wait_timeout_ms = 30000`, no polling worker). Follow [.codex/rules/swarm.md](.codex/rules/swarm.md) and `$swarm` for parallel execution, and use `$learn` for bidirectional positive + negative learning into `.codex/rules/learned-invariants.md`.',
+const codexHarnessRoutingBlock = [
+  '- **Skills-First & Multi-Agent V2 (`$swarm`, `$learn`)**: Default to Skills for domain checklists; spawn lean specialists from `.codex/agents/<role>.toml` (`[features.multi_agent_v2]` in `.codex/config.toml`) with `fork_turns: "none"` and native parent `wait` (`default_wait_timeout_ms = 30000`). Follow [.codex/rules/swarm.md](.codex/rules/swarm.md) and `$swarm` for parallel waves, and `$learn` for bidirectional invariants.',
   '- **Coordinator**: Preserve user-selected `gpt-6.2-astra` (`xhigh`/`max`) or `gpt-6.2-sol` (`xhigh`/`max`) in UI/config; never auto-escalate.',
   '',
   '| Rung / Tier | GPT / Codex Routing | Agents ([.codex/agents/](.codex/agents/)) |',
   '| :--- | :--- | :--- |',
-  '| **Rung 1** (`brain` architects/planners) | `gpt-6.2-sol` (`high`; `xhigh` for complex multi-module architecture), `read-only` (`model_tier: reasoning`) | `a11y-architect`, `architect`, `code-architect`, `planner`, `spec-miner` |',
-  '| **Rung 2** (`brain` reviewers/security + complex `builder`) | `gpt-6.2-sol` (`high`): `read-only` reviewers (`model_tier: reasoning`), `workspace-write` builders (`model_tier: codex`) | Read-only: `code-reviewer`, `{typescript,react,vue,go,rust,php,fastapi,database}-reviewer`, `silent-failure-hunter`, `security-auditor`, `skeptic`, `agent-evaluator`; Writable: `tdd-guide`, `performance-optimizer`, `penetration-tester` |',
-  '| **Rung 3** (routine `builder` & build resolvers) | `gpt-6.2-sol` (`medium`), `workspace-write` (`model_tier: codex`) | `code-simplifier`, `refactor-cleaner`, `e2e-runner`, `build-error-resolver`, `{react,go,rust,django,cpp,pytorch}-build-resolver` |',
-  '| **Rung 4** (`reflex` explorer/recon) | `gpt-6.2-sol` (`medium`), `read-only` (`model_tier: mini`) | `explorer` (fast read-only recon; never plans or edits) |',
+  '| **Rung 1** (`brain` architect) | `gpt-6.2-sol` (`high`; `xhigh` for complex multi-module architecture), `read-only` (`model_tier: reasoning`) | `architect` |',
+  '| **Rung 2** (`brain` reviewers/security + complex `builder`) | `gpt-6.2-sol` (`high`): `read-only` (`model_tier: reasoning`) / `workspace-write` (`model_tier: codex`) | Read-only: `code-reviewer`, `agent-evaluator`, `security-auditor`, `skeptic`; Writable: `tdd-guide`, `penetration-tester` |',
+  '| **Rung 3** (routine `builder`) | `gpt-6.2-sol` (`medium`), `workspace-write` (`model_tier: codex`) | `build-resolver`, `e2e-runner` |',
+  '| **Rung 4** (`reflex` recon) | `gpt-6.2-sol` (`medium`), `read-only` (`model_tier: mini`) | `explorer` (fast read-only recon; never plans or edits) |',
   '',
-  '- **Mandatory Lifecycle Triggers**:',
-  '  1. Multi-file discovery (`>= 3` files) -> `explorer`',
-  '  2. Non-trivial feature or refactor design -> `planner` + `code-architect` / `architect` (plus `a11y-architect` for UI)',
-  '  3. Implementation, cleanup, or build failures -> `tdd-guide`, `code-simplifier`, `refactor-cleaner`, `performance-optimizer`, `e2e-runner`, or `*-build-resolver`',
-  '  4. Post-edit verification -> matching stack `*-reviewer` + `silent-failure-hunter` (plus `security-auditor` / `penetration-tester` on auth, API, or input changes, and `skeptic` / `agent-evaluator` before final delivery)',
+  '- **Mandatory Triggers**: `explorer` (`>= 3` files) -> `architect` (non-trivial design/plan) -> `tdd-guide` / `build-resolver` / `e2e-runner` (TDD, build repair, CI E2E) -> `code-reviewer` + `security-auditor` (+ `penetration-tester` on auth/API/input) -> `skeptic` / `agent-evaluator` (cold verification before delivery).',
+].join('\n');
+
+const codexDesignerRoutingBlock = [
+  '- **Skills-First & Multi-Agent V2 (`$swarm`)**: Default to Skills for creative workflows; spawn lean specialists from `.codex/agents/<role>.toml` (`[features.multi_agent_v2]` in `.codex/config.toml`) with `fork_turns: "none"` and native parent `wait` (`default_wait_timeout_ms = 30000`). Follow [.codex/rules/swarm.md](.codex/rules/swarm.md) and `$swarm` for parallel waves.',
+  '- **Coordinator**: Preserve user-selected `gpt-6.2-astra` (`xhigh`/`max`) or `gpt-6.2-sol` (`xhigh`/`max`) in UI/config; never auto-escalate.',
+  '',
+  '| Rung / Tier | GPT / Codex Routing | Agents ([.codex/agents/](.codex/agents/)) |',
+  '| :--- | :--- | :--- |',
+  '| **Rung 1** (`brain` architect) | `gpt-6.2-sol` (`high`; `xhigh` for complex layouts/architecture), `read-only` (`model_tier: reasoning`) | `architect` |',
+  '| **Rung 2** (`brain` reviewers) | `gpt-6.2-sol` (`high`), `read-only` (`model_tier: reasoning`) | `code-reviewer`, `agent-evaluator` |',
+  '| **Rung 3** (`builder`) | `gpt-6.2-sol` (`medium`), `workspace-write` (`model_tier: codex`) | `build-resolver`, `e2e-runner` |',
+  '| **Rung 4** (`reflex` recon) | `gpt-6.2-sol` (`medium`), `read-only` (`model_tier: mini`) | `explorer` (fast read-only recon; never plans or edits) |',
+  '',
+  '- **Creative Triggers**: `explorer` (`>= 3` files) -> `architect` + `frontend.md` / `MOTION.md` (direction & layout architecture) -> build + `build-resolver` -> visual/a11y browser audit + `code-reviewer` / `agent-evaluator` (before delivery).',
 ].join('\n');
 
 function adaptCodexAgentFrontmatter(text, agentName) {
@@ -226,32 +210,35 @@ export function generateCodexAgentToml(adaptedMdText, agentName) {
   ].join('\n');
 }
 
-function adaptCodexPolicy(text) {
-  let result = text;
+function adaptCodexPolicy(text, mode = 'harness') {
+  const isDesigner = mode === 'designer';
+  const routingBlock = isDesigner ? codexDesignerRoutingBlock : codexHarnessRoutingBlock;
+  const oppositeMode = isDesigner ? 'harness' : 'designer';
+  let result = text.replace(/\r\n/g, '\n');
   if (/<!--\s*edition-subtitle-start\s*-->/.test(result)) {
     result = result.replace(/<!--\s*edition-subtitle-start\s*-->[\s\S]*?<!--\s*edition-subtitle-end\s*-->/g, codexSubtitle);
   } else {
     result = result.replace(
-      /^Instructions, operating rules, and skill mappings for AI agents[^\n]*$/m,
+      /^Instructions, operating rules, and (?:workspace routing|skill mappings)[^\n]*$/m,
       codexSubtitle
     );
   }
   if (/<!--\s*edition-routing-start\s*-->/.test(result)) {
-    result = result.replace(/<!--\s*edition-routing-start\s*-->[\s\S]*?<!--\s*edition-routing-end\s*-->/g, codexRoutingBlock);
-  } else {
-    result = result.replace(
-      /- \*\*Cognitive Routing Tiers[\s\S]*?(?=\r?\n---\r?\n|\r?\n## 5\.)/,
-      codexRoutingBlock + '\n'
-    );
+    result = result.replace(/<!--\s*edition-routing-start\s*-->[\s\S]*?<!--\s*edition-routing-end\s*-->/g, routingBlock);
   }
-  result = result.replace(/via bidirectional `\/learn`/g, 'via bidirectional `$learn`');
-  return result.replace(/<!--\s*edition-[a-z0-9_-]+\s*-->\r?\n?/gi, '');
+  result = result.replace(
+    new RegExp(`<!--\\s*mode-${oppositeMode}-start\\s*-->[\\s\\S]*?<!--\\s*mode-${oppositeMode}-end\\s*-->\\r?\\n?`, 'g'),
+    ''
+  );
+  result = result.replace(/<!--\s*(?:mode|edition)-[a-z0-9_-]+\s*-->\r?\n?/gi, '');
+  result = result.replace(/`\/learn`/g, '`$learn`');
+  return result.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
 }
 
-export function adaptMarkdown(text, sourceFile, duplicatePaths = new Map()) {
+export function adaptMarkdown(text, sourceFile, duplicatePaths = new Map(), options = {}) {
   let result = text;
   const relativeSource = sourceFile ? slash(path.relative(sourceRoot, sourceFile)) : '';
-  const isAgentsPolicy = Boolean(sourceFile && path.basename(sourceFile) === 'AGENTS.md');
+  const isAgentsPolicy = !options.skipPolicyAdapt && Boolean(sourceFile && path.basename(sourceFile) === 'AGENTS.md');
   if (relativeSource.startsWith('agents/')) {
     result = adaptCodexAgentFrontmatter(result, path.basename(sourceFile, '.md'));
   }
@@ -320,10 +307,17 @@ export function adaptMarkdown(text, sourceFile, duplicatePaths = new Map()) {
       .replace(/(^|[\s"'`(=:\[!]|!\\|\.\\)\.agents\\(skills|rules|resources|agents)(\\|[)\]#\s]|$)/gm, '$1.codex\\$2$3');
   result = rewriteAgentsPathsToCodex(result);
   if (isAgentsPolicy) {
-    result = adaptCodexPolicy(result);
+    result = adaptCodexPolicy(result, options.mode || 'harness');
   }
   result = result.replace(/via bidirectional `\/learn`/g, 'via bidirectional `$learn`');
-  return result.replace(/<!--\s*edition-[a-z0-9_-]+\s*-->\r?\n?/gi, '');
+  return result.replace(/<!--\s*(?:mode|edition)-[a-z0-9_-]+\s*-->\r?\n?/gi, '');
+}
+
+export function compileCodexPolicy(rawPolicyText, { mode = 'harness', sourceFile = path.join(path.dirname(sourceRoot), 'AGENTS.md'), duplicatePaths = new Map() } = {}) {
+  const resolvedMode = mode === 'designer' ? 'designer' : 'harness';
+  const modeCompiled = adaptCodexPolicy(rawPolicyText, resolvedMode);
+  const adapted = adaptMarkdown(modeCompiled, sourceFile, duplicatePaths, { skipPolicyAdapt: true });
+  return adapted.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
 }
 
 export function convertSkill(text, sourceFile, duplicates) {
@@ -346,36 +340,17 @@ export function adaptPlaywrightRunner(text) {
   return result;
 }
 
-export function formatDesignerPolicy(text) {
+export function formatDesignerSwarmRule(text) {
   let result = text.replace(/\r\n/g, '\n');
-  result = result.replace(/^- \*\*Compounding Invariants[^*\n]*\*\*:[^\n]*\n?/m, '');
-  result = result.replace(/^\| Learned Invariants & Guardrails \|[^\n]*\n?/m, '');
-  result = result.replace(/`\$swarm`, `\$learn`/g, '`$swarm`');
-  result = result.replace(/, and use `\$learn` for bidirectional positive \+ negative learning into `\.codex\/rules\/learned-invariants\.md`/g, '');
-  result = result.replace(/\s*\(`harness\.mjs`[^)\n]*\)/g, '');
-  result = result.replace(
-    /After 2 consecutive failed verification receipts or Skeptic rejections on the same issue/gi,
-    'After 2 consecutive failed verification checks or audits on the same issue'
-  );
+  result = result.replace(/^\| \*\*Rung 2 — Complex Builders\*\*[^\n]*\n?/gm, '');
+  result = result.replace(/\*\*Rung 2 — Reviewers, Verifiers & Security\*\*/g, '**Rung 2 — Reviewers & Evaluators**');
   result = result
-    .replace(/\bverification receipts or Skeptic rejections\b/gi, 'verification checks or audits')
-    .replace(/\bSkeptic rejections\b/gi, 'audit rejections');
-  result = result
-    .replace(/\n---\n\n## 5\.[\s\S]*$/, '')
-    .replace(/\n## 5\.[\s\S]*$/, '');
-  result = result
-    .replace(/,\s*`skeptic`/g, '')
-    .replace(/`skeptic`\s*,\s*/g, '')
-    .replace(/`skeptic`\s*\/\s*`agent-evaluator`/g, '`agent-evaluator`')
-    .replace(/^\s*-\s+[^\n]*\bskeptic\b[^\n]*\n?/gim, '');
-  return result.trimEnd() + '\n';
-}
-
-export function formatDesignerSecurityRule(text) {
-  return text
-    .replace(/\r\n/g, '\n')
-    .replace(/\s*·\s*\[skeptic\]\([^\n)]*skeptic\.md\)/g, '')
-    .trimEnd() + '\n';
+    .replace(/\(`code-reviewer`,\s*`agent-evaluator`,\s*`security-auditor`,\s*or\s*`skeptic`\)/g, '(`code-reviewer` or `agent-evaluator`)')
+    .replace(/,\s*`(?:security-auditor|skeptic|tdd-guide|penetration-tester)`/g, '')
+    .replace(/`(?:security-auditor|skeptic|tdd-guide|penetration-tester)`\s*,\s*/g, '')
+    .replace(/\s+or\s+`(?:security-auditor|skeptic|tdd-guide|penetration-tester)`/g, '')
+    .replace(/\b(?:security-auditor|skeptic|tdd-guide|penetration-tester)\b/g, '');
+  return result.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
 }
 
 export function readOriginalMetadata(skillFile) {

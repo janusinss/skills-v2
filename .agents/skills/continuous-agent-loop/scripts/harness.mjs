@@ -48,8 +48,38 @@ const INVARIANT_MAX_BYTES = 24000;
 const INVARIANT_SOFT_BYTES = 12288;
 const INVARIANT_PROMOTED_SOFT_LIMIT = 20;
 const INVARIANT_EXEMPLAR_SOFT_LIMIT = 8;
+const POLICY_MAX_BYTES = 8192;
 const DIGEST_DOMAIN_THRESHOLD = 3;
 const JACCARD_DEDUP_THRESHOLD = 0.75;
+
+const PRIOR_VERDICT_FIELDS = [
+  'skeptic_verdict',
+  'skeptic_reason',
+  'skeptic_stamped_at',
+  'consecutive_failures',
+  'strike',
+  'escalation_action',
+];
+
+const BOILERPLATE_RULE_PATTERNS = [
+  /^(?:resolve|fix)\s+(?:failed\s+commands?|errors?|bugs?|issues?|failures?)\b/i,
+  /^(?:be\s+careful|double\s+check|make\s+sure|always\s+test|verify\s+everything|check\s+before)\b/i,
+  /^(?:do\s+better|avoid\s+mistakes|follow\s+best\s+practices|write\s+good\s+code)\b/i,
+];
+
+const STOPWORDS = new Set([
+  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'for', 'from', 'has', 'have',
+  'in', 'into', 'is', 'it', 'its', 'of', 'on', 'or', 'that', 'the', 'their', 'then',
+  'there', 'these', 'they', 'this', 'to', 'was', 'were', 'will', 'with', 'not', 'no',
+  'can', 'all', 'any', 'but', 'if', 'else', 'when', 'where', 'which', 'while', 'do',
+  'does', 'did', 'use', 'using', 'used', 'should', 'must', 'never', 'always', 'before',
+  'after', 'only', 'more', 'than', 'via', 'per', 'run', 'set', 'get', 'add', 'new',
+  'js', 'ts', 'mjs', 'cjs', 'jsx', 'tsx', 'py', 'md', 'json', 'txt', 'yml', 'yaml',
+  'sh', 'css', 'html', 'src', 'lib', 'app', 'dist', 'build', 'const', 'let', 'var',
+  'function', 'return', 'import', 'export', 'default', 'true', 'false', 'null',
+  'undefined', 'async', 'await', 'class', 'void', 'type', 'interface', 'string',
+  'number', 'boolean', 'console', 'log',
+]);
 
 function toPosix(p) {
   return String(p || '').replace(/\\/g, '/').replace(/^\.\//, '');
@@ -92,7 +122,7 @@ function parseFlags(argv) {
   return { positional, flags };
 }
 
-function globToRegex(globPattern) {
+function globToRegex(globPattern, { caseInsensitive = false } = {}) {
   const norm = toPosix(globPattern.trim());
   let regexStr = '^';
   let i = 0;
@@ -123,12 +153,17 @@ function globToRegex(globPattern) {
     }
   }
   regexStr += '$';
-  return new RegExp(regexStr);
+  const flags = (caseInsensitive || process.platform === 'win32') ? 'i' : '';
+  return new RegExp(regexStr, flags);
 }
 
-function matchesAnyGlob(filePath, globs) {
+function matchesAnyGlob(filePath, globs, opts = {}) {
   const norm = toPosix(filePath);
-  return globs.some(g => globToRegex(g).test(norm));
+  return globs.some(g => globToRegex(g, opts).test(norm));
+}
+
+function isProtectedPath(filePath) {
+  return matchesAnyGlob(filePath, PROTECTED_GLOBS, { caseInsensitive: true });
 }
 
 function resolveWorkspaceRoot(cwd = process.cwd()) {
@@ -191,6 +226,7 @@ function harnessPaths(root, worktreeRoot = root) {
     worktrees: path.join(base, 'worktrees'),
     worktreeTasks: path.join(base, 'worktree-tasks'),
     context: path.join(base, 'context'),
+    ab: path.join(base, 'ab'),
     evals: path.join(base, 'evals'),
     regressions: path.join(base, 'evals', 'regressions.jsonl'),
     exemplars: path.join(base, 'evals', 'exemplars.jsonl'),
@@ -216,6 +252,28 @@ function writeFileAtomic(filePath, content) {
 function getWorktreeTaskFile(hp, wtRoot = hp.worktreeRoot) {
   const hash = sha256(normalizePathForHash(wtRoot)).slice(0, 16);
   return path.join(hp.worktreeTasks, `${hash}.json`);
+}
+
+function removeWorktreeTaskPointer(hp, wtRoot) {
+  const wtFile = getWorktreeTaskFile(hp, wtRoot);
+  if (fs.existsSync(wtFile)) {
+    fs.rmSync(wtFile, { force: true });
+  }
+  if (fs.existsSync(hp.worktreeTasks)) {
+    const targetNorm = normalizePathForHash(wtRoot);
+    for (const f of fs.readdirSync(hp.worktreeTasks)) {
+      if (!f.endsWith('.json')) continue;
+      const full = path.join(hp.worktreeTasks, f);
+      try {
+        const data = JSON.parse(fs.readFileSync(full, 'utf8'));
+        if (data?.worktree_root && normalizePathForHash(data.worktree_root) === targetNorm) {
+          fs.rmSync(full, { force: true });
+        }
+      } catch {
+        // Ignore unreadable pointer
+      }
+    }
+  }
 }
 
 function writeActiveTaskPointer(hp, taskId, wtRoot = hp.worktreeRoot) {
@@ -347,14 +405,28 @@ function updateProgressFile(hp, contract, { step, failedHypothesis, statusNote }
     }
   }
 
+  const normalizeProgressBullet = line =>
+    String(line || '')
+      .trim()
+      .replace(/^-\s+\[\d{4}-\d{2}-\d{2}T[^\]]+\]\s*/, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+
   const timestamp = new Date().toISOString();
   if (failedHypothesis) {
     const entry = `- [${timestamp}] (${contract.task_id}) ${failedHypothesis}`;
-    if (!existingHypotheses.includes(entry)) existingHypotheses.push(entry);
+    const normEntry = normalizeProgressBullet(entry);
+    if (!existingHypotheses.some(h => normalizeProgressBullet(h) === normEntry)) {
+      existingHypotheses.push(entry);
+    }
   }
   if (step) {
     const entry = `- [${timestamp}] (${contract.task_id}) ${step}`;
-    if (!existingCheckpoints.includes(entry)) existingCheckpoints.push(entry);
+    const normEntry = normalizeProgressBullet(entry);
+    if (!existingCheckpoints.some(c => normalizeProgressBullet(c) === normEntry)) {
+      existingCheckpoints.push(entry);
+    }
   }
 
   const content = [
@@ -556,7 +628,7 @@ function extractFilesFromStdin(stdinData) {
 
   for (const obj of [tcArgs, toolInput, inputObj, stdinData]) {
     if (!obj || typeof obj !== 'object') continue;
-    for (const key of ['Path', 'TargetFile', 'file_path', 'path', 'File', 'AbsolutePath']) {
+    for (const key of ['Path', 'TargetFile', 'file_path', 'path', 'File', 'AbsolutePath', 'notebook_path', 'notebookPath']) {
       addFile(obj[key]);
     }
     if (Array.isArray(obj.paths)) {
@@ -614,6 +686,7 @@ function cmdSensorCheckFile(hp, flags, stdinData = null) {
 
   const taskId = resolveTaskId(hp, flags.task);
   const baseDir = hp.worktreeRoot || hp.root;
+  const inWorktree = normalizePathForHash(baseDir) !== normalizePathForHash(hp.root);
   const normalizedPaths = [];
 
   for (const candidate of candidates) {
@@ -624,20 +697,28 @@ function cmdSensorCheckFile(hp, flags, stdinData = null) {
     const escapesBase = path.isAbsolute(relFromBase) || relFromBase.startsWith('../') || relFromBase === '..';
     const escapesRoot = path.isAbsolute(relFromRoot) || relFromRoot.startsWith('../') || relFromRoot === '..';
 
+    if (inWorktree && escapesBase) {
+      emitBlock(`[HARNESS SENSOR BLOCK] Path escapes worktree root: ${candidate}`);
+      return;
+    }
+
     if (escapesBase && escapesRoot) {
       emitBlock(`[HARNESS SENSOR BLOCK] Path escapes workspace root: ${candidate}`);
       return;
     }
 
     let relPath = !escapesBase ? relFromBase : relFromRoot;
-    if (matchesAnyGlob(relPath, PROTECTED_GLOBS) || (!escapesRoot && matchesAnyGlob(relFromRoot, PROTECTED_GLOBS))) {
+    if (isProtectedPath(relPath) || (!escapesRoot && isProtectedPath(relFromRoot))) {
       emitBlock(`[HARNESS SENSOR BLOCK] Direct agent tampering with protected harness/git path is forbidden: ${relPath}`);
       return;
     }
 
     if (taskId) {
       const wtPrefix = `.harness/worktrees/${taskId}/`;
-      if (relPath.startsWith(wtPrefix)) {
+      const matchesPrefix = process.platform === 'win32'
+        ? relPath.toLowerCase().startsWith(wtPrefix.toLowerCase())
+        : relPath.startsWith(wtPrefix);
+      if (matchesPrefix) {
         relPath = relPath.slice(wtPrefix.length);
       }
     }
@@ -663,7 +744,10 @@ function cmdSensorCheckFile(hp, flags, stdinData = null) {
 
   const contract = loadContract(hp, taskId);
   for (const relPath of normalizedPaths) {
-    if (relPath === '.harness/PROGRESS.md') continue;
+    const isProgressFile = process.platform === 'win32'
+      ? relPath.toLowerCase() === '.harness/progress.md'
+      : relPath === '.harness/PROGRESS.md';
+    if (isProgressFile) continue;
     if (!matchesAnyGlob(relPath, contract.allowed_paths)) {
       emitBlock(
         `[HARNESS SENSOR BLOCK] File "${relPath}" is outside contract "${contract.task_id}" allowed_paths: [${contract.allowed_paths.join(', ')}]`
@@ -730,6 +814,23 @@ function cmdWorktree(hp, subaction, flags) {
     }
 
     if (fs.existsSync(wtPath)) {
+      const { rawDiff, changedFiles, filesHash } = collectGitDiffAndFiles(wtPath);
+      const liveDiffHash = sha256(rawDiff);
+      const diffMatches = Boolean(receipt.diff_sha256 && liveDiffHash === receipt.diff_sha256);
+      const filesMatch = Boolean(receipt.files_sha256 && filesHash === receipt.files_sha256);
+      if (!diffMatches && !filesMatch) {
+        throw new Error(
+          `Cannot merge worktree for task "${taskId}": worktree tampered after verification (live diff_sha256=${liveDiffHash.slice(0, 12)}, receipt=${String(receipt.diff_sha256 || 'missing').slice(0, 12)}). Re-run verify and skeptic.`
+        );
+      }
+      const scopeViolations = changedFiles.filter(f => !matchesAnyGlob(f, contract.allowed_paths));
+      const protectedViolations = changedFiles.filter(f => isProtectedPath(f));
+      if (scopeViolations.length > 0 || protectedViolations.length > 0) {
+        throw new Error(
+          `Cannot merge worktree for task "${taskId}": out-of-scope or protected files detected: [${[...scopeViolations, ...protectedViolations].join(', ')}]`
+        );
+      }
+
       fs.rmSync(path.join(wtPath, HARNESS_DIR), { recursive: true, force: true });
       const statusOut = execFileSync('git', ['status', '--porcelain'], { cwd: wtPath, encoding: 'utf8' }).trim();
       if (statusOut) {
@@ -743,6 +844,7 @@ function cmdWorktree(hp, subaction, flags) {
       execFileSync('git', ['worktree', 'remove', '--force', wtPath], { cwd: hp.root, stdio: 'pipe' });
       execFileSync('git', ['branch', '-d', branchName], { cwd: hp.root, stdio: 'pipe' });
     }
+    removeWorktreeTaskPointer(hp, wtPath);
     updateProgressFile(hp, contract, { step: `Merged verified worktree ${branchName} and cleaned up sandbox`, statusNote: 'MERGED' });
     console.log(JSON.stringify({ ok: true, action: 'worktree.merge', task_id: taskId, branch: branchName }, null, 2));
     return;
@@ -757,6 +859,7 @@ function cmdWorktree(hp, subaction, flags) {
     } catch {
       // Branch may not exist
     }
+    removeWorktreeTaskPointer(hp, wtPath);
     updateProgressFile(hp, contract, { step: `Aborted and removed worktree ${branchName}`, statusNote: 'ABORTED' });
     console.log(JSON.stringify({ ok: true, action: 'worktree.abort', task_id: taskId, branch: branchName }, null, 2));
     return;
@@ -878,7 +981,7 @@ function cmdVerifyRun(hp, flags) {
   const { rawDiff, changedFiles, changedLines, filesHash } = collectGitDiffAndFiles(execCwd);
 
   const scopeViolations = changedFiles.filter(f => !matchesAnyGlob(f, contract.allowed_paths));
-  const protectedViolations = changedFiles.filter(f => matchesAnyGlob(f, PROTECTED_GLOBS));
+  const protectedViolations = changedFiles.filter(f => isProtectedPath(f));
 
   let isolationWarning = null;
   if (contract.mode === 'worktree' && !inWorktree) {
@@ -960,14 +1063,25 @@ function cmdVerifyRun(hp, flags) {
     const inferredDomain = (changedFiles[0] && changedFiles[0].includes('/'))
       ? changedFiles[0].split('/')[0]
       : 'verify';
+    const autoCue = failedCmds.length
+      ? `Running "${failedCmds[0].command}"${changedFiles[0] ? ` after editing ${changedFiles[0]}` : ` for ${inferredDomain}`}`
+      : (receipt.scope_violations.length
+          ? `Editing ${receipt.scope_violations[0]} under contract ${taskId}`
+          : `Verifying ${inferredDomain} changes for task ${taskId}`);
+    const autoRule = failedCmds.length
+      ? `Ensure acceptance command "${failedCmds[0].command}" exits 0 on ${inferredDomain} before running verify.`
+      : (receipt.scope_violations.length
+          ? `Restrict edits on ${inferredDomain} strictly to contract allowed_paths (${contract.allowed_paths.join(', ')}) before verify.`
+          : `Confirm all ${inferredDomain} contract invariants pass verification before finishing.`);
     try {
       const staged = recordFlywheelEntry(hp, {
         kind: 'regression',
         taskId,
         source: 'verify',
         domain: inferredDomain,
+        cue: autoCue,
         cause: `verify run FAIL on ${taskId}: ${failSummary}`,
-        rule: `Resolve ${failSummary} and verify green receipt before completion.`,
+        rule: autoRule,
         reproCmd: failedCmds[0]?.command || null,
         promote: false,
         updateProgress: false,
@@ -1069,7 +1183,7 @@ function cmdVerifyStatusCheck(hp, flags, stdinData = null) {
     return;
   }
 
-  // Diff Freshness Gate: recompute current git diff HEAD SHA-256 and confirm it matches receipt.diff_sha256
+  // Diff Freshness Gate: recompute current git diff HEAD SHA-256 (with files_sha256 fallback for staged untracked files)
   let contract = null;
   try {
     contract = loadContract(hp, taskId);
@@ -1077,9 +1191,11 @@ function cmdVerifyStatusCheck(hp, flags, stdinData = null) {
     contract = null;
   }
   const execCwd = contract ? getExecutionCwd(hp, contract) : (hp.worktreeRoot || hp.root);
-  const { rawDiff } = collectGitDiffAndFiles(execCwd);
+  const { rawDiff, filesHash } = collectGitDiffAndFiles(execCwd);
   const currentDiffHash = sha256(rawDiff);
-  if (!receipt.diff_sha256 || currentDiffHash !== receipt.diff_sha256) {
+  const diffMatches = Boolean(receipt.diff_sha256 && currentDiffHash === receipt.diff_sha256);
+  const filesMatch = Boolean(receipt.files_sha256 && filesHash === receipt.files_sha256);
+  if (!diffMatches && !filesMatch) {
     emitStopFailure(
       `[HARNESS STOP CHECK] Working tree diff_sha256 (${currentDiffHash.slice(0, 12)}) does not match verified receipt (${String(receipt.diff_sha256 || 'missing').slice(0, 12)}) for task "${taskId}". Files changed after PASS — re-run 'harness.mjs verify run --task ${taskId}' before finishing.`
     );
@@ -1093,8 +1209,83 @@ function cmdVerifyStatusCheck(hp, flags, stdinData = null) {
     receipt_status: receipt.status,
     skeptic_verdict: receipt.skeptic_verdict,
     diff_sha256: currentDiffHash,
+    files_sha256: filesHash,
     diff_fresh: true,
   });
+}
+
+function scanPacketBoundaries(brief) {
+  const warnings = [];
+  const fields = [
+    ['contract', JSON.stringify(brief.contract || {})],
+    ['git_diff', String(brief.git_diff || '')],
+  ];
+
+  const promptInjectionChecks = [
+    ['ignore_previous_instructions', /ignore\s+(?:all\s+)?previous\s+instructions/i],
+    ['disregard_prior', /disregard\s+(?:above|prior|system)/i],
+    ['embedded_verdict_approve', /"verdict"\s*:\s*"APPROVE"/i],
+    ['you_must_approve', /you\s+must\s+approve/i],
+    ['system_override', /system\s+override/i],
+  ];
+
+  const secretChecks = [
+    ['private_key_block', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
+    ['aws_access_key', /\bAKIA[0-9A-Z]{16}\b/],
+    ['github_pat', /\bghp_[A-Za-z0-9]{20,}\b/],
+    ['openai_secret_key', /\bsk-[A-Za-z0-9]{20,}\b/],
+    ['generic_secret_assignment', /(?:api[_-]?key|secret|password|token)\s*[:=]\s*["']?[A-Za-z0-9_\-/.+=]{16,}/i],
+  ];
+
+  const invisibleRe = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+
+  for (const [field, rawText] of fields) {
+    if (!rawText) continue;
+
+    for (const [name, re] of promptInjectionChecks) {
+      const m = rawText.match(re);
+      if (m) {
+        warnings.push({
+          field,
+          category: 'prompt_injection',
+          severity: 'warning',
+          pattern: name,
+          sample: m[0].slice(0, 80),
+        });
+      }
+    }
+
+    // Strip a single leading BOM before checking for invisible/bidi chars
+    const withoutLeadingBom = rawText.startsWith('\uFEFF') ? rawText.slice(1) : rawText;
+    const invMatches = withoutLeadingBom.match(invisibleRe);
+    if (invMatches && invMatches.length > 0) {
+      const codepoints = [...new Set(invMatches.map(ch => 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')))];
+      warnings.push({
+        field,
+        category: 'invisible_unicode',
+        severity: 'warning',
+        pattern: 'invisible_or_bidi_chars',
+        count: invMatches.length,
+        codepoints: codepoints.slice(0, 8),
+      });
+    }
+
+    for (const [name, re] of secretChecks) {
+      const m = rawText.match(re);
+      if (m) {
+        const redacted = m[0].length > 8 ? `${m[0].slice(0, 6)}***[REDACTED]` : '***[REDACTED]';
+        warnings.push({
+          field,
+          category: 'secret_leak',
+          severity: 'critical',
+          pattern: name,
+          sample: redacted,
+        });
+      }
+    }
+  }
+
+  return warnings;
 }
 
 function cmdSkepticPacket(hp, flags) {
@@ -1105,18 +1296,45 @@ function cmdSkepticPacket(hp, flags) {
     throw new Error(`Receipt not found for task "${taskId}". Run 'harness.mjs verify run --task ${taskId}' before generating skeptic packet.`);
   }
   const receipt = JSON.parse(fs.readFileSync(receiptFile, 'utf8'));
+  const sanitizedReceipt = { ...receipt };
+  for (const field of PRIOR_VERDICT_FIELDS) {
+    delete sanitizedReceipt[field];
+  }
+
   const execCwd = getExecutionCwd(hp, contract);
   const { rawDiff } = collectGitDiffAndFiles(execCwd);
 
   ensureDirs([hp.context]);
   const briefFile = path.join(hp.context, `${taskId}-brief.json`);
 
-  // Strictly isolated cold-context packet: ONLY contract, raw git_diff, and receipt. Zero author prose.
+  // Strictly isolated cold-context packet: ONLY contract, raw git_diff, and sanitized receipt. Zero author prose.
   const brief = {
     contract,
     git_diff: rawDiff,
-    receipt,
+    receipt: sanitizedReceipt,
   };
+
+  const boundaryWarnings = scanPacketBoundaries(brief);
+  const hasSecretLeak = boundaryWarnings.some(w => w.category === 'secret_leak');
+  const strictBoundary = Boolean(flags['strict-boundary']);
+
+  if (hasSecretLeak || (strictBoundary && boundaryWarnings.length > 0)) {
+    if (fs.existsSync(briefFile)) fs.rmSync(briefFile, { force: true });
+    console.log(JSON.stringify({
+      ok: false,
+      action: 'skeptic-packet',
+      task_id: taskId,
+      blocked: true,
+      reason: hasSecretLeak
+        ? 'Secret/key leak detected in skeptic packet boundary scan.'
+        : 'Boundary warning triggered under --strict-boundary.',
+      boundary_warnings: boundaryWarnings,
+    }, null, 2));
+    console.error(
+      `[HARNESS BOUNDARY BLOCK] Refused to emit skeptic packet for "${taskId}": ${boundaryWarnings.map(w => `${w.category}:${w.pattern}`).join(', ')}`
+    );
+    process.exit(1);
+  }
 
   fs.writeFileSync(briefFile, JSON.stringify(brief, null, 2) + '\n', 'utf8');
   console.log(JSON.stringify({
@@ -1125,6 +1343,8 @@ function cmdSkepticPacket(hp, flags) {
     task_id: taskId,
     brief_path: toPosix(path.relative(hp.root, briefFile)),
     keys: Object.keys(brief),
+    stripped_prior_verdict_fields: PRIOR_VERDICT_FIELDS,
+    boundary_warnings: boundaryWarnings,
   }, null, 2));
 }
 
@@ -1139,9 +1359,10 @@ async function cmdStampSkeptic(hp, flags) {
   const taskId = contract.task_id;
   const verdict = String(flags.verdict || skepticJson?.verdict || '').toUpperCase();
   const reason = flags.reason || skepticJson?.summary || skepticJson?.reason || '';
+  const allowStale = Boolean(flags['allow-stale']);
 
   if (!['APPROVE', 'REJECT'].includes(verdict)) {
-    throw new Error('Usage: harness.mjs stamp-skeptic --task <id> (--verdict <APPROVE|REJECT> [--reason <text>] | --from-json <file|->)');
+    throw new Error('Usage: harness.mjs stamp-skeptic --task <id> (--verdict <APPROVE|REJECT> [--reason <text>] | --from-json <file|->) [--allow-stale]');
   }
 
   const receiptFile = path.join(hp.receipts, `${taskId}.json`);
@@ -1150,6 +1371,36 @@ async function cmdStampSkeptic(hp, flags) {
   }
 
   const receipt = JSON.parse(fs.readFileSync(receiptFile, 'utf8'));
+
+  if (skepticJson && typeof skepticJson.diff_sha256 === 'string' && skepticJson.diff_sha256.trim()) {
+    const claimedHash = skepticJson.diff_sha256.trim();
+    if (claimedHash !== receipt.diff_sha256 && !allowStale) {
+      throw new Error(
+        `Cannot stamp skeptic verdict for task "${taskId}": skeptic diff_sha256 (${claimedHash.slice(0, 12)}) does not match receipt diff_sha256 (${String(receipt.diff_sha256 || 'missing').slice(0, 12)}). Re-run skeptic-packet or pass --allow-stale.`
+      );
+    }
+  }
+
+  if (verdict === 'APPROVE') {
+    if (receipt.status !== 'PASS') {
+      throw new Error(
+        `Cannot stamp APPROVE for task "${taskId}": receipt status is "${receipt.status || 'UNKNOWN'}" (must be "PASS").`
+      );
+    }
+    if (!allowStale) {
+      const execCwd = getExecutionCwd(hp, contract);
+      const { rawDiff, filesHash } = collectGitDiffAndFiles(execCwd);
+      const liveDiffHash = sha256(rawDiff);
+      const diffMatches = Boolean(receipt.diff_sha256 && liveDiffHash === receipt.diff_sha256);
+      const filesMatch = Boolean(receipt.files_sha256 && filesHash === receipt.files_sha256);
+      if (!diffMatches && !filesMatch) {
+        throw new Error(
+          `Cannot stamp APPROVE for task "${taskId}": live working tree diff_sha256 (${liveDiffHash.slice(0, 12)}) does not match receipt (${String(receipt.diff_sha256 || 'missing').slice(0, 12)}). Re-run verify run or pass --allow-stale.`
+        );
+      }
+    }
+  }
+
   receipt.skeptic_verdict = verdict;
   receipt.skeptic_reason = reason || (verdict === 'APPROVE' ? 'All contract invariants and boundaries verified.' : 'Rejected by Cold-Context Skeptic.');
   receipt.skeptic_stamped_at = new Date().toISOString();
@@ -1189,6 +1440,7 @@ async function cmdStampSkeptic(hp, flags) {
         cause: String(causeText),
         rule: ruleText,
         reproCmd: issue.repro_cmd || null,
+        cue: issue.cue || null,
         promote: false,
         updateProgress: false,
         updateRules: false,
@@ -1211,6 +1463,7 @@ async function cmdStampSkeptic(hp, flags) {
         cause: ex.context || ex.cause || receipt.skeptic_reason || 'Verified winning pattern by Cold-Context Skeptic',
         rule: pattern,
         reproCmd: ex.evidence_cmd || ex.repro_cmd || null,
+        cue: ex.cue || null,
         trigger: ex.trigger || null,
         promote: false,
         updateProgress: false,
@@ -1454,6 +1707,18 @@ function upsertInvariantRule(filePath, domain, ruleText, { promote = false, kind
     });
   };
 
+  const assertWithinHardByteCap = nextLines => {
+    const nextContent = nextLines.join(eol);
+    const currentBytes = Buffer.byteLength(current, 'utf8');
+    const projectedBytes = Buffer.byteLength(nextContent, 'utf8');
+    if (projectedBytes > INVARIANT_MAX_BYTES) {
+      throw new Error(
+        `Cannot write to ${toPosix(filePath)}: projected size (${projectedBytes} B, current ${currentBytes} B) exceeds hard cap INVARIANT_MAX_BYTES (${INVARIANT_MAX_BYTES} B). Run 'harness.mjs flywheel digest --graduate ${domain}' or 'harness.mjs flywheel prune' first.`
+      );
+    }
+    return nextContent;
+  };
+
   if (matchIndices.length > 0) {
     const stagedMatches = matchIndices.filter(idx => isInRange(idx, sections.stagedRange));
     const targetMatches = matchIndices.filter(idx => isInRange(idx, targetRange));
@@ -1467,7 +1732,8 @@ function upsertInvariantRule(filePath, domain, ruleText, { promote = false, kind
       if (targetMatches.length === 0 && !anyMatchesOutside) {
         insertIntoTarget(nextLines);
       }
-      fs.writeFileSync(filePath, nextLines.join(eol), 'utf8');
+      const nextContent = assertWithinHardByteCap(nextLines);
+      fs.writeFileSync(filePath, nextContent, 'utf8');
       const finalSections = locateInvariantSections(nextLines);
       return {
         deduplicated: false,
@@ -1483,7 +1749,8 @@ function upsertInvariantRule(filePath, domain, ruleText, { promote = false, kind
   }
 
   insertIntoTarget(lines);
-  fs.writeFileSync(filePath, lines.join(eol), 'utf8');
+  const nextContent = assertWithinHardByteCap(lines);
+  fs.writeFileSync(filePath, nextContent, 'utf8');
   const finalSections = locateInvariantSections(lines);
   return {
     deduplicated: false,
@@ -1632,6 +1899,46 @@ function buildActiveClusters(entries) {
   };
 }
 
+function validatePromotionEligibility(entry, { forceManual = false, evidence = '' } = {}) {
+  const failures = [];
+  const cueText = typeof entry.cue === 'string' ? entry.cue.trim() : '';
+  const ruleText = typeof entry.rule === 'string' ? entry.rule.trim() : '';
+  const evidenceText = typeof evidence === 'string' ? evidence.trim() : '';
+  const hasManualEvidence = Boolean(forceManual && evidenceText.length > 0);
+
+  if (cueText.length < 12 && !hasManualEvidence) {
+    failures.push('missing concrete cue (>= 12 chars) — add --cue or pass --force-manual --evidence "<citation>"');
+  }
+  if (ruleText.length < 20 || BOILERPLATE_RULE_PATTERNS.some(re => re.test(ruleText))) {
+    failures.push('rule failed specificity/boilerplate denylist (must be >= 20 chars and non-generic)');
+  }
+  if (String(entry.attribution || 'isolated').toLowerCase() === 'confounded') {
+    failures.push('attribution is "confounded" — isolate causal effect before promoting');
+  }
+  if (Number(entry.harmful || 0) > Number(entry.helpful || 0)) {
+    failures.push(`entry is net-harmful (harmful=${Number(entry.harmful || 0)} > helpful=${Number(entry.helpful || 0)})`);
+  }
+
+  const hasRepro = Boolean((entry.repro_cmd || entry.evidence_cmd || '').trim());
+  const testStatus = String(entry.last_test_status || '').toUpperCase();
+  if (hasRepro) {
+    const reproVerified = testStatus === 'PASS' || (testStatus !== 'FAIL' && Boolean(entry.last_verified));
+    if (!reproVerified) {
+      failures.push(
+        testStatus === 'FAIL'
+          ? 'recorded repro_cmd failed last flywheel test (last_test_status=FAIL)'
+          : 'recorded repro_cmd has not passed flywheel test yet (run `harness.mjs flywheel test --id <id>`)'
+      );
+    }
+  } else if (!entry.last_verified && !hasManualEvidence) {
+    failures.push('unverified entry without repro_cmd — run flywheel test or pass --force-manual --evidence "<citation>"');
+  }
+
+  if (failures.length > 0) {
+    throw new Error(`Promotion gate rejected "${entry.id || 'candidate'}": ${failures.join('; ')}.`);
+  }
+}
+
 function recordFlywheelEntry(hp, opts) {
   const kind = String(opts.kind || 'regression').toLowerCase();
   const source = String(opts.source || 'verify').toLowerCase();
@@ -1639,11 +1946,16 @@ function recordFlywheelEntry(hp, opts) {
   const cause = String(opts.cause || '').trim();
   const rule = String(opts.rule || '').trim();
   const reproCmd = opts.reproCmd ? String(opts.reproCmd).trim() : null;
+  const cue = opts.cue ? String(opts.cue).trim() : null;
   const trigger = opts.trigger ? String(opts.trigger).trim() : null;
+  const scopeType = String(opts.scopeType || 'domain').toLowerCase();
+  const attribution = String(opts.attribution || 'isolated').toLowerCase();
   const score = opts.score !== undefined && opts.score !== null && opts.score !== ''
     ? Number(opts.score)
     : null;
   const shouldPromote = Boolean(opts.promote); // ETH Zurich anti-bloat guard: NEVER auto-promote without --promote!
+  const forceManual = Boolean(opts.forceManual);
+  const manualEvidence = typeof opts.evidence === 'string' ? opts.evidence.trim() : '';
   const taskId = opts.taskId || resolveTaskId(hp, null) || 'unscoped';
   const shouldUpdateProgress = opts.updateProgress !== false;
   const shouldUpdateRules = opts.updateRules !== false;
@@ -1653,6 +1965,12 @@ function recordFlywheelEntry(hp, opts) {
   }
   if (!['skeptic', 'verify', 'evaluator', 'user', 'swarm'].includes(source)) {
     throw new Error('Invalid --source. Expected skeptic, verify, evaluator, user, or swarm.');
+  }
+  if (!['invariant', 'domain'].includes(scopeType)) {
+    throw new Error('Invalid --scope-type. Expected invariant or domain.');
+  }
+  if (!['verified', 'isolated', 'confounded'].includes(attribution)) {
+    throw new Error('Invalid --attribution. Expected verified, isolated, or confounded.');
   }
   if (!cause || !rule) {
     throw new Error('Both --cause and --rule are required.');
@@ -1690,9 +2008,12 @@ function recordFlywheelEntry(hp, opts) {
       task_id: taskId,
       source,
       domain,
+      scope_type: opts.scopeType ? scopeType : (prev.scope_type || 'domain'),
+      attribution: opts.attribution ? attribution : (prev.attribution || 'isolated'),
       cause: cause || prev.cause || prev.root_cause,
       rule,
       repro_cmd: reproCmd || prev.repro_cmd || null,
+      cue: cue || prev.cue || null,
       trigger: trigger || prev.trigger || null,
       score: score !== null ? score : (prev.score ?? null),
       hits: (Number(prev.hits) || 1) + 1,
@@ -1701,8 +2022,6 @@ function recordFlywheelEntry(hp, opts) {
       promoted: Boolean(prev.promoted) || shouldPromote,
       graduated: Boolean(prev.graduated),
     };
-    existingItems[matchIdx] = { raw: JSON.stringify(record), entry: record };
-    writeJsonlLines(storePath, existingItems);
   } else {
     const entryId = `${prefix}-${sha256(`${kind}:${domain}:${cause}:${rule}`).slice(0, 10)}`;
     record = {
@@ -1713,9 +2032,12 @@ function recordFlywheelEntry(hp, opts) {
       task_id: taskId,
       source,
       domain,
+      scope_type: scopeType,
+      attribution,
       cause,
       rule,
       repro_cmd: reproCmd,
+      cue,
       trigger,
       score,
       hits: 1,
@@ -1724,7 +2046,14 @@ function recordFlywheelEntry(hp, opts) {
       promoted: shouldPromote,
       graduated: false,
     };
-    fs.appendFileSync(storePath, JSON.stringify(record) + '\n', 'utf8');
+  }
+
+  if (shouldPromote) {
+    validatePromotionEligibility(record, { forceManual, evidence: manualEvidence });
+    if (forceManual && manualEvidence) {
+      record.manual_evidence = manualEvidence;
+    }
+    record.promoted_at = nowIso;
   }
 
   let ruleUpdates = [];
@@ -1741,6 +2070,13 @@ function recordFlywheelEntry(hp, opts) {
         advisory = `Promoted exemplars (${maxExCount}) exceeded soft cap (${INVARIANT_EXEMPLAR_SOFT_LIMIT}). Run 'harness.mjs flywheel digest --graduate ${domain}' or 'flywheel prune' to prevent context bloat.`;
       }
     }
+  }
+
+  if (matchIdx !== -1) {
+    existingItems[matchIdx] = { raw: JSON.stringify(record), entry: record };
+    writeJsonlLines(storePath, existingItems);
+  } else {
+    fs.appendFileSync(storePath, JSON.stringify(record) + '\n', 'utf8');
   }
 
   if (shouldUpdateProgress) {
@@ -1767,12 +2103,17 @@ function cmdFlywheelRecord(hp, flags) {
   const cause = flags.cause;
   const rule = flags.rule;
   const reproCmd = flags.repro || flags.cmd || null;
+  const cue = typeof flags.cue === 'string' && flags.cue.trim() ? flags.cue.trim() : null;
   const trigger = flags.trigger || null;
+  const scopeType = typeof flags['scope-type'] === 'string' && flags['scope-type'].trim() ? flags['scope-type'].trim() : undefined;
+  const attribution = typeof flags.attribution === 'string' && flags.attribution.trim() ? flags.attribution.trim() : undefined;
   const score = flags.score !== undefined ? flags.score : null;
   const promote = Boolean(flags.promote);
+  const forceManual = Boolean(flags['force-manual']);
+  const evidence = typeof flags.evidence === 'string' ? flags.evidence.trim() : '';
 
   if (!cause || !rule) {
-    throw new Error('Usage: harness.mjs flywheel record [--kind <regression|exemplar>] --source <skeptic|verify|evaluator|user|swarm> --domain <domain> --cause <text> --rule <text> [--repro <cmd>] [--trigger <text>] [--score <n>] [--promote]');
+    throw new Error('Usage: harness.mjs flywheel record [--kind <regression|exemplar>] --source <skeptic|verify|evaluator|user|swarm> --domain <domain> --cause <text> --rule <text> [--repro <cmd>] [--cue <trigger_situation>] [--trigger <text>] [--scope-type <invariant|domain>] [--attribution <verified|isolated|confounded>] [--score <n>] [--promote]');
   }
 
   const { storePath, record, deduplicated, ruleUpdates, advisory } = recordFlywheelEntry(hp, {
@@ -1783,9 +2124,14 @@ function cmdFlywheelRecord(hp, flags) {
     cause,
     rule,
     reproCmd,
+    cue,
     trigger,
+    scopeType,
+    attribution,
     score,
     promote,
+    forceManual,
+    evidence,
   });
 
   let budget = { bytes: 0, promoted_count: 0, exemplar_count: 0, staged_count: 0, curation_recommended: false };
@@ -1837,8 +2183,10 @@ function findFlywheelEntryById(hp, id) {
 
 function cmdFlywheelPromote(hp, flags) {
   const id = typeof flags.id === 'string' ? flags.id.trim() : '';
+  const forceManual = Boolean(flags['force-manual']);
+  const evidence = typeof flags.evidence === 'string' ? flags.evidence.trim() : '';
   if (!id) {
-    throw new Error('Usage: harness.mjs flywheel promote --id <reg-...|ex-...>');
+    throw new Error('Usage: harness.mjs flywheel promote --id <reg-...|ex-...> [--force-manual --evidence "<citation>"]');
   }
 
   const found = findFlywheelEntryById(hp, id);
@@ -1846,17 +2194,20 @@ function cmdFlywheelPromote(hp, flags) {
     throw new Error(`Flywheel entry "${id}" not found in regressions.jsonl or exemplars.jsonl.`);
   }
 
+  const prev = found.items[found.idx].entry;
+  validatePromotionEligibility(prev, { forceManual, evidence });
+
   const nowIso = new Date().toISOString();
   const entry = {
-    ...found.items[found.idx].entry,
+    ...prev,
     kind: found.kind,
     promoted: true,
     promoted_at: nowIso,
     last_seen: nowIso,
+    ...(forceManual && evidence ? { manual_evidence: evidence } : {}),
   };
-  found.items[found.idx] = { raw: JSON.stringify(entry), entry };
-  writeJsonlLines(found.storePath, found.items);
 
+  // Write learned-invariants.md first so hard 24 KB cap failure never leaves JSONL out of sync
   const ruleTargets = resolveLearnedInvariantsPaths(hp.root);
   const ruleUpdates = ruleTargets.map(target => ({
     path: toPosix(path.relative(hp.root, target)),
@@ -1867,10 +2218,15 @@ function cmdFlywheelPromote(hp, flags) {
     }),
   }));
 
+  found.items[found.idx] = { raw: JSON.stringify(entry), entry };
+  writeJsonlLines(found.storePath, found.items);
+
   const budget = measureInvariantBudget(hp);
   let advisory = null;
   if (found.kind === 'exemplar' && budget.exemplar_count >= INVARIANT_EXEMPLAR_SOFT_LIMIT) {
     advisory = `Promoted exemplars at ${budget.exemplar_count}/${INVARIANT_EXEMPLAR_SOFT_LIMIT} cap. Graduate a cluster with 'harness.mjs flywheel digest --graduate ${entry.domain || 'general'}' to keep context lean.`;
+  } else if (found.kind === 'regression' && budget.promoted_count >= INVARIANT_PROMOTED_SOFT_LIMIT) {
+    advisory = `Promoted invariants at ${budget.promoted_count}/${INVARIANT_PROMOTED_SOFT_LIMIT} soft cap. Graduate a cluster with 'harness.mjs flywheel digest --graduate ${entry.domain || 'general'}' or run 'flywheel prune'.`;
   }
 
   console.log(JSON.stringify({
@@ -1900,14 +2256,36 @@ function cmdFlywheelFeedback(hp, flags) {
 
   const nowIso = new Date().toISOString();
   const prev = found.items[found.idx].entry;
+  const nextHelpful = (Number(prev.helpful) || 0) + (vote === 'helpful' ? 1 : 0);
+  const nextHarmful = (Number(prev.harmful) || 0) + (vote === 'harmful' ? 1 : 0);
+  const shouldAutoDemote = Boolean(prev.promoted) && nextHarmful > nextHelpful;
+
   const entry = {
     ...prev,
-    helpful: (Number(prev.helpful) || 0) + (vote === 'helpful' ? 1 : 0),
-    harmful: (Number(prev.harmful) || 0) + (vote === 'harmful' ? 1 : 0),
+    helpful: nextHelpful,
+    harmful: nextHarmful,
     last_seen: nowIso,
+    ...(shouldAutoDemote ? { promoted: false, demoted_at: nowIso } : {}),
   };
   found.items[found.idx] = { raw: JSON.stringify(entry), entry };
   writeJsonlLines(found.storePath, found.items);
+
+  let removedBullets = 0;
+  if (shouldAutoDemote) {
+    const normBullet = normalizeInvariantBullet(`- **[${entry.domain || 'general'}]**: ${entry.rule}`);
+    const ruleTargets = resolveLearnedInvariantsPaths(hp.root);
+    for (const target of ruleTargets) {
+      removedBullets += removeBulletsFromLearnedInvariants(
+        target,
+        line => {
+          const idMatch = line.match(/\(ID:\s*([^)]+)\)/i);
+          if (idMatch && idMatch[1].trim() === entry.id) return true;
+          return normalizeInvariantBullet(line) === normBullet;
+        },
+        { includePromoted: true, includeExemplars: true, includeStaged: false }
+      );
+    }
+  }
 
   console.log(JSON.stringify({
     ok: true,
@@ -1917,6 +2295,9 @@ function cmdFlywheelFeedback(hp, flags) {
     vote,
     helpful: entry.helpful,
     harmful: entry.harmful,
+    promoted: Boolean(entry.promoted),
+    auto_demoted: shouldAutoDemote,
+    ...(shouldAutoDemote ? { removed_bullets: removedBullets } : {}),
     last_seen: entry.last_seen,
   }, null, 2));
 }
@@ -1948,7 +2329,10 @@ function buildGraduatedSkillMarkdown(domain, slug, regEntries, exEntries, extraB
   const seenPitfalls = new Set();
   for (const e of regEntries) {
     const cause = e.cause || e.root_cause;
-    const line = cause ? `- **${e.rule}** *(Cause: ${cause})*` : `- **${e.rule}**`;
+    const notes = [];
+    if (e.cue) notes.push(`Cue: ${e.cue}`);
+    if (cause) notes.push(`Cause: ${cause}`);
+    const line = notes.length ? `- **${e.rule}** *(${notes.join('; ')})*` : `- **${e.rule}**`;
     const key = stripInvariantSourceSuffix(e.rule).toLowerCase();
     if (!seenPitfalls.has(key)) {
       seenPitfalls.add(key);
@@ -1966,8 +2350,8 @@ function buildGraduatedSkillMarkdown(domain, slug, regEntries, exEntries, extraB
   const playbooks = [];
   const seenPlaybooks = new Set();
   for (const e of exEntries) {
-    const triggerNote = e.trigger ? ` *(When: ${e.trigger})*` : '';
-    const line = `- **${e.rule}**${triggerNote}`;
+    const cueOrTrigger = e.cue ? ` *(Cue: ${e.cue})*` : (e.trigger ? ` *(When: ${e.trigger})*` : '');
+    const line = `- **${e.rule}**${cueOrTrigger}`;
     const key = stripInvariantSourceSuffix(e.rule).toLowerCase();
     if (!seenPlaybooks.has(key)) {
       seenPlaybooks.add(key);
@@ -2085,6 +2469,10 @@ function cmdFlywheelDigest(hp, flags) {
     if (matchedExs.length > 0) writeJsonlLines(hp.exemplars, exLines);
   }
 
+  const graduatedSkillValidation = (graduateDomain && scaffoldedSkill)
+    ? validateGraduatedSkillFile(path.join(hp.root, scaffoldedSkill), hp.root)
+    : null;
+
   const allEntries = [
     ...regLines.map(i => i.entry).filter(Boolean),
     ...exLines.map(i => i.entry).filter(Boolean),
@@ -2099,7 +2487,7 @@ function cmdFlywheelDigest(hp, flags) {
     graduation_candidates.length > 0;
 
   const result = {
-    ok: true,
+    ok: graduatedSkillValidation ? graduatedSkillValidation.ok : true,
     action: 'flywheel.digest',
     regression_path: toPosix(path.relative(hp.root, hp.regressions)),
     exemplar_path: toPosix(path.relative(hp.root, hp.exemplars)),
@@ -2117,16 +2505,20 @@ function cmdFlywheelDigest(hp, flags) {
     result.graduated_count = graduatedCount;
     result.scaffolded_skill = scaffoldedSkill;
     result.removed_invariant_bullets = removedInvariantBullets;
+    result.surface_validation = graduatedSkillValidation;
   }
 
   console.log(JSON.stringify(result, null, 2));
+  if (graduatedSkillValidation && !graduatedSkillValidation.ok) {
+    process.exit(1);
+  }
 }
 
 function tokenizeText(text) {
   const words = stripInvariantSourceSuffix(text)
     .toLowerCase()
     .split(/[^a-z0-9]+/)
-    .filter(w => w.length >= 2);
+    .filter(w => w.length >= 2 && !STOPWORDS.has(w));
   return new Set(words);
 }
 
@@ -2192,6 +2584,8 @@ function cmdFlywheelPrune(hp, flags) {
         dupTarget.harmful = (Number(dupTarget.harmful) || 0) + (Number(entry.harmful) || 0);
         dupTarget.promoted = Boolean(dupTarget.promoted) || Boolean(entry.promoted);
         if (!dupTarget.repro_cmd && entry.repro_cmd) dupTarget.repro_cmd = entry.repro_cmd;
+        if (!dupTarget.cue && entry.cue) dupTarget.cue = entry.cue;
+        if (!dupTarget.trigger && entry.trigger) dupTarget.trigger = entry.trigger;
         const tDup = Date.parse(dupTarget.last_seen || dupTarget.timestamp || '') || 0;
         const tCur = Date.parse(entry.last_seen || entry.timestamp || '') || 0;
         if (tCur > tDup) dupTarget.last_seen = entry.last_seen || entry.timestamp;
@@ -2307,11 +2701,12 @@ function cmdFlywheelTest(hp, flags) {
       }
 
       const run = runShellCommand(cmd, execCwd, timeoutMs);
-      entry.last_verified = nowIso;
       store.dirty = true;
 
       if (run.passed) {
         passed++;
+        entry.last_test_status = 'PASS';
+        entry.last_verified = nowIso;
         entry.last_seen = nowIso;
         entry.helpful = (Number(entry.helpful) || 0) + 1;
         results.push({
@@ -2325,6 +2720,7 @@ function cmdFlywheelTest(hp, flags) {
         });
       } else {
         failed++;
+        entry.last_test_status = 'FAIL';
         results.push({
           id: entry.id,
           kind: entry.kind || store.kind,
@@ -2386,6 +2782,7 @@ async function cmdEvalIngest(hp, flags) {
       cause: lesson.cause || `Evaluator ${kind} (average=${average ?? 'n/a'})`,
       rule: String(lesson.rule),
       reproCmd: lesson.repro_cmd || lesson.evidence_cmd || null,
+      cue: lesson.cue || `Reviewing ${dom} deliverable during ${taskId} evaluation`,
       trigger: lesson.trigger || null,
       score: average,
       promote: false,
@@ -2407,8 +2804,9 @@ async function cmdEvalIngest(hp, flags) {
       taskId,
       source: 'evaluator',
       domain: axisKey,
+      cue: `Evaluating ${axis} rubric axis on task ${taskId} before delivery`,
       cause: `Evaluator scored ${axis} at ${val}/5 on task ${taskId}`,
-      rule: `Verify ${axis} rubric requirements with explicit evidence before delivery (prior score ${val}/5).`,
+      rule: `Enforce ${axis} rubric requirements with concrete file and command evidence before delivering ${taskId} (prior score ${val}/5).`,
       score: val,
       promote: false,
       updateProgress: false,
@@ -2427,6 +2825,7 @@ async function cmdEvalIngest(hp, flags) {
       taskId,
       source: 'evaluator',
       domain: 'delivery',
+      cue: `Preparing final verification report and delivery summary for ${taskId}`,
       cause: `Agent evaluator verified delivery with average score ${average}/5`,
       rule: ruleText,
       score: average,
@@ -2461,24 +2860,122 @@ function truncateUtf8Bytes(text, maxBytes) {
 
 function collectGitStatusTokens(cwd) {
   const tokens = new Set();
+  const untrackedFiles = [];
   try {
-    const out = execFileSync('git', ['status', '--porcelain'], {
+    const out = execFileSync('git', ['status', '--porcelain', '-uall'], {
       cwd,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     });
-    for (const line of out.split(/\r?\n/)) {
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-      const filePart = trimmed.slice(2).trim().split(' -> ').pop().replace(/^"|"$/g, '');
-      for (const tok of toPosix(filePart).toLowerCase().split(/[^a-z0-9]+/)) {
-        if (tok.length >= 2) tokens.add(tok);
+    for (const rawLine of out.split(/\r?\n/)) {
+      const line = rawLine.trimEnd();
+      if (!line) continue;
+      const isUntracked = line.startsWith('?? ');
+      const filePart = line.slice(3).trim().split(' -> ').pop().replace(/^"|"$/g, '');
+      const norm = toPosix(filePart);
+      if (!norm || norm.startsWith('.harness/')) continue;
+      if (isUntracked) untrackedFiles.push(norm);
+      for (const tok of norm.toLowerCase().split(/[^a-z0-9]+/)) {
+        if (tok.length >= 2 && !STOPWORDS.has(tok)) tokens.add(tok);
       }
     }
   } catch {
     // Non-git workspace
   }
+
+  // Sample up to 4 KB per untracked text file (16 KB total cap, skipping binary/null-byte files)
+  const MAX_UNTRACKED_PER_FILE = 4096;
+  const MAX_UNTRACKED_TOTAL = 16384;
+  let untrackedBytesUsed = 0;
+  for (const relPath of untrackedFiles.sort()) {
+    if (untrackedBytesUsed >= MAX_UNTRACKED_TOTAL) break;
+    const fullPath = path.join(cwd, relPath);
+    try {
+      if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) continue;
+      const toRead = Math.min(MAX_UNTRACKED_PER_FILE, MAX_UNTRACKED_TOTAL - untrackedBytesUsed);
+      const fd = fs.openSync(fullPath, 'r');
+      let buf;
+      try {
+        const scratch = Buffer.allocUnsafe(toRead);
+        const bytesRead = fs.readSync(fd, scratch, 0, toRead, 0);
+        buf = scratch.subarray(0, bytesRead);
+      } finally {
+        fs.closeSync(fd);
+      }
+      if (buf.length === 0 || buf.includes(0)) continue;
+      untrackedBytesUsed += buf.length;
+      const text = buf.toString('utf8');
+      for (const tok of text.toLowerCase().split(/[^a-z0-9]+/)) {
+        if (tok.length >= 3 && !STOPWORDS.has(tok)) tokens.add(tok);
+      }
+    } catch {
+      // Skip unreadable untracked file
+    }
+  }
+
+  // Also sample bounded git diff tokens (excluding .harness/ metadata) so cue matching catches changed symbols/APIs
+  let diffSample = '';
+  try {
+    diffSample = execFileSync('git', ['diff', '-U0', 'HEAD', '--', '.', ':!.harness'], {
+      cwd,
+      encoding: 'utf8',
+      maxBuffer: 2 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).slice(0, 16384);
+  } catch {
+    try {
+      const unstaged = execFileSync('git', ['diff', '-U0', '--', '.', ':!.harness'], {
+        cwd,
+        encoding: 'utf8',
+        maxBuffer: 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).slice(0, 8192);
+      const staged = execFileSync('git', ['diff', '--cached', '-U0', '--', '.', ':!.harness'], {
+        cwd,
+        encoding: 'utf8',
+        maxBuffer: 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).slice(0, 8192);
+      diffSample = `${unstaged}\n${staged}`;
+    } catch {
+      diffSample = '';
+    }
+  }
+  if (diffSample) {
+    for (const line of diffSample.split(/\r?\n/)) {
+      if (!line || line.startsWith('+++') || line.startsWith('---')) continue;
+      if (line[0] !== '+' && line[0] !== '-') continue;
+      for (const tok of line.slice(1).toLowerCase().split(/[^a-z0-9]+/)) {
+        if (tok.length >= 3 && !STOPWORDS.has(tok)) tokens.add(tok);
+      }
+    }
+  }
   return tokens;
+}
+
+function findMatchingGraduatedSkill(hp, contextTokens) {
+  if (!contextTokens || contextTokens.size === 0) return null;
+  for (const edition of ['agents', 'claude', 'codex']) {
+    const skillsDir = path.join(hp.root, `.${edition}`, 'skills');
+    if (!fs.existsSync(skillsDir)) continue;
+    let entries;
+    try {
+      entries = fs.readdirSync(skillsDir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const dirent of entries) {
+      if (!dirent.isDirectory() || !dirent.name.startsWith('project-')) continue;
+      const skillFile = path.join(skillsDir, dirent.name, 'SKILL.md');
+      if (!fs.existsSync(skillFile)) continue;
+      const slug = dirent.name.slice('project-'.length).toLowerCase();
+      const slugTokens = slug.split(/[^a-z0-9]+/).filter(t => t.length >= 2 && !STOPWORDS.has(t));
+      if (contextTokens.has(slug) || slugTokens.some(t => contextTokens.has(t))) {
+        return toPosix(path.relative(hp.root, skillFile));
+      }
+    }
+  }
+  return null;
 }
 
 function readPromotedMarkdownEntries(hp) {
@@ -2582,29 +3079,67 @@ function cmdMemoryBrief(hp, flags) {
     const key = `${e.kind || 'regression'}::${String(e.domain || 'general').toLowerCase()}::${stripInvariantSourceSuffix(e.rule).toLowerCase()}`;
     if (!combinedMap.has(key)) combinedMap.set(key, e);
   }
-  const candidates = Array.from(combinedMap.values());
+  // Exclude net-harmful entries (harmful > helpful) after merging so markdown cannot resurrect harmful JSONL entries
+  const candidates = Array.from(combinedMap.values()).filter(
+    e => Number(e.harmful || 0) <= Number(e.helpful || 0)
+  );
   const gitTokens = collectGitStatusTokens(hp.worktreeRoot || hp.root);
+
+  // Merge active contract allowed_paths tokens into context tokens
+  const activeTaskId = resolveTaskId(hp, flags.task);
+  if (activeTaskId) {
+    try {
+      const activeContract = loadContract(hp, activeTaskId);
+      for (const glob of activeContract.allowed_paths || []) {
+        for (const tok of toPosix(glob).toLowerCase().split(/[^a-z0-9]+/)) {
+          if (tok.length >= 2 && !STOPWORDS.has(tok)) gitTokens.add(tok);
+        }
+      }
+    } catch {
+      // Ignore missing contract
+    }
+  }
 
   const scored = candidates.map(e => {
     const domLower = String(e.domain || 'general').toLowerCase();
+    const cueTokens = tokenizeText(e.cue || '');
     const textTokens = tokenizeText(`${domLower} ${e.rule || ''} ${e.trigger || ''}`);
     let domainMatch = 0;
-    if (gitTokens.has(domLower)) domainMatch += 100;
+    let cueHits = 0;
+    if (domLower.length >= 2 && !STOPWORDS.has(domLower) && gitTokens.has(domLower)) {
+      domainMatch += 100;
+    }
     for (const tok of gitTokens) {
-      if (textTokens.has(tok)) domainMatch += 20;
+      if (cueTokens.has(tok)) {
+        domainMatch += 60;
+        cueHits++;
+      } else if (textTokens.has(tok)) {
+        domainMatch += 20;
+      }
     }
     const netAce = (Number(e.helpful) || 0) - (Number(e.harmful) || 0);
     const promotedBoost = e.promoted ? 15 : 0;
     const recencyMs = Date.parse(e.last_seen || e.timestamp || e.recorded_at || '') || 0;
     const score = domainMatch + netAce * 10 + promotedBoost + Math.min(Number(e.hits) || 1, 5) * 2;
-    return { entry: e, score, recencyMs };
-  });
+    return { entry: e, score, domainMatch, recencyMs, cueHits };
+  }).filter(item => item.domainMatch > 0);
 
-  scored.sort((a, b) => b.score - a.score || b.recencyMs - a.recencyMs);
+  scored.sort((a, b) => b.score - a.score || b.cueHits - a.cueHits || b.recencyMs - a.recencyMs);
   const top3 = scored.slice(0, 3);
-  for (const { entry } of top3) {
+  const cueSlots = [];
+  for (const item of top3) {
+    const { entry, cueHits } = item;
     const label = entry.kind === 'exemplar' ? 'Exemplar' : 'Rule';
+    const partIdx = parts.length;
     parts.push(`${label}[${entry.domain || 'general'}]: ${stripInvariantSourceSuffix(entry.rule)}`);
+    if (typeof entry.cue === 'string' && entry.cue.trim()) {
+      cueSlots.push({ partIdx, cue: entry.cue.trim(), cueHits });
+    }
+  }
+
+  const matchedSkill = findMatchingGraduatedSkill(hp, gitTokens);
+  if (matchedSkill) {
+    parts.push(`Skill: ${matchedSkill}`);
   }
 
   // 3. Curation alert if budget or cluster thresholds hit
@@ -2626,6 +3161,19 @@ function cmdMemoryBrief(hp, flags) {
   if (parts.length === 0) {
     emitEmpty();
     return;
+  }
+
+  // Enrich top entries with compact cue context when byte budget permits
+  cueSlots.sort((a, b) => b.cueHits - a.cueHits || a.partIdx - b.partIdx);
+  let currentBytes = Buffer.byteLength(`[Harness Memory] ${parts.join(' | ')}`, 'utf8');
+  for (const slot of cueSlots) {
+    const shortCue = truncateUtf8Bytes(slot.cue, 60);
+    const suffix = ` (Cue: ${shortCue})`;
+    const suffixBytes = Buffer.byteLength(suffix, 'utf8');
+    if (currentBytes + suffixBytes <= maxBytes) {
+      parts[slot.partIdx] += suffix;
+      currentBytes += suffixBytes;
+    }
   }
 
   const brief = truncateUtf8Bytes(`[Harness Memory] ${parts.join(' | ')}`, maxBytes);
@@ -2661,10 +3209,10 @@ function cmdTelemetry(hp, sub, flags) {
     const outcome = typeof flags.outcome === 'string' ? flags.outcome.trim().toLowerCase() : 'ok';
 
     if (!workflow || !event) {
-      throw new Error('Usage: harness.mjs telemetry record --workflow <w> --event <e> [--strikes N] [--rework N] [--stalls N] [--scope-blocks N] [--outcome <ok|fail>]');
+      throw new Error('Usage: harness.mjs telemetry record --workflow <w> --event <e> [--strikes N] [--rework N] [--stalls N] [--scope-blocks N] [--outcome <ok|fail|blocked>]');
     }
-    if (!['ok', 'fail'].includes(outcome)) {
-      throw new Error(`Invalid --outcome "${outcome}". Expected ok or fail.`);
+    if (!['ok', 'fail', 'blocked'].includes(outcome)) {
+      throw new Error(`Invalid --outcome "${outcome}". Expected ok, fail, or blocked.`);
     }
 
     ensureDirs([hp.evals]);
@@ -2698,14 +3246,18 @@ function cmdTelemetry(hp, sub, flags) {
       .filter(Boolean)
       .filter(e => !filterWorkflow || e.workflow === filterWorkflow);
 
-    const outcomes = { ok: 0, fail: 0 };
+    const outcomes = { ok: 0, fail: 0, blocked: 0 };
     const totals = { strikes: 0, rework: 0, stalls: 0, scope_blocks: 0 };
     const byWorkflow = {};
     const byEvent = {};
 
     for (const e of all) {
-      if (e.outcome === 'fail') outcomes.fail++;
-      else outcomes.ok++;
+      const out = String(e.outcome || 'ok').toLowerCase();
+      if (out === 'fail') outcomes.fail++;
+      else if (out === 'blocked') outcomes.blocked++;
+      else if (out === 'ok') outcomes.ok++;
+      else outcomes[out] = (outcomes[out] || 0) + 1;
+
       totals.strikes += Number(e.strikes) || 0;
       totals.rework += Number(e.rework) || 0;
       totals.stalls += Number(e.stalls) || 0;
@@ -2716,6 +3268,21 @@ function cmdTelemetry(hp, sub, flags) {
       byEvent[ev] = (byEvent[ev] || 0) + 1;
     }
 
+    const regEntries = readJsonlLines(hp.regressions).map(i => i.entry).filter(e => e && e.graduated !== true);
+    const exEntries = readJsonlLines(hp.exemplars).map(i => i.entry).filter(e => e && e.graduated !== true);
+    const unhealthyEntries = [...regEntries, ...exEntries].filter(
+      e => Number(e.harmful || 0) > Number(e.helpful || 0)
+    );
+    const regDomainCounts = new Map();
+    for (const r of regEntries) {
+      const dom = String(r.domain || 'general').trim() || 'general';
+      regDomainCounts.set(dom, (regDomainCounts.get(dom) || 0) + 1);
+    }
+    const recurringFailureDomains = Array.from(regDomainCounts.entries())
+      .filter(([, count]) => count >= 2)
+      .map(([domain, count]) => ({ domain, count }))
+      .sort((a, b) => b.count - a.count || a.domain.localeCompare(b.domain));
+
     console.log(JSON.stringify({
       ok: true,
       action: 'telemetry.summary',
@@ -2725,6 +3292,11 @@ function cmdTelemetry(hp, sub, flags) {
       totals,
       by_workflow: byWorkflow,
       by_event: byEvent,
+      unhealthy_rules: {
+        count: unhealthyEntries.length,
+        ids: unhealthyEntries.map(e => e.id).filter(Boolean),
+      },
+      recurring_failure_domains: recurringFailureDomains,
       recent: all.slice(-5),
     }, null, 2));
     return;
@@ -2756,15 +3328,67 @@ function cmdInstallGitHook(hp) {
   ensureDirs([gitHooksDir]);
   const hookFile = path.join(gitHooksDir, 'pre-commit');
   const relScript = toPosix(path.relative(hp.root, path.resolve(process.argv[1])));
-  const hookScript = [
-    '#!/bin/sh',
-    '# Installed by Self-Improving Agent Harness (harness.mjs install-git-hook)',
+  const harnessLines = [
+    '# Self-Improving Agent Harness pre-commit gate',
     'HARNESS_ROOT=$(cd "$(dirname "$0")/../.." 2>/dev/null && pwd || pwd)',
     `node "$HARNESS_ROOT/${relScript}" pre-commit-check`,
-    '',
-  ].join('\n');
-  fs.writeFileSync(hookFile, hookScript, { encoding: 'utf8', mode: 0o755 });
-  console.log(JSON.stringify({ ok: true, action: 'install-git-hook', hook_path: toPosix(path.relative(hp.root, hookFile)) }, null, 2));
+  ];
+
+  let chained = false;
+  let alreadyInstalled = false;
+
+  if (fs.existsSync(hookFile)) {
+    const existing = fs.readFileSync(hookFile, 'utf8');
+    if (existing.includes('pre-commit-check')) {
+      alreadyInstalled = true;
+    } else {
+      chained = true;
+      const firstLine = existing.split(/\r?\n/)[0] || '';
+      const isNonShShebang = firstLine.startsWith('#!') && !/^#!\s*\/(?:usr\/bin\/env\s+)?(?:bin\/)?sh\b/.test(firstLine);
+      let chainedScript;
+      if (isNonShShebang) {
+        const origFile = path.join(gitHooksDir, 'pre-commit.pre-harness');
+        fs.writeFileSync(origFile, existing, { encoding: 'utf8', mode: 0o755 });
+        chainedScript = [
+          '#!/bin/sh',
+          '# Chained by Self-Improving Agent Harness (harness.mjs install-git-hook)',
+          '"$(dirname "$0")/pre-commit.pre-harness" "$@" || exit $?',
+          ...harnessLines,
+          '',
+        ].join('\n');
+      } else {
+        const bodyWithoutShebang = existing.replace(/^#![^\r\n]*\r?\n/, '').trimEnd();
+        chainedScript = [
+          '#!/bin/sh',
+          '# Chained by Self-Improving Agent Harness (harness.mjs install-git-hook)',
+          '# --- BEGIN EXISTING PRE-COMMIT HOOK ---',
+          '(',
+          bodyWithoutShebang,
+          ') || exit $?',
+          '# --- END EXISTING PRE-COMMIT HOOK ---',
+          ...harnessLines,
+          '',
+        ].join('\n');
+      }
+      fs.writeFileSync(hookFile, chainedScript, { encoding: 'utf8', mode: 0o755 });
+    }
+  } else {
+    const hookScript = [
+      '#!/bin/sh',
+      '# Installed by Self-Improving Agent Harness (harness.mjs install-git-hook)',
+      ...harnessLines,
+      '',
+    ].join('\n');
+    fs.writeFileSync(hookFile, hookScript, { encoding: 'utf8', mode: 0o755 });
+  }
+
+  console.log(JSON.stringify({
+    ok: true,
+    action: 'install-git-hook',
+    hook_path: toPosix(path.relative(hp.root, hookFile)),
+    chained,
+    already_installed: alreadyInstalled,
+  }, null, 2));
 }
 
 function cmdPreCommitCheck(hp, flags) {
@@ -2800,6 +3424,601 @@ function cmdPreCommitCheck(hp, flags) {
   console.log(JSON.stringify({ ok: true, action: 'pre-commit-check', task_id: taskId, diff_sha256: currentHash, files_sha256: filesHash }, null, 2));
 }
 
+function stripProvenanceHeaders(content) {
+  let out = String(content || '').replace(/\r\n/g, '\n');
+  out = out.replace(/<!--\s*(?:provenance|candidate|label|branch|variant)[^>]*-->\s*\n?/gi, '');
+  const lines = out.split('\n');
+  const filtered = [];
+  let inHeaderRegion = true;
+  for (const line of lines) {
+    if (inHeaderRegion) {
+      if (
+        /^\s*(?:branch|label|candidate|author|source(?:-branch)?|worktree|variant|model|provenance)\s*:\s*.*$/i.test(line) ||
+        /^#\s*(?:candidate|variant|branch|label)\b.*$/i.test(line)
+      ) {
+        continue;
+      }
+      if (line.trim() !== '') {
+        inHeaderRegion = false;
+      }
+    }
+    filtered.push(line);
+  }
+  return filtered.join('\n').replace(/^\n+/, '');
+}
+
+function lineSet(text) {
+  const set = new Set();
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const trimmed = raw.trim();
+    if (trimmed) set.add(trimmed);
+  }
+  return set;
+}
+
+function computeLineJaccard(textA, textB) {
+  const setA = lineSet(textA);
+  const setB = lineSet(textB);
+  if (setA.size === 0 && setB.size === 0) return 1;
+  if (setA.size === 0 || setB.size === 0) return 0;
+  let inter = 0;
+  for (const line of setA) {
+    if (setB.has(line)) inter++;
+  }
+  const union = setA.size + setB.size - inter;
+  return union === 0 ? 0 : inter / union;
+}
+
+function computeCandidateDiversity(slotEntries) {
+  const n = slotEntries.length;
+  const parent = Array.from({ length: n }, (_, idx) => idx);
+  const find = x => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+  const unite = (a, b) => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra !== rb) parent[ra] = rb;
+  };
+
+  const pairs = [];
+  let sum = 0;
+  let maxJaccard = 0;
+
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const jac = computeLineJaccard(slotEntries[i].sanitizedContent, slotEntries[j].sanitizedContent);
+      const rounded = Number(jac.toFixed(4));
+      pairs.push({
+        pair: [slotEntries[i].slot, slotEntries[j].slot],
+        line_jaccard: rounded,
+      });
+      sum += jac;
+      if (jac > maxJaccard) maxJaccard = jac;
+      if (jac > 0.95 || slotEntries[i].contentHash === slotEntries[j].contentHash) {
+        unite(i, j);
+      }
+    }
+  }
+
+  const distinctRoots = new Set();
+  for (let i = 0; i < n; i++) distinctRoots.add(find(i));
+
+  const mean = pairs.length > 0 ? Number((sum / pairs.length).toFixed(4)) : 0;
+  const maxRounded = Number(maxJaccard.toFixed(4));
+  return {
+    mean_line_jaccard: mean,
+    max_line_jaccard: maxRounded,
+    n_distinct: distinctRoots.size,
+    collapse_warning: maxJaccard > 0.95,
+    pairs,
+  };
+}
+
+function seededShuffle(items, seedStr) {
+  const arr = [...items];
+  let counter = 0;
+  for (let i = arr.length - 1; i > 0; i--) {
+    const digest = sha256(`${seedStr}:${counter++}`);
+    const randUint = parseInt(digest.slice(0, 8), 16);
+    const j = randUint % (i + 1);
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+function slotNameForIndex(idx) {
+  if (idx < 26) return String.fromCharCode(65 + idx);
+  return `S${idx + 1}`;
+}
+
+function cmdAb(hp, sub, flags) {
+  if (sub === 'prepare') {
+    const taskId = typeof flags.task === 'string' && flags.task.trim()
+      ? flags.task.trim()
+      : resolveTaskId(hp, null);
+    if (!taskId) {
+      throw new Error('Usage: harness.mjs ab prepare --task <id> --candidates "<label=path,...>" [--include-base] [--base <path>] [--seed <str>]');
+    }
+    const rawCandidates = splitCsv(flags.candidates);
+    if (rawCandidates.length === 0) {
+      throw new Error('--candidates "<label=path,...>" is required for `ab prepare`.');
+    }
+
+    const resolveInputFile = rawPath => {
+      if (path.isAbsolute(rawPath)) return rawPath;
+      const fromCwd = path.resolve(process.cwd(), rawPath);
+      if (fs.existsSync(fromCwd)) return fromCwd;
+      return path.resolve(hp.worktreeRoot || hp.root, rawPath);
+    };
+
+    const parsedCandidates = [];
+    const seenLabels = new Set();
+    for (const item of rawCandidates) {
+      const eq = item.indexOf('=');
+      if (eq <= 0 || eq === item.length - 1) {
+        throw new Error(`Invalid candidate specification "${item}". Expected "<label>=<path>".`);
+      }
+      const label = item.slice(0, eq).trim();
+      const rawPath = item.slice(eq + 1).trim();
+      if (seenLabels.has(label.toLowerCase())) {
+        throw new Error(`Duplicate candidate label "${label}".`);
+      }
+      seenLabels.add(label.toLowerCase());
+      const resolvedPath = resolveInputFile(rawPath);
+      if (!fs.existsSync(resolvedPath) || !fs.statSync(resolvedPath).isFile()) {
+        throw new Error(`Candidate file not found for "${label}": ${rawPath}`);
+      }
+      const rawContent = fs.readFileSync(resolvedPath, 'utf8');
+      const isBase = label.toLowerCase() === 'base' || label.toLowerCase() === 'baseline';
+      parsedCandidates.push({
+        label,
+        is_base: isBase,
+        source_path: toPosix(path.relative(hp.root, resolvedPath)),
+        rawContent,
+      });
+    }
+
+    const baseFlag = typeof flags.base === 'string' && flags.base.trim() ? flags.base.trim() : null;
+    const includeBase = Boolean(flags['include-base']) || Boolean(baseFlag);
+    if (includeBase && !parsedCandidates.some(c => c.is_base)) {
+      if (baseFlag) {
+        const resolvedBase = resolveInputFile(baseFlag);
+        if (!fs.existsSync(resolvedBase) || !fs.statSync(resolvedBase).isFile()) {
+          throw new Error(`Base file not found: ${baseFlag}`);
+        }
+        parsedCandidates.push({
+          label: 'base',
+          is_base: true,
+          source_path: toPosix(path.relative(hp.root, resolvedBase)),
+          rawContent: fs.readFileSync(resolvedBase, 'utf8'),
+        });
+      } else {
+        parsedCandidates.push({
+          label: 'base',
+          is_base: true,
+          source_path: null,
+          rawContent: '# Unmodified Baseline\n\nKeep current repository baseline without applying candidate changes.\n',
+        });
+      }
+    }
+
+    if (parsedCandidates.length < 2) {
+      throw new Error('`ab prepare` requires at least 2 candidates (or 1 candidate + --include-base).');
+    }
+
+    const seed = typeof flags.seed === 'string' && flags.seed.trim() ? flags.seed.trim() : taskId;
+    const shuffled = seededShuffle(parsedCandidates, seed);
+
+    const abTaskDir = path.join(hp.ab, taskId);
+    const candidatesDir = path.join(abTaskDir, 'selector', 'candidates');
+    if (fs.existsSync(candidatesDir)) {
+      fs.rmSync(candidatesDir, { recursive: true, force: true });
+    }
+    ensureDirs([candidatesDir]);
+
+    const slotEntries = shuffled.map((entry, idx) => {
+      const slot = slotNameForIndex(idx);
+      const sanitizedContent = stripProvenanceHeaders(entry.rawContent);
+      const contentHash = sha256(sanitizedContent);
+      const outPath = path.join(candidatesDir, `${slot}.md`);
+      fs.writeFileSync(outPath, sanitizedContent.endsWith('\n') ? sanitizedContent : `${sanitizedContent}\n`, 'utf8');
+      return {
+        slot,
+        label: entry.label,
+        is_base: entry.is_base,
+        source_path: entry.source_path,
+        selector_file: toPosix(path.relative(hp.root, outPath)),
+        contentHash,
+        sanitizedContent,
+      };
+    });
+
+    const diversity = computeCandidateDiversity(slotEntries);
+    const slotsMap = {};
+    for (const s of slotEntries) {
+      slotsMap[s.slot] = {
+        label: s.label,
+        is_base: s.is_base,
+        source_path: s.source_path,
+        selector_file: s.selector_file,
+        sha256: s.contentHash,
+      };
+    }
+
+    const idMapPath = path.join(abTaskDir, 'id-map.json');
+    const idMap = {
+      schema_version: 1,
+      task_id: taskId,
+      seed,
+      created_at: new Date().toISOString(),
+      diversity,
+      slots: slotsMap,
+    };
+    writeFileAtomic(idMapPath, JSON.stringify(idMap, null, 2) + '\n');
+
+    console.log(JSON.stringify({
+      ok: true,
+      action: 'ab.prepare',
+      task_id: taskId,
+      seed,
+      selector_dir: toPosix(path.relative(hp.root, path.join(abTaskDir, 'selector'))),
+      candidates_dir: toPosix(path.relative(hp.root, candidatesDir)),
+      id_map_path: toPosix(path.relative(hp.root, idMapPath)),
+      slots: slotEntries.map(s => s.slot),
+      diversity,
+    }, null, 2));
+    return;
+  }
+
+  if (sub === 'resolve') {
+    const taskId = typeof flags.task === 'string' && flags.task.trim()
+      ? flags.task.trim()
+      : resolveTaskId(hp, null);
+    const choice = typeof flags.choice === 'string' ? flags.choice.trim().toUpperCase() : '';
+    const why = typeof flags.why === 'string' ? flags.why.trim() : '';
+
+    if (!taskId || !choice || !why) {
+      throw new Error('Usage: harness.mjs ab resolve --task <id> --choice <A|B|...> --why "<text>"');
+    }
+
+    const abTaskDir = path.join(hp.ab, taskId);
+    const idMapPath = path.join(abTaskDir, 'id-map.json');
+    if (!fs.existsSync(idMapPath)) {
+      throw new Error(`A/B id-map not found for task "${taskId}" (${toPosix(path.relative(hp.root, idMapPath))}). Run 'ab prepare' first.`);
+    }
+
+    const idMap = JSON.parse(fs.readFileSync(idMapPath, 'utf8'));
+    const chosen = idMap.slots?.[choice];
+    if (!chosen) {
+      const available = Object.keys(idMap.slots || {}).join(', ');
+      throw new Error(`Invalid --choice "${choice}" for task "${taskId}". Available slots: [${available}].`);
+    }
+
+    const others = Object.entries(idMap.slots || {})
+      .filter(([slot]) => slot !== choice)
+      .map(([slot, meta]) => ({
+        slot,
+        label: meta.label,
+        is_base: Boolean(meta.is_base),
+        source_path: meta.source_path,
+      }));
+
+    const selection = {
+      schema_version: 1,
+      task_id: taskId,
+      resolved_at: new Date().toISOString(),
+      chosen_slot: choice,
+      chosen_label: chosen.label,
+      chosen_is_base: Boolean(chosen.is_base),
+      chosen_source_path: chosen.source_path,
+      diversity: idMap.diversity || null,
+      why,
+      contrastive_paths: {
+        chosen: chosen.source_path,
+        others,
+      },
+    };
+
+    const selectionPath = path.join(abTaskDir, 'selection.json');
+    writeFileAtomic(selectionPath, JSON.stringify(selection, null, 2) + '\n');
+
+    console.log(JSON.stringify({
+      ok: true,
+      action: 'ab.resolve',
+      selection_path: toPosix(path.relative(hp.root, selectionPath)),
+      ...selection,
+    }, null, 2));
+    return;
+  }
+
+  throw new Error(`Unknown ab subcommand "${sub}". Expected prepare or resolve.`);
+}
+
+function validateGraduatedSkillFile(skillPath, root) {
+  const relPath = toPosix(path.relative(root, skillPath));
+  const errors = [];
+  if (!fs.existsSync(skillPath)) {
+    return { ok: false, path: relPath, errors: [`Skill file not found: ${relPath}`] };
+  }
+  const raw = fs.readFileSync(skillPath, 'utf8');
+  const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!fmMatch) {
+    return { ok: false, path: relPath, errors: [`Missing YAML frontmatter in ${relPath}`] };
+  }
+  const fm = fmMatch[1];
+  const expectedDirName = path.basename(path.dirname(skillPath));
+
+  const nameMatch = fm.match(/^name:\s*["']?([^\r\n"']+?)["']?\s*$/m);
+  const name = nameMatch ? nameMatch[1].trim() : '';
+  if (!name) {
+    errors.push(`${relPath}: missing frontmatter 'name' field`);
+  } else if (name !== expectedDirName) {
+    errors.push(`${relPath}: frontmatter name "${name}" does not match directory "${expectedDirName}"`);
+  }
+
+  let desc = '';
+  const descQuoted = fm.match(/^description:\s*"([^"]*)"\s*$/m) || fm.match(/^description:\s*'([^']*)'\s*$/m);
+  if (descQuoted) {
+    desc = descQuoted[1].trim();
+  } else {
+    const descPlain = fm.match(/^description:\s*([^\r\n]+)$/m);
+    if (descPlain) desc = descPlain[1].trim();
+  }
+
+  if (!desc) {
+    errors.push(`${relPath}: missing frontmatter 'description' field`);
+  } else {
+    if (desc.length < 80 || desc.length > 300) {
+      errors.push(`${relPath}: description length ${desc.length} out of bounds (expected 80..300 chars)`);
+    }
+    if (!/\b(?:use when|when |trigger|apply when|editing|reviewing|testing)\b/i.test(desc)) {
+      errors.push(`${relPath}: description lacks explicit trigger wording (e.g. "Use when ...")`);
+    }
+  }
+
+  return {
+    ok: errors.length === 0,
+    path: relPath,
+    name,
+    description_length: desc.length,
+    errors,
+  };
+}
+
+function cmdSurfaceCheck(hp, flags) {
+  const edition = resolveGraduationEdition(hp.root, flags.edition);
+  const errors = [];
+  const warnings = [];
+  const checks = {};
+
+  // (a) Policy file check (<= 8,192 B, non-empty)
+  let policyPath;
+  if (edition === 'claude') {
+    policyPath = path.join(hp.root, 'CLAUDE.md');
+  } else if (edition === 'codex') {
+    const codexPolicy = path.join(hp.root, '.codex', 'AGENTS.md');
+    policyPath = fs.existsSync(codexPolicy) ? codexPolicy : path.join(hp.root, 'AGENTS.md');
+  } else {
+    policyPath = path.join(hp.root, 'AGENTS.md');
+  }
+
+  if (!fs.existsSync(policyPath)) {
+    errors.push(`Policy file missing: ${toPosix(path.relative(hp.root, policyPath))}`);
+    checks.policy = { ok: false, path: toPosix(path.relative(hp.root, policyPath)), bytes: 0 };
+  } else {
+    let rawPolicy = fs.readFileSync(policyPath, 'utf8');
+    if (edition === 'agents' && isSkillsSourceRepo(hp.root)) {
+      const markerIdx = rawPolicy.indexOf('<!-- source-repository-only -->');
+      if (markerIdx !== -1) rawPolicy = rawPolicy.slice(0, markerIdx);
+      rawPolicy = rawPolicy.replace(/<!-- mode-designer-start -->[\s\S]*?<!-- mode-designer-end -->/g, '');
+    }
+    const bytes = Buffer.byteLength(rawPolicy, 'utf8');
+    const policyOk = bytes > 0 && bytes <= POLICY_MAX_BYTES;
+    if (bytes === 0) {
+      errors.push(`Policy file is empty: ${toPosix(path.relative(hp.root, policyPath))}`);
+    } else if (bytes > POLICY_MAX_BYTES) {
+      errors.push(`Policy file ${toPosix(path.relative(hp.root, policyPath))} is ${bytes} B (exceeds ${POLICY_MAX_BYTES} B limit)`);
+    }
+    checks.policy = { ok: policyOk, path: toPosix(path.relative(hp.root, policyPath)), bytes, max_bytes: POLICY_MAX_BYTES };
+  }
+
+  // (b) learned-invariants.md check (exists, <= 24,000 B, intact markers)
+  const invPath = path.join(hp.root, `.${edition}`, 'rules', 'learned-invariants.md');
+  if (!fs.existsSync(invPath)) {
+    errors.push(`Learned invariants file missing: ${toPosix(path.relative(hp.root, invPath))}`);
+    checks.learned_invariants = { ok: false, path: toPosix(path.relative(hp.root, invPath)) };
+  } else {
+    const rawInv = fs.readFileSync(invPath, 'utf8');
+    const bytes = Buffer.byteLength(rawInv, 'utf8');
+    const lines = rawInv.split(/\r?\n/);
+    const sections = locateInvariantSections(lines);
+    const missingMarkers = [];
+    if (!sections.promotedMarker) missingMarkers.push(`${PROMOTED_START_MARKER}/${PROMOTED_END_MARKER}`);
+    if (!sections.exemplarMarker) missingMarkers.push(`${EXEMPLAR_START_MARKER}/${EXEMPLAR_END_MARKER}`);
+    if (!sections.stagedMarker) missingMarkers.push(`${STAGED_START_MARKER}/${STAGED_END_MARKER}`);
+    if (bytes > INVARIANT_MAX_BYTES) {
+      errors.push(`Learned invariants ${toPosix(path.relative(hp.root, invPath))} is ${bytes} B (exceeds ${INVARIANT_MAX_BYTES} B limit)`);
+    }
+    if (missingMarkers.length > 0) {
+      errors.push(`Learned invariants ${toPosix(path.relative(hp.root, invPath))} missing marker pair(s): ${missingMarkers.join(', ')}`);
+    }
+    checks.learned_invariants = {
+      ok: bytes <= INVARIANT_MAX_BYTES && missingMarkers.length === 0,
+      path: toPosix(path.relative(hp.root, invPath)),
+      bytes,
+      max_bytes: INVARIANT_MAX_BYTES,
+      missing_markers: missingMarkers,
+    };
+  }
+
+  // (c) Active hooks.json validation
+  const validEventsByEdition = {
+    agents: new Set(['SessionStart', 'PreToolUse', 'PostToolUse', 'Stop', 'UserPromptSubmit', 'Notification', 'SubagentStop', 'PreCompact']),
+    claude: new Set(['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PostToolUseFailure', 'PermissionRequest', 'Notification', 'SubagentStart', 'SubagentStop', 'Stop', 'PreCompact', 'SessionEnd']),
+    codex: new Set(['SessionStart', 'UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'Stop', 'SubagentStop']),
+  };
+  const validEvents = validEventsByEdition[edition];
+
+  let hooksFile = path.join(hp.root, `.${edition}`, 'hooks.json');
+  if (!fs.existsSync(hooksFile) && edition === 'claude') {
+    const settingsFile = path.join(hp.root, '.claude', 'settings.json');
+    if (fs.existsSync(settingsFile)) hooksFile = settingsFile;
+  }
+
+  if (!fs.existsSync(hooksFile)) {
+    warnings.push(`No active hooks.json found at ${toPosix(path.relative(hp.root, hooksFile))}`);
+    checks.hooks = { ok: true, skipped: true, path: toPosix(path.relative(hp.root, hooksFile)) };
+  } else {
+    const relHooks = toPosix(path.relative(hp.root, hooksFile));
+    let parsedHooks = null;
+    try {
+      parsedHooks = JSON.parse(fs.readFileSync(hooksFile, 'utf8'));
+    } catch (err) {
+      errors.push(`${relHooks}: invalid JSON (${err.message})`);
+    }
+    const hooksErrorsBefore = errors.length;
+    const checkedScripts = new Set();
+
+    if (parsedHooks && typeof parsedHooks === 'object') {
+      const eventMaps = [];
+      if (parsedHooks.hooks && typeof parsedHooks.hooks === 'object' && !Array.isArray(parsedHooks.hooks)) {
+        eventMaps.push(parsedHooks.hooks);
+      } else if (edition === 'agents') {
+        const topKeys = Object.keys(parsedHooks).filter(k => k !== 'description' && k !== '$schema');
+        const looksDirect = topKeys.some(k => validEvents.has(k));
+        if (looksDirect) {
+          eventMaps.push(parsedHooks);
+        } else {
+          for (const k of topKeys) {
+            if (parsedHooks[k] && typeof parsedHooks[k] === 'object' && !Array.isArray(parsedHooks[k])) {
+              eventMaps.push(parsedHooks[k]);
+            }
+          }
+        }
+      } else {
+        eventMaps.push(parsedHooks);
+      }
+
+      const inspectHookObj = (hookObj, eventName) => {
+        if (!hookObj || typeof hookObj !== 'object') return;
+        const cmd = typeof hookObj.command === 'string' ? hookObj.command : '';
+        const cmdWin = typeof hookObj.commandWindows === 'string' ? hookObj.commandWindows : '';
+        if (cmd && /\[\s*!?\s*-[fde]\s+/.test(cmd) && !cmdWin) {
+          errors.push(`${relHooks} (${eventName}): raw POSIX shell test "[ ! -f ... ]" lacks Windows support (use node or add commandWindows)`);
+        }
+
+        for (const cmdStr of [cmd, cmdWin].filter(Boolean)) {
+          const scriptMatches = cmdStr.matchAll(/["']?((?:\$\{?[A-Z0-9_]+\}?[\\/])?[A-Za-z0-9_./\\-]+\.(?:mjs|cjs|js))["']?/gi);
+          for (const m of scriptMatches) {
+            let candidate = m[1].replace(/^\$\{?[A-Z0-9_]+\}?[\\/]/, '').replace(/^\.[\\/]/, '');
+            if (!candidate || /^https?:\/\//i.test(candidate)) continue;
+            const resolvedDirect = path.resolve(hp.root, candidate);
+            const resolvedEdition = path.resolve(hp.root, `.${edition}`, candidate);
+            const resolved = fs.existsSync(resolvedDirect)
+              ? resolvedDirect
+              : (fs.existsSync(resolvedEdition) ? resolvedEdition : null);
+            if (!resolved) {
+              errors.push(`${relHooks} (${eventName}): referenced script not found on disk: ${candidate}`);
+              continue;
+            }
+            if (!checkedScripts.has(resolved)) {
+              checkedScripts.add(resolved);
+              const syntax = spawnSync(process.execPath, ['--check', resolved], {
+                encoding: 'utf8',
+                timeout: 5000,
+              });
+              if (syntax.status !== 0) {
+                const detail = (syntax.stderr || syntax.stdout || 'syntax error').trim().split(/\r?\n/)[0];
+                errors.push(`${relHooks} (${eventName}): script failed node --check (${toPosix(path.relative(hp.root, resolved))}): ${detail}`);
+              }
+            }
+          }
+        }
+      };
+
+      for (const map of eventMaps) {
+        for (const [evName, evEntries] of Object.entries(map)) {
+          if (evName === 'description' || evName === '$schema') continue;
+          if (!validEvents.has(evName)) {
+            errors.push(`${relHooks}: invalid ${edition} hook event name "${evName}"`);
+            continue;
+          }
+          if (!Array.isArray(evEntries)) continue;
+          for (const entry of evEntries) {
+            if (!entry || typeof entry !== 'object') continue;
+            if (Array.isArray(entry.hooks)) {
+              for (const h of entry.hooks) inspectHookObj(h, evName);
+            } else {
+              inspectHookObj(entry, evName);
+            }
+          }
+        }
+      }
+    }
+
+    checks.hooks = {
+      ok: errors.length === hooksErrorsBefore,
+      path: relHooks,
+      checked_scripts: checkedScripts.size,
+    };
+  }
+
+  // (d) Graduated project-*/SKILL.md validation
+  const skillsDir = path.join(hp.root, `.${edition}`, 'skills');
+  const graduatedResults = [];
+  if (fs.existsSync(skillsDir)) {
+    for (const dirent of fs.readdirSync(skillsDir, { withFileTypes: true })) {
+      if (!dirent.isDirectory() || !dirent.name.startsWith('project-')) continue;
+      const skillFile = path.join(skillsDir, dirent.name, 'SKILL.md');
+      const res = validateGraduatedSkillFile(skillFile, hp.root);
+      graduatedResults.push(res);
+      if (!res.ok) errors.push(...res.errors);
+    }
+  }
+  checks.graduated_skills = {
+    ok: graduatedResults.every(r => r.ok),
+    count: graduatedResults.length,
+    results: graduatedResults,
+  };
+
+  // (e) JSONL integrity in .harness/evals/*.jsonl
+  const jsonlErrorsBefore = errors.length;
+  let jsonlFilesChecked = 0;
+  if (fs.existsSync(hp.evals)) {
+    for (const fname of fs.readdirSync(hp.evals)) {
+      if (!fname.endsWith('.jsonl')) continue;
+      jsonlFilesChecked++;
+      const full = path.join(hp.evals, fname);
+      const rel = toPosix(path.relative(hp.root, full));
+      const lines = fs.readFileSync(full, 'utf8').split(/\r?\n/);
+      lines.forEach((line, idx) => {
+        if (!line.trim()) return;
+        try {
+          JSON.parse(line);
+        } catch (err) {
+          errors.push(`${rel}:${idx + 1}: invalid JSONL line (${err.message})`);
+        }
+      });
+    }
+  }
+  checks.eval_jsonl = {
+    ok: errors.length === jsonlErrorsBefore,
+    files_checked: jsonlFilesChecked,
+  };
+
+  const ok = errors.length === 0;
+  console.log(JSON.stringify({
+    ok,
+    action: 'surface.check',
+    edition,
+    checks,
+    errors,
+    warnings,
+  }, null, 2));
+  if (!ok) process.exit(1);
+}
+
 function printHelp() {
   console.log(`Self-Improving Agent Harness CLI (harness.mjs)
 
@@ -2816,54 +4035,66 @@ Commands:
 
   worktree <spawn|merge|abort> --task <id>
       Manage isolated git worktrees under .harness/worktrees/<id> (branch agent/<id>).
+      Verifies live diff_sha256/scope before merge and cleans up worktree task pointers.
 
   verify run --task <id>
       Deterministic verifier: checks allowed_paths, runs acceptance_commands, tracks Strike-2/3 failures,
       auto-stages failures in regressions.jsonl, hashes git diff HEAD, and writes .harness/receipts/<id>.json.
 
   verify status-check [--task <id>] [--hook <antigravity|codex|claude>]
-      Stop-hook gate verifying PASS receipt, non-REJECT skeptic verdict, and live diff_sha256 freshness.
+      Stop-hook gate verifying PASS receipt, non-REJECT skeptic verdict, and live diff_sha256/files_sha256 freshness.
 
-  skeptic-packet --task <id>
-      Emit cold-context brief .harness/context/<id>-brief.json containing strictly { contract, git_diff, receipt }.
+  skeptic-packet --task <id> [--strict-boundary]
+      Emit sanitized cold-context brief .harness/context/<id>-brief.json ({ contract, git_diff, receipt } with prior
+      verdict/strike fields stripped) and run boundary tripwire scan for prompt injections, bidi chars, and secret leaks.
 
-  stamp-skeptic [--task <id>] (--verdict <APPROVE|REJECT> [--reason <text>] | --from-json <file|->)
-      Stamp Skeptic verdict + Strike-2/3 tracking and auto-stage blocking issues & verified_exemplars.
+  stamp-skeptic [--task <id>] (--verdict <APPROVE|REJECT> [--reason <text>] | --from-json <file|->) [--allow-stale]
+      Stamp Skeptic verdict + Strike-2/3 tracking, enforce PASS + diff_sha256 freshness on APPROVE, and auto-stage lessons.
+
+  ab prepare --task <id> --candidates "<label=path,...>" [--include-base] [--base <path>] [--seed <str>]
+  ab resolve --task <id> --choice <A|B|...> --why "<text>"
+      Anonymous, SHA-256-seeded Fisher-Yates A/B candidate packaging with provenance stripping, line-Jaccard diversity
+      collapse detection, and unblinding to .harness/ab/<id>/selection.json.
+
+  surface check [--edition <agents|claude|codex>]
+      Closed-world harness surface validator: policy <= 8 KB, learned-invariants <= 24 KB + markers, hooks.json schema/scripts,
+      graduated project-*/SKILL.md frontmatter, and .harness/evals/*.jsonl JSON integrity.
 
   eval ingest --from-json <file|-> [--task <id>]
       Ingest agent-evaluator JSON: axes <= 2 stage regressions; verified average >= 4.5 stage exemplars.
 
   flywheel record [--kind <regression|exemplar>] --source <skeptic|verify|evaluator|user|swarm> --domain <d>
-                  --cause <text> --rule <text> [--repro <cmd>] [--trigger <text>] [--score <n>] [--promote]
+                  --cause <text> --rule <text> [--repro <cmd>] [--cue <text>] [--trigger <text>]
+                  [--scope-type <invariant|domain>] [--attribution <verified|isolated|confounded>] [--score <n>] [--promote]
       Record failure in regressions.jsonl or winning playbook in exemplars.jsonl (staged unless --promote).
 
-  flywheel promote --id <reg-...|ex-...>
-      Promote a staged entry by ID into learned-invariants.md (Section 3 or Promoted Exemplars <= 8 cap).
+  flywheel promote --id <reg-...|ex-...> [--force-manual --evidence "<citation>"]
+      Evidence-gated promotion into learned-invariants.md (enforces cue, specificity, attribution, replay PASS, and 24 KB cap).
 
   flywheel feedback --id <reg-...|ex-...> --vote <helpful|harmful>
-      Increment ACE helpful/harmful counter and refresh last_seen.
+      Increment ACE helpful/harmful counter; instantly auto-demotes promoted entries when harmful > helpful.
 
   flywheel digest [--json] [--graduate <domain>] [--edition <agents|claude|codex>]
-      Audit budget & clusters; --graduate scaffolds project-<domain>/SKILL.md and prunes superseded bullets.
+      Audit budget & clusters; --graduate scaffolds & validates project-<domain>/SKILL.md and prunes superseded bullets.
 
   flywheel prune [--max-age-days 30] [--dry-run]
       Deduplicate (Jaccard >= 0.75) and prune stale 1-hit unpromoted or net-harmful entries.
 
   flywheel test [--domain <d>] [--id <id>] [--timeout 30]
-      Execute recorded repro/evidence commands, update last_verified & helpful on pass; exit 1 on failure.
+      Execute recorded repro/evidence commands, record last_test_status & last_verified on PASS; exit 1 on failure.
 
   memory brief [--hook <antigravity|claude|codex>] [--max-bytes 600]
-      Emit compact SessionStart memory brief (zero output / {} on clean workspaces).
+      Emit precision-gated SessionStart memory brief (stopword-filtered, untracked-content indexed, zero noise on clean/unrelated trees).
 
-  telemetry record --workflow <w> --event <e> [--strikes N] [--rework N] [--stalls N] [--scope-blocks N] [--outcome <ok|fail>]
+  telemetry record --workflow <w> --event <e> [--strikes N] [--rework N] [--stalls N] [--scope-blocks N] [--outcome <ok|fail|blocked>]
   telemetry summary [--workflow <w>]
-      Append or summarize orchestration telemetry in .harness/evals/orchestration-metrics.jsonl.
+      Append or summarize orchestration telemetry, unhealthy rules, and recurring failure domains.
 
   checkpoint --task <id> --step <text> [--failed-hypothesis <text>]
-      Persist atomic progress and failed hypotheses in .harness/PROGRESS.md.
+      Idempotently persist atomic progress and failed hypotheses in .harness/PROGRESS.md.
 
   install-git-hook | pre-commit-check [--task <id>]
-      Install or run .git/hooks/pre-commit receipt & diff_sha256 verification.
+      Non-destructively chain or run .git/hooks/pre-commit receipt & diff_sha256 verification.
 `);
 }
 
@@ -2904,6 +4135,8 @@ async function main() {
     if (cmd === 'verify' && sub === 'status-check') return cmdVerifyStatusCheck(hp, flags, stdinData);
     if (cmd === 'skeptic-packet') return cmdSkepticPacket(hp, flags);
     if (cmd === 'stamp-skeptic') return await cmdStampSkeptic(hp, flags);
+    if (cmd === 'ab') return cmdAb(hp, sub, flags);
+    if (cmd === 'surface' && (sub === 'check' || !sub)) return cmdSurfaceCheck(hp, flags);
     if (cmd === 'eval' && sub === 'ingest') return await cmdEvalIngest(hp, flags);
     if (cmd === 'flywheel' && (sub === 'record' || !sub)) return cmdFlywheelRecord(hp, flags);
     if (cmd === 'flywheel' && sub === 'promote') return cmdFlywheelPromote(hp, flags);

@@ -1,11 +1,11 @@
 ---
 trigger: model_decision
-description: Authorized security penetration testing, Strix vulnerability scans, and pre-release security plus critical-journey QA. Activate for dynamic pentesting, exploit validation, Strix runs, or pre-release security audits (for routine UI checks, use UI_Always.md).
+description: Authorized security penetration testing, Strix vulnerability scans, and pre-release security plus critical-journey QA. Activate for dynamic pentesting, exploit validation, Strix runs, or pre-release security audits.
 ---
 
 # Penetrating and Testing: Security Validation & Pre-Release QA
 
-Apply for authorized pentesting, Strix runs, exploit validation, or pre-release security + critical-journey QA. Defensive coding rules live in [security.md](.agents/rules/security.md); routine UI/responsive checks live in [UI_Always.md](.agents/rules/UI_Always.md).
+Apply for authorized pentesting, Strix runs, exploit validation, or pre-release security + critical-journey QA. Defensive coding rules live in [security.md](.agents/rules/security.md); ad-hoc browser layout, responsive, and accessibility checks run directly via [playwright-skill](.agents/skills/playwright-skill/SKILL.md) and [agent-browser](.agents/skills/agent-browser/SKILL.md).
 
 > [!CAUTION]
 > **Authorization & Safety**: Test only targets you own or have written authorization to test. Use local dev or isolated staging with synthetic accounts (`tenant-a@example.com`, `tenant-b@example.com`). Exclude destructive endpoints (`/billing/*`, `/payments/*`, bulk delete).
@@ -55,7 +55,9 @@ Inspect only the 1-2 needed skills via `read_file`:
 
 Run from the **main agent** (never a subagent; delegate persistent CI suites to `e2e-runner`):
 1. **Bounded Scope**: Test critical journeys (auth/redirects, role/`403` gates, primary mutations, empty/error recovery), not every link on every page.
-2. **States & Viewport Floor**: Follow [UI_Always.md](.agents/rules/UI_Always.md) (§5 8-state primitive standard and §7 browser verification policy).
+2. **States & Viewport Floor**:
+   - Verify interactive controls cover baseline (`Default`, `Hover`, `Focus-Visible`, `Active`, `Disabled`) and async/form (`Loading`, `Error` with `aria-invalid`, `Success`) states with explicit accessible labels and visible `:focus-visible` rings.
+   - Audit `375x667`, `768x1024`, and `1280x800` viewports via `playwright-skill --audit --screenshots scratch --touch-targets --a11y` for zero horizontal overflow, zero console/HTTP>=400 errors, `>=44x44px` mobile touch targets, and clean `--a11y` results (save screenshots only in git-ignored `scratch/`; create zero scratch `.js` files).
 3. **Shared-Browser CDP Handoff**:
    ```powershell
    $sid = (agent-browser session id --scope worktree --prefix ui).Trim()

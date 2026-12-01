@@ -10,7 +10,7 @@ Load only the 1-2 skills matching the active surface (`AGENTS.md` §2/§4 holds 
 - **Layout Architecture, Ergonomics & Craft Floor:** [impeccable](.codex/skills/impeccable/SKILL.md) (`layout.md`, `craft-floor.md`, `operate.md`, `adapt.md`, `polish.md`, `harden.md`, `detect`)
 - **Frameworks & Styling:** [frontend-developer](.codex/skills/frontend-developer/SKILL.md) · [ui-styling](.codex/skills/ui-styling/SKILL.md) · [tailwind-patterns](.codex/skills/tailwind-patterns/SKILL.md) · [modern-web-guidance](.codex/skills/modern-web-guidance/SKILL.md)
 - **Motion, 3D & Media:** [interaction-catalog.md](.codex/resources/creative-libraries/interaction-catalog.md) · [scrollytelling](.codex/skills/scrollytelling/SKILL.md) · [3d-web-experience](.codex/skills/3d-web-experience/SKILL.md) · [image-to-code](.codex/skills/image-to-code/SKILL.md)
-- **Browser QA & Review:** [playwright-skill](.codex/skills/playwright-skill/SKILL.md) · [agent-browser](.codex/skills/agent-browser/SKILL.md) · [a11y-architect](.codex/agents/a11y-architect.md) · [react-reviewer](.codex/agents/react-reviewer.md)
+- **Browser QA, A11y & Review:** [playwright-skill](.codex/skills/playwright-skill/SKILL.md) · [agent-browser](.codex/skills/agent-browser/SKILL.md) · [web-accessibility](.codex/skills/web-accessibility/SKILL.md) · [code-reviewer](.codex/agents/code-reviewer.md) · [performance-profiling](.codex/skills/performance-profiling/SKILL.md)
 
 ---
 

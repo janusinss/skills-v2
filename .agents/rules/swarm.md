@@ -45,14 +45,14 @@ When the user runs `/swarm` with `gemini-4-hydrogen-xhigh` as coordinator / orch
 ### Standard Mode 4-Rung Pinning (`coordinator` = `gemini-4-carbon-high` or `gemini-4-neon-xhigh`)
 
 - **Rung 1 (`brain` Planners & Architects)**:
-  - Roles: `planner`, `architect`, `code-architect`, `a11y-architect`, `spec-miner`.
+  - Roles: `architect` (system design, codebase blueprints, phased implementation plans).
   - Models: `gemini-4-carbon-high` or `gemini-4-neon-xhigh` ONLY (coordinator handles directly or spawns at Rung 1).
 - **Rung 2 (Complex `builder` + `brain` Verifiers, Reviewers & Security)**:
-  - Complex `builder`: `tdd-guide`, `performance-optimizer`, `penetration-tester`, complex multi-file refactors, tangled multi-package build repairs.
-  - `brain` Review & Security: `qa-verifier`, all `*-reviewer` (`code-`, `typescript-`, `react-`, `vue-`, `go-`, `rust-`, `php-`, `fastapi-`, `database-reviewer`), `silent-failure-hunter`, `agent-evaluator`, `skeptic`, `security-auditor`.
+  - Complex `builder`: `tdd-guide`, `penetration-tester`, complex multi-file refactors, tangled multi-package build repairs (`build-resolver`).
+  - `brain` Review & Security: `qa-verifier`, `code-reviewer`, `agent-evaluator`, `skeptic`, `security-auditor`.
   - Models: `gemini-4-neon-high` default; escalate to `gemini-4-carbon-high` for auth/crypto/exploit surfaces, `security-auditor`, high-stakes `skeptic`, or Strike-2 failures.
 - **Rung 3 (Routine `builder`)**:
-  - Roles: `code-simplifier`, `refactor-cleaner`, `e2e-runner`, and all 7 `*-build-resolver` agents.
+  - Roles: `build-resolver` (routine compile/typecheck/bundler fixes), `e2e-runner`, focused single-module cleanup or refactor slices.
   - Models: `gemini-4-neon-medium` (`gemini-4-hydrogen-high` only for trivial dead-code/lint cleanups).
 - **Rung 4 (`reflex` & Routine Slices)**:
   - Roles: `explorer` (`reflex`), mechanical single-file slices, docs/config sync, test-suite runners.
@@ -68,7 +68,7 @@ When the user runs `/swarm` with `gemini-4-hydrogen-xhigh` as coordinator / orch
 
 - **Implementation Workers**: Use direct coordinator `brief` instructions (file ownership, concrete edits, acceptance checks) instead of loading generic `.agents/agents/<role>.md` files.
 - **Review & Audit Workers**: Attach `.agents/agents/<role>.md` selectively in the `brief` for dedicated reviewers, auditors, or skeptics:
-  - [skeptic.md](.agents/agents/skeptic.md), [security-auditor.md](.agents/agents/security-auditor.md), [silent-failure-hunter.md](.agents/agents/silent-failure-hunter.md), [a11y-architect.md](.agents/agents/a11y-architect.md), or stack `*-reviewer.md`.
+  - [code-reviewer.md](.agents/agents/code-reviewer.md), [agent-evaluator.md](.agents/agents/agent-evaluator.md), or [architect.md](.agents/agents/architect.md) (plus `skeptic.md` and `security-auditor.md` in Harness Mode).
 - **Worker `invoke_subagent`**: Always pass `Model: "inherit"`. Never pass `"flash"`, `"flash_lite"`, or escalate Rung 3/4 or Hydrogen-mode workers to `"pro"`.
 
 ## 5. Monitor, Anti-Spam Guardrails, Waits & Stop Guard

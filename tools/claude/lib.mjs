@@ -87,6 +87,7 @@ export function checkClaudeAgent(frontmatter, filename) {
   const expectedName = path.basename(filename, '.md');
   if (typeof name !== 'string' || name !== expectedName) errors.push(`name ${JSON.stringify(name)} must match filename ${expectedName}`);
   if (typeof description !== 'string' || !description.trim()) errors.push('description must be a non-empty string');
+  if (frontmatter.model === 'opus') errors.push('agent frontmatter must not pin model: opus (Advisor-First policy)');
   if (frontmatter.tools !== undefined) {
     const toolList = Array.isArray(frontmatter.tools) ? frontmatter.tools : String(frontmatter.tools).split(',').map(t => t.trim());
     for (const tool of toolList) {
@@ -100,7 +101,7 @@ export function snapshotSource() {
   const names = filesIn(sourceRoot)
     .map(file => slash(path.relative(repoRoot, file)))
     .filter(name => name !== '.agents/hooks.json');
-  names.push(...['AGENTS.md', 'skills-lock.json', '.gitignore'].filter(name => fs.existsSync(path.join(repoRoot, name))));
+  names.push(...['AGENTS.md', 'skills-lock.json', '.gitignore', 'tools/modes.json'].filter(name => fs.existsSync(path.join(repoRoot, name))));
   const files = Object.fromEntries(names.sort().map(name => [name, payloadHash(fs.readFileSync(path.join(repoRoot, name)))]));
   return { digest: sha256(json(files)), files };
 }

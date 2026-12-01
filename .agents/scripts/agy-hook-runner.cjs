@@ -7,6 +7,8 @@
  *
  * Modes:
  *   impeccable        - Runs `.agents/skills/impeccable/scripts/impeccable(.cmd) hook`
+ *   craft-gate-edit   - Runs `.agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs --hook antigravity --phase post-edit`
+ *   craft-gate-stop   - Runs `.agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs --hook antigravity --phase stop`
  *   tasteskill-gate   - Runs `.agents/skills/design-taste-frontend/scripts/gate.mjs --hook antigravity`
  *   avoid-ai-writing  - Audits modified/untracked Markdown files outside edition dirs
  *   memory-brief      - Runs `harness.mjs memory brief --hook antigravity` (fails open if absent)
@@ -99,7 +101,33 @@ function emitJsonOrEmpty(stdoutText) {
   process.stdout.write('{}\n');
 }
 
-function runImpeccable(agentsDir, workspaceRoot, rawStdin) {
+function normalizeImpeccableStdin(rawStdin, stdinObj) {
+  if (!stdinObj || typeof stdinObj !== 'object') return rawStdin;
+  let changed = false;
+  const normalized = { ...stdinObj };
+  if (normalized.tool_name === 'write_file') {
+    normalized.tool_name = 'Write';
+    changed = true;
+  } else if (normalized.tool_name === 'edit_file') {
+    normalized.tool_name = 'Edit';
+    changed = true;
+  }
+  if (normalized.tool_input && typeof normalized.tool_input === 'object') {
+    const ti = { ...normalized.tool_input };
+    if (!ti.file_path && (typeof ti.Path === 'string' || typeof ti.path === 'string')) {
+      ti.file_path = ti.Path || ti.path;
+      changed = true;
+    }
+    normalized.tool_input = ti;
+  }
+  return changed ? JSON.stringify(normalized) : rawStdin;
+}
+
+function runImpeccable(agentsDir, workspaceRoot, rawStdin, stdinObj) {
+  if (shouldBypassStop(stdinObj)) {
+    process.stdout.write('{}\n');
+    return;
+  }
   const isWin = process.platform === 'win32';
   const scriptPath = path.join(
     agentsDir,
@@ -113,12 +141,13 @@ function runImpeccable(agentsDir, workspaceRoot, rawStdin) {
     return;
   }
 
+  const effectiveStdin = normalizeImpeccableStdin(rawStdin, stdinObj);
   let res;
   if (isWin) {
     const comspec = process.env.ComSpec || 'cmd.exe';
-    res = spawnSync(comspec, ['/d', '/s', '/c', `"${scriptPath}" hook`], {
+    res = spawnSync(comspec, ['/d', '/s', '/c', `""${scriptPath}" hook"`], {
       cwd: workspaceRoot,
-      input: rawStdin,
+      input: effectiveStdin,
       encoding: 'utf8',
       windowsVerbatimArguments: true,
       maxBuffer: 5 * 1024 * 1024,
@@ -126,12 +155,31 @@ function runImpeccable(agentsDir, workspaceRoot, rawStdin) {
   } else {
     res = spawnSync(scriptPath, ['hook'], {
       cwd: workspaceRoot,
-      input: rawStdin,
+      input: effectiveStdin,
       encoding: 'utf8',
       maxBuffer: 5 * 1024 * 1024,
     });
   }
 
+  emitJsonOrEmpty(res.stdout);
+}
+
+function runCraftGate(agentsDir, workspaceRoot, rawStdin, stdinObj, phase) {
+  if (phase === 'stop' && shouldBypassStop(stdinObj)) {
+    process.stdout.write('{}\n');
+    return;
+  }
+  const gatePath = path.join(agentsDir, 'skills', 'anti-ai-slop', 'scripts', 'designer-craft-gate.cjs');
+  if (!fs.existsSync(gatePath)) {
+    process.stdout.write('{}\n');
+    return;
+  }
+  const res = spawnSync(process.execPath, [gatePath, '--hook', 'antigravity', '--phase', phase], {
+    cwd: workspaceRoot,
+    input: rawStdin,
+    encoding: 'utf8',
+    maxBuffer: 5 * 1024 * 1024,
+  });
   emitJsonOrEmpty(res.stdout);
 }
 
@@ -341,7 +389,11 @@ async function main() {
     const workspaceRoot = resolveWorkspaceRoot(stdinObj, path.resolve(agentsDir, '..'));
 
     if (mode === 'impeccable') {
-      runImpeccable(agentsDir, workspaceRoot, rawStdin);
+      runImpeccable(agentsDir, workspaceRoot, rawStdin, stdinObj);
+    } else if (mode === 'craft-gate-edit') {
+      runCraftGate(agentsDir, workspaceRoot, rawStdin, stdinObj, 'post-edit');
+    } else if (mode === 'craft-gate-stop') {
+      runCraftGate(agentsDir, workspaceRoot, rawStdin, stdinObj, 'stop');
     } else if (mode === 'tasteskill-gate') {
       runTasteskillGate(agentsDir, workspaceRoot, rawStdin, stdinObj);
     } else if (mode === 'avoid-ai-writing') {

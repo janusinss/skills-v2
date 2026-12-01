@@ -25,11 +25,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/agy-hook-runner.cjs impeccable",
-            "timeout": 5
-          },
-          {
-            "type": "command",
             "command": "node skills/continuous-agent-loop/scripts/harness.mjs sensor check-file --hook antigravity",
             "timeout": 5
           }
@@ -37,21 +32,6 @@
       }
     ],
     "Stop": [
-      {
-        "type": "command",
-        "command": "node scripts/agy-hook-runner.cjs impeccable",
-        "timeout": 30
-      },
-      {
-        "type": "command",
-        "command": "node scripts/agy-hook-runner.cjs tasteskill-gate",
-        "timeout": 600
-      },
-      {
-        "type": "command",
-        "command": "node scripts/agy-hook-runner.cjs avoid-ai-writing",
-        "timeout": 15
-      },
       {
         "type": "command",
         "command": "node scripts/swarm-stop-guard.cjs",

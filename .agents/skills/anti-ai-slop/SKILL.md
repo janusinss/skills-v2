@@ -90,17 +90,22 @@ Enforce natural human prose and realistic domain metrics across UI copy, heading
 
 ## 6. Automated Anti-Slop Verification Gates
 
-Run the applicable deterministic gates on frontend deliverables and resolve every finding in a single bounded pass:
+Run the applicable deterministic gates on frontend deliverables and resolve every finding in a single bounded pass. For rule precedence across Track A static sites and Track B/C apps, follow the 5-row Conflict Tie-Breaker Table in [frontend.md](../../rules/frontend.md#conflict-tie-breaker-table):
 
-1. **Scoped Taste, Layout & Copy-Lint Gate (`design-taste-frontend`, tasteskill 2.5.1 sites only):**
-   Run `gate.mjs` **only** on marketing/company sites built with tasteskill 2.5.1 (`.taste-skill/build.json` + `<meta name="page-type">`/`site-kind`). **NEVER** arm `gate.mjs --start` on `Operate`/`Read` SaaS dashboards, admin tools, or custom GSAP/Lenis showcases (per [frontend.md](../../rules/frontend.md) and [MOTION.md](../../rules/MOTION.md)).
+1. **Deterministic Designer Craft Gate (`designer-craft-gate.cjs`):**
+   Runs automatically on Designer `PostToolUse` and `Stop` hooks to catch structural, palette, typography, motion, and copy violations across modified UI files. Run manually anytime:
+   ```bash
+   node .agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs --phase stop
+   ```
+2. **Scoped Taste, Layout & Copy-Lint Gate (`design-taste-frontend`, Track A sites only):**
+   Run `gate.mjs` **only** on marketing/company sites built with tasteskill 2.5.1 (`.taste-skill/build.json` explicitly armed via `start.mjs deal --arm-gate` or `gate.mjs --start`). **NEVER** arm `gate.mjs --start` on `Operate`/`Read` SaaS dashboards, admin tools, or custom GSAP/Lenis showcases (per [frontend.md](../../rules/frontend.md) and [MOTION.md](../../rules/MOTION.md)).
    ```bash
    # Arm the finish gate ONLY on a tasteskill 2.5.1 marketing/company site
    node .agents/skills/design-taste-frontend/scripts/gate.mjs --start <page.html | http://localhost:5173/>
    # Run full layout, consistency, and copy-lint checks
    node .agents/skills/design-taste-frontend/scripts/gate.mjs <page.html | http://localhost:5173/>
    ```
-2. **Design Craft & Anti-Pattern Detector (`impeccable`):**
+3. **Design Craft & Anti-Pattern Detector (`impeccable`):**
    ```powershell
    # Windows
    .agents/skills/impeccable/scripts/impeccable.cmd detect <file-or-dir>
@@ -109,11 +114,11 @@ Run the applicable deterministic gates on frontend deliverables and resolve ever
    # macOS / Linux
    .agents/skills/impeccable/scripts/impeccable detect <file-or-dir>
    ```
-3. **Prose & Microcopy Detector Gate (`avoid-ai-writing`):**
+4. **Prose & Microcopy Detector Gate (`avoid-ai-writing`):**
    ```bash
    node .agents/skills/avoid-ai-writing/bin/avoid-ai-writing-gate.js --context marketing --threshold 6 <files...>
    # Or scan markdown/copy across a repo glob:
    node .agents/skills/avoid-ai-writing/bin/avoid-ai-writing-gate.js --glob "**/*.md" --context technical --threshold 6
    ```
 
-Verify zero horizontal overflow and responsive touch targets afterwards via [UI_Always.md](../../rules/UI_Always.md#7-browser-verification-policy).
+Verify zero horizontal overflow and responsive touch targets (`320/375/768/1280/1440px`) afterwards via [UI_Always.md](../../rules/UI_Always.md#7-browser-verification-policy).

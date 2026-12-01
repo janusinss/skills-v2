@@ -31,8 +31,8 @@ const toolMap = {
 function rewritePathsToClaude(text, { preserveInvocationLine = false } = {}) {
   const rewrite = value =>
     value
-      .replace(/(^|[\s"'`(=:\[!]|!\/|\.\/)\.(?:agents|codex)\/(skills|rules|resources|agents)(\/|[)\]#\s]|$)/gm, '$1.claude/$2$3')
-      .replace(/(^|[\s"'`(=:\[!]|!\\|\.\\)\.(?:agents|codex)\\(skills|rules|resources|agents)(\\|[)\]#\s]|$)/gm, '$1.claude\\$2$3');
+      .replace(/(^|[\s"'`(=:\[!]|!\/|\.\/)\.(?:agents|codex)\/(skills|rules|resources|agents|scripts)(\/|[)\]#\s]|$)/gm, '$1.claude/$2$3')
+      .replace(/(^|[\s"'`(=:\[!]|!\\|\.\\)\.(?:agents|codex)\\(skills|rules|resources|agents|scripts)(\\|[)\]#\s]|$)/gm, '$1.claude\\$2$3');
   if (!preserveInvocationLine) return rewrite(text);
   return text
     .split(/(\r?\n)/)
@@ -145,41 +145,19 @@ export function convertSkill(text, sourceFile) {
 }
 
 const claudeAgentConfigMap = {
-  // Rung 1 — Architects & Planners (Advisor-First: sonnet high + inherited Opus advisor)
-  'a11y-architect': { model: 'sonnet', effort: 'high' },
+  // Rung 1 — Architects (Advisor-First: sonnet high + inherited Opus advisor)
   'architect': { model: 'sonnet', effort: 'high' },
-  'code-architect': { model: 'sonnet', effort: 'high' },
-  'planner': { model: 'sonnet', effort: 'high' },
-  'spec-miner': { model: 'sonnet', effort: 'high' },
-  // Rung 2 — Security, Skeptic, Reviewers, Evaluators & Complex Builders (Advisor-First: sonnet high + inherited Opus advisor)
+  // Rung 2 — Reviewers, Evaluators, Security, Skeptic & Complex Builders (Advisor-First: sonnet high + inherited Opus advisor)
+  'code-reviewer': { model: 'sonnet', effort: 'high' },
+  'agent-evaluator': { model: 'sonnet', effort: 'high' },
   'security-auditor': { model: 'sonnet', effort: 'high' },
   'skeptic': { model: 'sonnet', effort: 'high' },
-  'agent-evaluator': { model: 'sonnet', effort: 'high' },
-  'code-reviewer': { model: 'sonnet', effort: 'high' },
-  'database-reviewer': { model: 'sonnet', effort: 'high' },
-  'fastapi-reviewer': { model: 'sonnet', effort: 'high' },
-  'go-reviewer': { model: 'sonnet', effort: 'high' },
-  'php-reviewer': { model: 'sonnet', effort: 'high' },
-  'react-reviewer': { model: 'sonnet', effort: 'high' },
-  'rust-reviewer': { model: 'sonnet', effort: 'high' },
-  'silent-failure-hunter': { model: 'sonnet', effort: 'high' },
-  'typescript-reviewer': { model: 'sonnet', effort: 'high' },
-  'vue-reviewer': { model: 'sonnet', effort: 'high' },
   'tdd-guide': { model: 'sonnet', effort: 'high' },
-  'performance-optimizer': { model: 'sonnet', effort: 'high' },
   'penetration-tester': { model: 'sonnet', effort: 'high' },
   // Rung 3 — Routine Builders & Build Resolvers (Advisor-First: sonnet medium + inherited Opus advisor)
-  'code-simplifier': { model: 'sonnet', effort: 'medium' },
-  'refactor-cleaner': { model: 'sonnet', effort: 'medium' },
+  'build-resolver': { model: 'sonnet', effort: 'medium' },
   'e2e-runner': { model: 'sonnet', effort: 'medium' },
-  'build-error-resolver': { model: 'sonnet', effort: 'medium' },
-  'cpp-build-resolver': { model: 'sonnet', effort: 'medium' },
-  'django-build-resolver': { model: 'sonnet', effort: 'medium' },
-  'go-build-resolver': { model: 'sonnet', effort: 'medium' },
-  'pytorch-build-resolver': { model: 'sonnet', effort: 'medium' },
-  'react-build-resolver': { model: 'sonnet', effort: 'medium' },
-  'rust-build-resolver': { model: 'sonnet', effort: 'medium' },
-  // Rung 4 — Explorer / Recon / Simple Checks
+  // Rung 4 — Explorer / Recon
   'explorer': { model: 'haiku', effort: 'high' }
 };
 
@@ -241,31 +219,40 @@ export function convertAgent(text, sourceFile) {
   };
 }
 
-const claudeRoutingBlock = `Delegate specialized lifecycle tasks to the agents defined under [.claude/agents/](.claude/agents/) using \`@<agent>\`, or coordinate parallel non-CLI subagents with \`/swarm\` per [.claude/rules/swarm.md](.claude/rules/swarm.md):
-
-- **Invocation**: Invoke specialists via \`@<agent>\` (or slash commands \`/swarm\`, \`/learn\`, \`/plan\`, \`/tdd\`, \`/audit\`, \`/review\`, \`/eval\`, \`/contract\`, \`/verify\`, \`/flywheel\`).
-- **Coordinator (UI Lead)**: Run \`/swarm\` orchestration on \`sonnet\` (preserving user UI effort; omit command \`model:\` frontmatter to protect prompt cache) with recommended user-global \`"advisorModel": "opus"\` in \`~/.claude/settings.json\`. Use parallel \`Agent\` subagents with \`isolation: "worktree"\` for parallel writers.
-- **Advisor-First Model Routing (\`model:\`, \`effort:\` frontmatter; zero \`model: opus\` frontmatter)**:
+const claudeHarnessRoutingBlock = `- **Skills-First & Advisor-First Routing**: Default to Skills for domain checklists; delegate specialized lifecycle work to [.claude/agents/](.claude/agents/) via \`@<agent>\` or slash commands (\`/swarm\`, \`/learn\`, \`/plan\`, \`/tdd\`, \`/audit\`, \`/review\`, \`/eval\`, \`/contract\`, \`/verify\`, \`/flywheel\`), or coordinate parallel \`Agent\` subagents (\`isolation: "worktree"\` for writers) via \`/swarm\` per [.claude/rules/swarm.md](.claude/rules/swarm.md).
+- **Coordinator (UI Lead)**: Run \`/swarm\` on \`sonnet\` (preserving user UI effort; omit command \`model:\` frontmatter to protect prompt cache) with user-global \`"advisorModel": "opus"\` in \`~/.claude/settings.json\`. Zero \`model: opus\` frontmatter; reserve \`Agent(model: "opus")\` strictly for Strike-2 escalations after Opus advisor fails twice.
 
 | Rung | Claude Code Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
 | :--- | :--- | :--- |
-| **Rung 1** *(Architects & Planners)* | \`model: sonnet\`, \`effort: high\` (+ inherited Opus advisor) | \`planner\`, \`architect\`, \`code-architect\`, \`a11y-architect\`, \`spec-miner\` |
-| **Rung 2** *(Reviewers, Security & Complex Builders)* | \`model: sonnet\`, \`effort: high\` (+ inherited Opus advisor) | \`security-auditor\`, \`skeptic\`, \`agent-evaluator\`, \`code-reviewer\`, \`{typescript,react,vue,go,rust,php,fastapi,database}-reviewer\`, \`silent-failure-hunter\`, \`tdd-guide\`, \`performance-optimizer\`, \`penetration-tester\` |
-| **Rung 3** *(Routine Builders & Build Resolvers)* | \`model: sonnet\`, \`effort: medium\` (+ inherited Opus advisor) | \`code-simplifier\`, \`refactor-cleaner\`, \`e2e-runner\`, \`build-error-resolver\`, \`{react,go,rust,django,cpp,pytorch}-build-resolver\` |
-| **Rung 4** *(Explorer / Recon)* | \`model: haiku\`, \`effort: high\` | \`explorer\` (fast read-only recon; never plans or edits) |
-| **Strike-2 Exception** *(Per-Invocation Escalation)* | \`Agent(model: "opus")\` only after Opus advisor fails twice | Any specialist escalated on Strike-2 after two failed attempts with Opus advisor guidance |
+| **Rung 1** *(Architects)* | \`model: sonnet\`, \`effort: high\` (+ Opus advisor) | \`architect\` |
+| **Rung 2** *(Review, Security & Complex)* | \`model: sonnet\`, \`effort: high\` (+ Opus advisor) | \`code-reviewer\`, \`agent-evaluator\`, \`security-auditor\`, \`skeptic\`, \`tdd-guide\`, \`penetration-tester\` |
+| **Rung 3** *(Routine Builders)* | \`model: sonnet\`, \`effort: medium\` (+ Opus advisor) | \`build-resolver\`, \`e2e-runner\` |
+| **Rung 4** *(Recon)* | \`model: haiku\`, \`effort: high\` | \`explorer\` (fast read-only recon; never plans or edits) |
 
-- **Closure Guard**: Native \`SubagentStop\` hook (\`node .claude/scripts/swarm-subagent-guard.cjs\`) verifies every subagent reports modified files or verified findings before closing (no polling monitor worker).
-- **Mandatory Lifecycle Triggers**:
-  1. Multi-file discovery (\`>= 3\` files) -> \`@explorer\`
-  2. Non-trivial feature or refactor design -> \`@planner\` + \`@code-architect\` / \`@architect\` (plus \`@a11y-architect\` for UI)
-  3. Implementation, cleanup, or build failures -> \`@tdd-guide\`, \`@code-simplifier\`, \`@refactor-cleaner\`, \`@performance-optimizer\`, \`@e2e-runner\`, or \`@*-build-resolver\`
-  4. Post-edit verification -> matching stack \`@*-reviewer\` + \`@silent-failure-hunter\` (plus \`@security-auditor\` / \`@penetration-tester\` on auth, API, or input changes, and \`@skeptic\` / \`@agent-evaluator\` before final delivery)`;
+- **Closure Guard**: Native \`SubagentStop\` hook (\`node .claude/scripts/swarm-subagent-guard.cjs\`) verifies every subagent reports modified files or verified findings before closing.
+- **Mandatory Triggers**: \`@explorer\` (\`>= 3\` files) -> \`@architect\` (non-trivial design/plan) -> \`@tdd-guide\` / \`@build-resolver\` / \`@e2e-runner\` (TDD, build repair, CI E2E) -> \`@code-reviewer\` + \`@security-auditor\` (+ \`@penetration-tester\` on auth/API/input) -> \`@skeptic\` / \`@agent-evaluator\` (cold verification before delivery).`;
 
-export function generateClaudeMd(agentsMdText) {
+const claudeDesignerRoutingBlock = `- **Skills-First & Advisor-First Routing**: Default to Skills for creative direction and craft checklists; delegate specialized work to [.claude/agents/](.claude/agents/) via \`@<agent>\` or slash commands (\`/swarm\`, \`/plan\`, \`/review\`, \`/eval\`), or coordinate parallel \`Agent\` subagents (\`isolation: "worktree"\` for writers) via \`/swarm\` per [.claude/rules/swarm.md](.claude/rules/swarm.md).
+- **Coordinator (UI Lead)**: Run \`/swarm\` on \`sonnet\` (preserving user UI effort; omit command \`model:\` frontmatter to protect prompt cache) with user-global \`"advisorModel": "opus"\` in \`~/.claude/settings.json\`. Zero \`model: opus\` frontmatter; reserve \`Agent(model: "opus")\` strictly for Strike-2 escalations after Opus advisor fails twice.
+
+| Rung | Claude Code Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
+| :--- | :--- | :--- |
+| **Rung 1** *(Architects)* | \`model: sonnet\`, \`effort: high\` (+ Opus advisor) | \`architect\` |
+| **Rung 2** *(Review & Evaluation)* | \`model: sonnet\`, \`effort: high\` (+ Opus advisor) | \`code-reviewer\`, \`agent-evaluator\` |
+| **Rung 3** *(Routine Builders)* | \`model: sonnet\`, \`effort: medium\` (+ Opus advisor) | \`build-resolver\`, \`e2e-runner\` |
+| **Rung 4** *(Recon)* | \`model: haiku\`, \`effort: high\` | \`explorer\` (fast read-only recon; never plans or edits) |
+
+- **Closure Guard**: Native \`SubagentStop\` hook (\`node .claude/scripts/swarm-subagent-guard.cjs\`) verifies every subagent reports modified files or verified findings before closing.
+- **Creative Triggers**: \`@explorer\` (\`>= 3\` files) -> \`@architect\` + \`frontend.md\` / \`MOTION.md\` (direction & layout architecture) -> build + \`@build-resolver\` -> visual/a11y browser audit + \`@code-reviewer\` / \`@agent-evaluator\` (before delivery).`;
+
+export function generateClaudeMd(agentsMdText, mode = 'harness') {
+  const resolvedMode = typeof mode === 'string' && mode.trim().toLowerCase() === 'designer' ? 'designer' : 'harness';
   // Extract content before <!-- source-repository-only -->
   const content = agentsMdText.split('<!-- source-repository-only -->')[0].replace(/\r\n/g, '\n').trim();
-  const claudeSubtitle = 'Instructions, operating rules, and workspace routing for Anthropic Claude Code.';
+  const claudeSubtitle = resolvedMode === 'designer'
+    ? 'Instructions, operating rules, and creative UI/UX workspace routing for Anthropic Claude Code.'
+    : 'Instructions, operating rules, and engineering workspace routing for Anthropic Claude Code.';
+  const routingBlock = resolvedMode === 'designer' ? claudeDesignerRoutingBlock : claudeHarnessRoutingBlock;
 
   let result = content.replace(/^# AGENTS\.md\b/m, '# CLAUDE.md');
 
@@ -279,48 +266,42 @@ export function generateClaudeMd(agentsMdText) {
   }
 
   if (/<!--\s*edition-routing-start\s*-->[\s\S]*?<!--\s*edition-routing-end\s*-->/.test(result)) {
-    result = result.replace(/<!--\s*edition-routing-start\s*-->[\s\S]*?<!--\s*edition-routing-end\s*-->/, claudeRoutingBlock);
-  } else {
-    result = result.replace(
-      /Delegate specialized lifecycle tasks to the agents defined under [^\n]+:[\s\S]*?(?=\n---\n\n## 5\.)/,
-      claudeRoutingBlock
-    );
+    result = result.replace(/<!--\s*edition-routing-start\s*-->[\s\S]*?<!--\s*edition-routing-end\s*-->/, routingBlock);
   }
 
-  // Strip any remaining edition marker comments
-  result = result.replace(/<!--\s*edition-[^>]*-->\r?\n?/g, '');
+  // Strip opposite mode blocks cleanly
+  const dropMode = resolvedMode === 'designer' ? 'harness' : 'designer';
+  result = result.replace(new RegExp(`<!--\\s*mode-${dropMode}-start\\s*-->[\\s\\S]*?<!--\\s*mode-${dropMode}-end\\s*-->\\n?`, 'g'), '');
+
+  // Strip remaining mode and edition marker comments
+  result = result.replace(/<!--\s*(?:mode|edition)-[^>]*-->\n?/g, '');
 
   // Rewrite .agents/ and .codex/ paths to .claude/
   result = rewritePathsToClaude(result);
 
+  // Collapse excess blank lines
+  result = result.replace(/\n{3,}/g, '\n\n');
+
   return result.trimEnd() + '\n';
 }
 
-export function formatDesignerPolicy(text) {
+export function formatDesignerPolicy(agentsMdText) {
+  return generateClaudeMd(agentsMdText, 'designer');
+}
+
+export function formatDesignerSwarmRule(text) {
   let result = text.replace(/\r\n/g, '\n');
-  result = result.replace(/^- \*\*Compounding Invariants[^*\n]*\*\*:[^\n]*\n?/m, '');
-  result = result.replace(/^\| Learned Invariants & Guardrails \|[^\n]*\n?/m, '');
-  result = result.replace(/\s*\(`harness\.mjs`[^)\n]*\)/g, '');
   result = result.replace(
-    /After 2 consecutive failed verification receipts or Skeptic rejections on the same issue/g,
-    'After 2 consecutive failed verification checks or audits on the same issue'
+    /\*\*Rung 2 — [^*]+\*\*/g,
+    '**Rung 2 — Reviewers & Evaluators**'
   );
-  result = result.replace(/, `\/learn`/g, '');
-  result = result.replace(/, `\/contract`, `\/verify`, `\/flywheel`/g, '');
-  result = result.replace(/,\s*`skeptic`,\s+and\b/g, ' and');
-  result = result.replace(/,\s*`skeptic`(?=,|\s+and\b)/g, '');
-  result = result.replace(/,\s*`skeptic`(?=\s*\|)/g, '');
-  result = result.replace(/`skeptic`,\s*/g, '');
-  result = result.replace(/`@skeptic`\s*\/\s*/g, '');
-  result = result.replace(/\n---\n\n## 5\.[\s\S]*$/, '');
+  for (const agent of ['security-auditor', 'skeptic', 'tdd-guide', 'penetration-tester']) {
+    result = result
+      .replace(new RegExp(`,\\s*\`${agent}\``, 'g'), '')
+      .replace(new RegExp(`\`${agent}\`,\\s*`, 'g'), '')
+      .replace(new RegExp(`\\s*\`${agent}\``, 'g'), '');
+  }
   return result.trimEnd() + '\n';
-}
-
-export function formatDesignerSecurityRule(text) {
-  return text
-    .replace(/\r\n/g, '\n')
-    .replace(/\s*·\s*\[skeptic\]\([^\n)]*skeptic\.md\)/g, '')
-    .trimEnd() + '\n';
 }
 
 export function adaptPlaywrightRunner(text) {

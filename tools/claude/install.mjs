@@ -104,7 +104,7 @@ function finishSetup(target, manifestPath, manifest, playwright, gitHook, agentB
   }
   const ruleData = fs.readFileSync(rulePath);
   const mode = normalizeMode(manifest.mode || 'harness');
-  const hooks = manifest.hooksIncluded === false ? 'disabled' : mode === 'designer' ? 'impeccable' : 'active';
+  const hooks = manifest.hooksIncluded === false ? 'disabled' : mode === 'designer' ? 'designer' : 'harness';
   const completed = {
     ...manifest,
     files: { ...manifest.files },
@@ -158,7 +158,7 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
     throw new Error('--resume uses the installed profile, mode, and hook selection');
   }
   const installedMode = normalizeMode(manifest.mode || 'harness');
-  const installedHookSet = manifest.hookSet || (manifest.hooksIncluded === false ? 'none' : installedMode === 'designer' ? 'impeccable' : 'all');
+  const installedHookSet = manifest.hookSet || (manifest.hooksIncluded === false ? 'none' : installedMode === 'designer' ? 'designer' : 'harness');
 
   let gitignore = exported?.gitignore;
   if (!gitignore) {
@@ -279,8 +279,8 @@ async function resolveInteractiveCliOptions(options) {
     const resolved = { ...options };
     if (needMode) {
       console.error('\nSelect hook mode:');
-      console.error('  1) HARNESS MODE (default) - Installs all hooks (Harness + Impeccable + design-taste-frontend + avoid-ai-writing), .git/hooks/pre-commit, and full Harness lifecycle in CLAUDE.md');
-      console.error('  2) DESIGNER MODE          - Activates non-harness hooks (Impeccable, design-taste-frontend, avoid-ai-writing + SubagentStop), skips Harness hooks/.git pre-commit, and installs Designer CLAUDE.md');
+      console.error('  1) HARNESS MODE (default) - Pure engineering harness (Harness hooks, .git/hooks/pre-commit receipt gate, 10 lean agents, 10 commands, Harness CLAUDE.md)');
+      console.error('  2) DESIGNER MODE          - Pure creative UI/UX design (Impeccable, design-taste-frontend, avoid-ai-writing + SubagentStop, 6 lean agents, 4 commands, Designer CLAUDE.md)');
       for (;;) {
         const answer = (await rl.question('Enter choice [1-2 or harness/designer, default: harness]: ')).trim().toLowerCase();
         if (!answer || answer === '1' || answer === 'harness') { resolved.mode = 'harness'; break; }

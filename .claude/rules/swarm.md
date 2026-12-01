@@ -5,7 +5,7 @@ Apply whenever running `/swarm`, orchestrating parallel `Agent` subagents, or as
 ## 1. Execution Engine (Non-CLI)
 
 - **Parallel `Agent` Subagents**: Launch independent workers in parallel using Claude Code's built-in `Agent` tool. Works directly in the VS Code Extension and Desktop App with zero tmux or CLI flag requirements.
-- **Worktree Isolation**: Pass `isolation: "worktree"` for parallel writers that edit files or run builds concurrently. Read-only scouts, reviewers, and auditors run without worktree isolation.
+- **Worktree Isolation**: Pass `isolation: "worktree"` for parallel writers that edit files or run builds concurrently. Read-only scouts, reviewers, and evaluators run without worktree isolation.
 - **Disjoint File Ownership**: Assign each parallel writer an explicit, non-overlapping file list before launching. Two parallel writers must never edit the same file.
 - **Integration**: Review each writer's diff, merge or apply worktree changes back into the coordinator workspace, run verification commands, and remove temporary worktrees before finishing.
 - **Preferred Over Experimental Agent Teams**: Prefer worktree `Agent` subagents over `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` on Windows, VS Code, and Desktop (no tmux panes; in-process fallback loses teammates on `/resume` and `/rewind`).
@@ -18,14 +18,14 @@ Apply whenever running `/swarm`, orchestrating parallel `Agent` subagents, or as
 
 ## 3. Advisor-First Subagent Model Routing
 
-Every specialist agent under [.claude/agents/](../agents) pins `model:` and `effort:` frontmatter to the following Advisor-First table (zero `model: opus` frontmatter):
+Default to Skills for stack-specific checklists and workflows; every lean specialist agent under [.claude/agents/](../agents) pins `model:` and `effort:` frontmatter to the following Advisor-First table (zero `model: opus` frontmatter):
 
 | Rung | Model & Effort | Agents |
 | :--- | :--- | :--- |
-| **Rung 1 — Architects & Planners** | `model: sonnet`, `effort: high` (+ inherited Opus advisor) | `a11y-architect`, `architect`, `code-architect`, `planner`, `spec-miner` |
-| **Rung 2 — Security, Skeptic, Reviewers, Evaluators & Complex Builders** | `model: sonnet`, `effort: high` (+ inherited Opus advisor) | `security-auditor`, `skeptic`, `agent-evaluator`, `code-reviewer`, `database-reviewer`, `fastapi-reviewer`, `go-reviewer`, `php-reviewer`, `react-reviewer`, `rust-reviewer`, `silent-failure-hunter`, `typescript-reviewer`, `vue-reviewer`, `tdd-guide`, `performance-optimizer`, `penetration-tester` |
-| **Rung 3 — Routine Builders & Build Resolvers** | `model: sonnet`, `effort: medium` (+ inherited Opus advisor) | `code-simplifier`, `refactor-cleaner`, `e2e-runner`, `build-error-resolver`, `cpp-build-resolver`, `django-build-resolver`, `go-build-resolver`, `pytorch-build-resolver`, `react-build-resolver`, `rust-build-resolver` |
-| **Rung 4 — Explorer / Recon / Simple Checks** | `model: haiku`, `effort: high` | `explorer` |
+| **Rung 1 — Architects** | `model: sonnet`, `effort: high` (+ inherited Opus advisor) | `architect` |
+| **Rung 2 — Reviewers, Evaluators, Security, Skeptic & Complex Builders** | `model: sonnet`, `effort: high` (+ inherited Opus advisor) | `code-reviewer`, `agent-evaluator`, `security-auditor`, `skeptic`, `tdd-guide`, `penetration-tester` |
+| **Rung 3 — Routine Builders & Build Resolvers** | `model: sonnet`, `effort: medium` (+ inherited Opus advisor) | `build-resolver`, `e2e-runner` |
+| **Rung 4 — Explorer / Recon** | `model: haiku`, `effort: high` | `explorer` |
 | **Strike-2 Exception — Per-Invocation Escalation** | `Agent(model: "opus")` only after Opus advisor fails twice | Any specialist escalated on Strike-2 after two failed attempts with Opus advisor guidance |
 
 - **Zero `model: opus` Frontmatter**: Keeping every agent's frontmatter on `sonnet` or `haiku` prevents Opus-on-Opus advisor overlap (`advisor >= executor`) across both `/swarm` orchestration and direct `@agent` calls.

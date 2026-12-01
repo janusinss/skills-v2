@@ -142,7 +142,7 @@ export function snapshotSource() {
   const names = filesIn(sourceRoot)
     .map(file => slash(path.relative(repoRoot, file)))
     .filter(name => name !== '.agents/hooks.json');
-  names.push(...['AGENTS.md', 'skills-lock.json', '.gitignore'].filter(name => fs.existsSync(path.join(repoRoot, name))));
+  names.push(...['AGENTS.md', 'skills-lock.json', '.gitignore', 'tools/modes.json'].filter(name => fs.existsSync(path.join(repoRoot, name))));
   const files = Object.fromEntries(names.sort().map(name => [name, payloadHash(fs.readFileSync(path.join(repoRoot, name)))]));
   return { digest: sha256(json(files)), files };
 }

@@ -1,13 +1,13 @@
 # Frontend Quality Floor (`UI_Always.md`)
 
-Apply these rules automatically whenever inspecting, writing, or refactoring frontend code. Fix violations directly without waiting for a prompt.
+Apply these rules automatically whenever inspecting, writing, or refactoring frontend code. Fix violations directly without waiting for a prompt. For Track A (tasteskill static sites: `100svh`, `90ms` press, un-scrimmed media blocks) vs Track B/C (`100dvh`, `60ms` press, `>= 4.5:1` overlay scrims), follow the Conflict Tie-Breaker Table in [frontend.md](frontend.md#conflict-tie-breaker-table).
 
 ---
 
 ## 1. Viewport & Layout Integrity (Zero Overflow)
-- **Horizontal Scrollbar Prevention:** Never allow accidental horizontal scrolling (`overflow-x`). Set `max-width: 100%` and `box-sizing: border-box` on containers. Never apply `overflow-x: hidden` on `body` as a band-aid.
+- **Horizontal Scrollbar Prevention (`overflow-x: clip`):** Never allow accidental horizontal scrolling. Set `max-width: 100%` and `box-sizing: border-box` on containers. Use `overflow-x: clip` where clipping is required; **ban `overflow-x: hidden` on `html`/`body`** (it breaks `position: sticky` and hides root overflow bugs).
 - **Flex & Grid Blowout:** Set `min-width: 0` on flex/grid items containing text or wrapping elements.
-- **Sticky Footer & Stable Gutter:** Use `min-height: 100dvh` (or `100vh`) with a flex column shell so footers stay anchored on sparse pages. Add `scrollbar-gutter: stable;` on root/body.
+- **Sticky Footer & Stable Gutter:** Use `min-height: 100dvh` on Track B/C apps (`100svh` on Track A static sites per [frontend.md](frontend.md#conflict-tie-breaker-table)) with a flex column shell so footers stay anchored on sparse pages. Add `scrollbar-gutter: stable;` on root/body.
 - **Header Height Ceiling:** Keep top navigation headers under `80px` (`--header-height` max `4rem`-`5rem`).
 - **Fixed-Header Hero Clearance:** On marketing heroes placed under a fixed header, set hero top padding to `calc(var(--header-height, 4rem) + var(--space-lg, 1.5rem))` (24px inset). Omit this offset on sticky/static headers, full-bleed heroes, and dashboards.
 - **Concentric Corner Radius Math:** Use smaller radii on controls (`4px`-`6px`) than outer containers (`12px`-`16px`). Compute nested inner radii as `R_inner = Math.max(0, R_outer - Padding)`.
@@ -32,7 +32,7 @@ Apply these rules automatically whenever inspecting, writing, or refactoring fro
 
 ## 4. Media & Asset Stability (Zero CLS)
 - **Layout Shift Prevention:** Declare explicit `width`/`height` attributes or `aspect-ratio` on images, videos, and iframes.
-- **Image Fit & Contrast Scrims:** Use `object-fit: cover` and `display: block` on responsive showcase media. Place a semi-transparent scrim (e.g., `linear-gradient(to top, rgba(0,0,0,0.7), transparent)`) behind text over photography.
+- **Image Fit & Contrast Scrims:** Use `object-fit: cover` and `display: block` on responsive showcase media. On Track B/C layouts with text overlaid on photography, place a semi-transparent scrim (e.g., `linear-gradient(to top, rgba(0,0,0,0.7), transparent)`) guaranteeing `>=4.5:1` contrast (Track A un-scrimmed media blocks follow [frontend.md](frontend.md#conflict-tie-breaker-table)).
 - **Icon Accessibility & Sizing:** Keep SVG icons consistent (`16px`/`20px`, `1.5px` stroke). Add `aria-hidden="true"` on decorative icons and `aria-label` on standalone icon controls.
 
 ---
@@ -44,7 +44,7 @@ Apply these rules automatically whenever inspecting, writing, or refactoring fro
   1. `Default` (resting surface/border)
   2. `Hover` (surface/ink shift)
   3. `Focus-Visible` (`2px` high-contrast ring, `2px` offset)
-  4. `Active` (press feedback `scale(0.97)` over `60ms` ease-out, unified with [MOTION.md](MOTION.md))
+  4. `Active` (Track B/C: `scale(0.97)` over `60ms` ease-out; Track A: `translateY(1px) scale(.985)` over `90ms` per [MOTION.md](MOTION.md) and [frontend.md](frontend.md#conflict-tie-breaker-table))
   5. `Disabled` (`disabled` attribute + `cursor: not-allowed; opacity: 0.6;`)
 - **Async & Submittable Control States (form submits, inputs, async mutations):**
   6. `Loading` (inline spinner + locked width to prevent layout shift)
@@ -63,7 +63,7 @@ Apply these rules automatically whenever inspecting, writing, or refactoring fro
 - **Engine Mandate (per `CLAUDE.md` §3):** Pair [playwright-skill](../skills/playwright-skill/SKILL.md) with [agent-browser](../skills/agent-browser/SKILL.md). Never use IDE preview viewers, subagents, or scratch `.js` files; the main agent runs ad-hoc checks directly.
 - **Target Resolution:** Resolve running apps via `--detect-url`, `helpers.resolveTargetUrl()`, local `index.html`, or `$env:URL` (`URL=...`). Never guess a port.
 - **Scope Rule:** Skip browser automation for minor 1-line CSS/copy edits (verify statically). Run full audits for layout, navigation, responsive, or multi-step UI changes.
-- **Multi-Viewport Layout, Network & A11y Audit (`375x667`, `768x1024`, `1280x800`):**
+- **Multi-Viewport Layout, Network & A11y Audit (`320`, `375`, `768`, `1280`, `1440px`):**
   ```powershell
   node .claude/skills/playwright-skill/run.js --audit --screenshots scratch --touch-targets --a11y
   ```

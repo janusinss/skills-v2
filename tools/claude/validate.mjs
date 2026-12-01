@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  repoRoot,
   bundleRoot,
   filesIn,
   parseFrontmatter,
@@ -14,6 +15,8 @@ import {
   isRecord,
   verifyBundleFiles
 } from './lib.mjs';
+
+const POLICY_MAX_BYTES = 8192;
 
 const crossEditionLeakPatterns = [
   { label: 'invoke_subagent', regex: /\binvoke_subagent\b/ },
@@ -31,16 +34,41 @@ const crossEditionLeakPatterns = [
   { label: '`list_dir`', regex: /`list_dir`/ }
 ];
 
+const harnessLeakPatterns = [
+  { label: 'impeccable', regex: /\bimpeccable\b/i },
+  { label: 'design-taste-frontend', regex: /\bdesign-taste-frontend\b/i },
+  { label: 'avoid-ai-writing', regex: /\bavoid-ai-writing\b/i },
+  { label: 'MOTION.md', regex: /\bMOTION\.md\b/ },
+  { label: 'UI_Always.md', regex: /\bUI_Always\.md\b/ },
+  { label: '3d-web-experience', regex: /\b3d-web-experience\b/i },
+  { label: 'scrollytelling', regex: /\bscrollytelling\b/i },
+  { label: 'unslop', regex: /\bunslop\b/i },
+  { label: 'starting-brandnew.md', regex: /\bstarting-brandnew\.md\b/ },
+  { label: 'starting-existing.md', regex: /\bstarting-existing\.md\b/ },
+  { label: 'web-accessibility', regex: /\bweb-accessibility\b/i },
+  { label: 'designer-hook.cjs', regex: /\bdesigner-hook\.cjs\b/i }
+];
+
 const designerLeakPatterns = [
-  { label: '## 5.', regex: /^## 5\./m },
+  { label: 'backend.md', regex: /\bbackend\.md\b/ },
+  { label: 'security.md', regex: /\bsecurity\.md\b/ },
+  { label: 'penetrating-and-testing.md', regex: /\bpenetrating-and-testing\.md\b/ },
+  { label: 'strix', regex: /\bstrix\b/i },
   { label: 'skeptic', regex: /\bskeptic\b/i },
-  { label: 'PROGRESS.md', regex: /PROGRESS\.md/ },
-  { label: '/contract', regex: /\/contract\b/ },
-  { label: '/verify', regex: /\/verify\b/ },
-  { label: '/flywheel', regex: /\/flywheel\b/ },
-  { label: '/learn', regex: /\/learn\b/ },
-  { label: 'learned-invariants', regex: /learned-invariants/i },
-  { label: 'Compounding Invariants', regex: /Compounding Invariants/i }
+  { label: 'tdd-guide', regex: /\btdd-guide\b/i },
+  { label: 'penetration-tester', regex: /\bpenetration-tester\b/i },
+  { label: 'security-auditor', regex: /\bsecurity-auditor\b/i },
+  { label: 'harness.mjs', regex: /\bharness\.mjs\b/i },
+  { label: 'harness-hook.cjs', regex: /\bharness-hook\.cjs\b/i },
+  { label: 'learned-invariants', regex: /\blearned-invariants\b/i },
+  { label: 'PROGRESS.md', regex: /\bPROGRESS\.md\b/ },
+  { label: 'Compounding Invariants', regex: /Compounding Invariants/i },
+  { label: '/contract', regex: /(?:^|[\s`('",])\/contract\b/ },
+  { label: '/verify', regex: /(?:^|[\s`('",])\/verify\b/ },
+  { label: '/flywheel', regex: /(?:^|[\s`('",])\/flywheel\b/ },
+  { label: '/learn', regex: /(?:^|[\s`('",])\/learn\b/ },
+  { label: '/tdd', regex: /(?:^|[\s`('",])\/tdd\b/ },
+  { label: '/audit', regex: /(?:^|[\s`('",])\/audit\b/ }
 ];
 
 function checkLeaks(text, relative, patterns, errors) {
@@ -51,11 +79,52 @@ function checkLeaks(text, relative, patterns, errors) {
   }
 }
 
-function validateClaudeHooksSchema(parsed, label, errors, dataRoot = null, { partialProfile = false, warnings = [] } = {}) {
+function loadModes(root, dataRoot) {
+  const candidates = [
+    path.join(root, 'modes.json'),
+    path.join(dataRoot, 'modes.json'),
+    path.join(repoRoot, 'tools', 'modes.json')
+  ];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return JSON.parse(fs.readFileSync(candidate, 'utf8').replace(/^\uFEFF/, ''));
+    }
+  }
+  return null;
+}
+
+function validateClaudeHooksSchema(
+  parsed,
+  label,
+  errors,
+  dataRoot = null,
+  { partialProfile = false, warnings = [], mode = null, strictEvents = false } = {}
+) {
   if (!isRecord(parsed.hooks)) {
     errors.push(`${label} must contain hooks`);
     return;
   }
+  const serializedHooks = JSON.stringify(parsed.hooks);
+  if (mode === 'harness') {
+    checkLeaks(serializedHooks, label, harnessLeakPatterns, errors);
+  } else if (mode === 'designer') {
+    checkLeaks(serializedHooks, label, designerLeakPatterns, errors);
+    if (strictEvents) {
+      if (parsed.hooks.SessionStart) {
+        errors.push(`${label}: Designer hooks must not define SessionStart`);
+      }
+      if (parsed.hooks.PreToolUse) {
+        errors.push(`${label}: Designer hooks must not define PreToolUse`);
+      }
+      if (serializedHooks.includes('memory-brief.cjs')) {
+        errors.push(`${label}: Designer hooks must not reference memory-brief.cjs`);
+      }
+      if (serializedHooks.includes('harness-hook.cjs')) {
+        errors.push(`${label}: Designer hooks must not reference harness-hook.cjs`);
+      }
+    }
+  }
+
   for (const [event, groups] of Object.entries(parsed.hooks)) {
     if (!Array.isArray(groups)) continue;
     for (const group of groups) {
@@ -71,6 +140,9 @@ function validateClaudeHooksSchema(parsed, label, errors, dataRoot = null, { par
         }
         if (typeof entry.command === 'string' && entry.command.includes('apply_patch')) {
           errors.push(`${label}: ${event} hook command contains "apply_patch"`);
+        }
+        if (typeof entry.command === 'string' && /\[\s*!\s*-f\b/.test(entry.command)) {
+          errors.push(`${label}: ${event} hook command must not use POSIX "[ ! -f ... ]" shell syntax (breaks Windows cmd.exe); use a cross-platform node wrapper`);
         }
         if (typeof entry.command === 'string' && dataRoot) {
           const refs = new Set();
@@ -107,6 +179,25 @@ function missingLinks(text, absolute, root) {
   return [...new Set(missing)];
 }
 
+function isOppositeModeLink(link, fromFile, dataRoot, installedMode, modes) {
+  if (!installedMode || !modes) return false;
+  const resolved = /^(?:\.agents|\.codex|\.claude)\//.test(link)
+    ? path.join(dataRoot, link.replace(/^(?:\.agents|\.codex|\.claude)\//, ''))
+    : path.resolve(path.dirname(fromFile), link);
+  const rel = slash(path.relative(dataRoot, resolved));
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return false;
+
+  const oppositeKey = installedMode === 'designer' ? 'harnessOnly' : 'designerOnly';
+  const [bucket, entry] = rel.split('/');
+  if (!bucket || !entry) return false;
+
+  if (bucket === 'skills') return (modes.skills?.[oppositeKey] || []).includes(entry);
+  if (bucket === 'rules') return (modes.rules?.[oppositeKey] || []).includes(entry);
+  if (bucket === 'agents') return (modes.agents?.[oppositeKey] || []).includes(entry.replace(/\.(?:md|toml)$/i, ''));
+  if (bucket === 'resources') return (modes.resources?.[oppositeKey] || []).includes(entry);
+  return false;
+}
+
 export function validateClaudeBundle(root = bundleRoot, { checkSource = false, checkManifest = true } = {}) {
   const errors = [];
   const warnings = [];
@@ -133,6 +224,9 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
   }
   const partialProfile = Boolean(installed?.profile && installed.profile !== 'all');
   const isDesignerInstall = installed?.mode === 'designer';
+  const installedMode = installed ? (isDesignerInstall ? 'designer' : 'harness') : null;
+  const modes = loadModes(root, dataRoot);
+  const retiredAgents = new Set(Array.isArray(modes?.retiredAgents) ? modes.retiredAgents : []);
 
   // 1. Validate Skills
   const skillsRoot = path.join(dataRoot, 'skills');
@@ -143,6 +237,7 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
       const { frontmatter, body } = parseFrontmatter(fs.readFileSync(file, 'utf8'), file);
       errors.push(...checkSkill(frontmatter, path.basename(path.dirname(file))).map(msg => `${relative}: ${msg}`));
       for (const link of missingLinks(body, file, dataRoot)) {
+        if (isOppositeModeLink(link, file, dataRoot, installedMode, modes)) continue;
         if (isDesignerInstall && /(?:^|\/)learn\/SKILL\.md$/.test(link)) continue;
         warnings.push(`${relative}: upstream or optional reference is unavailable: ${link}`);
       }
@@ -166,6 +261,10 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
   const agentFiles = filesIn(agentsRoot).filter(file => file.endsWith('.md'));
   for (const file of agentFiles) {
     const relative = slash(path.relative(root, file));
+    const baseName = path.basename(file, '.md');
+    if (retiredAgents.has(baseName)) {
+      errors.push(`${relative}: retired agent must not exist in Claude bundle`);
+    }
     try {
       const raw = fs.readFileSync(file, 'utf8');
       const { frontmatter, body } = parseFrontmatter(raw, file);
@@ -196,36 +295,73 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
       if (!frontmatter.description || typeof frontmatter.description !== 'string') {
         errors.push(`${relative}: command must have a non-empty description`);
       }
+      if (path.basename(file) === 'swarm.md' && frontmatter.model !== undefined) {
+        errors.push(`${relative}: /swarm command must omit model: frontmatter to preserve prompt cache`);
+      }
       checkLeaks(raw, relative, crossEditionLeakPatterns, errors);
       commands.push({ name: path.basename(file, '.md'), path: relative });
     } catch (error) {
       errors.push(`${relative}: ${error.message}`);
     }
   }
-  if (installed?.mode === 'designer') {
-    for (const harnessCmd of ['contract.md', 'verify.md', 'flywheel.md', 'learn.md']) {
-      if (fs.existsSync(path.join(commandsRoot, harnessCmd))) {
-        errors.push(`Designer installation must not include harness-only command .claude/commands/${harnessCmd}`);
+
+  // 3b. Validate installed targets against modes.json (strict bidirectional mode separation)
+  if (installedMode && modes) {
+    const forbiddenKey = installedMode === 'designer' ? 'harnessOnly' : 'designerOnly';
+    const forbiddenLabel = installedMode === 'designer' ? 'harness-only' : 'designer-only';
+    const modeTitle = installedMode === 'designer' ? 'Designer' : 'Harness';
+
+    for (const skill of modes.skills?.[forbiddenKey] || []) {
+      if (fs.existsSync(path.join(skillsRoot, skill))) {
+        errors.push(`${modeTitle} installation must not include ${forbiddenLabel} skill .claude/skills/${skill}`);
       }
     }
-    for (const harnessSkill of ['continuous-agent-loop', 'learn']) {
-      if (fs.existsSync(path.join(skillsRoot, harnessSkill))) {
-        errors.push(`Designer installation must not include harness-only skill .claude/skills/${harnessSkill}`);
+    for (const rule of modes.rules?.[forbiddenKey] || []) {
+      if (fs.existsSync(path.join(dataRoot, 'rules', rule))) {
+        errors.push(`${modeTitle} installation must not include ${forbiddenLabel} rule .claude/rules/${rule}`);
       }
     }
-    if (fs.existsSync(path.join(dataRoot, 'rules', 'learned-invariants.md'))) {
-      errors.push('Designer installation must not include .claude/rules/learned-invariants.md');
+    for (const agent of modes.agents?.[forbiddenKey] || []) {
+      if (fs.existsSync(path.join(agentsRoot, `${agent}.md`))) {
+        errors.push(`${modeTitle} installation must not include ${forbiddenLabel} agent .claude/agents/${agent}.md`);
+      }
     }
-    if (fs.existsSync(path.join(agentsRoot, 'skeptic.md'))) {
-      errors.push('Designer installation must not include harness-only agent .claude/agents/skeptic.md');
+    for (const cmd of modes.claudeCommands?.[forbiddenKey] || []) {
+      if (fs.existsSync(path.join(commandsRoot, cmd))) {
+        errors.push(`${modeTitle} installation must not include ${forbiddenLabel} command .claude/commands/${cmd}`);
+      }
+    }
+    for (const resource of modes.resources?.[forbiddenKey] || []) {
+      if (fs.existsSync(path.join(dataRoot, 'resources', resource))) {
+        errors.push(`${modeTitle} installation must not include ${forbiddenLabel} resource .claude/resources/${resource}`);
+      }
+    }
+    if (installedMode === 'designer') {
+      if (fs.existsSync(path.join(dataRoot, 'hooks.example.json'))) {
+        errors.push('Designer installation must not include harness-only .claude/hooks.example.json');
+      }
+      if (fs.existsSync(path.join(dataRoot, 'scripts', 'memory-brief.cjs'))) {
+        errors.push('Designer installation must not include harness-only .claude/scripts/memory-brief.cjs');
+      }
+      if (fs.existsSync(path.join(dataRoot, 'scripts', 'harness-hook.cjs'))) {
+        errors.push('Designer installation must not include harness-only .claude/scripts/harness-hook.cjs');
+      }
+    } else if (installedMode === 'harness') {
+      if (fs.existsSync(path.join(dataRoot, 'hooks.impeccable.example.json'))) {
+        errors.push('Harness installation must not include designer-only .claude/hooks.impeccable.example.json');
+      }
+      if (fs.existsSync(path.join(dataRoot, 'scripts', 'designer-hook.cjs'))) {
+        errors.push('Harness installation must not include designer-only .claude/scripts/designer-hook.cjs');
+      }
     }
   }
 
   // 4. Validate Rules and Instruction Files
   const designerClaudeMd = path.join(root, 'CLAUDE.designer.md');
+  const rootClaudeMd = path.join(root, 'CLAUDE.md');
   const instructionFiles = [
     ...filesIn(path.join(dataRoot, 'rules')).filter(file => file.endsWith('.md')),
-    path.join(root, 'CLAUDE.md'),
+    rootClaudeMd,
     ...(fs.existsSync(designerClaudeMd) ? [designerClaudeMd] : [])
   ];
   for (const file of instructionFiles) {
@@ -236,9 +372,25 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
     const relative = slash(path.relative(root, file));
     const text = fs.readFileSync(file, 'utf8');
     checkLeaks(text, relative, crossEditionLeakPatterns, errors);
-    if (file === designerClaudeMd || (path.basename(file) === 'CLAUDE.md' && installed?.mode === 'designer')) {
+
+    const isPolicyFile = file === rootClaudeMd || file === designerClaudeMd;
+    if (isPolicyFile) {
+      const byteLength = Buffer.byteLength(text, 'utf8');
+      if (byteLength > POLICY_MAX_BYTES) {
+        errors.push(`${relative}: exceeds ${POLICY_MAX_BYTES}-byte policy budget (${byteLength} bytes)`);
+      }
+    }
+
+    if (file === designerClaudeMd || (file === rootClaudeMd && isDesignerInstall)) {
+      checkLeaks(text, relative, designerLeakPatterns, errors);
+    } else if (file === rootClaudeMd && !isDesignerInstall) {
+      checkLeaks(text, relative, harnessLeakPatterns, errors);
+    }
+
+    if (isDesignerInstall && path.basename(file) === 'swarm.md' && path.dirname(file) === path.join(dataRoot, 'rules')) {
       checkLeaks(text, relative, designerLeakPatterns, errors);
     }
+
     for (const target of missingLinks(text, file, dataRoot)) {
       if (partialProfile && /^(?:\.\.\/|\.claude\/|\.codex\/|\.agents\/)?skills\//.test(target)) {
         warnings.push(`${relative}: out-of-profile skill link ${target}`);
@@ -246,6 +398,15 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
         errors.push(`${relative}: missing instruction link ${target}`);
       }
     }
+  }
+
+  // Validate Designer swarm variant in source bundle (relative links target .claude/rules/swarm.md at export time)
+  const designerSwarmRule = path.join(root, 'swarm.designer.md');
+  if (fs.existsSync(designerSwarmRule)) {
+    const relative = slash(path.relative(root, designerSwarmRule));
+    const text = fs.readFileSync(designerSwarmRule, 'utf8');
+    checkLeaks(text, relative, crossEditionLeakPatterns, errors);
+    checkLeaks(text, relative, designerLeakPatterns, errors);
   }
 
   // 5. Validate Profiles
@@ -319,7 +480,12 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
         } else {
           try {
             const parsed = JSON.parse(fs.readFileSync(hookFile, 'utf8').replace(/^\uFEFF/, ''));
-            validateClaudeHooksSchema(parsed, `.claude/${relHook}`, errors, dataRoot, { partialProfile, warnings });
+            validateClaudeHooksSchema(parsed, `.claude/${relHook}`, errors, dataRoot, {
+              partialProfile,
+              warnings,
+              mode: installedMode,
+              strictEvents: relHook === 'hooks.json'
+            });
           } catch (error) {
             errors.push(`.claude/${relHook}: ${error.message}`);
           }
@@ -328,12 +494,17 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
     }
   }
 
-  for (const hookName of ['hooks.example.json', 'hooks.impeccable.example.json']) {
+  for (const [hookName, hookMode] of [['hooks.example.json', 'harness'], ['hooks.impeccable.example.json', 'designer']]) {
     for (const hookCandidate of [path.join(root, hookName), path.join(dataRoot, hookName)]) {
       if (fs.existsSync(hookCandidate)) {
         try {
           const hooks = JSON.parse(fs.readFileSync(hookCandidate, 'utf8').replace(/^\uFEFF/, ''));
-          validateClaudeHooksSchema(hooks, hookName, errors, dataRoot, { partialProfile, warnings });
+          validateClaudeHooksSchema(hooks, hookName, errors, dataRoot, {
+            partialProfile,
+            warnings,
+            mode: hookMode,
+            strictEvents: true
+          });
         } catch (error) {
           errors.push(`${hookName}: ${error.message}`);
         }

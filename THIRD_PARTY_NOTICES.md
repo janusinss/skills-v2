@@ -12,7 +12,7 @@ Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sou
 | Upstream Source | Skill Count | License | Representative Skills |
 | :--- | ---: | :--- | :--- |
 | `sickn33/antigravity-awesome-skills` | 39 | MIT | Representative active skills: `api-patterns`, `architecture-patterns`, `database-design`, `docker-expert`, `ethical-hacking-methodology`, `python-patterns`, `react-patterns`, `tailwind-patterns`, `top-web-vulnerabilities`, `seo-audit` |
-| `original` (`janusinss/skills-v2`) | 5 | MIT | `anti-ai-slop`, `learn`, `prompt-enhancer`, `prompt-enhancer-backend`, `prompt-enhancer-frontend` |
+| `original` (`janusinss/skills-v2`) | 8 | MIT | `anti-ai-slop`, `learn`, `performance-profiling`, `prompt-enhancer`, `prompt-enhancer-backend`, `prompt-enhancer-frontend`, `spec-driven-delivery`, `web-accessibility` |
 | `usestrix/strix` | 4 | Apache-2.0 | `application-security-testing`, `ci-security-scanning-with-strix`, `fix-security-vulnerabilities-with-strix`, `penetration-testing-with-strix` |
 | `nextlevelbuilder/ui-ux-pro-max-skill` | 4 | MIT | `ui-ux-pro-max`, plus `design`, `design-system`, `ui-styling` (derived from `mrgoonie/claudekit-skills`) |
 | `Leonxlnx/imagegen-skills` | 3 | MIT | `brandkit`, `image-to-code`, `imagegen-frontend-web` |
@@ -33,6 +33,12 @@ Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sou
 | `vercel-labs/agent-browser` | 1 | Apache-2.0 | `agent-browser` |
 | `vercel-labs/agent-skills` | 1 | MIT | `react-best-practices` |
 | `VoltAgent/awesome-design-md` | 1 | MIT | `awesome-design-md` |
+
+## Architectural & Research Pattern Acknowledgements
+
+- **Zero-dependency workflow patterns inspired by [`github/spec-kit`](https://github.com/github/spec-kit) (MIT)**: `spec-driven-delivery` (original MIT) implements zero-dependency `clarify` (max-5 ambiguity write-back), read-only `analyze`, and post-build `converge` stages, plus brownfield spec extraction.
+- **Original MIT skills added in v2.2.0**: `spec-driven-delivery`, `web-accessibility`, and `performance-profiling` are original MIT skills authored for this repository (`provenance.json` `"source": "original"`).
+- **Zero-dependency harness patterns inspired by [`google-research/harness2`](https://github.com/google-research/harness2) (Apache-2.0, arXiv:2610.14224)**: `continuous-agent-loop/scripts/harness.mjs` adds situational `--cue` flywheel triggers and cue-weighted `memory brief` scoring; `skeptic` and `agent-evaluator` enforce explicit `EVIDENCE_BOUNDARY` and unmodified-baseline A/B framing; and `tools/codex/validate.mjs` and `tools/claude/validate.mjs` enforce an `8 KB` (`8,192`-byte) always-on root policy cap.
 
 ## Vendored Directories with Dedicated License Files
 

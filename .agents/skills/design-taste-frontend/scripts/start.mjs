@@ -4,7 +4,7 @@
   and the :root block. library/type.json is the one source of every face, weight, tracking and size.
 
   node scripts/start.mjs deal --page <kind> --trade <trade> [--history .taste-skill/history.json] [--dark|--light] [--axis]
-                               [--types-only] [--no-recent]
+                               [--types-only] [--no-recent] [--no-gate|--arm-gate]
       three palettes and three type pairings for that kind of page, at random, away from the recent ones,
       weighted by how well each face suits the kind (the Figma and x.ai faces first on tech and software).
       --page is required (--trade alone names it: a cafe is a place, a law firm a service). --trade deals
@@ -211,27 +211,45 @@ const setPage = p => { page = p; placePage = p === 'place'; techPage = TECH.has(
 // below); gate.mjs --start names it.
 if (cmd === 'deal') {
   try {
-    const read = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')); } catch { return null; } };
-    // an open build here, or one or two folders up (gate.mjs --start run in the session's folder, the site in site/ or
-    // site/web/ of it): the nearest one is kept, so the folder never holds a second build that its PASS would not close
-    const open = d => { const b = read(path.join(d, '.taste-skill', 'build.json')), g = read(path.join(d, '.taste-skill', 'gate.json'));
-      return (b && typeof b === 'object' && typeof b.start === 'string') || (g && typeof g.start === 'string' && /^(active|fail|error)$/.test(g.status || '')); };
-    const here = path.resolve('.'), up = [here, path.dirname(here), path.dirname(path.dirname(here))].filter((d, i, a) => a.indexOf(d) === i);
-    const home = up.find(open) || here;
-    const dot = path.join(home, '.taste-skill'), marker = path.join(dot, 'build.json');
-    const m = read(marker);
-    if (home !== here) console.error(`start: the finish gate is already armed in ${home}; this deal joins that build`);
-    if (m && typeof m === 'object' && typeof m.start === 'string') {
-      let changed = false;
-      if (!m.kind && page) { m.kind = page; changed = true; }
-      // a build joined from below whose page is not there yet names this folder as its page (gate.mjs reads a folder as
-      // its index.html), so the gate finds a page two folders down too
-      if (home !== here && !m.url && !(typeof m.page === 'string' && m.page && fs.existsSync(path.resolve(home, m.page)))) { m.page = path.relative(home, here).split(path.sep).join('/'); changed = true; }
-      if (changed) fs.writeFileSync(marker, JSON.stringify(m, null, 1) + '\n');
-    } else if (home === here) {
-      fs.mkdirSync(dot, { recursive: true });
-      fs.writeFileSync(marker, JSON.stringify({ page: null, dir: process.cwd(), kind: page || null, start: new Date().toISOString(), by: 'start.mjs' }, null, 1) + '\n');
-      console.error(`start: the finish gate is armed in ${process.cwd()}; run start.mjs from the project folder (the one that holds the page)`);
+    const noGate = !!opt('no-gate');
+    const armGate = !!opt('arm-gate');
+    if (noGate) {
+      console.error('start: --no-gate active; finish gate not armed');
+    } else {
+      const read = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; } };
+      // an open build here, or one or two folders up (gate.mjs --start run in the session's folder, the site in site/ or
+      // site/web/ of it): the nearest one is kept, so the folder never holds a second build that its PASS would not close
+      const open = d => { const b = read(path.join(d, '.taste-skill', 'build.json')), g = read(path.join(d, '.taste-skill', 'gate.json'));
+        return (b && typeof b === 'object' && typeof b.start === 'string') || (g && typeof g.start === 'string' && /^(active|fail|error)$/.test(g.status || '')); };
+      const JS_FRAMEWORKS = ['next', 'react', 'vite', 'astro', 'svelte', 'vue', 'nuxt'];
+      const hasJsFramework = d => {
+        const pkg = read(path.join(d, 'package.json'));
+        if (!pkg || typeof pkg !== 'object') return false;
+        const deps = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}), ...(pkg.peerDependencies || {}) };
+        return JS_FRAMEWORKS.some(fw => Object.prototype.hasOwnProperty.call(deps, fw));
+      };
+      const here = path.resolve('.'), up = [here, path.dirname(here), path.dirname(path.dirname(here))].filter((d, i, a) => a.indexOf(d) === i);
+      const openHome = up.find(open);
+      if (!armGate && !openHome && up.some(hasJsFramework)) {
+        console.error('start: JS app workspace detected; finish gate not auto-armed (pass --arm-gate or run gate.mjs --start to arm static tasteskill gate)');
+      } else {
+        const home = openHome || here;
+        const dot = path.join(home, '.taste-skill'), marker = path.join(dot, 'build.json');
+        const m = read(marker);
+        if (home !== here) console.error(`start: the finish gate is already armed in ${home}; this deal joins that build`);
+        if (m && typeof m === 'object' && typeof m.start === 'string') {
+          let changed = false;
+          if (!m.kind && page) { m.kind = page; changed = true; }
+          // a build joined from below whose page is not there yet names this folder as its page (gate.mjs reads a folder as
+          // its index.html), so the gate finds a page two folders down too
+          if (home !== here && !m.url && !(typeof m.page === 'string' && m.page && fs.existsSync(path.resolve(home, m.page)))) { m.page = path.relative(home, here).split(path.sep).join('/'); changed = true; }
+          if (changed) fs.writeFileSync(marker, JSON.stringify(m, null, 1) + '\n');
+        } else if (home === here) {
+          fs.mkdirSync(dot, { recursive: true });
+          fs.writeFileSync(marker, JSON.stringify({ page: null, dir: process.cwd(), kind: page || null, start: new Date().toISOString(), by: 'start.mjs' }, null, 1) + '\n');
+          console.error(`start: the finish gate is armed in ${process.cwd()}; run start.mjs from the project folder (the one that holds the page)`);
+        }
+      }
     }
   } catch { /* the gate is optional: never stop a deal over it */ }
 }

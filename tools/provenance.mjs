@@ -27,6 +27,9 @@ const KNOWN_UPSTREAMS = {
   'prompt-enhancer-backend': { source: 'original', sourceType: 'original', license: 'MIT' },
   'prompt-enhancer-frontend': { source: 'original', sourceType: 'original', license: 'MIT' },
   'anti-ai-slop': { source: 'original', sourceType: 'original', license: 'MIT' },
+  'spec-driven-delivery': { source: 'original', sourceType: 'original', license: 'MIT' },
+  'web-accessibility': { source: 'original', sourceType: 'original', license: 'MIT' },
+  'performance-profiling': { source: 'original', sourceType: 'original', license: 'MIT' },
 };
 
 const SOURCE_COMMITS = {
