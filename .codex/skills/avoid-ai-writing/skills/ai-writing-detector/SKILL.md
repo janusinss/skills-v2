@@ -3,7 +3,7 @@ name: "ai-writing-detector"
 description: "Use when the user asks to detect, scan, audit, score, or flag AI-writing patterns without rewriting the text, including requests for a deterministic local detector result when the host can execute Node."
 license: "MIT"
 metadata:
-  upstream-version: "3.38.0"
+  upstream-version: "3.41.0"
 ---
 
 # AI Writing Detector

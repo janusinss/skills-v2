@@ -4,7 +4,7 @@
     "agent-browser": {
       "source": "vercel-labs/agent-browser",
       "sourceType": "github",
-      "commit": "f18b8bb5275ea2be22fca5e6856886827468f41e",
+      "commit": "1db5fe0ee5fb66edeed895fff9f562276d8329ee",
       "skillPath": "skills/agent-browser/SKILL.md",
       "computedHash": "3dc38ad635047198f3cda8ce5e6aa26ca77493051120ca9ecd753ce624b56fcd"
     },
@@ -95,7 +95,8 @@
     "untangle-codebase": {
       "source": "caldoai/skills",
       "sourceType": "github",
-      "commit": "f3cf47774975a7d9fca45730babf4ff7ad765ada"
+      "commit": "f3cf47774975a7d9fca45730babf4ff7ad765ada",
+      "skillPath": "skills/untangle-codebase/SKILL.md"
     }
   }
 }

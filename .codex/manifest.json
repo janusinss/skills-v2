@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "4dd2cd844cb777b470d4e9e4775d2562ceee6b998082c9486ff2be7588f49404",
+    "digest": "2b35b5ae2c8289646904efd054017f5985f01fd8df77395deb73008ba5c1978e",
     "files": {
       ".agents/agents/agent-evaluator.md": "f4e6d1e13a55f6221bd6b02b5cd43e577eee3833fecb6139ac421f17dc88017a",
       ".agents/agents/architect.md": "93c4f4cf9e30e410a23c2b02b31010afe1b95b0e98bf9cdf2cdda7cc4f529042",
@@ -325,19 +325,19 @@
       ".agents/scripts/agy-hook-runner.cjs": "e1b2ac9bd2859cae6c93548f4051c2efd52124561c1ec42191eeab7c1673443a",
       ".agents/scripts/swarm-stop-guard.cjs": "1e09d0220b6fbde83951dfc7931d716cec7c42073601d8dd5b01a578e3080206",
       ".agents/skills/3d-web-experience/SKILL.md": "ccdf216cc836ed8e339f8bafb78001d1deb6bb3a2d9a5beb705407fdd8300d10",
-      ".agents/skills/agent-browser/SKILL.md": "6690c34e8fa0b872096d4b0e1de7106108eb45be2b231cbd90536648523466c2",
+      ".agents/skills/agent-browser/SKILL.md": "445e86a6c54bf0971f4cff100f7620202061e0c87a4de3280800f23a61201ce3",
       ".agents/skills/agent-browser/references/authentication.md": "590d5b4b53e3088243cceca79ada5c4bebb36633d1e7b2f8baa3076269641a9f",
-      ".agents/skills/agent-browser/references/commands.md": "2a5ddb3c3a9c78e42166e78cc43799d7f28ba0daf0bb5e9e3d06dcd34edd8fc9",
+      ".agents/skills/agent-browser/references/commands.md": "a615d8eeced0450bf9de54a0d1b3a66e10e5d2e47957b8420daa1ac796cb3160",
       ".agents/skills/agent-browser/references/dogfood.md": "c30fdf7e44450aef3c8cf3a1d1dbe3e051bdea3b4ede528dde62d748bfa50c8b",
       ".agents/skills/agent-browser/references/issue-taxonomy.md": "dee7e925f7fe001903de6cc14f9656bcda90d069bbf65a2273f22202efebba09",
       ".agents/skills/agent-browser/references/profiling.md": "bfdbe03f0f1da1a20f79d6fcb1ce889bdb43836756934cbf59af4b94e7a80dee",
-      ".agents/skills/agent-browser/references/proxy-support.md": "df8bf62b429debd5c05c37862af941226ecc37070946896b33549414fe4b5ca2",
-      ".agents/skills/agent-browser/references/session-management.md": "578cb84eb3ca10566b1c82d12c5b8d3cadf3b15bf63d1ccbabd47466283553ae",
-      ".agents/skills/agent-browser/references/snapshot-refs.md": "f3e06f679ebab377c091f0509d0dd52958376b9c06cee3a55ac0be96be12ec65",
-      ".agents/skills/agent-browser/references/streaming.md": "92d10ccffb1d15f2d00179b3f8ae28797e483d7efb9e980633d50cca54793efc",
-      ".agents/skills/agent-browser/references/trust-boundaries.md": "99046d95b7286c7eb27e7626272945eb7f1b04ee7d0f2f9d471e1ed22f235679",
-      ".agents/skills/agent-browser/references/video-recording.md": "ac9860e1bad6d9f96b4108c07ee03db75eb1ad179a9562016f39a8dfb8ed9429",
-      ".agents/skills/agent-browser/references/webgpu.md": "a712891500530fc852b902cb453177c34ead1a225715f6ed8261251d52706f3d",
+      ".agents/skills/agent-browser/references/proxy-support.md": "71f6dd02c9e8d748f746e510ffe2eb431c6cf908c0c7b1fbc35559f34d9cc96e",
+      ".agents/skills/agent-browser/references/session-management.md": "a691c1b18fc19e9a5a87cee730d1488bc42cc2b9578fdf26271937a5303fee0b",
+      ".agents/skills/agent-browser/references/snapshot-refs.md": "b1110bb340025c1c9f8423b6f1d74c7357339048a987de54fa916636aaf940c3",
+      ".agents/skills/agent-browser/references/streaming.md": "18437a7df4199102fa9af8cffa571303875c096900c8cd9d4bca66b30a3c2034",
+      ".agents/skills/agent-browser/references/trust-boundaries.md": "e13f8b5d9c79ebce807774b49d962e660da012496704269a64f08db87778ae9e",
+      ".agents/skills/agent-browser/references/video-recording.md": "9c28ce58ea9da2884a6e8adb36e38a5e4979135acb052c03b448580b32c3f4ec",
+      ".agents/skills/agent-browser/references/webgpu.md": "2690c45cfc3c48ec275d59ee70f2ccb24eaaf23610926fa540bf6bcaf3908014",
       ".agents/skills/agent-browser/templates/authenticated-session.sh": "3a44ce1ca1d6b8ff7b049e8456fb9cd383afa3e76f48532cc6dc836dc0f449e7",
       ".agents/skills/agent-browser/templates/capture-workflow.sh": "caa5fa01b654cab0849d77c7fcb2e07a64b2ba3b7bff4718e9a19d3c8d793177",
       ".agents/skills/agent-browser/templates/dogfood-report-template.md": "55eef9286e32e595dcfca30db76352e9f1d149a78b60b54644eb701072364f35",
@@ -579,9 +579,9 @@
       ".agents/skills/auth-implementation-patterns/SKILL.md": "2fdde5ccb9db4eb8056f81868695ffc692843d7a51e933ae0a8049d7e2eb55e2",
       ".agents/skills/auth-implementation-patterns/resources/implementation-playbook.md": "0a0d62dd34b49ea6f2e98e765daabba726c498f40f14a8502126e508f82cc3d8",
       ".agents/skills/avoid-ai-writing/.agents/plugins/marketplace.json": "ed1e5041e5b9c83add5bfc95a968171c9afbebffb94be596bd35feac65fc4183",
-      ".agents/skills/avoid-ai-writing/.claude-plugin/marketplace.json": "d7e2491aeca8005121ed9d51f20f261226791fb62ef6a3ea3db505f0262dd626",
-      ".agents/skills/avoid-ai-writing/.codex-plugin/plugin.json": "40f9bc49edf2a2e25090bc2b37363e2d32a2e882d874062b34253c70b43760df",
-      ".agents/skills/avoid-ai-writing/.gitattributes": "ebb5806e82deb9917bdea58b7908ad81004a863f3b47e46f9ca2c5202f41877a",
+      ".agents/skills/avoid-ai-writing/.claude-plugin/marketplace.json": "7a03384b739c2051906057fb829525a348c1bb63b3420ed3a90c236febee4674",
+      ".agents/skills/avoid-ai-writing/.codex-plugin/plugin.json": "626a6f9ef325d3f5881d3ae4618fe429d8cceec5090f5384c9368c00bb8fc9c2",
+      ".agents/skills/avoid-ai-writing/.gitattributes": "74fb16c262438340ac5e7e5d6cdf1cb3cd8068838d0bc37897e00ad3652b35a2",
       ".agents/skills/avoid-ai-writing/.github/CODEOWNERS": "5ace5c8bbec57751335ae479549a4a08931adb24e364788087d17f3549bb0261",
       ".agents/skills/avoid-ai-writing/.github/FUNDING.yml": "eb502f724bf3f0505e7d6d3a5fc7e96e8d2560c14781381cdeef24bb1e13462f",
       ".agents/skills/avoid-ai-writing/.github/ISSUE_TEMPLATE/bug_report.yml": "cb942558828cf5371ffe99e19dd1c123428547b87f00e02996310c8f686f5514",
@@ -596,24 +596,24 @@
       ".agents/skills/avoid-ai-writing/.github/workflows/promo-drift.yml": "f6a9578b162270b7d5db5127498d39d6f03013faa3701aac33d39f170c71ccb8",
       ".agents/skills/avoid-ai-writing/.github/workflows/release.yml": "e6f8bcb38916a215fbd16faba9d80f7d1ab535ef6e0f0618cf7cca6fab6cfda0",
       ".agents/skills/avoid-ai-writing/.github/workflows/ssot.yml": "68277d3f3467ba0b5510ea9eec768b6b0b8dfab1528ef30ca7b08c1e84753560",
-      ".agents/skills/avoid-ai-writing/.gitignore": "3fa079c702b8686b3626779a1845e08fab00ff868ddaea230cf51574df6669f5",
+      ".agents/skills/avoid-ai-writing/.gitignore": "862154c2331a1b0ca469af5d76a91338cf99f6a0844a6f720c430a441fdddec2",
       ".agents/skills/avoid-ai-writing/.pre-commit-hooks.yaml": "6d858c357c8a5c2b6015653f06828e13ce215b7d4674fd2cc74fbe68e147dbf1",
-      ".agents/skills/avoid-ai-writing/.ssot-local.yaml": "8fc4d25fef3589f3f927df37863bf411c1a3034be898acd04723a7622cf276dc",
-      ".agents/skills/avoid-ai-writing/.ssot.yaml": "9aad6b9696aa188e925ff8984d2550825ff739af8cad866863b37ac7d2a6386f",
-      ".agents/skills/avoid-ai-writing/AGENTS.md": "6e333ecd124b7739655e0a2bd6130c1b83bfc1c930e4cc7d6739d7b278c44105",
-      ".agents/skills/avoid-ai-writing/CHANGELOG.md": "54ba1474d2c4034182de4c4fd383d1c3ed437b54bf80b5d8ee1c5c193d729446",
+      ".agents/skills/avoid-ai-writing/.ssot-local.yaml": "9e1059239dfc8664c3119a647e85fe673e87f72830cd6e0880d6e0d8e4121c0b",
+      ".agents/skills/avoid-ai-writing/.ssot.yaml": "1090f4c68439b6a283888274451cc76e82925132c4d393068fa33d08abf493bb",
+      ".agents/skills/avoid-ai-writing/AGENTS.md": "a98e0d543bfe0c3cbb0e02bf076e9bef8042ba0c7e69d9aa770e0ef04ecd114d",
+      ".agents/skills/avoid-ai-writing/CHANGELOG.md": "1432be2c1b23792f7ccad68e84c9fc20bda23cd66eff289c31232fc451ccbc61",
       ".agents/skills/avoid-ai-writing/CLAUDE.md": "65b68df6a16379501be3f6ff3db4096fd496c1b139310454c867625f1f4ecf82",
-      ".agents/skills/avoid-ai-writing/CONTRIBUTING.md": "9a14328cc311d2e3ea1102d3fe48914dddb1a979897cf78a267d9b0e686d5edb",
-      ".agents/skills/avoid-ai-writing/GLOSSARY.md": "c0b7962efaa99fb6676b275db12f6c4708872b98c573c22223f3aa971459966d",
+      ".agents/skills/avoid-ai-writing/CONTRIBUTING.md": "1538ce980deb3d741b4efdac4954bafa23d4eca78256d6060bff400b9819a630",
+      ".agents/skills/avoid-ai-writing/GLOSSARY.md": "fcb2fe401fc81dc9f344b5c33ffed7031d7efd16bb93f3cbf3aa715dcf2c9a21",
       ".agents/skills/avoid-ai-writing/LICENSE": "4da9b9f0bb899269b6e79fb383b4c3f24ebcadf7352f970871bae3e215401589",
       ".agents/skills/avoid-ai-writing/NOTICE.md": "cced9e526a6fcdd9f3fcf47e282227c768b644db82e17b6dec886d9b3e8ce709",
       ".agents/skills/avoid-ai-writing/OPENAI_PLUGIN.md": "ed199ca4893aba1e78035388da8f42c1d7d79d279850b32ff447043ec9da7a0e",
-      ".agents/skills/avoid-ai-writing/PRIVACY.md": "d23c79b05aa4617e2fa03a59c0bbe05b5638fab2451ffee388f5dab5a1e8a11d",
+      ".agents/skills/avoid-ai-writing/PRIVACY.md": "7ece5d1669d11fb0689ef924b35d2d1ce1fb09f90ea2805c39f11b3c88c6632f",
       ".agents/skills/avoid-ai-writing/PROOF.md": "e8a1b64de134bff26b734a5b9dbe025a0dc2e958cf52f95fb34a473a16751c6d",
-      ".agents/skills/avoid-ai-writing/README.md": "505de04916a1a77f5802ca6e7ca4f530640d2155313afe5b618aa4e2671b46b3",
+      ".agents/skills/avoid-ai-writing/README.md": "b8d69c0f8023a134db31050e46735c0e258d700d0deeecc0257def222133c440",
       ".agents/skills/avoid-ai-writing/SECURITY.md": "5aa9a0ffe6e30f71dfb2050100ba161d7a572f0f976ab7dc36140eb55631b4a3",
-      ".agents/skills/avoid-ai-writing/SKILL.full.md": "6a77161b00a66f2cf0a7884d848e7271e377cdb6517c541bbd2cfac92e24180d",
-      ".agents/skills/avoid-ai-writing/SKILL.md": "b6b17431fa5946a73dd15df17cb91e8e47f996c11fea1f6f7803dce3dde18af6",
+      ".agents/skills/avoid-ai-writing/SKILL.full.md": "af53818612a22c388963f4b8283a4b067fd475509a0c01d7476a4bd5e7aa23d3",
+      ".agents/skills/avoid-ai-writing/SKILL.md": "361c62651dbf139d2be1a97f2b5b339935f5fbe301b9ddff5652b4b3a0e2fd3c",
       ".agents/skills/avoid-ai-writing/SUPPORT.md": "e85f823b029a3f296d7428dec22b5a7c7817201c84b5c344c6ec1874dfae8730",
       ".agents/skills/avoid-ai-writing/TERMS.md": "ec19bfca3719b7e1ad4855eb0b3c1ed26388323875aef7bf6c036cffe2492679",
       ".agents/skills/avoid-ai-writing/action.yml": "e626818debe058caffd35c3c1c3fd1f13fed1b75d27e2bc088310eb248397ccf",
@@ -622,22 +622,22 @@
       ".agents/skills/avoid-ai-writing/assets/mark.svg": "4a6697cd95c241ee6eaf77e24e348d590294543b19f131dc814cdd80a738a33e",
       ".agents/skills/avoid-ai-writing/bin/avoid-ai-writing-gate.js": "8d584a2145f0991842fea4bb21d6ed06f34b2af3073bbe9ff5b20bce7e3e2a76",
       ".agents/skills/avoid-ai-writing/bin/avoid-ai-writing-gate.test.js": "ab77f98957981d14fd01b8ad0b2d0f738521cbc9fab7700e0e28eed123403964",
-      ".agents/skills/avoid-ai-writing/bin/avoid-ai-writing.js": "02e10238cf9f9025d193c105153aa8328ac942031ad1f0453f841889dbe33e50",
+      ".agents/skills/avoid-ai-writing/bin/avoid-ai-writing.js": "adb1eb08e52edb75e2003f200618c5de90f875e2ee2dd8a9782fba320d4c0d51",
       ".agents/skills/avoid-ai-writing/bin/avoid-ai-writing.test.js": "06c1b1b2cb97f74508c2d289c5e3b1d2d4646b30141f2e0412126ed119c73d87",
       ".agents/skills/avoid-ai-writing/corpus/INTAKE_TASKS.md": "f9cf4250e0c11fb431c5bc7ac87f1d999882d5e8de9a9a3564099e348608f257",
       ".agents/skills/avoid-ai-writing/corpus/README.md": "8ddf7a4d38609682ea3a36383b907f682d58b703ece4f37935d2ac134a3a9af8",
       ".agents/skills/avoid-ai-writing/corpus/intake-candidates.json": "946fd7f2718918ffbb3b0672150928ec53a16a7677081834302b60ff4cbc6d28",
       ".agents/skills/avoid-ai-writing/corpus/manifest.json": "77e1fc016239f9d92e352db0f02b5fe46acbbc207ee254a454cb5de6992bef00",
       ".agents/skills/avoid-ai-writing/cursor-rules/README.md": "b4ead33f0a9dd10c5b8c96f89b9ecb825d8465c36ffa8211e2a98fa8e4d65ba3",
-      ".agents/skills/avoid-ai-writing/cursor-rules/avoid-ai-writing.mdc": "20024558e7ca1bc054c98792c520b6ab06a122cc0f4852a60e85c6e1a6990ae5",
-      ".agents/skills/avoid-ai-writing/detector/CATEGORIES.md": "fb303990be9e9da197ab83ac5b9ff3539de63b827641f3760493a13bc1763256",
-      ".agents/skills/avoid-ai-writing/detector/README.md": "45fb7b495e974c1c193e734e83e255ca5dad17d307ebf8365c49218774ab98cb",
+      ".agents/skills/avoid-ai-writing/cursor-rules/avoid-ai-writing.mdc": "db411f198809fcde2c9c9eaa62998785cb35eef7ecee8cce8f4cc125c9767cd0",
+      ".agents/skills/avoid-ai-writing/detector/CATEGORIES.md": "e3f3ecb15fe929c13be39edf2b18cb7da390f483497b10d3974f4f50da589b60",
+      ".agents/skills/avoid-ai-writing/detector/README.md": "48cc0e5a384791dcafa946ec41716fad7fe7f4fc22e0aca693c5428ec4f936bd",
       ".agents/skills/avoid-ai-writing/detector/categories.test.js": "571144f75dbbc36f7b7a816739413b4d603419baf5e0b5d18db477cb23647a5c",
-      ".agents/skills/avoid-ai-writing/detector/patterns.js": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3",
+      ".agents/skills/avoid-ai-writing/detector/patterns.js": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799",
       ".agents/skills/avoid-ai-writing/detector/patterns.test.js": "6b4a49e3eb5540df2ce35dc488d5819246ee6ef2b71b88a605fee38a1b70cb25",
-      ".agents/skills/avoid-ai-writing/detector/validate.js": "4461521d801a7e83e19b3d0810a60a69e1a28ac9f749740eabc0dfa7e1717495",
+      ".agents/skills/avoid-ai-writing/detector/validate.js": "5fb8921b12ea54dd88544949c798814a4ce3a2605df9961c22b08238c4f5bc13",
       ".agents/skills/avoid-ai-writing/detector/validate.test.js": "07665fc61569b122d8ca026b582e978694ca89f02eaf246e3bbe84f5acf7828d",
-      ".agents/skills/avoid-ai-writing/dist/avoid-ai-writing.md": "192f2c30ac4637894889434c02ce88a462f7f823601a348ae26802e3d888275e",
+      ".agents/skills/avoid-ai-writing/dist/avoid-ai-writing.md": "d4e23ea7c514563123a62649092653bd2e5be273280248951781e2d683238efd",
       ".agents/skills/avoid-ai-writing/docs/demo.gif": "24818ce2ee8228401c014f3229f0f516242a1b434ba0428692744432f882297d",
       ".agents/skills/avoid-ai-writing/docs/releasing.md": "e721b0ca4c6431c3c62368de82480f185a2cbea934c93c2c1af5e8d1c5e970e4",
       ".agents/skills/avoid-ai-writing/docs/research/hape-2026-11/README.md": "ab7c19ae605388f99f4d188dde4882eb44e0034362b697835df4a0861632a6ce",
@@ -1064,36 +1064,39 @@
       ".agents/skills/avoid-ai-writing/examples/README.md": "6e028f9e51a9a85139818632c2f4c782ad9837f4bb80cbd082b8f2a36979529c",
       ".agents/skills/avoid-ai-writing/examples/prose.json": "720a208037e469e3e4234aa41a05d13f9600dc6d562e40e033c41f0fa7fead3f",
       ".agents/skills/avoid-ai-writing/examples/technical.json": "f44c732fa3d222b997fa1310f2b74e1c2d6d619c3e47249833a66816b08cc969",
-      ".agents/skills/avoid-ai-writing/package.json": "a0afbacdc0544cd8952464b2b1973710ccf35443a4851b2a05680a85820dbc4c",
-      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/.antigravity-plugin/plugin.json": "cf49c79e0ea31bf29212bc901f382e19209b49659cee861e9863cb56fe9f90a5",
-      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/.claude-plugin/plugin.json": "dae1d3956613c9b0034a2fbffda38b302637f1748898531d2524febe70c39bab",
-      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md": "3a9ed45b9b01b1112a6c9da28ddc27e7332170668d839c90e48994522509eaaf",
-      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/detector/CATEGORIES.md": "fb303990be9e9da197ab83ac5b9ff3539de63b827641f3760493a13bc1763256",
-      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/detector/patterns.js": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3",
-      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/detector/validate.js": "4461521d801a7e83e19b3d0810a60a69e1a28ac9f749740eabc0dfa7e1717495",
+      ".agents/skills/avoid-ai-writing/package.json": "915fc5de35bad77202f58c3948b03bafebfb7e7ec66f6e6e8c4aeb764db5bc87",
+      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/.antigravity-plugin/plugin.json": "6852291a3c6573644ccf08fc17005ac7e08c133e19cbad26d15328e5b1105e77",
+      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/.claude-plugin/plugin.json": "62056e845d681d1f1aa7627f05980d7d588e8b5872026f366df8d198e3eeaf0e",
+      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md": "1d5746f250102f3d9304ae025ca1124a545ca0c978ebafcce12549225a555f87",
+      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/detector/CATEGORIES.md": "e3f3ecb15fe929c13be39edf2b18cb7da390f483497b10d3974f4f50da589b60",
+      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/detector/patterns.js": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799",
+      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/detector/validate.js": "5fb8921b12ea54dd88544949c798814a4ce3a2605df9961c22b08238c4f5bc13",
       ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/examples/README.md": "6e028f9e51a9a85139818632c2f4c782ad9837f4bb80cbd082b8f2a36979529c",
       ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/examples/prose.json": "720a208037e469e3e4234aa41a05d13f9600dc6d562e40e033c41f0fa7fead3f",
       ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/examples/technical.json": "f44c732fa3d222b997fa1310f2b74e1c2d6d619c3e47249833a66816b08cc969",
-      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/references/patterns.md": "80b54678d2fec0d34314f0915c46a88913ba49ec96b63d4cc0335a69421f2933",
+      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/references/patterns.md": "50495f12da74bb3215c656e646970519b7f157beee9b818033d5ee80fb715048",
       ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/check-style.js": "c1505d9546a1522934053974322b08b1e01495f9c67db816fe9a435eb70bef9f",
+      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/detect.js": "f3b1832531290c57bb7e729c5ed712c92feb9322e5ac169cb08b67169080fba9",
+      ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/diff-spans.js": "cffe77afe566941e6e2e716140dab1a8e59deccc5ce5b537b39b57f4234d61d1",
       ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/html-entity-names.js": "f18b7802a0f1fdaa1cccae68a53d81d80cf821f8ba53d9c70bb490e750466cf6",
       ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/markdown-prose.js": "ca5ff5edfc59231d8b0a65b4ebcc7b74262c524a5d1e655b1d89ac49879a83eb",
       ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/normalize-quotes.js": "9d3ee6f66d8e70041a66d60a41d60fc53ea6308c20728e48cbb71dc2493bfb65",
-      ".agents/skills/avoid-ai-writing/references/patterns.md": "80b54678d2fec0d34314f0915c46a88913ba49ec96b63d4cc0335a69421f2933",
-      ".agents/skills/avoid-ai-writing/scripts/build-vale.js": "54c4b360ae16d7809ee45ee48e06d5ac5a362d11778d9c2d52fdf6d87696acf9",
+      ".agents/skills/avoid-ai-writing/references/patterns.md": "50495f12da74bb3215c656e646970519b7f157beee9b818033d5ee80fb715048",
+      ".agents/skills/avoid-ai-writing/scripts/build-vale.js": "c6b33b29b4369e9dc54d00da3dc6af8fcbfd32e8da8140b6a8cb0686e6d73255",
       ".agents/skills/avoid-ai-writing/scripts/build-vale.test.js": "c7ec3ceb56da73aac51ef26a8f24ad39c3d7d990755ec2e08c7948ce46ed7ade",
       ".agents/skills/avoid-ai-writing/scripts/check-detect-audit.test.js": "4ddf52e880d5dbd4808892595a59900666da9c24d50c8990cec620900ce50674",
-      ".agents/skills/avoid-ai-writing/scripts/check-pattern-count.sh": "03e96c2b3688388668f6a8cf7500c67710f0e0e81fd08ff9116067807257c20a",
-      ".agents/skills/avoid-ai-writing/scripts/check-ssot-controls.py": "04cd2824f826955c78d9ccabca93c5026e673f8debaa95f6bf9a34976b71d138",
+      ".agents/skills/avoid-ai-writing/scripts/check-pattern-count.sh": "f03a8ef322e603c0f685b5707523aae532aac53a2d77b82dd03d173d05d18a99",
+      ".agents/skills/avoid-ai-writing/scripts/check-ssot-controls.py": "09a6be43790465355acb6e1b082bf5b407d65011ee7fa606598ba53d3a976e0b",
       ".agents/skills/avoid-ai-writing/scripts/check-style.js": "c1505d9546a1522934053974322b08b1e01495f9c67db816fe9a435eb70bef9f",
       ".agents/skills/avoid-ai-writing/scripts/check-style.test.js": "e06f172bded993c9f4a8825a8b3818a2ce357d20c3c03ca9875978813b032b10",
       ".agents/skills/avoid-ai-writing/scripts/corpus-intake-example.test.js": "a1e967fd7f4aa51bb8a6e975ded9842cfcfa441fa7b83ac741dcd0deea6672d5",
-      ".agents/skills/avoid-ai-writing/scripts/corpus.js": "1cdc2207e02e72d14626464f7f7f8cb7d331123c03af8342ec74a788a7417c86",
+      ".agents/skills/avoid-ai-writing/scripts/corpus.js": "fe118ce4d88b9b56af58df3fcc8581f60636ecd4a21b714eda84ddfbd4ff26ae",
       ".agents/skills/avoid-ai-writing/scripts/corpus.test.js": "4000d88b5f799829a86883406aca4267b61ac26b5a8a4f46465329f85d034ecd",
       ".agents/skills/avoid-ai-writing/scripts/csv-lite.js": "374ddcb9cceb26105cea10a88004a4778407de3a244ca7672de9c011eaef33c5",
       ".agents/skills/avoid-ai-writing/scripts/dataset-hc3.js": "db0f4c6f22d006bcc3a406454534a3b17c66d853de220af3d1d436b3f82f352d",
       ".agents/skills/avoid-ai-writing/scripts/dataset-raid.js": "88e3c7a3da59a1fa4d6d8b0f271d36eeba31de7d5930b4616fb0031dbd778582",
       ".agents/skills/avoid-ai-writing/scripts/detect-parity.test.js": "da317b7c94aa38d4aedb45cc762aa1c972d8d76e8bb1b1297dd83a7d0eed427c",
+      ".agents/skills/avoid-ai-writing/scripts/diff-spans.js": "cffe77afe566941e6e2e716140dab1a8e59deccc5ce5b537b39b57f4234d61d1",
       ".agents/skills/avoid-ai-writing/scripts/editorial-cards.test.js": "dbd3c8c0fabdbfa5513b885e4ecfd64cc41a7de26547d2087cce47e0655a0d77",
       ".agents/skills/avoid-ai-writing/scripts/fixtures/vale-export-94/cases.json": "b24596b541a3630caf520eca9daac1c977b64066c947a10c1ddad5b8d12b0719",
       ".agents/skills/avoid-ai-writing/scripts/fixtures/vale-export-94/sample.json": "3174a7272452b667950843999a7b26a3de7acf18331856f8f292add34dc9f9a6",
@@ -1102,7 +1105,7 @@
       ".agents/skills/avoid-ai-writing/scripts/fp-compare.js": "7d80dd8096704b4de4255565298c43e3839dfe391e03e6c365bf856f77018508",
       ".agents/skills/avoid-ai-writing/scripts/fp-compare.test.js": "362e6baecf23e59f4036d57886e7562ae573c02d66bef1592430ceb4d227aec1",
       ".agents/skills/avoid-ai-writing/scripts/fp-measure-cli.test.js": "31b0afdb3518941d2ad57d21340c5180eae049a724624badc58edd48e5c6fe0a",
-      ".agents/skills/avoid-ai-writing/scripts/fp-measure.js": "d148b0da2d18d6d48bd0391c5b1281984f143ca8c6c8b97365e75bf2c408c169",
+      ".agents/skills/avoid-ai-writing/scripts/fp-measure.js": "8ce9e29ce08159ba3edf1f456ea280c6b4260bb21c567ee569d0b0c53dea29d6",
       ".agents/skills/avoid-ai-writing/scripts/fp-measure.test.js": "2956ab1b03e3d287c7e53f9db4d5765ff3e5fef24cc88c526885a7bb39265e87",
       ".agents/skills/avoid-ai-writing/scripts/fp-preprocess.js": "caeac7254c34d7c1014aa007716f2077f5591ce803c066c6361d3eb7008b38fd",
       ".agents/skills/avoid-ai-writing/scripts/fp-preprocess.test.js": "cffd0c547d5d23e1aed1735ecebfb994bc6c614398e59a8fc26351fe4db90c0a",
@@ -1112,8 +1115,8 @@
       ".agents/skills/avoid-ai-writing/scripts/normalize-quotes.test.js": "60713c2306859aaaa775d51cf7cd9d7bca3b88120c69e90e1c36ecf1755b3a0b",
       ".agents/skills/avoid-ai-writing/scripts/package-openai-plugin.py": "b5560e5a73626de08620faa292ccc13c5ce76860a85de2968632983c655a7a02",
       ".agents/skills/avoid-ai-writing/scripts/package-vale.py": "8b01dd7cb9a1254e83c1eebc3c067933b5617ea8dc828e3d0b72e652e358443e",
-      ".agents/skills/avoid-ai-writing/scripts/promo-drift-report.py": "ba3d61864f74d6d015f8bc88559f1c3a1a74ea3ca5523847c0e1d81a9795b19a",
-      ".agents/skills/avoid-ai-writing/scripts/reference-loading.js": "05585059af7523dc7d89c6d43571da685f00d6d5d714a448d6f32538871cd3b5",
+      ".agents/skills/avoid-ai-writing/scripts/promo-drift-report.py": "785d5ff5da8fef29cab05d732cb9c26c7a69a1c9644fe1067b7fa1e17dcb6eb3",
+      ".agents/skills/avoid-ai-writing/scripts/reference-loading.js": "5d73535021d3ec4be9cbcbdfc0f3d29395520bd50e4c48a46754a093c1f0d392",
       ".agents/skills/avoid-ai-writing/scripts/reference-loading.test.js": "c383e0bd42bcb7735c68cdbd2f72fc359a935730047a95f4a0174f1a8b3c3188",
       ".agents/skills/avoid-ai-writing/scripts/retained-bytes.js": "b9a71ea3cb79e33f77d121488717e5d69c9244d8991b6a3ac77f75aa324cbd17",
       ".agents/skills/avoid-ai-writing/scripts/rewrite-demo.test.js": "a6ff74f158ea78184ca2f05158535e7239473d9a4867af2848451bf8313499c0",
@@ -1121,63 +1124,65 @@
       ".agents/skills/avoid-ai-writing/scripts/rewrite-eval-opencode.test.js": "5c4eee5961f95def7c417056f31846c243333011326d448da5ea26d2d053df9c",
       ".agents/skills/avoid-ai-writing/scripts/rewrite-eval.js": "5fb7e54944add0da1e60ef49024fb2a3d3fde71ac1eb8e4c3de4d8ce5b0129ab",
       ".agents/skills/avoid-ai-writing/scripts/rewrite-eval.test.js": "eddb06148d79c5789c7ee3d7717ee75f6a04370297dfb190e70d962eadedf4ee",
-      ".agents/skills/avoid-ai-writing/scripts/run-tests.js": "9043bff2761d25bab434871909d764b71ad1c571e53d1038be1be2da09789ee0",
+      ".agents/skills/avoid-ai-writing/scripts/run-tests.js": "053b97d9d98c81b8d6cee327ab007bc2a52cdd12afed11dc1b956e4b00346439",
       ".agents/skills/avoid-ai-writing/scripts/schemas/antigravity-plugin.schema.json": "0eea5e483af6f03fa099f32b065d2924a323f1a616ed0323cfa0b7a74ff9543c",
       ".agents/skills/avoid-ai-writing/scripts/self-scan-diagnostics.test.js": "2b0ab4937b7df4cda393332e80f25cbb4ec0089a22aae6414d152e7272d67de9",
-      ".agents/skills/avoid-ai-writing/scripts/self-scan.js": "08f800d16972a43b352d48277c04ee6ce33946e71485e9d315366a8d48e178ee",
+      ".agents/skills/avoid-ai-writing/scripts/self-scan.js": "5ca1e4c79aa9f8c40ab47da9dfd2b7c38f621383305791a3f78c7c3d47433983",
       ".agents/skills/avoid-ai-writing/scripts/self-scan.test.js": "cc2ce7ed9ebb988af175fc063a50a446e90712081dca3542dffb02bfbd9583c0",
-      ".agents/skills/avoid-ai-writing/scripts/sync-cursor-rules.sh": "93d5743d0785ca1864102181dd9afbd51854eac68e0e156aa6422d74ab84eb60",
-      ".agents/skills/avoid-ai-writing/scripts/sync-plugin-skill.sh": "9cb54199ce404db0000e2ab407e41d5ced781a8260f699bfb9ca4cfc75b0e0e0",
-      ".agents/skills/avoid-ai-writing/scripts/test-canonical-skill-package.js": "503ec33037392316458dc185830e10d323fdc714f0c6b0b7e2bcace4b2fd347a",
+      ".agents/skills/avoid-ai-writing/scripts/sync-cursor-rules.sh": "d49f82cbe1010c831fd08c6834be6e033025a7420ddedc27823f95adde795438",
+      ".agents/skills/avoid-ai-writing/scripts/sync-plugin-skill.sh": "90825da87f46d2b4f7faeedfc5ffccb0733dc3bfa31fc39f2193e949f880171f",
+      ".agents/skills/avoid-ai-writing/scripts/test-canonical-skill-package.js": "3877d55b02d3d34180c57303cf8ae728c7e6d2620fcd052cdaf804d78217414c",
       ".agents/skills/avoid-ai-writing/scripts/test-preservation-package.js": "5d37605b7822656ce9f608439d39a2d8a09fc4f7c1ec624042823294f99a1f02",
       ".agents/skills/avoid-ai-writing/scripts/vale-cases.test.js": "7a6ef20cdbaff09604121d578d4750da9fdc5a15548be4cb65892f2783712475",
       ".agents/skills/avoid-ai-writing/scripts/vale-export-sample.js": "5b56ec85ec3869c8208e7aa111f1fecde392aad7fc3b9c9356310188dab2f34d",
       ".agents/skills/avoid-ai-writing/scripts/vale-export-sample.test.js": "66e7a162e5755923be84dd89d545fdb2cf0448ee988d0c513fac33f3d2acab81",
       ".agents/skills/avoid-ai-writing/scripts/vale-measure.js": "846d9db62af3fdd6b6e2c44feccb6c18bbca03e18a28e3ee4666c8f1f24ebcae",
-      ".agents/skills/avoid-ai-writing/scripts/validate-openai-plugin.py": "eb2ae894e9e6d641bf1b072a32a4fa9fd36a3bba1cb21a49436dcb507ba2451e",
+      ".agents/skills/avoid-ai-writing/scripts/validate-openai-plugin.py": "b296d03c9761f226897e4f7409c2517250e47928f95410d4d4835b7978939198",
       ".agents/skills/avoid-ai-writing/scripts/validate-openai-plugin.test.py": "1a5f09b187e3295a36be0f24a14a8bc1598ca29e98598b73eb04366b6c9eee9c",
       ".agents/skills/avoid-ai-writing/scripts/verify-release-versions.js": "8400c1eb67227792076e44185b89710ca38427b07f8ed3f3079d55c39f52fe6d",
       ".agents/skills/avoid-ai-writing/scripts/verify-release-versions.test.js": "29adfc952eedf1d9d988a1b644c07ef4703c637cfdd9289f0bc0e2f214c90874",
-      ".agents/skills/avoid-ai-writing/skills/ai-writing-detector/SKILL.md": "27350f969fdbb261f7da28d9c0ce8efa805d29e2bd7aeedf736605abf38d2010",
+      ".agents/skills/avoid-ai-writing/skills/ai-writing-detector/SKILL.md": "6d26d02b278e9811cfee5390d812b5e7c323ff16d164916ba7aade75a1b79e25",
       ".agents/skills/avoid-ai-writing/skills/ai-writing-detector/agents/openai.yaml": "3d814bc1394a5f9e22142082eff0943b5534c8690011ae650ae32aa505f1f898",
-      ".agents/skills/avoid-ai-writing/skills/ai-writing-detector/scripts/detect.js": "ca8d402aa020f41a51c2af72748ee609be9f6829e1db7ca109fec55a0a06226c",
-      ".agents/skills/avoid-ai-writing/skills/ai-writing-detector/scripts/patterns.js": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3",
-      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/SKILL.md": "24e1f157359be6b011407fda91a22ce9a372e3f54fa4f3078229d4b4cdd904c4",
+      ".agents/skills/avoid-ai-writing/skills/ai-writing-detector/scripts/detect.js": "f3b1832531290c57bb7e729c5ed712c92feb9322e5ac169cb08b67169080fba9",
+      ".agents/skills/avoid-ai-writing/skills/ai-writing-detector/scripts/patterns.js": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799",
+      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/SKILL.md": "fe76028996b587b6f70473fbaefd19f4baba3148800707893947cff856779b51",
       ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/agents/openai.yaml": "1a3770a526a195bb8fa4088adc47df8ef64f7891e9c51c18ff5e25fac2565412",
       ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/agency-role-lenses.md": "8b51d8116d937dfceae3161f302ac4e757b52eba3cd7e897715a7d07939546a8",
-      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/handoff-contract.md": "8dcd66d4e71548d6ad1fb53bbd666ca4278688b8d21d7c7398ac489652725e8f",
-      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/routing-matrix.md": "0510b56ed834b86a050ab5cee9578bf685363a4c9c5c04701c95f8833631bfb7",
-      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/skill-graph.json": "ce2c758878a35c63c5923604e55eed9b2ec8ef93fbab5de3ec4cadad9f077c9f",
+      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/handoff-contract.md": "13532551959169b879c1fff8e21dc637bc45a9c6444e9ea99f1b3542efd3de30",
+      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/routing-matrix.md": "9a33237126272b32afbc23ca3fc0f8eb7364ec89a40f6b3aedc64659dc3e1d6b",
+      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/skill-graph.json": "dbdbe4ecc0499ee1a7949be1260f27a841c0b3f404b4f2f6947d651ed9db9355",
       ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/scripts/validate_connections.py": "1cb464407a64bb1dccea99038c53ec95988e42318400b7854511fc0580007a97",
       ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/scripts/validate_connections.test.py": "d434d6c723109c4386cb2adbf25396fd0a151ddd8700ccb84aa1ea782b2b858e",
-      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md": "2c78ee1998d47c6cf3de10efaa164cfe7164f1c63b75c436047d774d7b681fdc",
+      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md": "710c22178220a1d937fc24ef8b2224ceed760692b22478a0751bc79e31f6882b",
       ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/agents/openai.yaml": "cc9c3a3cf200e64753cd182c9ed85fa1fa378ce6f02d9d4318ab9e918847d2fe",
-      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/detector/CATEGORIES.md": "fb303990be9e9da197ab83ac5b9ff3539de63b827641f3760493a13bc1763256",
-      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/detector/patterns.js": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3",
-      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/detector/validate.js": "4461521d801a7e83e19b3d0810a60a69e1a28ac9f749740eabc0dfa7e1717495",
+      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/detector/CATEGORIES.md": "e3f3ecb15fe929c13be39edf2b18cb7da390f483497b10d3974f4f50da589b60",
+      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/detector/patterns.js": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799",
+      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/detector/validate.js": "5fb8921b12ea54dd88544949c798814a4ce3a2605df9961c22b08238c4f5bc13",
       ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/examples/README.md": "6e028f9e51a9a85139818632c2f4c782ad9837f4bb80cbd082b8f2a36979529c",
       ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/examples/prose.json": "720a208037e469e3e4234aa41a05d13f9600dc6d562e40e033c41f0fa7fead3f",
       ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/examples/technical.json": "f44c732fa3d222b997fa1310f2b74e1c2d6d619c3e47249833a66816b08cc969",
-      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/references/patterns.md": "80b54678d2fec0d34314f0915c46a88913ba49ec96b63d4cc0335a69421f2933",
+      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/references/patterns.md": "50495f12da74bb3215c656e646970519b7f157beee9b818033d5ee80fb715048",
       ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/check-style.js": "c1505d9546a1522934053974322b08b1e01495f9c67db816fe9a435eb70bef9f",
+      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/detect.js": "f3b1832531290c57bb7e729c5ed712c92feb9322e5ac169cb08b67169080fba9",
+      ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/diff-spans.js": "cffe77afe566941e6e2e716140dab1a8e59deccc5ce5b537b39b57f4234d61d1",
       ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/html-entity-names.js": "f18b7802a0f1fdaa1cccae68a53d81d80cf821f8ba53d9c70bb490e750466cf6",
       ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/markdown-prose.js": "ca5ff5edfc59231d8b0a65b4ebcc7b74262c524a5d1e655b1d89ac49879a83eb",
       ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/normalize-quotes.js": "9d3ee6f66d8e70041a66d60a41d60fc53ea6308c20728e48cbb71dc2493bfb65",
-      ".agents/skills/avoid-ai-writing/skills/false-positive-reviewer/SKILL.md": "194721b0b52945db38ef0f97ec5170b91489c2b76d7defbb29b099380ef76e2b",
+      ".agents/skills/avoid-ai-writing/skills/false-positive-reviewer/SKILL.md": "8e138760ee3421ac4bf4bfe979c6576ac899c733e36cd7bd238b8f3fbb9df71f",
       ".agents/skills/avoid-ai-writing/skills/false-positive-reviewer/agents/openai.yaml": "84b23d5be01a6948dd5edc6916084980dd54aea1a8845df3a6421baa48707b75",
-      ".agents/skills/avoid-ai-writing/skills/file-edit-in-place/SKILL.md": "d35752b7eb3f164cb793e9d05941b0bb748b114ef9bf80763a3ed0a0216dd6a1",
+      ".agents/skills/avoid-ai-writing/skills/file-edit-in-place/SKILL.md": "e9f58fdeaca8b8ed98f119380b61e76a8eb993222864b6be68b38210d1751ff8",
       ".agents/skills/avoid-ai-writing/skills/file-edit-in-place/agents/openai.yaml": "4e3522dea1df9d2a6cc102604a8628b78353d80dc1a344185dd12d5190ccad08",
-      ".agents/skills/avoid-ai-writing/skills/preservation-verifier/SKILL.md": "e67c6f9708f7af626550a0b3ef90f8687bc73bf931a0942fafed9fd4697cf14d",
+      ".agents/skills/avoid-ai-writing/skills/preservation-verifier/SKILL.md": "16db062d95ca1d6a804d6b4ffb2021f91173649b58dd1d045bcf1eb080291c1c",
       ".agents/skills/avoid-ai-writing/skills/preservation-verifier/agents/openai.yaml": "1ad71bd88d5654b07171b872da8882d318ad5984dce1d6d72b6bb7dcae75e694",
-      ".agents/skills/avoid-ai-writing/skills/preservation-verifier/scripts/patterns.js": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3",
-      ".agents/skills/avoid-ai-writing/skills/preservation-verifier/scripts/validate.js": "4461521d801a7e83e19b3d0810a60a69e1a28ac9f749740eabc0dfa7e1717495",
-      ".agents/skills/avoid-ai-writing/skills/voice-preserving-rewriter/SKILL.md": "e55e446132bd75295701af3c9542b5229afd2cc36bd4285e0f7baa3a86db6660",
+      ".agents/skills/avoid-ai-writing/skills/preservation-verifier/scripts/patterns.js": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799",
+      ".agents/skills/avoid-ai-writing/skills/preservation-verifier/scripts/validate.js": "5fb8921b12ea54dd88544949c798814a4ce3a2605df9961c22b08238c4f5bc13",
+      ".agents/skills/avoid-ai-writing/skills/voice-preserving-rewriter/SKILL.md": "7e48001d9b3464cc478aa73e98cf13724ad092d99cfbc046e0417eab393b1f91",
       ".agents/skills/avoid-ai-writing/skills/voice-preserving-rewriter/agents/openai.yaml": "9488c6b9912377e3ebc3d68a4081aa591e2fc69b4b09215eaf64b36017b8ef21",
       ".agents/skills/avoid-ai-writing/submission/discovery-evals.json": "369db7f1a120f98ed14c4d97ae5e71e6c6141048ee1dab52d336ce91be6f16d9",
-      ".agents/skills/avoid-ai-writing/submission/listing.json": "e3401154eb41e58c51ff91c218db1c6e7779dd6e84c930f4759fa62bb216d4da",
+      ".agents/skills/avoid-ai-writing/submission/listing.json": "cff554f3a058f3fdc0938346b3488183849f57b11111e26fbd3b3703fd9dfbd4",
       ".agents/skills/avoid-ai-writing/submission/release-notes.md": "38cef7e60943ebbb1bd40c230077f6e0fee9b90a47fe8e67defb8ff64addeba4",
       ".agents/skills/avoid-ai-writing/submission/reviewer-tests.json": "10d5f15a4143022e747a875969c7ad80e4b8b8c681e2da97f152d4b9f480ad7d",
-      ".agents/skills/avoid-ai-writing/submission/submission-pack.json": "4bc426e9f5679560f517dd7cdd7a41fe0095ebcc9b7ded3d104931838f15ec2b",
+      ".agents/skills/avoid-ai-writing/submission/submission-pack.json": "aca8efd066de924623791f03b1f56392ba875007741518b41609a6a732dae5cc",
       ".agents/skills/avoid-ai-writing/vale/.vale.ini": "93d08d16192ed75754fadd60a3ac73a15e84b68e453534ec1ed407ff516acde8",
       ".agents/skills/avoid-ai-writing/vale/AvoidAIWriting/ChatbotArtifacts.yml": "094e769b6e9e8525b27c2f22467266ee7eb08e474c2f171b6015732fd3a45e2f",
       ".agents/skills/avoid-ai-writing/vale/AvoidAIWriting/CitationMarkup.yml": "3cd4e1372472b6bfdc81ce15f19482a371a33574c2c124430b03a38b19009dd8",
@@ -1487,7 +1492,7 @@
       ".agents/skills/content-creator/scripts/seo_optimizer.py": "f677277baf9aedad02f8784f9938472cdd31401f0b3bce0927530e819425a0b3",
       ".agents/skills/continuous-agent-loop/SKILL.md": "8f83ca9444a77eeb01ee41a3967488fb8632628197a7ebb15baed9b51d43d055",
       ".agents/skills/continuous-agent-loop/scripts/harness.mjs": "109828d497157a036a4c7f07e2a071c7e3a8ca9583a26eacf6c5275006d5518a",
-      ".agents/skills/database-design/SKILL.md": "46a4ebfc39b02757951925737f377bee4cba796c6c6b5b2115d913522fb99d71",
+      ".agents/skills/database-design/SKILL.md": "266d33fab5d4bd9d0b518053e4fef03900c9ad1e07a82c4d69e6861f21b99c9e",
       ".agents/skills/database-design/database-selection.md": "6517da101e8eacc02e485444d8a8520c27249f3b2b02b01b5b02e4f7886b260c",
       ".agents/skills/database-design/indexing.md": "eec8ce01e7c1c8ec2aed7a96d260a52b12d90c2996288e32814a8d9cf29cc22a",
       ".agents/skills/database-design/migrations.md": "b5b9e518f18264cdd946f4914d73c2355065ba712cb61db01ba59bacb95423a2",
@@ -1508,17 +1513,18 @@
       ".agents/skills/design-system/references/component-tokens.md": "e27f8f5999badee425c98235eabbd2cb3ebe2a1a364766d5c7a6b3134ceaaec8",
       ".agents/skills/design-system/references/primitive-tokens.md": "91e6caa12646c08c8aadf8e09399aed65760a25c8d80595936d81a9131118fc3",
       ".agents/skills/design-system/references/semantic-tokens.md": "97e16d8061bbc22e82b51966a7015e3fc990932902e4647843506669a1cdebcc",
-      ".agents/skills/design-system/references/states-and-variants.md": "8dacb95d57d4bb37d8a99cc55515ff26da272056f837d29abc74aedcaa3ba104",
+      ".agents/skills/design-system/references/states-and-variants.md": "22566bc8f41e70b98e2e2d83987253664e739cd2c3c3eec8eaf522784fce2459",
       ".agents/skills/design-system/references/tailwind-integration.md": "6d01092db1479dbd2060567b4232bb2b4bc16e89730ab07e1f87a3e7f5c406b9",
       ".agents/skills/design-system/references/token-architecture.md": "925f4049c4c4313d9fd5df98cdfd52004112aca49fba1664ad85e76bc9dce4d3",
       ".agents/skills/design-system/scripts/embed-tokens.cjs": "8c8ad04c1f948402b80693b400047e716235654147a797e11f3ac0283e143486",
       ".agents/skills/design-system/scripts/fetch-background.py": "211c1702bf8492c2efa05d44c7012f8eaa47f540f9c0ddd22d30c35fbc54f3d2",
       ".agents/skills/design-system/scripts/generate-slide.py": "f827767f8f47eb3635d77aaeba700844b3a31e89d9201107f1da59f4d241eb09",
       ".agents/skills/design-system/scripts/generate-tokens.cjs": "aac8a0f4ec4dccf0d371f9ee5a9111e44977bb0cad7e40a3754aba5571aa1231",
-      ".agents/skills/design-system/scripts/html-token-validator.py": "e876ae1a014a0709bff9798e9a56c27336c0fb04e847e563a053917ef0945d44",
+      ".agents/skills/design-system/scripts/html-token-validator.py": "a6fe981d1578c2561b2d4d10918171dcae91052551623009c57a4db04a031b4e",
       ".agents/skills/design-system/scripts/search-slides.py": "3d3d842d1c1daa26084a89aa7a41eb89d8c62b777f45cb4923b42aa10bb0b041",
       ".agents/skills/design-system/scripts/slide-token-validator.py": "66da5da5e8e659d405a89b342e13dd1e469e79726c46002d9d2368c3c7aaf945",
       ".agents/skills/design-system/scripts/slide_search_core.py": "2464050ae338eb50728086046b644845fa7ae943f32efead3908fdbe1473edbe",
+      ".agents/skills/design-system/scripts/tests/test_html_token_validator.py": "4c60dd2574ed4668a38c46fcb30e29cf89bd8b973ee23b6c6e7e15c5c6aac9da",
       ".agents/skills/design-system/scripts/tests/test_utf8_io.py": "304f4e3e918eda39e11ad80b80bca81a858264aaa8a4aaec34e2d30e267179b3",
       ".agents/skills/design-system/scripts/tests/test_validate_tokens.py": "43c56f6ecb89d4dd4010ccabcf047d2f3824d39bbbd5a1f6f697333ff27c59e6",
       ".agents/skills/design-system/scripts/validate-tokens.cjs": "65f03a29290b9029d8cc27537701f226de7bcffc303b3bc361648fadfa09b77d",
@@ -3154,7 +3160,7 @@
       ".agents/skills/design-taste-frontend/scripts/photos.mjs": "aa949f12c078c744af3180cdde8629fbab5a4594e77160acf30272326053b18e",
       ".agents/skills/design-taste-frontend/scripts/shoot.mjs": "183cde0444a7a17310e157c031f565d36d9b704afd0c9ce7aadde05d933647fd",
       ".agents/skills/design-taste-frontend/scripts/start.mjs": "b66ef4f9b47473b957d88e2e632d036b3021b56230f841b12db9663a9fa4e554",
-      ".agents/skills/design/SKILL.md": "b60be18b4313fa1a7dfa12c5c032199bf1adde2062102de8218a92a5ef2b2ee4",
+      ".agents/skills/design/SKILL.md": "577b7d3d4a5bdf0c6b70d086f71bc7621964801b4b03f7fdaa57100e55605516",
       ".agents/skills/design/data/cip/deliverables.csv": "229912f35c2f5a790508ddd62270cc7a92a84694027025ea5a30f1fb5ba84b70",
       ".agents/skills/design/data/cip/industries.csv": "729b1dea6d6f39b0bc22a1e659584e7ca5cead75841146d599c9f8dc00d4da46",
       ".agents/skills/design/data/cip/mockup-contexts.csv": "15d61cef16e6746d5aa665976f4de8074fedb64bfc5c7313a40eec1112a1d499",
@@ -3171,7 +3177,7 @@
       ".agents/skills/design/references/design-routing.md": "bc099a1fc0d7b0a6580f214b9166376b711aed61978c56d0666edb27dea160d8",
       ".agents/skills/design/references/icon-design.md": "ba1a1ccaa1e427c75ec9808dc4d2057628977188953773a641d49651de2d64e2",
       ".agents/skills/design/references/logo-color-psychology.md": "3fd0e93e24c3b2ea7f3be778e8f2d03b1c62c7c6eab3ade478c8fca332bff287",
-      ".agents/skills/design/references/logo-design.md": "8f335b0e7e8538069bfd5af2c1ee4a9f281f14b2854e8a49bfa14253324abb7d",
+      ".agents/skills/design/references/logo-design.md": "f54f69ee383940687a0f623fea59e2755e921525508b179df2a0e1bf67ff69e0",
       ".agents/skills/design/references/logo-prompt-engineering.md": "e50f55bf323263eb27b4cd4c5172383a787fb894581d5d2befb3f6e0180b253e",
       ".agents/skills/design/references/logo-style-guide.md": "611baa841eedab101f45c113c6bfbd4d7e16e859c9d6ebd2cf941827a6e8dd15",
       ".agents/skills/design/references/slides-copywriting-formulas.md": "2df4d83d7a6d4e578dd78911348357b45dfaedbcc948ffbac0e31579c5fb692a",
@@ -3182,15 +3188,18 @@
       ".agents/skills/design/references/slides.md": "5630d5daec947ff58ab1ac97c7a1ee77a21cf6f5dce5155535b65d291691979f",
       ".agents/skills/design/references/social-photos-design.md": "7e5aabbd651552c6931e4aa60f78d33bab16bad97acb39571cc9ce4320734c36",
       ".agents/skills/design/scripts/cip/core.py": "78a78a51f12d2382b2854414df395dc62b68532626ef724ddd5de713507911e4",
-      ".agents/skills/design/scripts/cip/generate.py": "2fc67921af517f803d503f9f2244560de1f3187074d3947a596c598024e4de70",
-      ".agents/skills/design/scripts/cip/render-html.py": "a49a89a017ea4a2c492438055f05dfba3dfb4f91563f5f913359939beeaeccab",
-      ".agents/skills/design/scripts/cip/search.py": "6619fbbe71983003a858c5eb79bc59c607b342610a1178b6976c687c2932161b",
-      ".agents/skills/design/scripts/icon/generate.py": "c75f1d63858e8f062c811e8e60f4abcf14388bf4378f1dc34c7d91f7cb49305f",
+      ".agents/skills/design/scripts/cip/generate.py": "2160ec9cfd4ebcf1827ed45773a26d809aac7d6475b079b9a2804fd5c3784782",
+      ".agents/skills/design/scripts/cip/render-html.py": "1cbf931a13869b4fd9ad9b0c54cc3ca9c4a9b2dd7c0a26e9baa5f254c5e146da",
+      ".agents/skills/design/scripts/cip/search.py": "3da4589eb49ef6433462990ad0a7cb4e66a6c4b1b848d58ba4b30e7eb9055dae",
+      ".agents/skills/design/scripts/icon/generate.py": "d7838665ce203a33a0c694286921cefccdab9ea0f79b95f7345a08dc6050f013",
       ".agents/skills/design/scripts/logo/core.py": "4f8b36ffe538e5995d0e0b740053a0899a1adf445ffdf484bd47f94e71ade8d0",
-      ".agents/skills/design/scripts/logo/generate.py": "5dbd4e4641b55c13096f6c29d577960dc6ca0386096d90c90f76598976367d01",
+      ".agents/skills/design/scripts/logo/generate.py": "dc8ef06d22ead6a15c714636678b5d7f0cf50e43dd4b9538f08629010937b982",
       ".agents/skills/design/scripts/logo/search.py": "693b3a1824831f120d4c60ed72477847604da1f6b654343381f8e9d3800a28f2",
-      ".agents/skills/design/scripts/logo/tests/test_generate.py": "79ccfc21db057c0820d1688331b657951ef54b8d87e240a0ae069d99e72349f8",
+      ".agents/skills/design/scripts/logo/tests/test_generate.py": "845f119a5fc8adffafb4816ca4158f6cf73f24943918e10deaa5c3fcc03524bc",
+      ".agents/skills/design/scripts/logo/tests/test_logo_stdout_encoding.py": "fd7c742115b7dbb9c8ab0fef573437b14de126763852aa55c82dbce39eed4e24",
       ".agents/skills/design/scripts/tests/test_cip_generate.py": "a05ee545cb1459e10304de400c37d6413b997aed8d514e295eb8f3bc19039c5c",
+      ".agents/skills/design/scripts/tests/test_cip_stdout_encoding.py": "b6755d6342baa1df41b1a63647206211004f209098291d2b8d449581ec08a11e",
+      ".agents/skills/design/scripts/tests/test_env_file_encoding.py": "2acd3afbd2fc1cdf50f332720d337ebd244ff29ac495bb89e348b7bfe9011be0",
       ".agents/skills/design/scripts/tests/test_icon_generate.py": "38827ffe793d4c89cb418d2e4af5f3ec66e0e67141c9355fce893c8c00f9faa6",
       ".agents/skills/django-pro/SKILL.md": "ecd908d6a37ea2c5f79cc00093f9e2403fd4d059db4eff7ff3bc1dcc1fda7fe6",
       ".agents/skills/django-pro/resources/implementation-playbook.md": "551239f5644a3e7b271207e32db4bb4516193fe806799203e015b8dd36576b4b",
@@ -3216,76 +3225,78 @@
       ".agents/skills/imagegen-frontend-web/SKILL.md": "9ce8bf8cd4dfd56a41f2fefebac5bcbde19d8e4db7964366feb9c6087ff7842a",
       ".agents/skills/imagegen-frontend-web/references/execution-and-material-rules.md": "0bc2a624f663a32744065f7f4366e99b9b37d1738c7a6a8efa93e47a2b3e9ffb",
       ".agents/skills/imagegen-frontend-web/references/variation-engine-and-hero-rules.md": "51acfa813dc6f422b78b59e05d6ad513970c24f51955ec10ca6969a4115e1cfb",
-      ".agents/skills/impeccable/SKILL.md": "ca3c6f0ae079dae2fd7ff638501896ca13b3223a6f32ecf576d081c6b27b897f",
+      ".agents/skills/impeccable/SKILL.md": "12b6b880b24bc1d7e766f8eb9203994344b8c4204a1015dd62255ae24ad6ef55",
       ".agents/skills/impeccable/agents/impeccable_asset_producer.toml": "4dbdb0cfdc2466961da6b22d200f3ec7bf8bb47c27448a2e6e3c03cdbf589831",
       ".agents/skills/impeccable/agents/impeccable_documenter.toml": "4df1e09feae14414edb13c7c49b19b11861dbacba16426e93a828f700dfbada5",
-      ".agents/skills/impeccable/agents/impeccable_finish_reviewer.toml": "992a2f0308e5c33ec614a34fd50035ba078e43f9e0a018247f62e6b845b321a1",
+      ".agents/skills/impeccable/agents/impeccable_finish_reviewer.toml": "0688c1c01766347d67037553d613076648dadca36e7b523f52e45fb260ace8a8",
       ".agents/skills/impeccable/agents/impeccable_manual_edit_applier.toml": "4b01f4eb8a49fb00bc88248735c3b5442beb1791ec71d98e6d203f268a24010b",
+      ".agents/skills/impeccable/agents/impeccable_motion_reviewer.toml": "0067e7d3c4f52e8ff51ec94b960e2bed3917facdefee1ff91a4f1471fbd158b8",
       ".agents/skills/impeccable/agents/openai.yaml": "ce9967ad70f99cf04456f3347c266723c2fbbb600267d10a822b7cd20562c321",
       ".agents/skills/impeccable/reference/adapt.md": "fa68e46b9d163923717da6b3826782ded4a4d32434553994b5dd10bdf08d7399",
       ".agents/skills/impeccable/reference/adapt.native.md": "2455a2613e1fa29b986521c73cbad9424ccda70ef6cbe505779dbca5e16272a2",
       ".agents/skills/impeccable/reference/android.md": "43780abcf10ac12a569d98001ae38af2b337727a0f7ce66268246ac1d54b5d34",
-      ".agents/skills/impeccable/reference/animate.md": "d5ed97ec912c11a49dd8f4d31e93cc17c0993d2fad5fcf8c5dbeda912f87125c",
-      ".agents/skills/impeccable/reference/audit.md": "c1cc198c61bf4cc32416210f490e9245ecf58d57c17d4a0659f79da0f6ffac2b",
-      ".agents/skills/impeccable/reference/audit.native.md": "6cc2f43ba8f8642292b59093c54d53fa5c45cd6813773dc5a08ed527dbd91346",
+      ".agents/skills/impeccable/reference/animate.md": "d314f507b836dcc0b71d8080f0a0677af3f45bf732dbcb06f398b76cdf15fe29",
+      ".agents/skills/impeccable/reference/audit.md": "01dd616064fc52ec9a6ff466c2505a0ca53fd52eddcd2c52e7045eb9c00713c2",
+      ".agents/skills/impeccable/reference/audit.native.md": "03680c420e8398808fb36dc4f89fab408819f3721bf70868a1ccf75a75c055d9",
       ".agents/skills/impeccable/reference/bolder.md": "05b78fb0595e4d5afbf5f17470c84e89cf82f205fea3a6e9b6d8d779b7c4aab1",
       ".agents/skills/impeccable/reference/clarify.md": "173dd66abe65633910dcb04a51f40d6ff2a793f87088f022a02fc4cad24dd133",
       ".agents/skills/impeccable/reference/colorize.md": "bc5f71f1129d0f2c310d913d07c8dc609a1d25644121bd78c308f42d52a0b9e9",
       ".agents/skills/impeccable/reference/component-review.md": "10489e5265e49a4ef2737cd0e674c149ed41e1f703efe922e53ea3c91e833427",
-      ".agents/skills/impeccable/reference/craft-floor.md": "808a50e0e6c74617a07b0eaf7fd80f58d8e48a13f48e47c658c7534b1724e5c2",
+      ".agents/skills/impeccable/reference/craft-floor.md": "62127d8e29b9967b0f8c67f5e68a35574fd2f42a773e341243db8531c09981e7",
       ".agents/skills/impeccable/reference/craft.md": "9205e222bc6565b37fb504ceec93233c2d2a456802b69d16e6b1c44723907c4c",
       ".agents/skills/impeccable/reference/critique-rubric.md": "ba070404e3f61c62b40c25a5d096b803825408de12a0fbb559b1587c89692866",
-      ".agents/skills/impeccable/reference/critique.md": "945c46add59c1519b137263b1dc7b68d631f65f4e48c6bac1a944499dbbbdb42",
+      ".agents/skills/impeccable/reference/critique.md": "65e6536046b302562d1ba53722589845052e5ecff503aa5a1e3fb07716f38c97",
       ".agents/skills/impeccable/reference/degraded/asset-producer.md": "cf726ce0c7dd1005078fbf560745d4114afe363319648cc9de42d1536370d117",
       ".agents/skills/impeccable/reference/degraded/documenter.md": "5a175082e1357b20cbf25c965e18b520700aa441d9fdb76757cc43fc590b9305",
-      ".agents/skills/impeccable/reference/degraded/finish-reviewer.md": "cb47276e5195f65b42c54b693f8f9b2078f93b6aa55a301ada797790df2bf37b",
+      ".agents/skills/impeccable/reference/degraded/finish-reviewer.md": "905e318d3664baae7ac01afa8d52446e8e9aff92ed549a582cd71f6569411ae9",
       ".agents/skills/impeccable/reference/degraded/manual-edit-applier.md": "357b19acc7ef688c337a4f020633a49db23c84620b13636f9ff20d3ab934df1a",
+      ".agents/skills/impeccable/reference/degraded/motion-reviewer.md": "363003cd992724abdec08c30d54e79e33829d1938b5f875a7770be98d15e043f",
       ".agents/skills/impeccable/reference/delight.md": "098a891028ce59c212b747d3c70468dd750aff7053a703d1336045ed31e0da7c",
       ".agents/skills/impeccable/reference/distill.md": "dcf3b5ccf15d5d048114291129685faf9639d15f4def15ab0a68e4acdc1ef94a",
-      ".agents/skills/impeccable/reference/doctor.md": "33aff200de6f76a74b333d7ae4f7d2f4fc2a0da4c1a57264567d88eb8f33b52b",
+      ".agents/skills/impeccable/reference/doctor.md": "dbe7c264136a573af05c037e9ec0ce8868c613eaee32bfae31986b83bb859075",
       ".agents/skills/impeccable/reference/document.md": "226b55902f9404a8862090f9f273e699a6088fb87dd034600bf0850dbc06ea5a",
       ".agents/skills/impeccable/reference/extract.md": "5477ae97189e5c1236cee71a25a5ae50014429a5a2e6da28355c8021a6cdeddd",
-      ".agents/skills/impeccable/reference/foundations.md": "0d39efab1603887e258c982cc979861e8dcf25b306d2fa74bd4c847886b41d56",
-      ".agents/skills/impeccable/reference/generate.md": "11385badfb532196cec249e73bac2b7f58ada033ed8c4b02b9f0d64ddb46f0dc",
+      ".agents/skills/impeccable/reference/foundations.md": "e62d83583a2e5e6b2a5fcb786faacddc938e8a13587774efc731d03c1d2fb1c0",
+      ".agents/skills/impeccable/reference/generate.md": "0a91b6c22ec59bfd5c8372199f1113e7481b56e7acaa51b1bce74aa091d9e111",
       ".agents/skills/impeccable/reference/harden.md": "4167eb7fc456cdfe09ff0ac2dbcb5e59cee57e590137aab6cc8ec08aafb6d775",
-      ".agents/skills/impeccable/reference/hooks.md": "9e1361a9b96216de42ae6e9ae8f6e2d0d74232ccf9c71c7db21056f69fc287a6",
-      ".agents/skills/impeccable/reference/init.md": "c2826a6369f86a325e84edb324021753fa8331b86f22a23c884b0b36b7a15488",
+      ".agents/skills/impeccable/reference/hooks.md": "6e4baca40d38a3829b5140b6f21c7cd30610c2ee11336966d758017fe94899f6",
+      ".agents/skills/impeccable/reference/init.md": "9716ac531cd057fcfb2a5a131b8649c9b32bca6781e8951d4e863c18c811f45e",
       ".agents/skills/impeccable/reference/ios.md": "40c87038b5f75147a5952a96237acf312a327bf70c1bcd8e0a5f064625ae9668",
       ".agents/skills/impeccable/reference/layout.md": "0bc7d7971b3edf2acd0580e847458dc6d84129d90715b452799ace3bed815c7c",
       ".agents/skills/impeccable/reference/live-setup.md": "1b4178820b9ffe559cde6e3d63ac8a0cbab1e8aeb72e9ef4c6ef69e41aab436d",
-      ".agents/skills/impeccable/reference/live.md": "bd9443e8ac4dfdefe17f7e5cd8402fbb7de42e89308783636fc40643de1f130c",
+      ".agents/skills/impeccable/reference/live.md": "4b1bf34fad075a7e783afcccbf25079ea7258e7fca05d9db62ba538bf78f9f83",
       ".agents/skills/impeccable/reference/mode-operate.md": "7a52dd7a94ee75f6ae89542c86a1b6e1d306812b16e0d9dbf12d4acad44d148b",
       ".agents/skills/impeccable/reference/mode-persuade.md": "21e78c8a77badb3f83290cd4577ed3b24bd4dd3b57136d7da75733d4f3ee9ac0",
       ".agents/skills/impeccable/reference/mode-read.md": "a569989e6a3d6453b4c45e9474e162a15cc54e11732ac6baa7990a6e7cccc0b5",
-      ".agents/skills/impeccable/reference/new-work-comp.md": "4994bf8c6a74c623aeddd8b540e6278ffba5a35b6229d25fd4525aee30a29e1e",
-      ".agents/skills/impeccable/reference/new-work-world.md": "a0ca7486961f8154141c0382474f47b57d93a2c98a063ececdd6de72c4de946f",
-      ".agents/skills/impeccable/reference/new-work.md": "e4df7aae0564c28d7fe7d43332b8b5462e6903a6e20a65e910d9be28116c25e3",
+      ".agents/skills/impeccable/reference/new-work-comp.md": "77fd20eb13d49dd72fec28f3b1bb38a2bcac926bba1cdb6e84c3b2e26ed7a93e",
+      ".agents/skills/impeccable/reference/new-work-world.md": "08cd6e82acda3d0045e3afbcba48b6226a3a250aaa0f61cafad2ef6c2ac6d950",
+      ".agents/skills/impeccable/reference/new-work.md": "2b05021336891a8df57574657dee6663d8c5fca854ec9779ca5d7abc0904eda7",
       ".agents/skills/impeccable/reference/onboard.md": "fde093391d5b8ce6a68c99c60be993f14486ec6be0bc12415fdc93b39c56c192",
       ".agents/skills/impeccable/reference/operate.md": "a9d2203acd45ca33a13d5c68b02b23ed512425ac15f0e8438318ed124b43729d",
       ".agents/skills/impeccable/reference/optimize.md": "092c85e5a644e6e528aaff0f341ee1ed57e012c195162fef0a5fc97605f9bb73",
       ".agents/skills/impeccable/reference/overdrive.md": "ad0465df104431974d2cca39a910c84c72afad3addb1ddd4c8bf418dffdb653c",
-      ".agents/skills/impeccable/reference/polish.md": "81666fc7f783b4e3514db6554e713dc0479bd9cdedb06e93d15f8b579aae869a",
+      ".agents/skills/impeccable/reference/polish.md": "5bd75477cbde13311b879b02d89d1bf6c592a7045a6ba6e89d6959018066f7d0",
       ".agents/skills/impeccable/reference/quieter.md": "e3bfcb08302cf14347f2a09de6460b1ec8df12dbf2c7d8474bede9a159298c3a",
       ".agents/skills/impeccable/reference/region-map.md": "778cedc9199b407d3e23fa1041e38d548b00b1101a33517aa2a2eb299f9d0edc",
       ".agents/skills/impeccable/reference/routing.md": "77ae09542fbc10aa4e8b119d6fd19359908a47c13c30068d6a150bfdb50e3e10",
       ".agents/skills/impeccable/reference/shape.md": "a55f016c046cb6a27c55bd7f346375aeb506a755c4fbca19a5f92dbd42309c23",
-      ".agents/skills/impeccable/reference/typeset.md": "c26c5b4524f3ccb650ed0680c10c25fd18083f8ebfd00a54c4d983c4747aab70",
+      ".agents/skills/impeccable/reference/typeset.md": "f943b43e009cedb13e97ab3c44049950b905b36b4325cfefc2155ea810d1b626",
       ".agents/skills/impeccable/reference/visualize.md": "4a32d4f3eb29db217c210135680896f3e26907b2a9d53cc0126279116520af80",
-      ".agents/skills/impeccable/scripts/VERSION": "4a4f652678a28b9c8a2d3d89b6b865c84e328fdcb3e27c297c711c7e723073ed",
+      ".agents/skills/impeccable/scripts/VERSION": "691087f859ce8399cb11902c2fb32ed9095a22d055f0bd7d8ff97274f5d6e650",
       ".agents/skills/impeccable/scripts/command-metadata.json": "c6dcbeed7f13152205ca022c8f24d08683770835083f0a7325261c1c2d5f215c",
       ".agents/skills/impeccable/scripts/data/font-index-failures.json": "835f19a0a3812f3652dd6979a2ce5597f654fd01f26e1b420b92d5f42b997ce4",
       ".agents/skills/impeccable/scripts/data/font-index.json": "47edbdfaf27073c47033d1ac7dfee881be49e2dcbda7671d1157300481dde6da",
-      ".agents/skills/impeccable/scripts/engine-checksums.txt": "8b6e503413f838e9475d6b7253fac409468d23d8e74f23a2692276449a5d8b33",
-      ".agents/skills/impeccable/scripts/impeccable": "9a82c1d8a5fc34b0edb3040cf25098c7c5a662e703118e99f96bacd543ed6d68",
-      ".agents/skills/impeccable/scripts/impeccable.cmd": "d779a2f3ad945568f4c9265d9a282578721fa6755fae3b83bb7ffd2752b58eb2",
+      ".agents/skills/impeccable/scripts/engine-checksums.txt": "03c67c13df6fb3a2d9e3dda271a0471306d992449aaff7e40a8de51a0fe860d4",
+      ".agents/skills/impeccable/scripts/impeccable": "4d405a06b9f13f0f92d08d4aa82cd66106a131b7d3dd5855531d09a6430db910",
+      ".agents/skills/impeccable/scripts/impeccable.cmd": "7d575cecda58de038b5e9a6ca0ae0ec99f09514171ae3a51a36b1177ca1832b0",
       ".agents/skills/impeccable/scripts/live-browser-dom.js": "4b379aff87ce0f485008a2b6a0dc711d00a869f5cf0ec2459279d6364fbf0c9e",
       ".agents/skills/impeccable/scripts/live-browser-ignores.js": "ba8905ab865fde5162e34fc17eb80eba26cc990b319b14a6eed6ca89fd491897",
       ".agents/skills/impeccable/scripts/live-browser-session.js": "e042339a54d4521fc47555b602013ed5b51410ec9d7d8878d99a526f5f237f68",
-      ".agents/skills/impeccable/scripts/live-browser.js": "718d8cef65b92222219a45ffd024230ffad7273ff368f80e41e9f4d56d3cbd96",
+      ".agents/skills/impeccable/scripts/live-browser.js": "3d2a723589f9d4caeca2a96ea1d0f5a4a595a35426dbd0ea1688d78159cd099a",
       ".agents/skills/impeccable/scripts/modern-screenshot.umd.js": "bb36665889124a0b6e15f16045265737449c3bdcf2712cdb08af3cfa01563e2b",
       ".agents/skills/javascript-pro/SKILL.md": "21acacadd090f65f962126588a67bbfedb41fb897ab7a4a5a360c93a49d1f996",
       ".agents/skills/learn/SKILL.md": "c52e98e3fe5b3b93ccb5ba0c16b68fb05b15b18eb1bd766cc2a5c1e68a3b6660",
-      ".agents/skills/lint-and-validate/SKILL.md": "35e558822862f3386c3f5ba221684b7a7d492f3b56789bff224c9ff50a99a440",
+      ".agents/skills/lint-and-validate/SKILL.md": "0e081d8d75120af50e5a766ba8d3d33489d41d9f6234e04b97c53f5d61b95844",
       ".agents/skills/lint-and-validate/scripts/lint_runner.py": "fe1230c95c7a38c11fd330b8b2ba57ab4e2744dc423e84637d3ca31c4562a20d",
       ".agents/skills/lint-and-validate/scripts/type_coverage.py": "e77b76f87e56ccdc805fb6a042828bd83fcb7f9f06c2fe19742ea829d6158a55",
       ".agents/skills/mcp-builder/LICENSE.txt": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
@@ -3299,7 +3310,7 @@
       ".agents/skills/mcp-builder/scripts/evaluation.py": "49ed1d17cdce5da101b210197740713f49b935c29d4f339542a14b132658e6f7",
       ".agents/skills/mcp-builder/scripts/example_evaluation.xml": "9272b348ddcc4b06ba562367ccd0770e018158c0068ac5116d5e34aaeff8777a",
       ".agents/skills/mcp-builder/scripts/requirements.txt": "d5d7558b2368ecea9dfeed7d1fbc71ee9e0750bebd1282faa527d528a344c3c7",
-      ".agents/skills/modern-web-guidance/SKILL.md": "9c521320dc954bd6f8a21e3173741aca7d38718211b46c04b8ca8f8b25f49cb6",
+      ".agents/skills/modern-web-guidance/SKILL.md": "60af41639efd896b00035de06f33d48ccbbe4c19256bd0f30e57fade20736eb4",
       ".agents/skills/nextjs-app-router-patterns/SKILL.md": "7c3f1bf24031f7accc38b684b9b52e0e8549ecbcf7f9dcce87e1aa14f52f53a2",
       ".agents/skills/nextjs-app-router-patterns/resources/implementation-playbook.md": "29934ae1cab587c858c3920ba8fc54e301181ba10d68f92ecbfcd42d27aa9aa3",
       ".agents/skills/nextjs-best-practices/SKILL.md": "4d42df231e7ee76570709bdb3e64bab8b77e1fb300b1d560a87c1ba6a6b30c02",
@@ -3357,8 +3368,8 @@
       ".agents/skills/prompt-enhancer-frontend/SKILL.md": "dc30d4aef71894ba611c7296d5300fb193fc296fd532c609ff940af3892f7c49",
       ".agents/skills/prompt-enhancer/SKILL.md": "2bd63a68b3304524c1695863f51dc284ada2c9198fd21e5b5fca7c6ff7286357",
       ".agents/skills/python-patterns/SKILL.md": "18a4a05420761d372e2b72cd0e9825fa6db47c9c79ba241e85189c8bc82661ca",
-      ".agents/skills/python-testing-patterns/SKILL.md": "bb036bdcd875b0290408f04a34ea48fef4e6733921bfd95f5fdcbd66cc2e583b",
-      ".agents/skills/python-testing-patterns/resources/implementation-playbook.md": "e34a68f352332c60b6092483a572e53f38f1bfcf4a6ea45a2a73f7e2fc2c0de7",
+      ".agents/skills/python-testing-patterns/SKILL.md": "e72a165c97ec4b790628af8625e4acf1b81980efdb1d936fdc180aaa94b4942c",
+      ".agents/skills/python-testing-patterns/resources/implementation-playbook.md": "ec4805c2eee91adb3a75fe20c5e15528e5dff6d844055a738ea23f221ce2eb59",
       ".agents/skills/react-best-practices/AGENTS.md": "fc93e7421177bbf869cce892bc60a6c83a4517d974bc3bf65c4e2c1e58a6ccf6",
       ".agents/skills/react-best-practices/README.md": "9eafb2123d3b8b2aef41fba0db2648a3f4f49996f8c7c8bb2c86263befd8b48a",
       ".agents/skills/react-best-practices/SKILL.md": "abebd00e262dc8c9cb93a3077327b17d9c0202338fb19511359ea4fd5e92fe90",
@@ -3481,9 +3492,9 @@
       ".agents/skills/test-fixing/SKILL.md": "221278ab152a490169e0a5f8cf7b9125ead6bb86d1b0fc07e4e5ecc94fa961cc",
       ".agents/skills/top-web-vulnerabilities/SKILL.md": "0ba915ae2d04e3387e95c18e32b0c7e8ba2f9a61cacd722d555b16485e272eeb",
       ".agents/skills/top-web-vulnerabilities/references/detailed-guide.md": "8a98a4a3adeb40871acea0d69736ccc697d6e70dbfae97aabc50f6235e2c43cd",
-      ".agents/skills/typescript-expert/SKILL.md": "e1a77f9fbdeff4428d6b6cae629e85ba0e8d89098e039017b6dc8cc97167caa5",
+      ".agents/skills/typescript-expert/SKILL.md": "c883350fe23d0da590809822310f611e7ad58eefb0dcca6a7e3e9b15fb464fbc",
       ".agents/skills/typescript-expert/references/tsconfig-strict.json": "baa3936ec045998a5b751166cc118ce9e9c7877f583562e75849f0a1d8bc59ac",
-      ".agents/skills/typescript-expert/references/typescript-cheatsheet.md": "48e2298805f0f0f1081a2a3637470dac17714f838b6ae594a036a1c5364b6c5a",
+      ".agents/skills/typescript-expert/references/typescript-cheatsheet.md": "02ce8ba688ea1be62afdbc0a23e607875cbce16bb7d67eb782dfeddcefaf3c13",
       ".agents/skills/typescript-expert/references/utility-types.ts": "a96def4d1ac0e12ca093d13a2153cb198e017102d4604ba02f65773acee2a7cb",
       ".agents/skills/typescript-expert/scripts/ts_diagnostic.py": "5dcd386432dee5c5db2e912ae196a924452e3756c249b704064e8edd786e6258",
       ".agents/skills/ui-styling/LICENSE.txt": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
@@ -3496,25 +3507,25 @@
       ".agents/skills/ui-styling/references/tailwind-responsive.md": "8d00ae620df26daea4623c7bf996d6e612e09d359305fcfa2b40cab757ed840c",
       ".agents/skills/ui-styling/references/tailwind-utilities.md": "aba1c40ef84f43beea142ae310371e332541f39d973df90a71f1854823effda1",
       ".agents/skills/ui-styling/scripts/requirements.txt": "09402d2d274248e18bb5fd0a0267fd7cbf99b7a2440e73e87f054aa8f259f9da",
-      ".agents/skills/ui-styling/scripts/shadcn_add.py": "c634302efce1ec3aaecf7262c6782280cee6de68177ef11dd2a17fb70b4e3dfc",
-      ".agents/skills/ui-styling/scripts/tailwind_config_gen.py": "7d9f7f459783526baae118e7e6f11c46d1fe039502ec402f31544b520d999bc5",
+      ".agents/skills/ui-styling/scripts/shadcn_add.py": "9d3b622a4ddefc3b437b7a0f28221a9b65104af31637295d7d13d93670ec4f2e",
+      ".agents/skills/ui-styling/scripts/tailwind_config_gen.py": "cf802ea715fecec01abda007cf8179cfd46bf8d0bc295c1ef61b911738dcf2ef",
       ".agents/skills/ui-styling/scripts/tests/coverage-ui.json": "33bdc1f5998db9a38cac8e6128a82711f8f8b65fbb3dcb0c1680ae260441cbce",
       ".agents/skills/ui-styling/scripts/tests/requirements.txt": "80846c98ee02a7e9651ec4eee6709f840b785646b469aad5284ab7ab9b344f17",
-      ".agents/skills/ui-styling/scripts/tests/test_shadcn_add.py": "35f60ac5d74c4a7f950854a0337883c3e8dd812c58fcf6c5153876e43a6effa2",
-      ".agents/skills/ui-styling/scripts/tests/test_tailwind_config_gen.py": "2d044e1a9e67d358e8f7f664eeaa588dbd0ef150daa91cdea71519d8d686e470",
-      ".agents/skills/ui-ux-pro-max/SKILL.md": "b1480ff9a1edcbfcb6921285f6203651d3d3b43b0b27898edd88c64e37e5058b",
+      ".agents/skills/ui-styling/scripts/tests/test_shadcn_add.py": "c0ca025ea5fb63aca4d137c5407d972854c15aa4e44a57ec56386739b67effbe",
+      ".agents/skills/ui-styling/scripts/tests/test_tailwind_config_gen.py": "8c6103a4c98d535660ed94c88215400a20c54fa75e77d77415d615f9ce63cae9",
+      ".agents/skills/ui-ux-pro-max/SKILL.md": "f9235170f7dc7f7b1ba513505aad3d4a7c33b2ff5d91de041ece2cb0c6d29714",
       ".agents/skills/ui-ux-pro-max/data/app-interface.csv": "331e7cf2c0b222d80c566c5f255c63cb339f65bfd02e471a720f28e4864a9f08",
-      ".agents/skills/ui-ux-pro-max/data/catalog-summary.json": "b27655fbce8fec64b7ab7ec6ac11f079a0e6ab29a5c2785d624cedc96dd0742f",
-      ".agents/skills/ui-ux-pro-max/data/charts.csv": "4115cf1120680f2cedef0676cb648f30c7ef4699e2a947535d4113e71ed3b12a",
-      ".agents/skills/ui-ux-pro-max/data/colors.csv": "8162429222bce22df62b564085946a30d07cc9722c58d0a3a494bd0d1d00841c",
-      ".agents/skills/ui-ux-pro-max/data/data-provenance.json": "e29a3aab8d8418a23f67e00a8e8f3064afe4eea1183540ec4af374ec6f4fc938",
+      ".agents/skills/ui-ux-pro-max/data/catalog-summary.json": "d4ca4bdd69182bd45a55a4689ea85a5e64cec2db24de7b179c9463fb01717314",
+      ".agents/skills/ui-ux-pro-max/data/charts.csv": "80045f5793cbeca3b1373831851c992444a38967960cbba900c1472f1420e978",
+      ".agents/skills/ui-ux-pro-max/data/colors.csv": "f14cc97bc4c3527e6181b2ec3231704271249ca4ad56dcaa9bf562ab795a3dd7",
+      ".agents/skills/ui-ux-pro-max/data/data-provenance.json": "4b5069b0956d5c8148c1d575f1cb6a50ebaaa8b04289429a057a51e68d35b861",
       ".agents/skills/ui-ux-pro-max/data/google-font-licenses.json": "35688523f2955795caa1a47c53b83099e60c1708461476f9cc3a050cf3b0148a",
       ".agents/skills/ui-ux-pro-max/data/google-fonts.csv": "1c8c3b2ea1faf6a1012da463756def8b3889db33f2226f0343bb4daa80307d03",
       ".agents/skills/ui-ux-pro-max/data/icons.csv": "50816c6012030178195a16ee481ebf58b47bd985d70e8ec58886cc83f6eddafc",
       ".agents/skills/ui-ux-pro-max/data/landing.csv": "9a2edd3bb676c2a58f00ade7a062e285222d4297bfd847c8d5b056f0dbbf52d0",
-      ".agents/skills/ui-ux-pro-max/data/motion.csv": "381affe8df8ea1f66fbbda2598827f9f54299107bbe6a1b4e9b68f6b62091ceb",
+      ".agents/skills/ui-ux-pro-max/data/motion.csv": "f3fde3b915b2d9eeb7aed034ca728fc0a9cf497421b28ded07154dea69e66933",
       ".agents/skills/ui-ux-pro-max/data/phosphor-icons-upstream.json": "2399325233b277b5c97a80e6a5e8941154f5d057beee4e7613db87c87d700236",
-      ".agents/skills/ui-ux-pro-max/data/products.csv": "5756125e2b0e0d2360926f175d0975c8cd846c7589e5e2ce02631ff645e66361",
+      ".agents/skills/ui-ux-pro-max/data/products.csv": "2b78d254f0fe0cc137ee811df280215c257868df24d2041264624d01f747f511",
       ".agents/skills/ui-ux-pro-max/data/react-performance.csv": "3d925802539abac5afeb63ae8aa1960b7229ad271b3a47caed40ab2d97ad0734",
       ".agents/skills/ui-ux-pro-max/data/stacks/angular.csv": "704be83f2bad30c7e6de01afb113ffa01e0c458762f48b7102f31ba2367b5553",
       ".agents/skills/ui-ux-pro-max/data/stacks/astro.csv": "2c2f55fadaafc05e04cc321c8194a1a28b656e6757fe2ba316f41b16428299c6",
@@ -3527,6 +3538,7 @@
       ".agents/skills/ui-ux-pro-max/data/stacks/nextjs.csv": "ecd2c27b2ea0127d203ae726060efcdd7335b5e83f96b99e4f3befbbfeebd5a4",
       ".agents/skills/ui-ux-pro-max/data/stacks/nuxt-ui.csv": "9c0179d559abe39ad63b958b54cb29c82be1dd20706430476096ea8967bfa328",
       ".agents/skills/ui-ux-pro-max/data/stacks/nuxtjs.csv": "3d9b54ed2d151bd9c86e9e5609b8a6f88a00c4c52fa601a30af96c49b2c4d176",
+      ".agents/skills/ui-ux-pro-max/data/stacks/pyside6-qss.csv": "95c9f067dc6b250ea0b0eb6175ec41fc1e366524d6971202a4b71267518ea238",
       ".agents/skills/ui-ux-pro-max/data/stacks/react-native.csv": "ba31dd9c0c04da6bc02a74448bf121f9c0728ae5ba3b4d47b487778b0a1135b5",
       ".agents/skills/ui-ux-pro-max/data/stacks/react.csv": "4dd176a9787e5c6306b5df94158d75955adcdc6edab41ce5286641a5842303c1",
       ".agents/skills/ui-ux-pro-max/data/stacks/shadcn.csv": "e56cfde5b74907836ac3582a4779d5b7f3d206a702ab81b8669a1b668c3eeb51",
@@ -3540,14 +3552,15 @@
       ".agents/skills/ui-ux-pro-max/data/stacks/wpf.csv": "9781a9950b20333637b30a02e498b7efca21b618a3eeb8665836f3ac6e974da7",
       ".agents/skills/ui-ux-pro-max/data/styles.csv": "a9b6cadbd1cb9e7cb8398a3b445e0691d01e42ed5e5efa60a5d0c08c99c8100d",
       ".agents/skills/ui-ux-pro-max/data/typography.csv": "321fc446e89024488ebae96dda93efc4d2307bd8bddb240857ad51364f6782c8",
-      ".agents/skills/ui-ux-pro-max/data/ui-reasoning.csv": "f0774dd741cecdad5eec842034bd6d5e9ea50e9f220a1910069748daa0bb8e9a",
-      ".agents/skills/ui-ux-pro-max/data/ux-guidelines.csv": "d63dc39439cf615cdccfdf7acd2301e0c3ce5e1e56a89b60617fa190f7511512",
+      ".agents/skills/ui-ux-pro-max/data/ui-reasoning.csv": "60b8b1a0fc426d65c8d536fbd348e89e6c6484ab9cb54ddbcfe85b4339d960f9",
+      ".agents/skills/ui-ux-pro-max/data/ux-guidelines.csv": "03b89ae5e237ab2f23a2e9a7ecebd5d70e42776341d0d7eb7302393fbd79c26a",
       ".agents/skills/ui-ux-pro-max/references/pro-rules.md": "d28442d61c310b49c054a4ea736f89fb3008beebdbbc38c4b3a540b8f7fadf23",
-      ".agents/skills/ui-ux-pro-max/references/quick-reference.md": "fc53ccfafaa08d40d7326e34e88e9387df60b4256cd649d34dcae0284f247949",
-      ".agents/skills/ui-ux-pro-max/scripts/core.py": "caf92bdcf2579c9a7d6af4f53c54ee9d3c8f05472cfab77aaec38bef120ec63e",
-      ".agents/skills/ui-ux-pro-max/scripts/design_system.py": "e7d1c94c4b2eada17c5551157668362659ccf9626d34dbd58e68142410f90103",
+      ".agents/skills/ui-ux-pro-max/references/quick-reference.md": "ede37ffbdd543eb56c4ca328155d395fef979b3bf3e9c25581123c5cb46fdb65",
+      ".agents/skills/ui-ux-pro-max/scripts/core.py": "c8cbb05e1156e61e6cf3f9974f58a81e9bbe502147d6bda11d3213c5fab07e13",
+      ".agents/skills/ui-ux-pro-max/scripts/design_system.py": "a882732923f886823d3366adb7d9d9b749e25e5da81c724a8f0c016b744c56c3",
+      ".agents/skills/ui-ux-pro-max/scripts/preview.py": "ca34658b15afea5eeabeb19d09a6d7a11f3067ef43a6cc27deaa6f48f1b271fc",
       ".agents/skills/ui-ux-pro-max/scripts/reasoning_contract.py": "b8bac1af82aa280d3e06f00aabaeac4337e632996b07fed874e2b6ee6e9c5913",
-      ".agents/skills/ui-ux-pro-max/scripts/search.py": "9fd5acc991142fd43c3afe7be0f6720911b668f3988b34e74b5cbc41d58e7947",
+      ".agents/skills/ui-ux-pro-max/scripts/search.py": "539c0079790e78daa37a5febd23fe848128e622d747c4aec1e9433f9c4a40080",
       ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/catalogs/google-api.json": "22d8dc81a7d6827b7e8b64b53e7d184210fb9759e8e294e0d5133c81cc460176",
       ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/catalogs/google-catalog.json": "c608ad5c4084ebc50a4bbbfb69ea2456c01fd5519c457e18410fffd250ae948f",
       ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/catalogs/google-existing.csv": "4e0761b839dc6b2187a370e82eddc0aed8a7ff10c09e28dd814bb3656dac595b",
@@ -3559,24 +3572,32 @@
       ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/catalogs/phosphor-react-exports.json": "d79f2ee0afdbc2f87776733e145df3538a16a25d7c2fba0056bb48295dad0ded",
       ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/catalogs/phosphor-react-package.json": "1c57a1d76bcc0cdd3632d4c18b9c0e79576b4591df39831c9607e5d0eb4f2cec",
       ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/relevance-baseline.json": "0df200fc54c1cb97a52d6775e7f501509163cea8f8b73fd7268429bc1f835afe",
-      ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/relevance-cases.json": "e77d36eebbf6ddc2860946a02cdb659351da6c09f2688f1ed30939a418099646",
-      ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/relevance-thresholds.json": "8b1d1c87cecb51db673b7d50e5f6cf29169edfa857853accd1ed80fce3fb4e09",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/relevance-cases.json": "eb2b79b3a3135089ce86af5d818c275e0098f2f6c717f006b9b1d3829cb40079",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/relevance-thresholds.json": "2ec4fae12d2870ff74c322bf75cbd9abde18fe6ab9719d525519af03240e1391",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_ambient_motion.py": "493f4070706c00549ccae15e19a880e228ec355df89e273a13bc3f55245aeb82",
       ".agents/skills/ui-ux-pro-max/scripts/tests/test_catalog_refresh.py": "3e2ca5d12702318f641ae62d0c14f22a3bcc84d84e79b863c0e947d475604adb",
       ".agents/skills/ui-ux-pro-max/scripts/tests/test_catalog_summary_line_endings.py": "fa6ff09f0ec2c99013588c77397f5082dddebe8f467e94c5f8378ec9595f4989",
-      ".agents/skills/ui-ux-pro-max/scripts/tests/test_core.py": "3527fe2f4b852f69f07c17ddc0d615d9a6e025c924e45a33985579a94a8d2118",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_core.py": "d32381207e90207b085c873559b79e548259aa4eb07c19cd951b8a39137d1f17",
       ".agents/skills/ui-ux-pro-max/scripts/tests/test_core_data_quality.py": "3ffc6b4905c9ea26d7ac4527ab154d153584231aee71b2ae4bd017977fa09cc5",
-      ".agents/skills/ui-ux-pro-max/scripts/tests/test_data_contracts.py": "0360d6e10080c0bca214f2b0bbad582ba50702a542ce21013351aca54938df3a",
-      ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_mode.py": "95ad2c154349f7021f55a558f8dcdd71df1a24fcf531a4364a8e49526a0865ef",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_data_contracts.py": "6c819a2596520e47f4f459ed6b763fec5fb71e35a8074563f8c35432fc5c9ced",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_mode.py": "994c0710e448bd6101a48b34cf7d7f98581f2ba7f360d69a8198e297c8e473f0",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_preview.py": "e425adfcdc64abfb3be598dadd39624cf8a700db58b97c0f51ea116abecb5caa",
       ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_stack.py": "83d09ffe8cfbf7b265f362129f061dfe8e5e167ce5db43adaead197cabc9ca38",
-      ".agents/skills/ui-ux-pro-max/scripts/tests/test_ime_composition.py": "6718a0420a5c791c912763ad9d1b66e824b3b55240bc91242a5cccf13482416d",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_tokens.py": "a23e0207074079390caf5c4720b8f4c96d8d8c4dac18a448826553fb6561b4f7",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_detect_page_type.py": "535c987e6b0b8b4a064a39fa46e9db1d14f152833991759c9873ba40699f5ef0",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_form_error_handling.py": "39ebda1e6d4f01e6d5a80f9143600af2cf78112cbb87c61e62aeb9cd28a29526",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_ime_composition.py": "7d4fc32b18ccfca02835a48163c93a36f44f9a794d25aaca888bba0b2127c05e",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_map_guidance.py": "1564c10c01676423c32de146559f7b4023423f9f374ad6f88d205debf6196e4f",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_map_product_types.py": "36f70fa5cd0ed71084be2cbf2eac20f59f3304c60ba1ce8b7e8c7690a11f4d77",
       ".agents/skills/ui-ux-pro-max/scripts/tests/test_native_desktop_stack_freshness.py": "3942845712b9a829323cd3568511483135f2a8c7cd79ccf61679da4b0f624dbb",
       ".agents/skills/ui-ux-pro-max/scripts/tests/test_relevance_evaluator.py": "2fe56a4d6fe5fff15ff592274b0eeaba925146cefea6c0fa29d8f1b77c9aca1f",
-      ".agents/skills/ui-ux-pro-max/scripts/tests/test_rtl_support.py": "fb1c42f782d1929959c5adaefb8169b187b1446a17720ed4f0691b1cd3bb7898",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_rtl_support.py": "b41abae964f8e5919af4b21b9d629ed772d9a5bee184f0c0fc8cec0284859adf",
+      ".agents/skills/ui-ux-pro-max/scripts/tests/test_search_cli_options.py": "9982e064e9b69026cdde473221fb892bf47be3eb8cc6195858e56ff96e798411",
       ".agents/skills/ui-ux-pro-max/scripts/tests/test_skill_script_paths.py": "7cec24b94be771bc60bc84f8993e614bb16d4047930e1dd3d3bed91628311d44",
       ".agents/skills/ui-ux-pro-max/scripts/tests/test_style_taxonomy.py": "58c14be6c741de5382e3aeca858480570ba96d374532c3b22f44851a02d3076b",
       ".agents/skills/ui-ux-pro-max/scripts/tests/test_text_layout_resilience.py": "b51d32ee8a15505b87cb81957fb2d1b385e041e8beb4463c311d236bfd29ebd4",
       ".agents/skills/ui-ux-pro-max/scripts/tests/test_web_stack_freshness.py": "83a6d597410f442441cdb17d0913be151404a608ada6a2487dd2bfe2fbf31e5d",
-      ".agents/skills/ui-ux-pro-max/scripts/validate_data.py": "a599aa256049cf30954d1f164721b99e453eb7e4cb8241bcab2d5573e6cf58b8",
+      ".agents/skills/ui-ux-pro-max/scripts/validate_data.py": "78afcf554f71644cf6c2c5201fba6fded1c77c4a8e362376cf4826720374ae65",
       ".agents/skills/unslop/LICENSE": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
       ".agents/skills/unslop/SKILL.md": "adb6c9516572f85b6ef1526af7fa0cb4f5ce01a6cd45dc1746c90f0456ae0d91",
       ".agents/skills/unslop/agents/openai.yaml": "170d0b33a418d9d82beb7d15f8a91e314adef2edf53a81c37155b6f40dd52f06",
@@ -3599,7 +3620,7 @@
       ".agents/skills/web-accessibility/SKILL.md": "20e4034ba6aca158092ff5053409e8bc468d4fae095edebb60fce78229bf09d0",
       ".gitignore": "d3c49db2599c7418e4f5c0edb62d7f994bedc6d39c0307d4b4e1546fc761c006",
       "AGENTS.md": "e5d4ce71ebaa1f433ac927ab228fef87551a13a3efb3a7c324e66e6e2bae5755",
-      "skills-lock.json": "7d488ac96b3de3bf1f1fd76a55bf3c4813866e75265597c9cf0786622ae19708",
+      "skills-lock.json": "9d585c140d7fe6038ca5eb6bba85175f73e9a992012b56bad1d82d1f07d92860",
       "tools/modes.json": "6432bf3945f2895177fa92e7fcd7892a1fc98a1d8c3d797673f49908cfeffc0c"
     }
   },
@@ -3609,7 +3630,7 @@
     "discoverableSkills": 85,
     "duplicatesPreservedAsReferences": 2,
     "rules": 11,
-    "generatedFiles": 3239
+    "generatedFiles": 3260
   },
   "duplicateReferences": {
     "skills/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md": "skills/avoid-ai-writing/skills/avoid-ai-writing/REFERENCE.md",
@@ -5198,8 +5219,8 @@
     },
     "skills/agent-browser/references/commands.md": {
       "source": ".agents/skills/agent-browser/references/commands.md",
-      "sourceHash": "2a5ddb3c3a9c78e42166e78cc43799d7f28ba0daf0bb5e9e3d06dcd34edd8fc9",
-      "outputHash": "2a5ddb3c3a9c78e42166e78cc43799d7f28ba0daf0bb5e9e3d06dcd34edd8fc9"
+      "sourceHash": "a615d8eeced0450bf9de54a0d1b3a66e10e5d2e47957b8420daa1ac796cb3160",
+      "outputHash": "a615d8eeced0450bf9de54a0d1b3a66e10e5d2e47957b8420daa1ac796cb3160"
     },
     "skills/agent-browser/references/dogfood.md": {
       "source": ".agents/skills/agent-browser/references/dogfood.md",
@@ -5218,47 +5239,47 @@
     },
     "skills/agent-browser/references/proxy-support.md": {
       "source": ".agents/skills/agent-browser/references/proxy-support.md",
-      "sourceHash": "df8bf62b429debd5c05c37862af941226ecc37070946896b33549414fe4b5ca2",
-      "outputHash": "df8bf62b429debd5c05c37862af941226ecc37070946896b33549414fe4b5ca2"
+      "sourceHash": "71f6dd02c9e8d748f746e510ffe2eb431c6cf908c0c7b1fbc35559f34d9cc96e",
+      "outputHash": "71f6dd02c9e8d748f746e510ffe2eb431c6cf908c0c7b1fbc35559f34d9cc96e"
     },
     "skills/agent-browser/references/session-management.md": {
       "source": ".agents/skills/agent-browser/references/session-management.md",
-      "sourceHash": "578cb84eb3ca10566b1c82d12c5b8d3cadf3b15bf63d1ccbabd47466283553ae",
-      "outputHash": "578cb84eb3ca10566b1c82d12c5b8d3cadf3b15bf63d1ccbabd47466283553ae"
+      "sourceHash": "a691c1b18fc19e9a5a87cee730d1488bc42cc2b9578fdf26271937a5303fee0b",
+      "outputHash": "a691c1b18fc19e9a5a87cee730d1488bc42cc2b9578fdf26271937a5303fee0b"
     },
     "skills/agent-browser/references/snapshot-refs.md": {
       "source": ".agents/skills/agent-browser/references/snapshot-refs.md",
-      "sourceHash": "f3e06f679ebab377c091f0509d0dd52958376b9c06cee3a55ac0be96be12ec65",
-      "outputHash": "f3e06f679ebab377c091f0509d0dd52958376b9c06cee3a55ac0be96be12ec65"
+      "sourceHash": "b1110bb340025c1c9f8423b6f1d74c7357339048a987de54fa916636aaf940c3",
+      "outputHash": "b1110bb340025c1c9f8423b6f1d74c7357339048a987de54fa916636aaf940c3"
     },
     "skills/agent-browser/references/streaming.md": {
       "source": ".agents/skills/agent-browser/references/streaming.md",
-      "sourceHash": "92d10ccffb1d15f2d00179b3f8ae28797e483d7efb9e980633d50cca54793efc",
-      "outputHash": "92d10ccffb1d15f2d00179b3f8ae28797e483d7efb9e980633d50cca54793efc"
+      "sourceHash": "18437a7df4199102fa9af8cffa571303875c096900c8cd9d4bca66b30a3c2034",
+      "outputHash": "18437a7df4199102fa9af8cffa571303875c096900c8cd9d4bca66b30a3c2034"
     },
     "skills/agent-browser/references/trust-boundaries.md": {
       "source": ".agents/skills/agent-browser/references/trust-boundaries.md",
-      "sourceHash": "99046d95b7286c7eb27e7626272945eb7f1b04ee7d0f2f9d471e1ed22f235679",
-      "outputHash": "99046d95b7286c7eb27e7626272945eb7f1b04ee7d0f2f9d471e1ed22f235679"
+      "sourceHash": "e13f8b5d9c79ebce807774b49d962e660da012496704269a64f08db87778ae9e",
+      "outputHash": "e13f8b5d9c79ebce807774b49d962e660da012496704269a64f08db87778ae9e"
     },
     "skills/agent-browser/references/video-recording.md": {
       "source": ".agents/skills/agent-browser/references/video-recording.md",
-      "sourceHash": "ac9860e1bad6d9f96b4108c07ee03db75eb1ad179a9562016f39a8dfb8ed9429",
-      "outputHash": "ac9860e1bad6d9f96b4108c07ee03db75eb1ad179a9562016f39a8dfb8ed9429"
+      "sourceHash": "9c28ce58ea9da2884a6e8adb36e38a5e4979135acb052c03b448580b32c3f4ec",
+      "outputHash": "9c28ce58ea9da2884a6e8adb36e38a5e4979135acb052c03b448580b32c3f4ec"
     },
     "skills/agent-browser/references/webgpu.md": {
       "source": ".agents/skills/agent-browser/references/webgpu.md",
-      "sourceHash": "a712891500530fc852b902cb453177c34ead1a225715f6ed8261251d52706f3d",
-      "outputHash": "a712891500530fc852b902cb453177c34ead1a225715f6ed8261251d52706f3d"
+      "sourceHash": "2690c45cfc3c48ec275d59ee70f2ccb24eaaf23610926fa540bf6bcaf3908014",
+      "outputHash": "2690c45cfc3c48ec275d59ee70f2ccb24eaaf23610926fa540bf6bcaf3908014"
     },
     "skills/agent-browser/SKILL.md": {
       "source": ".agents/skills/agent-browser/SKILL.md",
-      "sourceHash": "6690c34e8fa0b872096d4b0e1de7106108eb45be2b231cbd90536648523466c2",
-      "outputHash": "e182d6561c84d499dfdc9d2941bafa146ec9d7a69952bc9e48efea36a940f946"
+      "sourceHash": "445e86a6c54bf0971f4cff100f7620202061e0c87a4de3280800f23a61201ce3",
+      "outputHash": "2a0b1abeeadd040162e4947ecd853ea0408fcd26fadadce704c9c712fdc421f6"
     },
     "skills/agent-browser/agents/openai.yaml": {
       "source": ".agents/skills/agent-browser/SKILL.md",
-      "sourceHash": "6690c34e8fa0b872096d4b0e1de7106108eb45be2b231cbd90536648523466c2",
+      "sourceHash": "445e86a6c54bf0971f4cff100f7620202061e0c87a4de3280800f23a61201ce3",
       "outputHash": "04a98c8a1122c47d74128ce696df3940ccb9852c36101e61f0b378f5f51ec0c8"
     },
     "skills/agent-browser/templates/authenticated-session.sh": {
@@ -6518,18 +6539,18 @@
     },
     "skills/avoid-ai-writing/.claude-plugin/marketplace.json": {
       "source": ".agents/skills/avoid-ai-writing/.claude-plugin/marketplace.json",
-      "sourceHash": "d7e2491aeca8005121ed9d51f20f261226791fb62ef6a3ea3db505f0262dd626",
-      "outputHash": "d7e2491aeca8005121ed9d51f20f261226791fb62ef6a3ea3db505f0262dd626"
+      "sourceHash": "7a03384b739c2051906057fb829525a348c1bb63b3420ed3a90c236febee4674",
+      "outputHash": "7a03384b739c2051906057fb829525a348c1bb63b3420ed3a90c236febee4674"
     },
     "skills/avoid-ai-writing/.codex-plugin/plugin.json": {
       "source": ".agents/skills/avoid-ai-writing/.codex-plugin/plugin.json",
-      "sourceHash": "40f9bc49edf2a2e25090bc2b37363e2d32a2e882d874062b34253c70b43760df",
-      "outputHash": "40f9bc49edf2a2e25090bc2b37363e2d32a2e882d874062b34253c70b43760df"
+      "sourceHash": "626a6f9ef325d3f5881d3ae4618fe429d8cceec5090f5384c9368c00bb8fc9c2",
+      "outputHash": "626a6f9ef325d3f5881d3ae4618fe429d8cceec5090f5384c9368c00bb8fc9c2"
     },
     "skills/avoid-ai-writing/.gitattributes": {
       "source": ".agents/skills/avoid-ai-writing/.gitattributes",
-      "sourceHash": "ebb5806e82deb9917bdea58b7908ad81004a863f3b47e46f9ca2c5202f41877a",
-      "outputHash": "ebb5806e82deb9917bdea58b7908ad81004a863f3b47e46f9ca2c5202f41877a"
+      "sourceHash": "74fb16c262438340ac5e7e5d6cdf1cb3cd8068838d0bc37897e00ad3652b35a2",
+      "outputHash": "74fb16c262438340ac5e7e5d6cdf1cb3cd8068838d0bc37897e00ad3652b35a2"
     },
     "skills/avoid-ai-writing/.github/CODEOWNERS": {
       "source": ".agents/skills/avoid-ai-writing/.github/CODEOWNERS",
@@ -6603,8 +6624,8 @@
     },
     "skills/avoid-ai-writing/.gitignore": {
       "source": ".agents/skills/avoid-ai-writing/.gitignore",
-      "sourceHash": "3fa079c702b8686b3626779a1845e08fab00ff868ddaea230cf51574df6669f5",
-      "outputHash": "3fa079c702b8686b3626779a1845e08fab00ff868ddaea230cf51574df6669f5"
+      "sourceHash": "862154c2331a1b0ca469af5d76a91338cf99f6a0844a6f720c430a441fdddec2",
+      "outputHash": "862154c2331a1b0ca469af5d76a91338cf99f6a0844a6f720c430a441fdddec2"
     },
     "skills/avoid-ai-writing/.pre-commit-hooks.yaml": {
       "source": ".agents/skills/avoid-ai-writing/.pre-commit-hooks.yaml",
@@ -6613,13 +6634,13 @@
     },
     "skills/avoid-ai-writing/.ssot-local.yaml": {
       "source": ".agents/skills/avoid-ai-writing/.ssot-local.yaml",
-      "sourceHash": "8fc4d25fef3589f3f927df37863bf411c1a3034be898acd04723a7622cf276dc",
-      "outputHash": "8fc4d25fef3589f3f927df37863bf411c1a3034be898acd04723a7622cf276dc"
+      "sourceHash": "9e1059239dfc8664c3119a647e85fe673e87f72830cd6e0880d6e0d8e4121c0b",
+      "outputHash": "9e1059239dfc8664c3119a647e85fe673e87f72830cd6e0880d6e0d8e4121c0b"
     },
     "skills/avoid-ai-writing/.ssot.yaml": {
       "source": ".agents/skills/avoid-ai-writing/.ssot.yaml",
-      "sourceHash": "9aad6b9696aa188e925ff8984d2550825ff739af8cad866863b37ac7d2a6386f",
-      "outputHash": "9aad6b9696aa188e925ff8984d2550825ff739af8cad866863b37ac7d2a6386f"
+      "sourceHash": "1090f4c68439b6a283888274451cc76e82925132c4d393068fa33d08abf493bb",
+      "outputHash": "1090f4c68439b6a283888274451cc76e82925132c4d393068fa33d08abf493bb"
     },
     "skills/avoid-ai-writing/action.yml": {
       "source": ".agents/skills/avoid-ai-writing/action.yml",
@@ -6628,8 +6649,8 @@
     },
     "skills/avoid-ai-writing/AGENTS.md": {
       "source": ".agents/skills/avoid-ai-writing/AGENTS.md",
-      "sourceHash": "6e333ecd124b7739655e0a2bd6130c1b83bfc1c930e4cc7d6739d7b278c44105",
-      "outputHash": "d9bd5cb88a6d17c47cca3ca81153613c7a947834f2d7d732ad4fd47afd4b8f94"
+      "sourceHash": "a98e0d543bfe0c3cbb0e02bf076e9bef8042ba0c7e69d9aa770e0ef04ecd114d",
+      "outputHash": "910f16d9be15e537b17b175781d749d682004de0f43dffd9c41ff44a59af829d"
     },
     "skills/avoid-ai-writing/assets/logo-dark.svg": {
       "source": ".agents/skills/avoid-ai-writing/assets/logo-dark.svg",
@@ -6653,13 +6674,13 @@
     },
     "skills/avoid-ai-writing/bin/avoid-ai-writing.js": {
       "source": ".agents/skills/avoid-ai-writing/bin/avoid-ai-writing.js",
-      "sourceHash": "02e10238cf9f9025d193c105153aa8328ac942031ad1f0453f841889dbe33e50",
-      "outputHash": "02e10238cf9f9025d193c105153aa8328ac942031ad1f0453f841889dbe33e50"
+      "sourceHash": "adb1eb08e52edb75e2003f200618c5de90f875e2ee2dd8a9782fba320d4c0d51",
+      "outputHash": "adb1eb08e52edb75e2003f200618c5de90f875e2ee2dd8a9782fba320d4c0d51"
     },
     "skills/avoid-ai-writing/CHANGELOG.md": {
       "source": ".agents/skills/avoid-ai-writing/CHANGELOG.md",
-      "sourceHash": "54ba1474d2c4034182de4c4fd383d1c3ed437b54bf80b5d8ee1c5c193d729446",
-      "outputHash": "54ba1474d2c4034182de4c4fd383d1c3ed437b54bf80b5d8ee1c5c193d729446"
+      "sourceHash": "1432be2c1b23792f7ccad68e84c9fc20bda23cd66eff289c31232fc451ccbc61",
+      "outputHash": "1432be2c1b23792f7ccad68e84c9fc20bda23cd66eff289c31232fc451ccbc61"
     },
     "skills/avoid-ai-writing/CLAUDE.md": {
       "source": ".agents/skills/avoid-ai-writing/CLAUDE.md",
@@ -6668,8 +6689,8 @@
     },
     "skills/avoid-ai-writing/CONTRIBUTING.md": {
       "source": ".agents/skills/avoid-ai-writing/CONTRIBUTING.md",
-      "sourceHash": "9a14328cc311d2e3ea1102d3fe48914dddb1a979897cf78a267d9b0e686d5edb",
-      "outputHash": "897881f6897758fc11047812d069510b9da64070e746654602258f16c3ac9fa6"
+      "sourceHash": "1538ce980deb3d741b4efdac4954bafa23d4eca78256d6060bff400b9819a630",
+      "outputHash": "0eb40a9d754ae99a41eca16c014e95c702961b662d9b9bb4513ae6a27cb76ce1"
     },
     "skills/avoid-ai-writing/corpus/INTAKE_TASKS.md": {
       "source": ".agents/skills/avoid-ai-writing/corpus/INTAKE_TASKS.md",
@@ -6693,8 +6714,8 @@
     },
     "skills/avoid-ai-writing/cursor-rules/avoid-ai-writing.mdc": {
       "source": ".agents/skills/avoid-ai-writing/cursor-rules/avoid-ai-writing.mdc",
-      "sourceHash": "20024558e7ca1bc054c98792c520b6ab06a122cc0f4852a60e85c6e1a6990ae5",
-      "outputHash": "20024558e7ca1bc054c98792c520b6ab06a122cc0f4852a60e85c6e1a6990ae5"
+      "sourceHash": "db411f198809fcde2c9c9eaa62998785cb35eef7ecee8cce8f4cc125c9767cd0",
+      "outputHash": "db411f198809fcde2c9c9eaa62998785cb35eef7ecee8cce8f4cc125c9767cd0"
     },
     "skills/avoid-ai-writing/cursor-rules/README.md": {
       "source": ".agents/skills/avoid-ai-writing/cursor-rules/README.md",
@@ -6703,28 +6724,28 @@
     },
     "skills/avoid-ai-writing/detector/CATEGORIES.md": {
       "source": ".agents/skills/avoid-ai-writing/detector/CATEGORIES.md",
-      "sourceHash": "fb303990be9e9da197ab83ac5b9ff3539de63b827641f3760493a13bc1763256",
-      "outputHash": "88fc35ec72082f704b6c2531db196cb3b12d669602fd66872457ab9d7c85b1b2"
+      "sourceHash": "e3f3ecb15fe929c13be39edf2b18cb7da390f483497b10d3974f4f50da589b60",
+      "outputHash": "e3f3ecb15fe929c13be39edf2b18cb7da390f483497b10d3974f4f50da589b60"
     },
     "skills/avoid-ai-writing/detector/patterns.js": {
       "source": ".agents/skills/avoid-ai-writing/detector/patterns.js",
-      "sourceHash": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3",
-      "outputHash": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3"
+      "sourceHash": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799",
+      "outputHash": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799"
     },
     "skills/avoid-ai-writing/detector/README.md": {
       "source": ".agents/skills/avoid-ai-writing/detector/README.md",
-      "sourceHash": "45fb7b495e974c1c193e734e83e255ca5dad17d307ebf8365c49218774ab98cb",
-      "outputHash": "9fa3ef8d403917c42904af0749ed8e086dcecb9e14e3b5d997efd2a3d02efcf8"
+      "sourceHash": "48cc0e5a384791dcafa946ec41716fad7fe7f4fc22e0aca693c5428ec4f936bd",
+      "outputHash": "6be058d6e7c0911eceddce3f20dc77a58a515aa1cefe6c37ac938ca13f5771ce"
     },
     "skills/avoid-ai-writing/detector/validate.js": {
       "source": ".agents/skills/avoid-ai-writing/detector/validate.js",
-      "sourceHash": "4461521d801a7e83e19b3d0810a60a69e1a28ac9f749740eabc0dfa7e1717495",
-      "outputHash": "4461521d801a7e83e19b3d0810a60a69e1a28ac9f749740eabc0dfa7e1717495"
+      "sourceHash": "5fb8921b12ea54dd88544949c798814a4ce3a2605df9961c22b08238c4f5bc13",
+      "outputHash": "5fb8921b12ea54dd88544949c798814a4ce3a2605df9961c22b08238c4f5bc13"
     },
     "skills/avoid-ai-writing/dist/avoid-ai-writing.md": {
       "source": ".agents/skills/avoid-ai-writing/dist/avoid-ai-writing.md",
-      "sourceHash": "192f2c30ac4637894889434c02ce88a462f7f823601a348ae26802e3d888275e",
-      "outputHash": "192f2c30ac4637894889434c02ce88a462f7f823601a348ae26802e3d888275e"
+      "sourceHash": "d4e23ea7c514563123a62649092653bd2e5be273280248951781e2d683238efd",
+      "outputHash": "d4e23ea7c514563123a62649092653bd2e5be273280248951781e2d683238efd"
     },
     "skills/avoid-ai-writing/docs/demo.gif": {
       "source": ".agents/skills/avoid-ai-writing/docs/demo.gif",
@@ -6783,8 +6804,8 @@
     },
     "skills/avoid-ai-writing/GLOSSARY.md": {
       "source": ".agents/skills/avoid-ai-writing/GLOSSARY.md",
-      "sourceHash": "c0b7962efaa99fb6676b275db12f6c4708872b98c573c22223f3aa971459966d",
-      "outputHash": "c0b7962efaa99fb6676b275db12f6c4708872b98c573c22223f3aa971459966d"
+      "sourceHash": "fcb2fe401fc81dc9f344b5c33ffed7031d7efd16bb93f3cbf3aa715dcf2c9a21",
+      "outputHash": "fcb2fe401fc81dc9f344b5c33ffed7031d7efd16bb93f3cbf3aa715dcf2c9a21"
     },
     "skills/avoid-ai-writing/LICENSE": {
       "source": ".agents/skills/avoid-ai-writing/LICENSE",
@@ -6803,33 +6824,33 @@
     },
     "skills/avoid-ai-writing/package.json": {
       "source": ".agents/skills/avoid-ai-writing/package.json",
-      "sourceHash": "a0afbacdc0544cd8952464b2b1973710ccf35443a4851b2a05680a85820dbc4c",
-      "outputHash": "a0afbacdc0544cd8952464b2b1973710ccf35443a4851b2a05680a85820dbc4c"
+      "sourceHash": "915fc5de35bad77202f58c3948b03bafebfb7e7ec66f6e6e8c4aeb764db5bc87",
+      "outputHash": "915fc5de35bad77202f58c3948b03bafebfb7e7ec66f6e6e8c4aeb764db5bc87"
     },
     "skills/avoid-ai-writing/plugins/avoid-ai-writing/.antigravity-plugin/plugin.json": {
       "source": ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/.antigravity-plugin/plugin.json",
-      "sourceHash": "cf49c79e0ea31bf29212bc901f382e19209b49659cee861e9863cb56fe9f90a5",
-      "outputHash": "cf49c79e0ea31bf29212bc901f382e19209b49659cee861e9863cb56fe9f90a5"
+      "sourceHash": "6852291a3c6573644ccf08fc17005ac7e08c133e19cbad26d15328e5b1105e77",
+      "outputHash": "6852291a3c6573644ccf08fc17005ac7e08c133e19cbad26d15328e5b1105e77"
     },
     "skills/avoid-ai-writing/plugins/avoid-ai-writing/.claude-plugin/plugin.json": {
       "source": ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/.claude-plugin/plugin.json",
-      "sourceHash": "dae1d3956613c9b0034a2fbffda38b302637f1748898531d2524febe70c39bab",
-      "outputHash": "dae1d3956613c9b0034a2fbffda38b302637f1748898531d2524febe70c39bab"
+      "sourceHash": "62056e845d681d1f1aa7627f05980d7d588e8b5872026f366df8d198e3eeaf0e",
+      "outputHash": "62056e845d681d1f1aa7627f05980d7d588e8b5872026f366df8d198e3eeaf0e"
     },
     "skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/detector/CATEGORIES.md": {
       "source": ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/detector/CATEGORIES.md",
-      "sourceHash": "fb303990be9e9da197ab83ac5b9ff3539de63b827641f3760493a13bc1763256",
-      "outputHash": "fb303990be9e9da197ab83ac5b9ff3539de63b827641f3760493a13bc1763256"
+      "sourceHash": "e3f3ecb15fe929c13be39edf2b18cb7da390f483497b10d3974f4f50da589b60",
+      "outputHash": "e3f3ecb15fe929c13be39edf2b18cb7da390f483497b10d3974f4f50da589b60"
     },
     "skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/detector/patterns.js": {
       "source": ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/detector/patterns.js",
-      "sourceHash": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3",
-      "outputHash": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3"
+      "sourceHash": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799",
+      "outputHash": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799"
     },
     "skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/detector/validate.js": {
       "source": ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/detector/validate.js",
-      "sourceHash": "4461521d801a7e83e19b3d0810a60a69e1a28ac9f749740eabc0dfa7e1717495",
-      "outputHash": "4461521d801a7e83e19b3d0810a60a69e1a28ac9f749740eabc0dfa7e1717495"
+      "sourceHash": "5fb8921b12ea54dd88544949c798814a4ce3a2605df9961c22b08238c4f5bc13",
+      "outputHash": "5fb8921b12ea54dd88544949c798814a4ce3a2605df9961c22b08238c4f5bc13"
     },
     "skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/examples/prose.json": {
       "source": ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/examples/prose.json",
@@ -6848,13 +6869,23 @@
     },
     "skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/references/patterns.md": {
       "source": ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/references/patterns.md",
-      "sourceHash": "80b54678d2fec0d34314f0915c46a88913ba49ec96b63d4cc0335a69421f2933",
-      "outputHash": "80b54678d2fec0d34314f0915c46a88913ba49ec96b63d4cc0335a69421f2933"
+      "sourceHash": "50495f12da74bb3215c656e646970519b7f157beee9b818033d5ee80fb715048",
+      "outputHash": "50495f12da74bb3215c656e646970519b7f157beee9b818033d5ee80fb715048"
     },
     "skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/check-style.js": {
       "source": ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/check-style.js",
       "sourceHash": "c1505d9546a1522934053974322b08b1e01495f9c67db816fe9a435eb70bef9f",
       "outputHash": "c1505d9546a1522934053974322b08b1e01495f9c67db816fe9a435eb70bef9f"
+    },
+    "skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/detect.js": {
+      "source": ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/detect.js",
+      "sourceHash": "f3b1832531290c57bb7e729c5ed712c92feb9322e5ac169cb08b67169080fba9",
+      "outputHash": "f3b1832531290c57bb7e729c5ed712c92feb9322e5ac169cb08b67169080fba9"
+    },
+    "skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/diff-spans.js": {
+      "source": ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/diff-spans.js",
+      "sourceHash": "cffe77afe566941e6e2e716140dab1a8e59deccc5ce5b537b39b57f4234d61d1",
+      "outputHash": "cffe77afe566941e6e2e716140dab1a8e59deccc5ce5b537b39b57f4234d61d1"
     },
     "skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/html-entity-names.js": {
       "source": ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/scripts/html-entity-names.js",
@@ -6873,13 +6904,13 @@
     },
     "skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/REFERENCE.md": {
       "source": ".agents/skills/avoid-ai-writing/plugins/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md",
-      "sourceHash": "3a9ed45b9b01b1112a6c9da28ddc27e7332170668d839c90e48994522509eaaf",
-      "outputHash": "9406561c1913b0c88f136fdbf650e55d154726e5f48f7871d2fd445e2c7fb1f5"
+      "sourceHash": "1d5746f250102f3d9304ae025ca1124a545ca0c978ebafcce12549225a555f87",
+      "outputHash": "fca5a302b26f2c4dabc4aa1d9d95c29a98b6b2aca7d47c8dff034d4de5c9e070"
     },
     "skills/avoid-ai-writing/PRIVACY.md": {
       "source": ".agents/skills/avoid-ai-writing/PRIVACY.md",
-      "sourceHash": "d23c79b05aa4617e2fa03a59c0bbe05b5638fab2451ffee388f5dab5a1e8a11d",
-      "outputHash": "d23c79b05aa4617e2fa03a59c0bbe05b5638fab2451ffee388f5dab5a1e8a11d"
+      "sourceHash": "7ece5d1669d11fb0689ef924b35d2d1ce1fb09f90ea2805c39f11b3c88c6632f",
+      "outputHash": "7ece5d1669d11fb0689ef924b35d2d1ce1fb09f90ea2805c39f11b3c88c6632f"
     },
     "skills/avoid-ai-writing/PROOF.md": {
       "source": ".agents/skills/avoid-ai-writing/PROOF.md",
@@ -6888,28 +6919,28 @@
     },
     "skills/avoid-ai-writing/README.md": {
       "source": ".agents/skills/avoid-ai-writing/README.md",
-      "sourceHash": "505de04916a1a77f5802ca6e7ca4f530640d2155313afe5b618aa4e2671b46b3",
-      "outputHash": "9359c6351ce62c215f7e134053221ac0e06baad7bbb3a6f2778425ab360d3b11"
+      "sourceHash": "b8d69c0f8023a134db31050e46735c0e258d700d0deeecc0257def222133c440",
+      "outputHash": "bcc67b75fcecbf00769682d68a1b61f189c5ee2a4bf3c97bdd5c518403b9158e"
     },
     "skills/avoid-ai-writing/references/patterns.md": {
       "source": ".agents/skills/avoid-ai-writing/references/patterns.md",
-      "sourceHash": "80b54678d2fec0d34314f0915c46a88913ba49ec96b63d4cc0335a69421f2933",
-      "outputHash": "80b54678d2fec0d34314f0915c46a88913ba49ec96b63d4cc0335a69421f2933"
+      "sourceHash": "50495f12da74bb3215c656e646970519b7f157beee9b818033d5ee80fb715048",
+      "outputHash": "50495f12da74bb3215c656e646970519b7f157beee9b818033d5ee80fb715048"
     },
     "skills/avoid-ai-writing/scripts/build-vale.js": {
       "source": ".agents/skills/avoid-ai-writing/scripts/build-vale.js",
-      "sourceHash": "54c4b360ae16d7809ee45ee48e06d5ac5a362d11778d9c2d52fdf6d87696acf9",
-      "outputHash": "54c4b360ae16d7809ee45ee48e06d5ac5a362d11778d9c2d52fdf6d87696acf9"
+      "sourceHash": "c6b33b29b4369e9dc54d00da3dc6af8fcbfd32e8da8140b6a8cb0686e6d73255",
+      "outputHash": "c6b33b29b4369e9dc54d00da3dc6af8fcbfd32e8da8140b6a8cb0686e6d73255"
     },
     "skills/avoid-ai-writing/scripts/check-pattern-count.sh": {
       "source": ".agents/skills/avoid-ai-writing/scripts/check-pattern-count.sh",
-      "sourceHash": "03e96c2b3688388668f6a8cf7500c67710f0e0e81fd08ff9116067807257c20a",
-      "outputHash": "03e96c2b3688388668f6a8cf7500c67710f0e0e81fd08ff9116067807257c20a"
+      "sourceHash": "f03a8ef322e603c0f685b5707523aae532aac53a2d77b82dd03d173d05d18a99",
+      "outputHash": "f03a8ef322e603c0f685b5707523aae532aac53a2d77b82dd03d173d05d18a99"
     },
     "skills/avoid-ai-writing/scripts/check-ssot-controls.py": {
       "source": ".agents/skills/avoid-ai-writing/scripts/check-ssot-controls.py",
-      "sourceHash": "04cd2824f826955c78d9ccabca93c5026e673f8debaa95f6bf9a34976b71d138",
-      "outputHash": "04cd2824f826955c78d9ccabca93c5026e673f8debaa95f6bf9a34976b71d138"
+      "sourceHash": "09a6be43790465355acb6e1b082bf5b407d65011ee7fa606598ba53d3a976e0b",
+      "outputHash": "09a6be43790465355acb6e1b082bf5b407d65011ee7fa606598ba53d3a976e0b"
     },
     "skills/avoid-ai-writing/scripts/check-style.js": {
       "source": ".agents/skills/avoid-ai-writing/scripts/check-style.js",
@@ -6918,8 +6949,8 @@
     },
     "skills/avoid-ai-writing/scripts/corpus.js": {
       "source": ".agents/skills/avoid-ai-writing/scripts/corpus.js",
-      "sourceHash": "1cdc2207e02e72d14626464f7f7f8cb7d331123c03af8342ec74a788a7417c86",
-      "outputHash": "1cdc2207e02e72d14626464f7f7f8cb7d331123c03af8342ec74a788a7417c86"
+      "sourceHash": "fe118ce4d88b9b56af58df3fcc8581f60636ecd4a21b714eda84ddfbd4ff26ae",
+      "outputHash": "fe118ce4d88b9b56af58df3fcc8581f60636ecd4a21b714eda84ddfbd4ff26ae"
     },
     "skills/avoid-ai-writing/scripts/csv-lite.js": {
       "source": ".agents/skills/avoid-ai-writing/scripts/csv-lite.js",
@@ -6935,6 +6966,11 @@
       "source": ".agents/skills/avoid-ai-writing/scripts/dataset-raid.js",
       "sourceHash": "88e3c7a3da59a1fa4d6d8b0f271d36eeba31de7d5930b4616fb0031dbd778582",
       "outputHash": "88e3c7a3da59a1fa4d6d8b0f271d36eeba31de7d5930b4616fb0031dbd778582"
+    },
+    "skills/avoid-ai-writing/scripts/diff-spans.js": {
+      "source": ".agents/skills/avoid-ai-writing/scripts/diff-spans.js",
+      "sourceHash": "cffe77afe566941e6e2e716140dab1a8e59deccc5ce5b537b39b57f4234d61d1",
+      "outputHash": "cffe77afe566941e6e2e716140dab1a8e59deccc5ce5b537b39b57f4234d61d1"
     },
     "skills/avoid-ai-writing/scripts/fixtures/vale-export-94/cases.json": {
       "source": ".agents/skills/avoid-ai-writing/scripts/fixtures/vale-export-94/cases.json",
@@ -6958,8 +6994,8 @@
     },
     "skills/avoid-ai-writing/scripts/fp-measure.js": {
       "source": ".agents/skills/avoid-ai-writing/scripts/fp-measure.js",
-      "sourceHash": "d148b0da2d18d6d48bd0391c5b1281984f143ca8c6c8b97365e75bf2c408c169",
-      "outputHash": "d148b0da2d18d6d48bd0391c5b1281984f143ca8c6c8b97365e75bf2c408c169"
+      "sourceHash": "8ce9e29ce08159ba3edf1f456ea280c6b4260bb21c567ee569d0b0c53dea29d6",
+      "outputHash": "8ce9e29ce08159ba3edf1f456ea280c6b4260bb21c567ee569d0b0c53dea29d6"
     },
     "skills/avoid-ai-writing/scripts/fp-preprocess.js": {
       "source": ".agents/skills/avoid-ai-writing/scripts/fp-preprocess.js",
@@ -6993,13 +7029,13 @@
     },
     "skills/avoid-ai-writing/scripts/promo-drift-report.py": {
       "source": ".agents/skills/avoid-ai-writing/scripts/promo-drift-report.py",
-      "sourceHash": "ba3d61864f74d6d015f8bc88559f1c3a1a74ea3ca5523847c0e1d81a9795b19a",
-      "outputHash": "ba3d61864f74d6d015f8bc88559f1c3a1a74ea3ca5523847c0e1d81a9795b19a"
+      "sourceHash": "785d5ff5da8fef29cab05d732cb9c26c7a69a1c9644fe1067b7fa1e17dcb6eb3",
+      "outputHash": "785d5ff5da8fef29cab05d732cb9c26c7a69a1c9644fe1067b7fa1e17dcb6eb3"
     },
     "skills/avoid-ai-writing/scripts/reference-loading.js": {
       "source": ".agents/skills/avoid-ai-writing/scripts/reference-loading.js",
-      "sourceHash": "05585059af7523dc7d89c6d43571da685f00d6d5d714a448d6f32538871cd3b5",
-      "outputHash": "05585059af7523dc7d89c6d43571da685f00d6d5d714a448d6f32538871cd3b5"
+      "sourceHash": "5d73535021d3ec4be9cbcbdfc0f3d29395520bd50e4c48a46754a093c1f0d392",
+      "outputHash": "5d73535021d3ec4be9cbcbdfc0f3d29395520bd50e4c48a46754a093c1f0d392"
     },
     "skills/avoid-ai-writing/scripts/retained-bytes.js": {
       "source": ".agents/skills/avoid-ai-writing/scripts/retained-bytes.js",
@@ -7018,8 +7054,8 @@
     },
     "skills/avoid-ai-writing/scripts/run-tests.js": {
       "source": ".agents/skills/avoid-ai-writing/scripts/run-tests.js",
-      "sourceHash": "9043bff2761d25bab434871909d764b71ad1c571e53d1038be1be2da09789ee0",
-      "outputHash": "9043bff2761d25bab434871909d764b71ad1c571e53d1038be1be2da09789ee0"
+      "sourceHash": "053b97d9d98c81b8d6cee327ab007bc2a52cdd12afed11dc1b956e4b00346439",
+      "outputHash": "053b97d9d98c81b8d6cee327ab007bc2a52cdd12afed11dc1b956e4b00346439"
     },
     "skills/avoid-ai-writing/scripts/schemas/antigravity-plugin.schema.json": {
       "source": ".agents/skills/avoid-ai-writing/scripts/schemas/antigravity-plugin.schema.json",
@@ -7028,23 +7064,23 @@
     },
     "skills/avoid-ai-writing/scripts/self-scan.js": {
       "source": ".agents/skills/avoid-ai-writing/scripts/self-scan.js",
-      "sourceHash": "08f800d16972a43b352d48277c04ee6ce33946e71485e9d315366a8d48e178ee",
-      "outputHash": "08f800d16972a43b352d48277c04ee6ce33946e71485e9d315366a8d48e178ee"
+      "sourceHash": "5ca1e4c79aa9f8c40ab47da9dfd2b7c38f621383305791a3f78c7c3d47433983",
+      "outputHash": "5ca1e4c79aa9f8c40ab47da9dfd2b7c38f621383305791a3f78c7c3d47433983"
     },
     "skills/avoid-ai-writing/scripts/sync-cursor-rules.sh": {
       "source": ".agents/skills/avoid-ai-writing/scripts/sync-cursor-rules.sh",
-      "sourceHash": "93d5743d0785ca1864102181dd9afbd51854eac68e0e156aa6422d74ab84eb60",
-      "outputHash": "93d5743d0785ca1864102181dd9afbd51854eac68e0e156aa6422d74ab84eb60"
+      "sourceHash": "d49f82cbe1010c831fd08c6834be6e033025a7420ddedc27823f95adde795438",
+      "outputHash": "d49f82cbe1010c831fd08c6834be6e033025a7420ddedc27823f95adde795438"
     },
     "skills/avoid-ai-writing/scripts/sync-plugin-skill.sh": {
       "source": ".agents/skills/avoid-ai-writing/scripts/sync-plugin-skill.sh",
-      "sourceHash": "9cb54199ce404db0000e2ab407e41d5ced781a8260f699bfb9ca4cfc75b0e0e0",
-      "outputHash": "9cb54199ce404db0000e2ab407e41d5ced781a8260f699bfb9ca4cfc75b0e0e0"
+      "sourceHash": "90825da87f46d2b4f7faeedfc5ffccb0733dc3bfa31fc39f2193e949f880171f",
+      "outputHash": "90825da87f46d2b4f7faeedfc5ffccb0733dc3bfa31fc39f2193e949f880171f"
     },
     "skills/avoid-ai-writing/scripts/test-canonical-skill-package.js": {
       "source": ".agents/skills/avoid-ai-writing/scripts/test-canonical-skill-package.js",
-      "sourceHash": "503ec33037392316458dc185830e10d323fdc714f0c6b0b7e2bcace4b2fd347a",
-      "outputHash": "503ec33037392316458dc185830e10d323fdc714f0c6b0b7e2bcace4b2fd347a"
+      "sourceHash": "3877d55b02d3d34180c57303cf8ae728c7e6d2620fcd052cdaf804d78217414c",
+      "outputHash": "3877d55b02d3d34180c57303cf8ae728c7e6d2620fcd052cdaf804d78217414c"
     },
     "skills/avoid-ai-writing/scripts/test-preservation-package.js": {
       "source": ".agents/skills/avoid-ai-writing/scripts/test-preservation-package.js",
@@ -7063,8 +7099,8 @@
     },
     "skills/avoid-ai-writing/scripts/validate-openai-plugin.py": {
       "source": ".agents/skills/avoid-ai-writing/scripts/validate-openai-plugin.py",
-      "sourceHash": "eb2ae894e9e6d641bf1b072a32a4fa9fd36a3bba1cb21a49436dcb507ba2451e",
-      "outputHash": "eb2ae894e9e6d641bf1b072a32a4fa9fd36a3bba1cb21a49436dcb507ba2451e"
+      "sourceHash": "b296d03c9761f226897e4f7409c2517250e47928f95410d4d4835b7978939198",
+      "outputHash": "b296d03c9761f226897e4f7409c2517250e47928f95410d4d4835b7978939198"
     },
     "skills/avoid-ai-writing/scripts/validate-openai-plugin.test.py": {
       "source": ".agents/skills/avoid-ai-writing/scripts/validate-openai-plugin.test.py",
@@ -7083,53 +7119,53 @@
     },
     "skills/avoid-ai-writing/SKILL.full.md": {
       "source": ".agents/skills/avoid-ai-writing/SKILL.full.md",
-      "sourceHash": "6a77161b00a66f2cf0a7884d848e7271e377cdb6517c541bbd2cfac92e24180d",
-      "outputHash": "6a77161b00a66f2cf0a7884d848e7271e377cdb6517c541bbd2cfac92e24180d"
+      "sourceHash": "af53818612a22c388963f4b8283a4b067fd475509a0c01d7476a4bd5e7aa23d3",
+      "outputHash": "af53818612a22c388963f4b8283a4b067fd475509a0c01d7476a4bd5e7aa23d3"
     },
     "skills/avoid-ai-writing/SKILL.md": {
       "source": ".agents/skills/avoid-ai-writing/SKILL.md",
-      "sourceHash": "b6b17431fa5946a73dd15df17cb91e8e47f996c11fea1f6f7803dce3dde18af6",
-      "outputHash": "0f006aefa4a36bf3965cdec8cf8e2ad988012666d392922bf5f0c314765b968a"
+      "sourceHash": "361c62651dbf139d2be1a97f2b5b339935f5fbe301b9ddff5652b4b3a0e2fd3c",
+      "outputHash": "c4cd309cd82f3bbe27c527b4a728074b52329e9ebdc0ff08fa31660bb093179e"
     },
     "skills/avoid-ai-writing/agents/openai.yaml": {
       "source": ".agents/skills/avoid-ai-writing/SKILL.md",
-      "sourceHash": "b6b17431fa5946a73dd15df17cb91e8e47f996c11fea1f6f7803dce3dde18af6",
+      "sourceHash": "361c62651dbf139d2be1a97f2b5b339935f5fbe301b9ddff5652b4b3a0e2fd3c",
       "outputHash": "dda3436955324b0c6630598576ab1498b576b62ef082600639f54594a125d00f"
     },
     "skills/avoid-ai-writing/skills/ai-writing-detector/scripts/detect.js": {
       "source": ".agents/skills/avoid-ai-writing/skills/ai-writing-detector/scripts/detect.js",
-      "sourceHash": "ca8d402aa020f41a51c2af72748ee609be9f6829e1db7ca109fec55a0a06226c",
-      "outputHash": "ca8d402aa020f41a51c2af72748ee609be9f6829e1db7ca109fec55a0a06226c"
+      "sourceHash": "f3b1832531290c57bb7e729c5ed712c92feb9322e5ac169cb08b67169080fba9",
+      "outputHash": "f3b1832531290c57bb7e729c5ed712c92feb9322e5ac169cb08b67169080fba9"
     },
     "skills/avoid-ai-writing/skills/ai-writing-detector/scripts/patterns.js": {
       "source": ".agents/skills/avoid-ai-writing/skills/ai-writing-detector/scripts/patterns.js",
-      "sourceHash": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3",
-      "outputHash": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3"
+      "sourceHash": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799",
+      "outputHash": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799"
     },
     "skills/avoid-ai-writing/skills/ai-writing-detector/SKILL.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/ai-writing-detector/SKILL.md",
-      "sourceHash": "27350f969fdbb261f7da28d9c0ce8efa805d29e2bd7aeedf736605abf38d2010",
-      "outputHash": "a6aa549804679fda3925f96061dbd8bb25755dffe81b95c41be7921dad20de06"
+      "sourceHash": "6d26d02b278e9811cfee5390d812b5e7c323ff16d164916ba7aade75a1b79e25",
+      "outputHash": "4f449f4ce16b1c54ac58c7124ae7f5c92c6f4c97040cac06935902d7bfffe2ad"
     },
     "skills/avoid-ai-writing/skills/ai-writing-detector/agents/openai.yaml": {
       "source": ".agents/skills/avoid-ai-writing/skills/ai-writing-detector/SKILL.md",
-      "sourceHash": "27350f969fdbb261f7da28d9c0ce8efa805d29e2bd7aeedf736605abf38d2010",
+      "sourceHash": "6d26d02b278e9811cfee5390d812b5e7c323ff16d164916ba7aade75a1b79e25",
       "outputHash": "1f210c82cc42d1d1f9b71e9b67990e27f726108220184fb17b9846fa3ab5daf2"
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing/detector/CATEGORIES.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/detector/CATEGORIES.md",
-      "sourceHash": "fb303990be9e9da197ab83ac5b9ff3539de63b827641f3760493a13bc1763256",
-      "outputHash": "fb303990be9e9da197ab83ac5b9ff3539de63b827641f3760493a13bc1763256"
+      "sourceHash": "e3f3ecb15fe929c13be39edf2b18cb7da390f483497b10d3974f4f50da589b60",
+      "outputHash": "e3f3ecb15fe929c13be39edf2b18cb7da390f483497b10d3974f4f50da589b60"
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing/detector/patterns.js": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/detector/patterns.js",
-      "sourceHash": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3",
-      "outputHash": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3"
+      "sourceHash": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799",
+      "outputHash": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799"
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing/detector/validate.js": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/detector/validate.js",
-      "sourceHash": "4461521d801a7e83e19b3d0810a60a69e1a28ac9f749740eabc0dfa7e1717495",
-      "outputHash": "4461521d801a7e83e19b3d0810a60a69e1a28ac9f749740eabc0dfa7e1717495"
+      "sourceHash": "5fb8921b12ea54dd88544949c798814a4ce3a2605df9961c22b08238c4f5bc13",
+      "outputHash": "5fb8921b12ea54dd88544949c798814a4ce3a2605df9961c22b08238c4f5bc13"
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing/examples/prose.json": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/examples/prose.json",
@@ -7148,13 +7184,23 @@
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing/references/patterns.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/references/patterns.md",
-      "sourceHash": "80b54678d2fec0d34314f0915c46a88913ba49ec96b63d4cc0335a69421f2933",
-      "outputHash": "80b54678d2fec0d34314f0915c46a88913ba49ec96b63d4cc0335a69421f2933"
+      "sourceHash": "50495f12da74bb3215c656e646970519b7f157beee9b818033d5ee80fb715048",
+      "outputHash": "50495f12da74bb3215c656e646970519b7f157beee9b818033d5ee80fb715048"
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/check-style.js": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/check-style.js",
       "sourceHash": "c1505d9546a1522934053974322b08b1e01495f9c67db816fe9a435eb70bef9f",
       "outputHash": "c1505d9546a1522934053974322b08b1e01495f9c67db816fe9a435eb70bef9f"
+    },
+    "skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/detect.js": {
+      "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/detect.js",
+      "sourceHash": "f3b1832531290c57bb7e729c5ed712c92feb9322e5ac169cb08b67169080fba9",
+      "outputHash": "f3b1832531290c57bb7e729c5ed712c92feb9322e5ac169cb08b67169080fba9"
+    },
+    "skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/diff-spans.js": {
+      "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/diff-spans.js",
+      "sourceHash": "cffe77afe566941e6e2e716140dab1a8e59deccc5ce5b537b39b57f4234d61d1",
+      "outputHash": "cffe77afe566941e6e2e716140dab1a8e59deccc5ce5b537b39b57f4234d61d1"
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/html-entity-names.js": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/scripts/html-entity-names.js",
@@ -7173,8 +7219,8 @@
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing/REFERENCE.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md",
-      "sourceHash": "2c78ee1998d47c6cf3de10efaa164cfe7164f1c63b75c436047d774d7b681fdc",
-      "outputHash": "e24938c1d6c940ea7045cc02a3cf46d71945f2ea588bf5fe6fe4e68dcb2b11ed"
+      "sourceHash": "710c22178220a1d937fc24ef8b2224ceed760692b22478a0751bc79e31f6882b",
+      "outputHash": "f7d427cfdc115cd50f0f575c03043729a2696fcd2d8c7c78249c96e2d937405e"
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/agency-role-lenses.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/agency-role-lenses.md",
@@ -7183,18 +7229,18 @@
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/handoff-contract.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/handoff-contract.md",
-      "sourceHash": "8dcd66d4e71548d6ad1fb53bbd666ca4278688b8d21d7c7398ac489652725e8f",
-      "outputHash": "8dcd66d4e71548d6ad1fb53bbd666ca4278688b8d21d7c7398ac489652725e8f"
+      "sourceHash": "13532551959169b879c1fff8e21dc637bc45a9c6444e9ea99f1b3542efd3de30",
+      "outputHash": "13532551959169b879c1fff8e21dc637bc45a9c6444e9ea99f1b3542efd3de30"
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/routing-matrix.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/routing-matrix.md",
-      "sourceHash": "0510b56ed834b86a050ab5cee9578bf685363a4c9c5c04701c95f8833631bfb7",
-      "outputHash": "0510b56ed834b86a050ab5cee9578bf685363a4c9c5c04701c95f8833631bfb7"
+      "sourceHash": "9a33237126272b32afbc23ca3fc0f8eb7364ec89a40f6b3aedc64659dc3e1d6b",
+      "outputHash": "9a33237126272b32afbc23ca3fc0f8eb7364ec89a40f6b3aedc64659dc3e1d6b"
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/skill-graph.json": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/skill-graph.json",
-      "sourceHash": "ce2c758878a35c63c5923604e55eed9b2ec8ef93fbab5de3ec4cadad9f077c9f",
-      "outputHash": "ce2c758878a35c63c5923604e55eed9b2ec8ef93fbab5de3ec4cadad9f077c9f"
+      "sourceHash": "dbdbe4ecc0499ee1a7949be1260f27a841c0b3f404b4f2f6947d651ed9db9355",
+      "outputHash": "dbdbe4ecc0499ee1a7949be1260f27a841c0b3f404b4f2f6947d651ed9db9355"
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing-router/scripts/validate_connections.py": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/scripts/validate_connections.py",
@@ -7208,62 +7254,62 @@
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing-router/SKILL.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/SKILL.md",
-      "sourceHash": "24e1f157359be6b011407fda91a22ce9a372e3f54fa4f3078229d4b4cdd904c4",
-      "outputHash": "dec717763fcf4ab7ccd221cb8d494e9ad47da2a7c378601a13368fa803dd4adb"
+      "sourceHash": "fe76028996b587b6f70473fbaefd19f4baba3148800707893947cff856779b51",
+      "outputHash": "8faa3731924eb48c4e1dc3045efb9fdfb4a4c16b565172ca33f3a84c75b2ba15"
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing-router/agents/openai.yaml": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/SKILL.md",
-      "sourceHash": "24e1f157359be6b011407fda91a22ce9a372e3f54fa4f3078229d4b4cdd904c4",
+      "sourceHash": "fe76028996b587b6f70473fbaefd19f4baba3148800707893947cff856779b51",
       "outputHash": "5f80a98721c5ebed5e97d85feac2b4f28ebae6e6c8d5485a4d49809b39b896f4"
     },
     "skills/avoid-ai-writing/skills/false-positive-reviewer/SKILL.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/false-positive-reviewer/SKILL.md",
-      "sourceHash": "194721b0b52945db38ef0f97ec5170b91489c2b76d7defbb29b099380ef76e2b",
-      "outputHash": "3543ad4d89a6329423eb4702de55beef1650913d9e1403e1089e4f9566f9f742"
+      "sourceHash": "8e138760ee3421ac4bf4bfe979c6576ac899c733e36cd7bd238b8f3fbb9df71f",
+      "outputHash": "a9d9d28baf28e615e475e4a569343b2cad076a28fa54b7014187608247583317"
     },
     "skills/avoid-ai-writing/skills/false-positive-reviewer/agents/openai.yaml": {
       "source": ".agents/skills/avoid-ai-writing/skills/false-positive-reviewer/SKILL.md",
-      "sourceHash": "194721b0b52945db38ef0f97ec5170b91489c2b76d7defbb29b099380ef76e2b",
+      "sourceHash": "8e138760ee3421ac4bf4bfe979c6576ac899c733e36cd7bd238b8f3fbb9df71f",
       "outputHash": "ad91d1907f76047685078f48e207d0b239d5f91cad0d651c4b73d8111fa744c4"
     },
     "skills/avoid-ai-writing/skills/file-edit-in-place/SKILL.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/file-edit-in-place/SKILL.md",
-      "sourceHash": "d35752b7eb3f164cb793e9d05941b0bb748b114ef9bf80763a3ed0a0216dd6a1",
-      "outputHash": "3069c27294f7fcd4d76328c72f025a387744745da97782b36a278ab92ebfde13"
+      "sourceHash": "e9f58fdeaca8b8ed98f119380b61e76a8eb993222864b6be68b38210d1751ff8",
+      "outputHash": "78b873480453c4c3969e07032c57cf301914ee8c8ea584f96e6c6aeb4a6a1dc8"
     },
     "skills/avoid-ai-writing/skills/file-edit-in-place/agents/openai.yaml": {
       "source": ".agents/skills/avoid-ai-writing/skills/file-edit-in-place/SKILL.md",
-      "sourceHash": "d35752b7eb3f164cb793e9d05941b0bb748b114ef9bf80763a3ed0a0216dd6a1",
+      "sourceHash": "e9f58fdeaca8b8ed98f119380b61e76a8eb993222864b6be68b38210d1751ff8",
       "outputHash": "f8ea8b1f76307eb53e5d2bb5ffb1697f17f184c9bd7a3cad055f80bb71f00bec"
     },
     "skills/avoid-ai-writing/skills/preservation-verifier/scripts/patterns.js": {
       "source": ".agents/skills/avoid-ai-writing/skills/preservation-verifier/scripts/patterns.js",
-      "sourceHash": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3",
-      "outputHash": "bc876f020502dd8aaae17486c849ec4c384bd884fa9b21c5029c6970994799f3"
+      "sourceHash": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799",
+      "outputHash": "bb2db6e84b707f18b8f35fd6fb2df5ca538420175c90cc19e781716a7544e799"
     },
     "skills/avoid-ai-writing/skills/preservation-verifier/scripts/validate.js": {
       "source": ".agents/skills/avoid-ai-writing/skills/preservation-verifier/scripts/validate.js",
-      "sourceHash": "4461521d801a7e83e19b3d0810a60a69e1a28ac9f749740eabc0dfa7e1717495",
-      "outputHash": "4461521d801a7e83e19b3d0810a60a69e1a28ac9f749740eabc0dfa7e1717495"
+      "sourceHash": "5fb8921b12ea54dd88544949c798814a4ce3a2605df9961c22b08238c4f5bc13",
+      "outputHash": "5fb8921b12ea54dd88544949c798814a4ce3a2605df9961c22b08238c4f5bc13"
     },
     "skills/avoid-ai-writing/skills/preservation-verifier/SKILL.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/preservation-verifier/SKILL.md",
-      "sourceHash": "e67c6f9708f7af626550a0b3ef90f8687bc73bf931a0942fafed9fd4697cf14d",
-      "outputHash": "bd064a09afa7e1a1bd2ecf4b22802b2ed1bd9e03eb0ea345354d9f23c4dd95a6"
+      "sourceHash": "16db062d95ca1d6a804d6b4ffb2021f91173649b58dd1d045bcf1eb080291c1c",
+      "outputHash": "285c016429411cacc0f35f86e85cd0ef09db3193c8ae35d8cdb63c7ac32b452f"
     },
     "skills/avoid-ai-writing/skills/preservation-verifier/agents/openai.yaml": {
       "source": ".agents/skills/avoid-ai-writing/skills/preservation-verifier/SKILL.md",
-      "sourceHash": "e67c6f9708f7af626550a0b3ef90f8687bc73bf931a0942fafed9fd4697cf14d",
+      "sourceHash": "16db062d95ca1d6a804d6b4ffb2021f91173649b58dd1d045bcf1eb080291c1c",
       "outputHash": "3236d47aeec7580b617b7e454d28ccaae635cd402a7efd84fb31bff0879328a3"
     },
     "skills/avoid-ai-writing/skills/voice-preserving-rewriter/SKILL.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/voice-preserving-rewriter/SKILL.md",
-      "sourceHash": "e55e446132bd75295701af3c9542b5229afd2cc36bd4285e0f7baa3a86db6660",
-      "outputHash": "9100182216476ef1395416c401b5cb8c63c1fd6224c71eb7affba947401ed4d8"
+      "sourceHash": "7e48001d9b3464cc478aa73e98cf13724ad092d99cfbc046e0417eab393b1f91",
+      "outputHash": "a3d004899c42c4da336b3f6d4148c6a1fffd2b2a6a09131df23b9821ec989309"
     },
     "skills/avoid-ai-writing/skills/voice-preserving-rewriter/agents/openai.yaml": {
       "source": ".agents/skills/avoid-ai-writing/skills/voice-preserving-rewriter/SKILL.md",
-      "sourceHash": "e55e446132bd75295701af3c9542b5229afd2cc36bd4285e0f7baa3a86db6660",
+      "sourceHash": "7e48001d9b3464cc478aa73e98cf13724ad092d99cfbc046e0417eab393b1f91",
       "outputHash": "1e913ef2f5bd525b6e29b0b31d3852189927c67a8de24d21e7dc5209513be333"
     },
     "skills/avoid-ai-writing/submission/discovery-evals.json": {
@@ -7273,8 +7319,8 @@
     },
     "skills/avoid-ai-writing/submission/listing.json": {
       "source": ".agents/skills/avoid-ai-writing/submission/listing.json",
-      "sourceHash": "e3401154eb41e58c51ff91c218db1c6e7779dd6e84c930f4759fa62bb216d4da",
-      "outputHash": "e3401154eb41e58c51ff91c218db1c6e7779dd6e84c930f4759fa62bb216d4da"
+      "sourceHash": "cff554f3a058f3fdc0938346b3488183849f57b11111e26fbd3b3703fd9dfbd4",
+      "outputHash": "cff554f3a058f3fdc0938346b3488183849f57b11111e26fbd3b3703fd9dfbd4"
     },
     "skills/avoid-ai-writing/submission/release-notes.md": {
       "source": ".agents/skills/avoid-ai-writing/submission/release-notes.md",
@@ -7288,8 +7334,8 @@
     },
     "skills/avoid-ai-writing/submission/submission-pack.json": {
       "source": ".agents/skills/avoid-ai-writing/submission/submission-pack.json",
-      "sourceHash": "4bc426e9f5679560f517dd7cdd7a41fe0095ebcc9b7ded3d104931838f15ec2b",
-      "outputHash": "4bc426e9f5679560f517dd7cdd7a41fe0095ebcc9b7ded3d104931838f15ec2b"
+      "sourceHash": "aca8efd066de924623791f03b1f56392ba875007741518b41609a6a732dae5cc",
+      "outputHash": "aca8efd066de924623791f03b1f56392ba875007741518b41609a6a732dae5cc"
     },
     "skills/avoid-ai-writing/SUPPORT.md": {
       "source": ".agents/skills/avoid-ai-writing/SUPPORT.md",
@@ -8933,12 +8979,12 @@
     },
     "skills/database-design/SKILL.md": {
       "source": ".agents/skills/database-design/SKILL.md",
-      "sourceHash": "46a4ebfc39b02757951925737f377bee4cba796c6c6b5b2115d913522fb99d71",
-      "outputHash": "be4def3bb547cabe519511f0d7651568c9738fc7167980ac888655785b8871c4"
+      "sourceHash": "266d33fab5d4bd9d0b518053e4fef03900c9ad1e07a82c4d69e6861f21b99c9e",
+      "outputHash": "f8f675c3e5ed0cd078ef17b54051a5eec44dbe5f99fdbcf616ac47823efeab69"
     },
     "skills/database-design/agents/openai.yaml": {
       "source": ".agents/skills/database-design/SKILL.md",
-      "sourceHash": "46a4ebfc39b02757951925737f377bee4cba796c6c6b5b2115d913522fb99d71",
+      "sourceHash": "266d33fab5d4bd9d0b518053e4fef03900c9ad1e07a82c4d69e6861f21b99c9e",
       "outputHash": "d614c8f40e859cfd646e7d60833982eb0ea9f51df00b6726e1e5ce0f25897b97"
     },
     "skills/design/data/cip/deliverables.csv": {
@@ -9023,8 +9069,8 @@
     },
     "skills/design/references/logo-design.md": {
       "source": ".agents/skills/design/references/logo-design.md",
-      "sourceHash": "8f335b0e7e8538069bfd5af2c1ee4a9f281f14b2854e8a49bfa14253324abb7d",
-      "outputHash": "ad518480edf911e1c6f6db6b48af3e9748da20099339944f6646d600aa02f703"
+      "sourceHash": "f54f69ee383940687a0f623fea59e2755e921525508b179df2a0e1bf67ff69e0",
+      "outputHash": "4a94a1ba744ef67b06e695aa518ffcd6e609cafd24a92faa8b8617f17b5256e2"
     },
     "skills/design/references/logo-prompt-engineering.md": {
       "source": ".agents/skills/design/references/logo-prompt-engineering.md",
@@ -9078,23 +9124,23 @@
     },
     "skills/design/scripts/cip/generate.py": {
       "source": ".agents/skills/design/scripts/cip/generate.py",
-      "sourceHash": "2fc67921af517f803d503f9f2244560de1f3187074d3947a596c598024e4de70",
-      "outputHash": "2fc67921af517f803d503f9f2244560de1f3187074d3947a596c598024e4de70"
+      "sourceHash": "2160ec9cfd4ebcf1827ed45773a26d809aac7d6475b079b9a2804fd5c3784782",
+      "outputHash": "2160ec9cfd4ebcf1827ed45773a26d809aac7d6475b079b9a2804fd5c3784782"
     },
     "skills/design/scripts/cip/render-html.py": {
       "source": ".agents/skills/design/scripts/cip/render-html.py",
-      "sourceHash": "a49a89a017ea4a2c492438055f05dfba3dfb4f91563f5f913359939beeaeccab",
-      "outputHash": "a49a89a017ea4a2c492438055f05dfba3dfb4f91563f5f913359939beeaeccab"
+      "sourceHash": "1cbf931a13869b4fd9ad9b0c54cc3ca9c4a9b2dd7c0a26e9baa5f254c5e146da",
+      "outputHash": "1cbf931a13869b4fd9ad9b0c54cc3ca9c4a9b2dd7c0a26e9baa5f254c5e146da"
     },
     "skills/design/scripts/cip/search.py": {
       "source": ".agents/skills/design/scripts/cip/search.py",
-      "sourceHash": "6619fbbe71983003a858c5eb79bc59c607b342610a1178b6976c687c2932161b",
-      "outputHash": "6619fbbe71983003a858c5eb79bc59c607b342610a1178b6976c687c2932161b"
+      "sourceHash": "3da4589eb49ef6433462990ad0a7cb4e66a6c4b1b848d58ba4b30e7eb9055dae",
+      "outputHash": "3da4589eb49ef6433462990ad0a7cb4e66a6c4b1b848d58ba4b30e7eb9055dae"
     },
     "skills/design/scripts/icon/generate.py": {
       "source": ".agents/skills/design/scripts/icon/generate.py",
-      "sourceHash": "c75f1d63858e8f062c811e8e60f4abcf14388bf4378f1dc34c7d91f7cb49305f",
-      "outputHash": "c75f1d63858e8f062c811e8e60f4abcf14388bf4378f1dc34c7d91f7cb49305f"
+      "sourceHash": "d7838665ce203a33a0c694286921cefccdab9ea0f79b95f7345a08dc6050f013",
+      "outputHash": "d7838665ce203a33a0c694286921cefccdab9ea0f79b95f7345a08dc6050f013"
     },
     "skills/design/scripts/logo/core.py": {
       "source": ".agents/skills/design/scripts/logo/core.py",
@@ -9103,8 +9149,8 @@
     },
     "skills/design/scripts/logo/generate.py": {
       "source": ".agents/skills/design/scripts/logo/generate.py",
-      "sourceHash": "5dbd4e4641b55c13096f6c29d577960dc6ca0386096d90c90f76598976367d01",
-      "outputHash": "5dbd4e4641b55c13096f6c29d577960dc6ca0386096d90c90f76598976367d01"
+      "sourceHash": "dc8ef06d22ead6a15c714636678b5d7f0cf50e43dd4b9538f08629010937b982",
+      "outputHash": "dc8ef06d22ead6a15c714636678b5d7f0cf50e43dd4b9538f08629010937b982"
     },
     "skills/design/scripts/logo/search.py": {
       "source": ".agents/skills/design/scripts/logo/search.py",
@@ -9113,13 +9159,28 @@
     },
     "skills/design/scripts/logo/tests/test_generate.py": {
       "source": ".agents/skills/design/scripts/logo/tests/test_generate.py",
-      "sourceHash": "79ccfc21db057c0820d1688331b657951ef54b8d87e240a0ae069d99e72349f8",
-      "outputHash": "79ccfc21db057c0820d1688331b657951ef54b8d87e240a0ae069d99e72349f8"
+      "sourceHash": "845f119a5fc8adffafb4816ca4158f6cf73f24943918e10deaa5c3fcc03524bc",
+      "outputHash": "845f119a5fc8adffafb4816ca4158f6cf73f24943918e10deaa5c3fcc03524bc"
+    },
+    "skills/design/scripts/logo/tests/test_logo_stdout_encoding.py": {
+      "source": ".agents/skills/design/scripts/logo/tests/test_logo_stdout_encoding.py",
+      "sourceHash": "fd7c742115b7dbb9c8ab0fef573437b14de126763852aa55c82dbce39eed4e24",
+      "outputHash": "fd7c742115b7dbb9c8ab0fef573437b14de126763852aa55c82dbce39eed4e24"
     },
     "skills/design/scripts/tests/test_cip_generate.py": {
       "source": ".agents/skills/design/scripts/tests/test_cip_generate.py",
       "sourceHash": "a05ee545cb1459e10304de400c37d6413b997aed8d514e295eb8f3bc19039c5c",
       "outputHash": "a05ee545cb1459e10304de400c37d6413b997aed8d514e295eb8f3bc19039c5c"
+    },
+    "skills/design/scripts/tests/test_cip_stdout_encoding.py": {
+      "source": ".agents/skills/design/scripts/tests/test_cip_stdout_encoding.py",
+      "sourceHash": "b6755d6342baa1df41b1a63647206211004f209098291d2b8d449581ec08a11e",
+      "outputHash": "b6755d6342baa1df41b1a63647206211004f209098291d2b8d449581ec08a11e"
+    },
+    "skills/design/scripts/tests/test_env_file_encoding.py": {
+      "source": ".agents/skills/design/scripts/tests/test_env_file_encoding.py",
+      "sourceHash": "2acd3afbd2fc1cdf50f332720d337ebd244ff29ac495bb89e348b7bfe9011be0",
+      "outputHash": "2acd3afbd2fc1cdf50f332720d337ebd244ff29ac495bb89e348b7bfe9011be0"
     },
     "skills/design/scripts/tests/test_icon_generate.py": {
       "source": ".agents/skills/design/scripts/tests/test_icon_generate.py",
@@ -9128,12 +9189,12 @@
     },
     "skills/design/SKILL.md": {
       "source": ".agents/skills/design/SKILL.md",
-      "sourceHash": "b60be18b4313fa1a7dfa12c5c032199bf1adde2062102de8218a92a5ef2b2ee4",
-      "outputHash": "dd60f4c76a2fe470c9e8ebee744f72dec9c859801d163efc282eceab44eed56c"
+      "sourceHash": "577b7d3d4a5bdf0c6b70d086f71bc7621964801b4b03f7fdaa57100e55605516",
+      "outputHash": "6eb0e7ea2383b5a9f50ec785af2a7bd5cb274255dd80a8d476b76aa83015e1ae"
     },
     "skills/design/agents/openai.yaml": {
       "source": ".agents/skills/design/SKILL.md",
-      "sourceHash": "b60be18b4313fa1a7dfa12c5c032199bf1adde2062102de8218a92a5ef2b2ee4",
+      "sourceHash": "577b7d3d4a5bdf0c6b70d086f71bc7621964801b4b03f7fdaa57100e55605516",
       "outputHash": "1982cc7806161db94473ada583cd7d9f9f1c710c67dc6a95fcfc93ea7d6a04d6"
     },
     "skills/design-system/data/slide-backgrounds.csv": {
@@ -9198,8 +9259,8 @@
     },
     "skills/design-system/references/states-and-variants.md": {
       "source": ".agents/skills/design-system/references/states-and-variants.md",
-      "sourceHash": "8dacb95d57d4bb37d8a99cc55515ff26da272056f837d29abc74aedcaa3ba104",
-      "outputHash": "8dacb95d57d4bb37d8a99cc55515ff26da272056f837d29abc74aedcaa3ba104"
+      "sourceHash": "22566bc8f41e70b98e2e2d83987253664e739cd2c3c3eec8eaf522784fce2459",
+      "outputHash": "22566bc8f41e70b98e2e2d83987253664e739cd2c3c3eec8eaf522784fce2459"
     },
     "skills/design-system/references/tailwind-integration.md": {
       "source": ".agents/skills/design-system/references/tailwind-integration.md",
@@ -9233,8 +9294,8 @@
     },
     "skills/design-system/scripts/html-token-validator.py": {
       "source": ".agents/skills/design-system/scripts/html-token-validator.py",
-      "sourceHash": "e876ae1a014a0709bff9798e9a56c27336c0fb04e847e563a053917ef0945d44",
-      "outputHash": "e876ae1a014a0709bff9798e9a56c27336c0fb04e847e563a053917ef0945d44"
+      "sourceHash": "a6fe981d1578c2561b2d4d10918171dcae91052551623009c57a4db04a031b4e",
+      "outputHash": "a6fe981d1578c2561b2d4d10918171dcae91052551623009c57a4db04a031b4e"
     },
     "skills/design-system/scripts/search-slides.py": {
       "source": ".agents/skills/design-system/scripts/search-slides.py",
@@ -9250,6 +9311,11 @@
       "source": ".agents/skills/design-system/scripts/slide-token-validator.py",
       "sourceHash": "66da5da5e8e659d405a89b342e13dd1e469e79726c46002d9d2368c3c7aaf945",
       "outputHash": "66da5da5e8e659d405a89b342e13dd1e469e79726c46002d9d2368c3c7aaf945"
+    },
+    "skills/design-system/scripts/tests/test_html_token_validator.py": {
+      "source": ".agents/skills/design-system/scripts/tests/test_html_token_validator.py",
+      "sourceHash": "4c60dd2574ed4668a38c46fcb30e29cf89bd8b973ee23b6c6e7e15c5c6aac9da",
+      "outputHash": "4c60dd2574ed4668a38c46fcb30e29cf89bd8b973ee23b6c6e7e15c5c6aac9da"
     },
     "skills/design-system/scripts/tests/test_utf8_io.py": {
       "source": ".agents/skills/design-system/scripts/tests/test_utf8_io.py",
@@ -17638,13 +17704,18 @@
     },
     "skills/impeccable/agents/impeccable_finish_reviewer.toml": {
       "source": ".agents/skills/impeccable/agents/impeccable_finish_reviewer.toml",
-      "sourceHash": "992a2f0308e5c33ec614a34fd50035ba078e43f9e0a018247f62e6b845b321a1",
-      "outputHash": "992a2f0308e5c33ec614a34fd50035ba078e43f9e0a018247f62e6b845b321a1"
+      "sourceHash": "0688c1c01766347d67037553d613076648dadca36e7b523f52e45fb260ace8a8",
+      "outputHash": "0688c1c01766347d67037553d613076648dadca36e7b523f52e45fb260ace8a8"
     },
     "skills/impeccable/agents/impeccable_manual_edit_applier.toml": {
       "source": ".agents/skills/impeccable/agents/impeccable_manual_edit_applier.toml",
       "sourceHash": "4b01f4eb8a49fb00bc88248735c3b5442beb1791ec71d98e6d203f268a24010b",
       "outputHash": "4b01f4eb8a49fb00bc88248735c3b5442beb1791ec71d98e6d203f268a24010b"
+    },
+    "skills/impeccable/agents/impeccable_motion_reviewer.toml": {
+      "source": ".agents/skills/impeccable/agents/impeccable_motion_reviewer.toml",
+      "sourceHash": "0067e7d3c4f52e8ff51ec94b960e2bed3917facdefee1ff91a4f1471fbd158b8",
+      "outputHash": "0067e7d3c4f52e8ff51ec94b960e2bed3917facdefee1ff91a4f1471fbd158b8"
     },
     "skills/impeccable/reference/adapt.md": {
       "source": ".agents/skills/impeccable/reference/adapt.md",
@@ -17663,18 +17734,18 @@
     },
     "skills/impeccable/reference/animate.md": {
       "source": ".agents/skills/impeccable/reference/animate.md",
-      "sourceHash": "d5ed97ec912c11a49dd8f4d31e93cc17c0993d2fad5fcf8c5dbeda912f87125c",
-      "outputHash": "d5ed97ec912c11a49dd8f4d31e93cc17c0993d2fad5fcf8c5dbeda912f87125c"
+      "sourceHash": "d314f507b836dcc0b71d8080f0a0677af3f45bf732dbcb06f398b76cdf15fe29",
+      "outputHash": "9b9d321e5df4381f2d792b7c35b5c25dba54284458d65590941e4757cbb5de57"
     },
     "skills/impeccable/reference/audit.md": {
       "source": ".agents/skills/impeccable/reference/audit.md",
-      "sourceHash": "c1cc198c61bf4cc32416210f490e9245ecf58d57c17d4a0659f79da0f6ffac2b",
-      "outputHash": "fa2021d1476b2e1bd5528d7ffe85aaad878ed1e077c25411dfafbd4d78e98d28"
+      "sourceHash": "01dd616064fc52ec9a6ff466c2505a0ca53fd52eddcd2c52e7045eb9c00713c2",
+      "outputHash": "3ba89db1944eaa11b5f6b48716c0cec85c2f2d4d2a1b23cd919faaf9b64e9e5e"
     },
     "skills/impeccable/reference/audit.native.md": {
       "source": ".agents/skills/impeccable/reference/audit.native.md",
-      "sourceHash": "6cc2f43ba8f8642292b59093c54d53fa5c45cd6813773dc5a08ed527dbd91346",
-      "outputHash": "c0c2da6d4477a7c6503f54dde97e415231b72ecd7dac96fad6c489067eca9f56"
+      "sourceHash": "03680c420e8398808fb36dc4f89fab408819f3721bf70868a1ccf75a75c055d9",
+      "outputHash": "b3b85ac878e8f5781a093f4a3927fdea491c5cf2606cfebbf636e3e0a3c7fc6e"
     },
     "skills/impeccable/reference/bolder.md": {
       "source": ".agents/skills/impeccable/reference/bolder.md",
@@ -17698,8 +17769,8 @@
     },
     "skills/impeccable/reference/craft-floor.md": {
       "source": ".agents/skills/impeccable/reference/craft-floor.md",
-      "sourceHash": "808a50e0e6c74617a07b0eaf7fd80f58d8e48a13f48e47c658c7534b1724e5c2",
-      "outputHash": "808a50e0e6c74617a07b0eaf7fd80f58d8e48a13f48e47c658c7534b1724e5c2"
+      "sourceHash": "62127d8e29b9967b0f8c67f5e68a35574fd2f42a773e341243db8531c09981e7",
+      "outputHash": "7d8b5db20b225a1aa880fe9aa822a7fdd54dd78801db896336008de6f4303086"
     },
     "skills/impeccable/reference/craft.md": {
       "source": ".agents/skills/impeccable/reference/craft.md",
@@ -17713,8 +17784,8 @@
     },
     "skills/impeccable/reference/critique.md": {
       "source": ".agents/skills/impeccable/reference/critique.md",
-      "sourceHash": "945c46add59c1519b137263b1dc7b68d631f65f4e48c6bac1a944499dbbbdb42",
-      "outputHash": "b690c5398866bf4f645753f91dbafdeb9a79ed5518136ba9089838a9f1d61c3d"
+      "sourceHash": "65e6536046b302562d1ba53722589845052e5ecff503aa5a1e3fb07716f38c97",
+      "outputHash": "fac96b13030628d2a03b0a3fcaa1ccce647a3fe86cbee49b5f0f6d632a8df31d"
     },
     "skills/impeccable/reference/degraded/asset-producer.md": {
       "source": ".agents/skills/impeccable/reference/degraded/asset-producer.md",
@@ -17728,13 +17799,18 @@
     },
     "skills/impeccable/reference/degraded/finish-reviewer.md": {
       "source": ".agents/skills/impeccable/reference/degraded/finish-reviewer.md",
-      "sourceHash": "cb47276e5195f65b42c54b693f8f9b2078f93b6aa55a301ada797790df2bf37b",
-      "outputHash": "cb47276e5195f65b42c54b693f8f9b2078f93b6aa55a301ada797790df2bf37b"
+      "sourceHash": "905e318d3664baae7ac01afa8d52446e8e9aff92ed549a582cd71f6569411ae9",
+      "outputHash": "905e318d3664baae7ac01afa8d52446e8e9aff92ed549a582cd71f6569411ae9"
     },
     "skills/impeccable/reference/degraded/manual-edit-applier.md": {
       "source": ".agents/skills/impeccable/reference/degraded/manual-edit-applier.md",
       "sourceHash": "357b19acc7ef688c337a4f020633a49db23c84620b13636f9ff20d3ab934df1a",
       "outputHash": "357b19acc7ef688c337a4f020633a49db23c84620b13636f9ff20d3ab934df1a"
+    },
+    "skills/impeccable/reference/degraded/motion-reviewer.md": {
+      "source": ".agents/skills/impeccable/reference/degraded/motion-reviewer.md",
+      "sourceHash": "363003cd992724abdec08c30d54e79e33829d1938b5f875a7770be98d15e043f",
+      "outputHash": "363003cd992724abdec08c30d54e79e33829d1938b5f875a7770be98d15e043f"
     },
     "skills/impeccable/reference/delight.md": {
       "source": ".agents/skills/impeccable/reference/delight.md",
@@ -17748,8 +17824,8 @@
     },
     "skills/impeccable/reference/doctor.md": {
       "source": ".agents/skills/impeccable/reference/doctor.md",
-      "sourceHash": "33aff200de6f76a74b333d7ae4f7d2f4fc2a0da4c1a57264567d88eb8f33b52b",
-      "outputHash": "54472e2e9499a1ca05f7019ccaa0780fe8c7a305e372b7128d745c7d7ab38d1c"
+      "sourceHash": "dbe7c264136a573af05c037e9ec0ce8868c613eaee32bfae31986b83bb859075",
+      "outputHash": "86152ecd69d49267974b2264d6fae8f3c1ee3ff02879f8d542ec9bcc062bf5fe"
     },
     "skills/impeccable/reference/document.md": {
       "source": ".agents/skills/impeccable/reference/document.md",
@@ -17763,13 +17839,13 @@
     },
     "skills/impeccable/reference/foundations.md": {
       "source": ".agents/skills/impeccable/reference/foundations.md",
-      "sourceHash": "0d39efab1603887e258c982cc979861e8dcf25b306d2fa74bd4c847886b41d56",
-      "outputHash": "d9cb515ea46df6e8b3d2fdbbeb95f80a70a2b3a866ff8089b3f19a53d6e3313f"
+      "sourceHash": "e62d83583a2e5e6b2a5fcb786faacddc938e8a13587774efc731d03c1d2fb1c0",
+      "outputHash": "50c308ff20a094839dfd210815124a0c25d995eff4068d5585f652b26e0bf5bf"
     },
     "skills/impeccable/reference/generate.md": {
       "source": ".agents/skills/impeccable/reference/generate.md",
-      "sourceHash": "11385badfb532196cec249e73bac2b7f58ada033ed8c4b02b9f0d64ddb46f0dc",
-      "outputHash": "215a503eb2b1ecdffaacf10ee5bece09c762e92e14536b13e4e449d8470af297"
+      "sourceHash": "0a91b6c22ec59bfd5c8372199f1113e7481b56e7acaa51b1bce74aa091d9e111",
+      "outputHash": "ab01607f0d553223bb71438fc28d68381a647dc210aaa5d11b4dcbc900778e89"
     },
     "skills/impeccable/reference/harden.md": {
       "source": ".agents/skills/impeccable/reference/harden.md",
@@ -17778,13 +17854,13 @@
     },
     "skills/impeccable/reference/hooks.md": {
       "source": ".agents/skills/impeccable/reference/hooks.md",
-      "sourceHash": "9e1361a9b96216de42ae6e9ae8f6e2d0d74232ccf9c71c7db21056f69fc287a6",
-      "outputHash": "dd125e287e02aeda0c9845ac70fe6573c8050c5f85ff4a0e1d6d84be3d6d0832"
+      "sourceHash": "6e4baca40d38a3829b5140b6f21c7cd30610c2ee11336966d758017fe94899f6",
+      "outputHash": "12bed37960a0aa5f77653bc6bcc4918bdf45875b37c46a03cb603b2f541a3c70"
     },
     "skills/impeccable/reference/init.md": {
       "source": ".agents/skills/impeccable/reference/init.md",
-      "sourceHash": "c2826a6369f86a325e84edb324021753fa8331b86f22a23c884b0b36b7a15488",
-      "outputHash": "c2826a6369f86a325e84edb324021753fa8331b86f22a23c884b0b36b7a15488"
+      "sourceHash": "9716ac531cd057fcfb2a5a131b8649c9b32bca6781e8951d4e863c18c811f45e",
+      "outputHash": "9716ac531cd057fcfb2a5a131b8649c9b32bca6781e8951d4e863c18c811f45e"
     },
     "skills/impeccable/reference/ios.md": {
       "source": ".agents/skills/impeccable/reference/ios.md",
@@ -17803,8 +17879,8 @@
     },
     "skills/impeccable/reference/live.md": {
       "source": ".agents/skills/impeccable/reference/live.md",
-      "sourceHash": "bd9443e8ac4dfdefe17f7e5cd8402fbb7de42e89308783636fc40643de1f130c",
-      "outputHash": "e7a44e1175a85526b3cbb70b58d8fb2f1de48d69eb234385ccc1f2ecb77727a9"
+      "sourceHash": "4b1bf34fad075a7e783afcccbf25079ea7258e7fca05d9db62ba538bf78f9f83",
+      "outputHash": "22d3bef6b2d4ccd112be6b02f453a6e6b56a1097c22ff3ec558801cfe8685bba"
     },
     "skills/impeccable/reference/mode-operate.md": {
       "source": ".agents/skills/impeccable/reference/mode-operate.md",
@@ -17823,18 +17899,18 @@
     },
     "skills/impeccable/reference/new-work-comp.md": {
       "source": ".agents/skills/impeccable/reference/new-work-comp.md",
-      "sourceHash": "4994bf8c6a74c623aeddd8b540e6278ffba5a35b6229d25fd4525aee30a29e1e",
-      "outputHash": "2ab3bdbeef8e69b197ee0b533e7b03f1e4c3e959ed105803a5fef9ba8ab04b45"
+      "sourceHash": "77fd20eb13d49dd72fec28f3b1bb38a2bcac926bba1cdb6e84c3b2e26ed7a93e",
+      "outputHash": "d0644ce3060a7c764c816718aefe260add9079a90e15b6701f56eb7966c2d25e"
     },
     "skills/impeccable/reference/new-work-world.md": {
       "source": ".agents/skills/impeccable/reference/new-work-world.md",
-      "sourceHash": "a0ca7486961f8154141c0382474f47b57d93a2c98a063ececdd6de72c4de946f",
-      "outputHash": "4c7efcddd783e1e53c1a0e66b047ee89b303e3d0cb79bbbfb8485c500760b324"
+      "sourceHash": "08cd6e82acda3d0045e3afbcba48b6226a3a250aaa0f61cafad2ef6c2ac6d950",
+      "outputHash": "ce1b9da2a8e272ba1d8165c43ed564851dd2710960a3addee827649f95e33a6c"
     },
     "skills/impeccable/reference/new-work.md": {
       "source": ".agents/skills/impeccable/reference/new-work.md",
-      "sourceHash": "e4df7aae0564c28d7fe7d43332b8b5462e6903a6e20a65e910d9be28116c25e3",
-      "outputHash": "e6926c7d8287118b469ebd7c21c7a064a87b92b9b84ee8f70a85623fb2e49395"
+      "sourceHash": "2b05021336891a8df57574657dee6663d8c5fca854ec9779ca5d7abc0904eda7",
+      "outputHash": "3768da9c1f23029cdc24bc0292c387697bd76a29ed1e1725c1b374c0d4e80728"
     },
     "skills/impeccable/reference/onboard.md": {
       "source": ".agents/skills/impeccable/reference/onboard.md",
@@ -17858,8 +17934,8 @@
     },
     "skills/impeccable/reference/polish.md": {
       "source": ".agents/skills/impeccable/reference/polish.md",
-      "sourceHash": "81666fc7f783b4e3514db6554e713dc0479bd9cdedb06e93d15f8b579aae869a",
-      "outputHash": "03b30331c176a248a3b3bd17abdff1a1fd658f09ffb2a412b36ae9627dd3f33b"
+      "sourceHash": "5bd75477cbde13311b879b02d89d1bf6c592a7045a6ba6e89d6959018066f7d0",
+      "outputHash": "2b8194ba8412c86670f18aef2c3e36ec27deb5950575fe6e9c6047c09b03c538"
     },
     "skills/impeccable/reference/quieter.md": {
       "source": ".agents/skills/impeccable/reference/quieter.md",
@@ -17883,8 +17959,8 @@
     },
     "skills/impeccable/reference/typeset.md": {
       "source": ".agents/skills/impeccable/reference/typeset.md",
-      "sourceHash": "c26c5b4524f3ccb650ed0680c10c25fd18083f8ebfd00a54c4d983c4747aab70",
-      "outputHash": "b384be9358242a0883a6320b2bbdfc8eb76d1cb936d6dd7877ac62d58d3754a2"
+      "sourceHash": "f943b43e009cedb13e97ab3c44049950b905b36b4325cfefc2155ea810d1b626",
+      "outputHash": "12c0211271e682e07a34f6a1e632066d6621faf1821c5105b02c699eab56d931"
     },
     "skills/impeccable/reference/visualize.md": {
       "source": ".agents/skills/impeccable/reference/visualize.md",
@@ -17908,18 +17984,18 @@
     },
     "skills/impeccable/scripts/engine-checksums.txt": {
       "source": ".agents/skills/impeccable/scripts/engine-checksums.txt",
-      "sourceHash": "8b6e503413f838e9475d6b7253fac409468d23d8e74f23a2692276449a5d8b33",
-      "outputHash": "8b6e503413f838e9475d6b7253fac409468d23d8e74f23a2692276449a5d8b33"
+      "sourceHash": "03c67c13df6fb3a2d9e3dda271a0471306d992449aaff7e40a8de51a0fe860d4",
+      "outputHash": "03c67c13df6fb3a2d9e3dda271a0471306d992449aaff7e40a8de51a0fe860d4"
     },
     "skills/impeccable/scripts/impeccable": {
       "source": ".agents/skills/impeccable/scripts/impeccable",
-      "sourceHash": "9a82c1d8a5fc34b0edb3040cf25098c7c5a662e703118e99f96bacd543ed6d68",
-      "outputHash": "9a82c1d8a5fc34b0edb3040cf25098c7c5a662e703118e99f96bacd543ed6d68"
+      "sourceHash": "4d405a06b9f13f0f92d08d4aa82cd66106a131b7d3dd5855531d09a6430db910",
+      "outputHash": "4d405a06b9f13f0f92d08d4aa82cd66106a131b7d3dd5855531d09a6430db910"
     },
     "skills/impeccable/scripts/impeccable.cmd": {
       "source": ".agents/skills/impeccable/scripts/impeccable.cmd",
-      "sourceHash": "d779a2f3ad945568f4c9265d9a282578721fa6755fae3b83bb7ffd2752b58eb2",
-      "outputHash": "d779a2f3ad945568f4c9265d9a282578721fa6755fae3b83bb7ffd2752b58eb2"
+      "sourceHash": "7d575cecda58de038b5e9a6ca0ae0ec99f09514171ae3a51a36b1177ca1832b0",
+      "outputHash": "7d575cecda58de038b5e9a6ca0ae0ec99f09514171ae3a51a36b1177ca1832b0"
     },
     "skills/impeccable/scripts/live-browser-dom.js": {
       "source": ".agents/skills/impeccable/scripts/live-browser-dom.js",
@@ -17938,8 +18014,8 @@
     },
     "skills/impeccable/scripts/live-browser.js": {
       "source": ".agents/skills/impeccable/scripts/live-browser.js",
-      "sourceHash": "718d8cef65b92222219a45ffd024230ffad7273ff368f80e41e9f4d56d3cbd96",
-      "outputHash": "718d8cef65b92222219a45ffd024230ffad7273ff368f80e41e9f4d56d3cbd96"
+      "sourceHash": "3d2a723589f9d4caeca2a96ea1d0f5a4a595a35426dbd0ea1688d78159cd099a",
+      "outputHash": "3d2a723589f9d4caeca2a96ea1d0f5a4a595a35426dbd0ea1688d78159cd099a"
     },
     "skills/impeccable/scripts/modern-screenshot.umd.js": {
       "source": ".agents/skills/impeccable/scripts/modern-screenshot.umd.js",
@@ -17948,17 +18024,17 @@
     },
     "skills/impeccable/scripts/VERSION": {
       "source": ".agents/skills/impeccable/scripts/VERSION",
-      "sourceHash": "4a4f652678a28b9c8a2d3d89b6b865c84e328fdcb3e27c297c711c7e723073ed",
-      "outputHash": "4a4f652678a28b9c8a2d3d89b6b865c84e328fdcb3e27c297c711c7e723073ed"
+      "sourceHash": "691087f859ce8399cb11902c2fb32ed9095a22d055f0bd7d8ff97274f5d6e650",
+      "outputHash": "691087f859ce8399cb11902c2fb32ed9095a22d055f0bd7d8ff97274f5d6e650"
     },
     "skills/impeccable/SKILL.md": {
       "source": ".agents/skills/impeccable/SKILL.md",
-      "sourceHash": "ca3c6f0ae079dae2fd7ff638501896ca13b3223a6f32ecf576d081c6b27b897f",
-      "outputHash": "c8b21f458e35297eec03d2ed239c235cc2c41444f72f40125b444a3f443aa657"
+      "sourceHash": "12b6b880b24bc1d7e766f8eb9203994344b8c4204a1015dd62255ae24ad6ef55",
+      "outputHash": "92ee7526dbb55db2c5347c8cec52d70c91e70971b55c8ba4ffffeae149ccf71c"
     },
     "skills/impeccable/agents/openai.yaml": {
       "source": ".agents/skills/impeccable/SKILL.md",
-      "sourceHash": "ca3c6f0ae079dae2fd7ff638501896ca13b3223a6f32ecf576d081c6b27b897f",
+      "sourceHash": "12b6b880b24bc1d7e766f8eb9203994344b8c4204a1015dd62255ae24ad6ef55",
       "outputHash": "3d433be65bb8c910742c5ef87a05820deb6e8d70a28edd388b0cb668d601b5ac"
     },
     "skills/javascript-pro/SKILL.md": {
@@ -17993,12 +18069,12 @@
     },
     "skills/lint-and-validate/SKILL.md": {
       "source": ".agents/skills/lint-and-validate/SKILL.md",
-      "sourceHash": "35e558822862f3386c3f5ba221684b7a7d492f3b56789bff224c9ff50a99a440",
-      "outputHash": "ffd1dbffd7607ef44d1883e60b4de47e7b0f2aba95dad4d0b5d27ef636f225ec"
+      "sourceHash": "0e081d8d75120af50e5a766ba8d3d33489d41d9f6234e04b97c53f5d61b95844",
+      "outputHash": "d05c558d7ad32aa112383636b97c124310c2f795d8a0ef37d248f9d5d374612d"
     },
     "skills/lint-and-validate/agents/openai.yaml": {
       "source": ".agents/skills/lint-and-validate/SKILL.md",
-      "sourceHash": "35e558822862f3386c3f5ba221684b7a7d492f3b56789bff224c9ff50a99a440",
+      "sourceHash": "0e081d8d75120af50e5a766ba8d3d33489d41d9f6234e04b97c53f5d61b95844",
       "outputHash": "ff8a1ba29141af200707316787de6022a81b4fc8cf712549698138a899dab781"
     },
     "skills/mcp-builder/LICENSE.txt": {
@@ -18063,12 +18139,12 @@
     },
     "skills/modern-web-guidance/SKILL.md": {
       "source": ".agents/skills/modern-web-guidance/SKILL.md",
-      "sourceHash": "9c521320dc954bd6f8a21e3173741aca7d38718211b46c04b8ca8f8b25f49cb6",
-      "outputHash": "d8c3700819ea267137e5395f8ad18dbf04c4f4b3eeff0b082e04a80e68ce994b"
+      "sourceHash": "60af41639efd896b00035de06f33d48ccbbe4c19256bd0f30e57fade20736eb4",
+      "outputHash": "4bd3f46159b08e2f226fcfc2516a3d17ebf5ff28efd466af8081aa739f1738aa"
     },
     "skills/modern-web-guidance/agents/openai.yaml": {
       "source": ".agents/skills/modern-web-guidance/SKILL.md",
-      "sourceHash": "9c521320dc954bd6f8a21e3173741aca7d38718211b46c04b8ca8f8b25f49cb6",
+      "sourceHash": "60af41639efd896b00035de06f33d48ccbbe4c19256bd0f30e57fade20736eb4",
       "outputHash": "c71aedab685e9a92eab094e744487ca1b6013488ad997e654727764bb4434e38"
     },
     "skills/nextjs-app-router-patterns/resources/implementation-playbook.md": {
@@ -18423,17 +18499,17 @@
     },
     "skills/python-testing-patterns/resources/implementation-playbook.md": {
       "source": ".agents/skills/python-testing-patterns/resources/implementation-playbook.md",
-      "sourceHash": "e34a68f352332c60b6092483a572e53f38f1bfcf4a6ea45a2a73f7e2fc2c0de7",
-      "outputHash": "e34a68f352332c60b6092483a572e53f38f1bfcf4a6ea45a2a73f7e2fc2c0de7"
+      "sourceHash": "ec4805c2eee91adb3a75fe20c5e15528e5dff6d844055a738ea23f221ce2eb59",
+      "outputHash": "ec4805c2eee91adb3a75fe20c5e15528e5dff6d844055a738ea23f221ce2eb59"
     },
     "skills/python-testing-patterns/SKILL.md": {
       "source": ".agents/skills/python-testing-patterns/SKILL.md",
-      "sourceHash": "bb036bdcd875b0290408f04a34ea48fef4e6733921bfd95f5fdcbd66cc2e583b",
-      "outputHash": "fc4e4a5cd8599cc6cb565d2f67ada92adeb244c37b91571ead86f84971f5bfba"
+      "sourceHash": "e72a165c97ec4b790628af8625e4acf1b81980efdb1d936fdc180aaa94b4942c",
+      "outputHash": "0789c2748aa6d0700b1770c8fd22f4adfdf952f6d21ed5537727b54e4dbefe09"
     },
     "skills/python-testing-patterns/agents/openai.yaml": {
       "source": ".agents/skills/python-testing-patterns/SKILL.md",
-      "sourceHash": "bb036bdcd875b0290408f04a34ea48fef4e6733921bfd95f5fdcbd66cc2e583b",
+      "sourceHash": "e72a165c97ec4b790628af8625e4acf1b81980efdb1d936fdc180aaa94b4942c",
       "outputHash": "576d40f7af17c9836577933e42a59eaa9165b9a2cad21bce3390e3c8df32a93a"
     },
     "skills/react-best-practices/AGENTS.md": {
@@ -19103,8 +19179,8 @@
     },
     "skills/typescript-expert/references/typescript-cheatsheet.md": {
       "source": ".agents/skills/typescript-expert/references/typescript-cheatsheet.md",
-      "sourceHash": "48e2298805f0f0f1081a2a3637470dac17714f838b6ae594a036a1c5364b6c5a",
-      "outputHash": "48e2298805f0f0f1081a2a3637470dac17714f838b6ae594a036a1c5364b6c5a"
+      "sourceHash": "02ce8ba688ea1be62afdbc0a23e607875cbce16bb7d67eb782dfeddcefaf3c13",
+      "outputHash": "02ce8ba688ea1be62afdbc0a23e607875cbce16bb7d67eb782dfeddcefaf3c13"
     },
     "skills/typescript-expert/references/utility-types.ts": {
       "source": ".agents/skills/typescript-expert/references/utility-types.ts",
@@ -19118,12 +19194,12 @@
     },
     "skills/typescript-expert/SKILL.md": {
       "source": ".agents/skills/typescript-expert/SKILL.md",
-      "sourceHash": "e1a77f9fbdeff4428d6b6cae629e85ba0e8d89098e039017b6dc8cc97167caa5",
-      "outputHash": "6c015c6542ec1838efbb34f19c5a3f7824465e4eee36fcecd71af3fbce66a443"
+      "sourceHash": "c883350fe23d0da590809822310f611e7ad58eefb0dcca6a7e3e9b15fb464fbc",
+      "outputHash": "361cbd73e021c999ead81ebfea086230dddbeb7654bb8e4a0a2c69349e37fc57"
     },
     "skills/typescript-expert/agents/openai.yaml": {
       "source": ".agents/skills/typescript-expert/SKILL.md",
-      "sourceHash": "e1a77f9fbdeff4428d6b6cae629e85ba0e8d89098e039017b6dc8cc97167caa5",
+      "sourceHash": "c883350fe23d0da590809822310f611e7ad58eefb0dcca6a7e3e9b15fb464fbc",
       "outputHash": "550851e8189f6161e35942421adcb44611fbbed3c335309e5325ba0ea5a7dc2e"
     },
     "skills/ui-styling/LICENSE.txt": {
@@ -19173,13 +19249,13 @@
     },
     "skills/ui-styling/scripts/shadcn_add.py": {
       "source": ".agents/skills/ui-styling/scripts/shadcn_add.py",
-      "sourceHash": "c634302efce1ec3aaecf7262c6782280cee6de68177ef11dd2a17fb70b4e3dfc",
-      "outputHash": "c634302efce1ec3aaecf7262c6782280cee6de68177ef11dd2a17fb70b4e3dfc"
+      "sourceHash": "9d3b622a4ddefc3b437b7a0f28221a9b65104af31637295d7d13d93670ec4f2e",
+      "outputHash": "9d3b622a4ddefc3b437b7a0f28221a9b65104af31637295d7d13d93670ec4f2e"
     },
     "skills/ui-styling/scripts/tailwind_config_gen.py": {
       "source": ".agents/skills/ui-styling/scripts/tailwind_config_gen.py",
-      "sourceHash": "7d9f7f459783526baae118e7e6f11c46d1fe039502ec402f31544b520d999bc5",
-      "outputHash": "7d9f7f459783526baae118e7e6f11c46d1fe039502ec402f31544b520d999bc5"
+      "sourceHash": "cf802ea715fecec01abda007cf8179cfd46bf8d0bc295c1ef61b911738dcf2ef",
+      "outputHash": "cf802ea715fecec01abda007cf8179cfd46bf8d0bc295c1ef61b911738dcf2ef"
     },
     "skills/ui-styling/scripts/tests/coverage-ui.json": {
       "source": ".agents/skills/ui-styling/scripts/tests/coverage-ui.json",
@@ -19193,13 +19269,13 @@
     },
     "skills/ui-styling/scripts/tests/test_shadcn_add.py": {
       "source": ".agents/skills/ui-styling/scripts/tests/test_shadcn_add.py",
-      "sourceHash": "35f60ac5d74c4a7f950854a0337883c3e8dd812c58fcf6c5153876e43a6effa2",
-      "outputHash": "35f60ac5d74c4a7f950854a0337883c3e8dd812c58fcf6c5153876e43a6effa2"
+      "sourceHash": "c0ca025ea5fb63aca4d137c5407d972854c15aa4e44a57ec56386739b67effbe",
+      "outputHash": "c0ca025ea5fb63aca4d137c5407d972854c15aa4e44a57ec56386739b67effbe"
     },
     "skills/ui-styling/scripts/tests/test_tailwind_config_gen.py": {
       "source": ".agents/skills/ui-styling/scripts/tests/test_tailwind_config_gen.py",
-      "sourceHash": "2d044e1a9e67d358e8f7f664eeaa588dbd0ef150daa91cdea71519d8d686e470",
-      "outputHash": "2d044e1a9e67d358e8f7f664eeaa588dbd0ef150daa91cdea71519d8d686e470"
+      "sourceHash": "8c6103a4c98d535660ed94c88215400a20c54fa75e77d77415d615f9ce63cae9",
+      "outputHash": "8c6103a4c98d535660ed94c88215400a20c54fa75e77d77415d615f9ce63cae9"
     },
     "skills/ui-styling/SKILL.md": {
       "source": ".agents/skills/ui-styling/SKILL.md",
@@ -19218,23 +19294,23 @@
     },
     "skills/ui-ux-pro-max/data/catalog-summary.json": {
       "source": ".agents/skills/ui-ux-pro-max/data/catalog-summary.json",
-      "sourceHash": "b27655fbce8fec64b7ab7ec6ac11f079a0e6ab29a5c2785d624cedc96dd0742f",
-      "outputHash": "b27655fbce8fec64b7ab7ec6ac11f079a0e6ab29a5c2785d624cedc96dd0742f"
+      "sourceHash": "d4ca4bdd69182bd45a55a4689ea85a5e64cec2db24de7b179c9463fb01717314",
+      "outputHash": "d4ca4bdd69182bd45a55a4689ea85a5e64cec2db24de7b179c9463fb01717314"
     },
     "skills/ui-ux-pro-max/data/charts.csv": {
       "source": ".agents/skills/ui-ux-pro-max/data/charts.csv",
-      "sourceHash": "4115cf1120680f2cedef0676cb648f30c7ef4699e2a947535d4113e71ed3b12a",
-      "outputHash": "4115cf1120680f2cedef0676cb648f30c7ef4699e2a947535d4113e71ed3b12a"
+      "sourceHash": "80045f5793cbeca3b1373831851c992444a38967960cbba900c1472f1420e978",
+      "outputHash": "80045f5793cbeca3b1373831851c992444a38967960cbba900c1472f1420e978"
     },
     "skills/ui-ux-pro-max/data/colors.csv": {
       "source": ".agents/skills/ui-ux-pro-max/data/colors.csv",
-      "sourceHash": "8162429222bce22df62b564085946a30d07cc9722c58d0a3a494bd0d1d00841c",
-      "outputHash": "8162429222bce22df62b564085946a30d07cc9722c58d0a3a494bd0d1d00841c"
+      "sourceHash": "f14cc97bc4c3527e6181b2ec3231704271249ca4ad56dcaa9bf562ab795a3dd7",
+      "outputHash": "f14cc97bc4c3527e6181b2ec3231704271249ca4ad56dcaa9bf562ab795a3dd7"
     },
     "skills/ui-ux-pro-max/data/data-provenance.json": {
       "source": ".agents/skills/ui-ux-pro-max/data/data-provenance.json",
-      "sourceHash": "e29a3aab8d8418a23f67e00a8e8f3064afe4eea1183540ec4af374ec6f4fc938",
-      "outputHash": "e29a3aab8d8418a23f67e00a8e8f3064afe4eea1183540ec4af374ec6f4fc938"
+      "sourceHash": "4b5069b0956d5c8148c1d575f1cb6a50ebaaa8b04289429a057a51e68d35b861",
+      "outputHash": "4b5069b0956d5c8148c1d575f1cb6a50ebaaa8b04289429a057a51e68d35b861"
     },
     "skills/ui-ux-pro-max/data/google-font-licenses.json": {
       "source": ".agents/skills/ui-ux-pro-max/data/google-font-licenses.json",
@@ -19258,8 +19334,8 @@
     },
     "skills/ui-ux-pro-max/data/motion.csv": {
       "source": ".agents/skills/ui-ux-pro-max/data/motion.csv",
-      "sourceHash": "381affe8df8ea1f66fbbda2598827f9f54299107bbe6a1b4e9b68f6b62091ceb",
-      "outputHash": "381affe8df8ea1f66fbbda2598827f9f54299107bbe6a1b4e9b68f6b62091ceb"
+      "sourceHash": "f3fde3b915b2d9eeb7aed034ca728fc0a9cf497421b28ded07154dea69e66933",
+      "outputHash": "f3fde3b915b2d9eeb7aed034ca728fc0a9cf497421b28ded07154dea69e66933"
     },
     "skills/ui-ux-pro-max/data/phosphor-icons-upstream.json": {
       "source": ".agents/skills/ui-ux-pro-max/data/phosphor-icons-upstream.json",
@@ -19268,8 +19344,8 @@
     },
     "skills/ui-ux-pro-max/data/products.csv": {
       "source": ".agents/skills/ui-ux-pro-max/data/products.csv",
-      "sourceHash": "5756125e2b0e0d2360926f175d0975c8cd846c7589e5e2ce02631ff645e66361",
-      "outputHash": "5756125e2b0e0d2360926f175d0975c8cd846c7589e5e2ce02631ff645e66361"
+      "sourceHash": "2b78d254f0fe0cc137ee811df280215c257868df24d2041264624d01f747f511",
+      "outputHash": "2b78d254f0fe0cc137ee811df280215c257868df24d2041264624d01f747f511"
     },
     "skills/ui-ux-pro-max/data/react-performance.csv": {
       "source": ".agents/skills/ui-ux-pro-max/data/react-performance.csv",
@@ -19330,6 +19406,11 @@
       "source": ".agents/skills/ui-ux-pro-max/data/stacks/nuxtjs.csv",
       "sourceHash": "3d9b54ed2d151bd9c86e9e5609b8a6f88a00c4c52fa601a30af96c49b2c4d176",
       "outputHash": "3d9b54ed2d151bd9c86e9e5609b8a6f88a00c4c52fa601a30af96c49b2c4d176"
+    },
+    "skills/ui-ux-pro-max/data/stacks/pyside6-qss.csv": {
+      "source": ".agents/skills/ui-ux-pro-max/data/stacks/pyside6-qss.csv",
+      "sourceHash": "95c9f067dc6b250ea0b0eb6175ec41fc1e366524d6971202a4b71267518ea238",
+      "outputHash": "95c9f067dc6b250ea0b0eb6175ec41fc1e366524d6971202a4b71267518ea238"
     },
     "skills/ui-ux-pro-max/data/stacks/react-native.csv": {
       "source": ".agents/skills/ui-ux-pro-max/data/stacks/react-native.csv",
@@ -19398,13 +19479,13 @@
     },
     "skills/ui-ux-pro-max/data/ui-reasoning.csv": {
       "source": ".agents/skills/ui-ux-pro-max/data/ui-reasoning.csv",
-      "sourceHash": "f0774dd741cecdad5eec842034bd6d5e9ea50e9f220a1910069748daa0bb8e9a",
-      "outputHash": "f0774dd741cecdad5eec842034bd6d5e9ea50e9f220a1910069748daa0bb8e9a"
+      "sourceHash": "60b8b1a0fc426d65c8d536fbd348e89e6c6484ab9cb54ddbcfe85b4339d960f9",
+      "outputHash": "60b8b1a0fc426d65c8d536fbd348e89e6c6484ab9cb54ddbcfe85b4339d960f9"
     },
     "skills/ui-ux-pro-max/data/ux-guidelines.csv": {
       "source": ".agents/skills/ui-ux-pro-max/data/ux-guidelines.csv",
-      "sourceHash": "d63dc39439cf615cdccfdf7acd2301e0c3ce5e1e56a89b60617fa190f7511512",
-      "outputHash": "d63dc39439cf615cdccfdf7acd2301e0c3ce5e1e56a89b60617fa190f7511512"
+      "sourceHash": "03b89ae5e237ab2f23a2e9a7ecebd5d70e42776341d0d7eb7302393fbd79c26a",
+      "outputHash": "03b89ae5e237ab2f23a2e9a7ecebd5d70e42776341d0d7eb7302393fbd79c26a"
     },
     "skills/ui-ux-pro-max/references/pro-rules.md": {
       "source": ".agents/skills/ui-ux-pro-max/references/pro-rules.md",
@@ -19413,18 +19494,23 @@
     },
     "skills/ui-ux-pro-max/references/quick-reference.md": {
       "source": ".agents/skills/ui-ux-pro-max/references/quick-reference.md",
-      "sourceHash": "fc53ccfafaa08d40d7326e34e88e9387df60b4256cd649d34dcae0284f247949",
-      "outputHash": "fc53ccfafaa08d40d7326e34e88e9387df60b4256cd649d34dcae0284f247949"
+      "sourceHash": "ede37ffbdd543eb56c4ca328155d395fef979b3bf3e9c25581123c5cb46fdb65",
+      "outputHash": "ede37ffbdd543eb56c4ca328155d395fef979b3bf3e9c25581123c5cb46fdb65"
     },
     "skills/ui-ux-pro-max/scripts/core.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/core.py",
-      "sourceHash": "caf92bdcf2579c9a7d6af4f53c54ee9d3c8f05472cfab77aaec38bef120ec63e",
-      "outputHash": "caf92bdcf2579c9a7d6af4f53c54ee9d3c8f05472cfab77aaec38bef120ec63e"
+      "sourceHash": "c8cbb05e1156e61e6cf3f9974f58a81e9bbe502147d6bda11d3213c5fab07e13",
+      "outputHash": "c8cbb05e1156e61e6cf3f9974f58a81e9bbe502147d6bda11d3213c5fab07e13"
     },
     "skills/ui-ux-pro-max/scripts/design_system.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/design_system.py",
-      "sourceHash": "e7d1c94c4b2eada17c5551157668362659ccf9626d34dbd58e68142410f90103",
-      "outputHash": "e7d1c94c4b2eada17c5551157668362659ccf9626d34dbd58e68142410f90103"
+      "sourceHash": "a882732923f886823d3366adb7d9d9b749e25e5da81c724a8f0c016b744c56c3",
+      "outputHash": "a882732923f886823d3366adb7d9d9b749e25e5da81c724a8f0c016b744c56c3"
+    },
+    "skills/ui-ux-pro-max/scripts/preview.py": {
+      "source": ".agents/skills/ui-ux-pro-max/scripts/preview.py",
+      "sourceHash": "ca34658b15afea5eeabeb19d09a6d7a11f3067ef43a6cc27deaa6f48f1b271fc",
+      "outputHash": "ca34658b15afea5eeabeb19d09a6d7a11f3067ef43a6cc27deaa6f48f1b271fc"
     },
     "skills/ui-ux-pro-max/scripts/reasoning_contract.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/reasoning_contract.py",
@@ -19433,8 +19519,8 @@
     },
     "skills/ui-ux-pro-max/scripts/search.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/search.py",
-      "sourceHash": "9fd5acc991142fd43c3afe7be0f6720911b668f3988b34e74b5cbc41d58e7947",
-      "outputHash": "9fd5acc991142fd43c3afe7be0f6720911b668f3988b34e74b5cbc41d58e7947"
+      "sourceHash": "539c0079790e78daa37a5febd23fe848128e622d747c4aec1e9433f9c4a40080",
+      "outputHash": "539c0079790e78daa37a5febd23fe848128e622d747c4aec1e9433f9c4a40080"
     },
     "skills/ui-ux-pro-max/scripts/tests/fixtures/catalogs/google-api.json": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/catalogs/google-api.json",
@@ -19493,13 +19579,18 @@
     },
     "skills/ui-ux-pro-max/scripts/tests/fixtures/relevance-cases.json": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/relevance-cases.json",
-      "sourceHash": "e77d36eebbf6ddc2860946a02cdb659351da6c09f2688f1ed30939a418099646",
-      "outputHash": "e77d36eebbf6ddc2860946a02cdb659351da6c09f2688f1ed30939a418099646"
+      "sourceHash": "eb2b79b3a3135089ce86af5d818c275e0098f2f6c717f006b9b1d3829cb40079",
+      "outputHash": "eb2b79b3a3135089ce86af5d818c275e0098f2f6c717f006b9b1d3829cb40079"
     },
     "skills/ui-ux-pro-max/scripts/tests/fixtures/relevance-thresholds.json": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/tests/fixtures/relevance-thresholds.json",
-      "sourceHash": "8b1d1c87cecb51db673b7d50e5f6cf29169edfa857853accd1ed80fce3fb4e09",
-      "outputHash": "8b1d1c87cecb51db673b7d50e5f6cf29169edfa857853accd1ed80fce3fb4e09"
+      "sourceHash": "2ec4fae12d2870ff74c322bf75cbd9abde18fe6ab9719d525519af03240e1391",
+      "outputHash": "2ec4fae12d2870ff74c322bf75cbd9abde18fe6ab9719d525519af03240e1391"
+    },
+    "skills/ui-ux-pro-max/scripts/tests/test_ambient_motion.py": {
+      "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_ambient_motion.py",
+      "sourceHash": "493f4070706c00549ccae15e19a880e228ec355df89e273a13bc3f55245aeb82",
+      "outputHash": "493f4070706c00549ccae15e19a880e228ec355df89e273a13bc3f55245aeb82"
     },
     "skills/ui-ux-pro-max/scripts/tests/test_catalog_refresh.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_catalog_refresh.py",
@@ -19518,28 +19609,58 @@
     },
     "skills/ui-ux-pro-max/scripts/tests/test_core.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_core.py",
-      "sourceHash": "3527fe2f4b852f69f07c17ddc0d615d9a6e025c924e45a33985579a94a8d2118",
-      "outputHash": "3527fe2f4b852f69f07c17ddc0d615d9a6e025c924e45a33985579a94a8d2118"
+      "sourceHash": "d32381207e90207b085c873559b79e548259aa4eb07c19cd951b8a39137d1f17",
+      "outputHash": "d32381207e90207b085c873559b79e548259aa4eb07c19cd951b8a39137d1f17"
     },
     "skills/ui-ux-pro-max/scripts/tests/test_data_contracts.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_data_contracts.py",
-      "sourceHash": "0360d6e10080c0bca214f2b0bbad582ba50702a542ce21013351aca54938df3a",
-      "outputHash": "0360d6e10080c0bca214f2b0bbad582ba50702a542ce21013351aca54938df3a"
+      "sourceHash": "6c819a2596520e47f4f459ed6b763fec5fb71e35a8074563f8c35432fc5c9ced",
+      "outputHash": "6c819a2596520e47f4f459ed6b763fec5fb71e35a8074563f8c35432fc5c9ced"
     },
     "skills/ui-ux-pro-max/scripts/tests/test_design_system_mode.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_mode.py",
-      "sourceHash": "95ad2c154349f7021f55a558f8dcdd71df1a24fcf531a4364a8e49526a0865ef",
-      "outputHash": "95ad2c154349f7021f55a558f8dcdd71df1a24fcf531a4364a8e49526a0865ef"
+      "sourceHash": "994c0710e448bd6101a48b34cf7d7f98581f2ba7f360d69a8198e297c8e473f0",
+      "outputHash": "994c0710e448bd6101a48b34cf7d7f98581f2ba7f360d69a8198e297c8e473f0"
+    },
+    "skills/ui-ux-pro-max/scripts/tests/test_design_system_preview.py": {
+      "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_preview.py",
+      "sourceHash": "e425adfcdc64abfb3be598dadd39624cf8a700db58b97c0f51ea116abecb5caa",
+      "outputHash": "e425adfcdc64abfb3be598dadd39624cf8a700db58b97c0f51ea116abecb5caa"
     },
     "skills/ui-ux-pro-max/scripts/tests/test_design_system_stack.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_stack.py",
       "sourceHash": "83d09ffe8cfbf7b265f362129f061dfe8e5e167ce5db43adaead197cabc9ca38",
       "outputHash": "83d09ffe8cfbf7b265f362129f061dfe8e5e167ce5db43adaead197cabc9ca38"
     },
+    "skills/ui-ux-pro-max/scripts/tests/test_design_system_tokens.py": {
+      "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_design_system_tokens.py",
+      "sourceHash": "a23e0207074079390caf5c4720b8f4c96d8d8c4dac18a448826553fb6561b4f7",
+      "outputHash": "a23e0207074079390caf5c4720b8f4c96d8d8c4dac18a448826553fb6561b4f7"
+    },
+    "skills/ui-ux-pro-max/scripts/tests/test_detect_page_type.py": {
+      "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_detect_page_type.py",
+      "sourceHash": "535c987e6b0b8b4a064a39fa46e9db1d14f152833991759c9873ba40699f5ef0",
+      "outputHash": "535c987e6b0b8b4a064a39fa46e9db1d14f152833991759c9873ba40699f5ef0"
+    },
+    "skills/ui-ux-pro-max/scripts/tests/test_form_error_handling.py": {
+      "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_form_error_handling.py",
+      "sourceHash": "39ebda1e6d4f01e6d5a80f9143600af2cf78112cbb87c61e62aeb9cd28a29526",
+      "outputHash": "39ebda1e6d4f01e6d5a80f9143600af2cf78112cbb87c61e62aeb9cd28a29526"
+    },
     "skills/ui-ux-pro-max/scripts/tests/test_ime_composition.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_ime_composition.py",
-      "sourceHash": "6718a0420a5c791c912763ad9d1b66e824b3b55240bc91242a5cccf13482416d",
-      "outputHash": "6718a0420a5c791c912763ad9d1b66e824b3b55240bc91242a5cccf13482416d"
+      "sourceHash": "7d4fc32b18ccfca02835a48163c93a36f44f9a794d25aaca888bba0b2127c05e",
+      "outputHash": "7d4fc32b18ccfca02835a48163c93a36f44f9a794d25aaca888bba0b2127c05e"
+    },
+    "skills/ui-ux-pro-max/scripts/tests/test_map_guidance.py": {
+      "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_map_guidance.py",
+      "sourceHash": "1564c10c01676423c32de146559f7b4023423f9f374ad6f88d205debf6196e4f",
+      "outputHash": "1564c10c01676423c32de146559f7b4023423f9f374ad6f88d205debf6196e4f"
+    },
+    "skills/ui-ux-pro-max/scripts/tests/test_map_product_types.py": {
+      "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_map_product_types.py",
+      "sourceHash": "36f70fa5cd0ed71084be2cbf2eac20f59f3304c60ba1ce8b7e8c7690a11f4d77",
+      "outputHash": "36f70fa5cd0ed71084be2cbf2eac20f59f3304c60ba1ce8b7e8c7690a11f4d77"
     },
     "skills/ui-ux-pro-max/scripts/tests/test_native_desktop_stack_freshness.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_native_desktop_stack_freshness.py",
@@ -19553,8 +19674,13 @@
     },
     "skills/ui-ux-pro-max/scripts/tests/test_rtl_support.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_rtl_support.py",
-      "sourceHash": "fb1c42f782d1929959c5adaefb8169b187b1446a17720ed4f0691b1cd3bb7898",
-      "outputHash": "fb1c42f782d1929959c5adaefb8169b187b1446a17720ed4f0691b1cd3bb7898"
+      "sourceHash": "b41abae964f8e5919af4b21b9d629ed772d9a5bee184f0c0fc8cec0284859adf",
+      "outputHash": "b41abae964f8e5919af4b21b9d629ed772d9a5bee184f0c0fc8cec0284859adf"
+    },
+    "skills/ui-ux-pro-max/scripts/tests/test_search_cli_options.py": {
+      "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_search_cli_options.py",
+      "sourceHash": "9982e064e9b69026cdde473221fb892bf47be3eb8cc6195858e56ff96e798411",
+      "outputHash": "9982e064e9b69026cdde473221fb892bf47be3eb8cc6195858e56ff96e798411"
     },
     "skills/ui-ux-pro-max/scripts/tests/test_skill_script_paths.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/tests/test_skill_script_paths.py",
@@ -19578,17 +19704,17 @@
     },
     "skills/ui-ux-pro-max/scripts/validate_data.py": {
       "source": ".agents/skills/ui-ux-pro-max/scripts/validate_data.py",
-      "sourceHash": "a599aa256049cf30954d1f164721b99e453eb7e4cb8241bcab2d5573e6cf58b8",
-      "outputHash": "a599aa256049cf30954d1f164721b99e453eb7e4cb8241bcab2d5573e6cf58b8"
+      "sourceHash": "78afcf554f71644cf6c2c5201fba6fded1c77c4a8e362376cf4826720374ae65",
+      "outputHash": "78afcf554f71644cf6c2c5201fba6fded1c77c4a8e362376cf4826720374ae65"
     },
     "skills/ui-ux-pro-max/SKILL.md": {
       "source": ".agents/skills/ui-ux-pro-max/SKILL.md",
-      "sourceHash": "b1480ff9a1edcbfcb6921285f6203651d3d3b43b0b27898edd88c64e37e5058b",
-      "outputHash": "b782a59ea3c95661d414f15ab91ad16c3a7454ea6460346d0c535522b6bce266"
+      "sourceHash": "f9235170f7dc7f7b1ba513505aad3d4a7c33b2ff5d91de041ece2cb0c6d29714",
+      "outputHash": "99973f9747c93c7586573b24255de50515b6ec46ee6825dbc4710077e7699a0f"
     },
     "skills/ui-ux-pro-max/agents/openai.yaml": {
       "source": ".agents/skills/ui-ux-pro-max/SKILL.md",
-      "sourceHash": "b1480ff9a1edcbfcb6921285f6203651d3d3b43b0b27898edd88c64e37e5058b",
+      "sourceHash": "f9235170f7dc7f7b1ba513505aad3d4a7c33b2ff5d91de041ece2cb0c6d29714",
       "outputHash": "f8a9ab76ba70655745f2008484cddf33b1641b0df1e70163433b016a7c80e53f"
     },
     "skills/unslop/LICENSE": {

@@ -164,6 +164,48 @@ Comment contents are fully excluded in rendered mode. Use plain mode or a
 source-hygiene linter when TODO placeholders inside comments should still be
 reported.
 
+`options.destination` accepts `'literal-newlines'` or is left unset. Setting it
+to `'literal-newlines'` arms the `hard-wrap-artifact` scan (#122): a run of three
+or more prose lines wrapped at 60–90 columns that ends mid-clause (no terminal
+punctuation, followed by a lowercase continuation, a clause-punctuation line
+ending, or an unpunctuated letter, digit, closing-bracket, or quote ending
+before another paragraph line), reported once per run as a style-only finding.
+Runs that rely on unpunctuated endings (rather than qualifying through clause
+or period endings alone) must also include at least one lowercase-start
+continuation (#574); as known limits, an unpunctuated wrapped paragraph whose
+continuations all start with capitals or digits stays silent, and an
+unpunctuated mixed-case enjambed stanza in the 60–90 column band with at least
+one lowercase line start fires. A run in which *every*
+line ends in clause punctuation is not reported (#570): that is a block written
+one clause per line — long-line verse, a postal address — and unwrapping it
+would destroy the author's lineation, whereas an editor's column wrap leaves at
+least one line ending on a bare word. The destination alone
+gates the scan: it runs in both source modes, and LF and CRLF input both count
+as one line break — the caller's source bytes are never rewritten, so reported
+offsets stay aligned with the original text. Only an unset or unknown
+destination keeps the finding silent. Fenced and inline code, indentation,
+headings, blockquotes, lists, tables, thematic breaks, link reference
+definitions, and explicit hard breaks (trailing two spaces or backslash) are
+excluded; quoted and ignored regions were already masked before the scan. Four
+narrow shape exclusions apply on top, in both source modes: URI-only lines (a
+link list); sign-off blocks (a closed greeting opener at a paragraph start,
+ending at a blank line, the document end, or eight lines, and only when that
+window carries an email
+address); YAML front matter (line 0 opens with `---`, a closing `---` follows,
+and the first substantive line is a YAML mapping entry — the same three legs
+as the rendered pipeline's frontmatter mask, computed inside the scan so no
+other check's plain-mode masking changes; in `rendered-markdown` the pipeline
+mask already blanks these lines); and raw HTML blocks (a tag alone on its line
+opens a skip to the matching closer, capped at 100 lines, failing open when no
+closer exists). An invalid destination value falls back to unset, and
+`stats` reports `destination` (the effective value or `null`) and
+`destinationFallback` (the rejected request, else `undefined`), mirroring `sourceMode` / `sourceModeFallback`, on every return path. The
+finding carries score weight 0, so the composite 0–100 score, label,
+probabilities, and highlights are byte-identical with the option on or off;
+however, it still appends an issue to `issues[]` and increments
+`stats.patternCount`, so count-based gates (`avoid-ai-writing-gate`) can be
+affected when the destination option is armed.
+
 In both source modes, `<!-- avoid-ai-writing:ignore-start -->` and
 `<!-- avoid-ai-writing:ignore-end -->` exclude everything between them, markers
 included, before any other pass runs. Matching is case-insensitive. A marker
@@ -194,6 +236,52 @@ apostrophes in contractions and possessives would pair up across ordinary
 prose. Zero-width characters, lookalike letters, and roleplay markers inside a
 quotation or blockquote do not raise the normalization flag.
 
+### HTML and extracted text
+
+The detector reads source text. HTML source is scored as text with its tags in
+place; there is no HTML-to-text pipeline, and `rendered-markdown` is a
+Markdown source mode, not one. HTML comments, ignore markers, and `<pre>`,
+`<code>`, `<script>`, and `<style>` elements are handled as described above.
+The em dash rate skips a list separator in either form: `- **Term** — gloss`
+in Markdown, or an `<li>` whose first child is a `<strong>`, `<b>`, or `<a>`
+lead term of at most five words, followed by the dash, in HTML. Minified
+HTML with several `<li>` items on one line gets the same check. A longer
+bold span is a clause, and its dash counts. Text copied out of a rendered page has
+lost that structure, so `Term — gloss` lines count as prose dashes; score the
+Markdown or HTML source instead. Dashes inside fenced blocks and inline code
+spans on a single line do not count; indented code blocks are not masked, and a fence that never
+closes runs to the end of the text.
+
+Sentence-length `uniformity` leaves out Markdown glossary entries, since they
+are parallel by convention. A glossary is three or more bold-lead definitions
+(`**Term:** gloss`, `- **Term** — gloss`) with distinct terms; an entry's
+wrapped lines go with it. A label repeated as a lead, such as `**Note:**` on
+every line, is prose and stays in the sample. The five-sentence gate and
+threshold are unchanged.
+
+The bold-overuse count (`formatting: N bold phrases`) skips the bold lead
+terms of a plain glossary, and nothing else. It accepts one shape: a block of
+three or more lines bounded by blank lines, each a single-line
+`**Term:** gloss`, `**Term**: gloss` or `**Term** — gloss` entry with a
+distinct term and a gloss holding a letter or digit, either all list items or
+none. Bold anywhere else still counts; bold inside a gloss refuses the block. Anything outside
+that shape is counted as before: a wrapped or continuation line, a tab, a
+backtick or a backslash in the block, any `**` inside a gloss, or a fence,
+blockquote, HTML or a line end other than LF or CRLF (NEL, vertical tab and form feed included) anywhere in the text,
+or a block that the detector's masking changed (a quoted span in a gloss, for
+example).
+
+A fenced code block may open on a list item's own line (`- ~~~md`). The
+detector recognizes it only in a simple shape: the item line is the first
+line, follows a blank line, or follows another item of the same list; the
+body is indented with spaces to the item's content column; the closer is at
+most three columns past it; and the next line is blank or another item. Any
+document that holds, outside such a fence's body, a `<`, a line of only `-`,
+`=`, `*` or `_`, or any other line that looks like a fence line, or anywhere a line starting with
+`>`, any tab character, CR line ends, or text that normalization
+rewrites, is read as before, so such a fence there may
+still hide the text after it.
+
 ### Typography findings
 
 `smart-punct-signature` is a low-priority style check in `plain` mode: at
@@ -218,8 +306,8 @@ in `patterns.js` maps them to P-labels:
 |---|---|---|
 | `critical` | P0 | `chatbot`, `sycophantic`, `reasoning-artifact`, `vague-attribution`, `cutoff-disclaimer`, `ai-placeholder`, `ai-citation-markup`, `ai-utm-source`, `normalization-flag` (zero-width or homoglyph characters) |
 | `high` | P1 | `tier1`, `significance-inflation`, `template-phrase`, `hedge-stack`, `future-narrative`, `social-cta-closer`, `negation-chain`, `negative-parallelism`, `formulaic-opener`, `speculative-opener`, `launch-intro`, `fake-casual-prop`, `tier3-phrase-cluster`, `bullet-np-list`, `normalization-flag` (roleplay markers), `fnword-trigram-entropy` (one trigram repeated across the document) |
-| `medium` | P2 | `tier1-clarity`, `tier2`, `transition`, `filler`, `generic-conclusion`, `lets-construction`, `hollow-intensifier`, `lingering-attention`, `novelty-inflation`, `false-concession`, `rhetorical-question`, `real-actual-inflation`, `performed-insight`, `dev-blog-boilerplate`, `crowd-contrast`, `parenthetical-hedge`, `title-case-header`, `unnecessary-hyphenation`, `tier3-phrase`, `hashtag-stuff`, `em-dash`, `formatting`, `punct-distribution`, `cross-para-burstiness`, `uniformity` (sentence length), `fnword-trigram-entropy` (low entropy) |
-| `low` | P3 | `smart-punct-signature`, `tier3`, `emotional-flatline`, `confidence-calibration`, `low-ttr`, `uniformity` (paragraph length) |
+| `medium` | P2 | `tier1-clarity`, `tier2`, `transition`, `filler`, `generic-conclusion`, `lets-construction`, `hollow-intensifier`, `lingering-attention`, `novelty-inflation`, `false-concession`, `rhetorical-question`, `real-actual-inflation`, `performed-insight`, `dev-blog-boilerplate`, `tradeoff-free-promise`, `trailing-significance-participle`, `less-more-reframe`, `crowd-contrast`, `parenthetical-hedge`, `title-case-header`, `unnecessary-hyphenation`, `tier3-phrase`, `hashtag-stuff`, `em-dash`, `formatting`, `punct-distribution`, `cross-para-burstiness`, `uniformity` (sentence length), `fnword-trigram-entropy` (low entropy) |
+| `low` | P3 | `smart-punct-signature`, `hard-wrap-artifact`, `tier3`, `emotional-flatline`, `confidence-calibration`, `low-ttr`, `uniformity` (paragraph length) |
 
 The skill's writing rules define only P0 to P2, so `low` / P3 has no
 counterpart there. The engine assigns its labels independently: a type can
@@ -297,7 +385,13 @@ establish improvement. Browser callers can inject `options.detector`; Node
 loads `./patterns.js` by default. `skipResidual` never bypasses mechanical checks.
 
 **Mechanical warnings:** heading wording changed, numeric literals added or
-missing, or more than 40% of the words dropped. Number comparisons are literal:
+missing, more than 40% of the words dropped, or a sentence lost its negation
+(`negation-flipped` when the matched sentence has the same content-word
+stems, `negation-dropped` otherwise), every hedge (`hedge-dropped`), or the qualifier on a figure
+(`approximation-dropped`). Claim checks align each
+sentence with its best rewritten match; see
+[preservation validator](../docs/preservation-validator.md) for what stays
+silent. Number comparisons are literal:
 `2` to `two` may warn without being wrong. Added or removed prose claims can
 escape every mechanical check. Separately review meaning, facts, units,
 negation, causality, and uncertainty. A mechanical pass is not semantic proof.

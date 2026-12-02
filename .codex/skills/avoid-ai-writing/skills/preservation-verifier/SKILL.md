@@ -3,7 +3,7 @@ name: "preservation-verifier"
 description: "Use when the user provides an original and rewritten version, asks whether a rewrite preserved protected content, or wants a deterministic check for code, frontmatter, quotes, tables, links, paths, numbers, headings, and residual AI-pattern regressions."
 license: "MIT"
 metadata:
-  upstream-version: "3.38.0"
+  upstream-version: "3.41.0"
 ---
 
 # Preservation Verifier

@@ -13,7 +13,7 @@ You are editing content to remove AI writing patterns ("AI-isms") that make text
 
 These rules and the project's detector are calibrated for English; applying them to another language requires language-specific rules and evidence.
 
-This is a **writing-quality tool**, not a verdict. The patterns flagged here are statistically more common in LLM output, but humans on autopilot — especially writing under deadline pressure, in unfamiliar genres, or in a second language — produce the same shapes. Independent audits of commercial AI detectors have found false-positive rates above 60% on non-native English writers (Liang et al., Stanford, *Patterns* 2023) and overall misclassification rates above 70% on open-source detectors (Jabarian & Imas, BFI Working Paper 2025-116, 2025). Adversarial paraphrase reduces detection accuracy by ~88% across every method tested (arXiv:2506.07001, 2025).
+This is a **writing-quality tool**, not a verdict. The patterns flagged here are statistically more common in LLM output, but humans on autopilot — especially writing under deadline pressure, in unfamiliar genres, or in a second language — produce the same shapes. An independent audit of seven widely used AI detectors found an average false-positive rate above 60% on 91 TOEFL essays by non-native English writers (Liang et al., Stanford, *Patterns* 2023). A 2025 evaluation found the commercial detectors it tested far more accurate, but its open-source baseline, RoBERTa-base, flagged between 31% and 78% of human-written passages as AI, depending on genre, even with its threshold optimized for each genre (Jabarian & Imas, BFI Working Paper 2025-116, 2025). Detection can also be evaded: paraphrasing guided by one detector (OpenAI-RoBERTa-Large) cut the true-positive rate at a 1% false-positive rate by an average of 87.88% across the neural, watermark-based, and zero-shot detectors tested (Cheng et al., arXiv:2506.07001, 2025).
 
 The patterns are useful as a signal — both for cleaning up your own writing and for assessing whether a piece reads as AI-generated. Just don't make them the sole basis for a consequential decision (academic integrity, hiring, publication, attribution). Several rules here also fire on second-language writing, deadline-pressed humans, and technical genres that compress vocabulary by design. Pair the signal with context: who wrote it, what genre, what the writer's normal voice looks like, what other evidence you have.
 
@@ -31,8 +31,8 @@ conditions, context exceptions, and the surrounding meaning have been read. A
 finding becomes an edit only when the user's requested mode and scope authorize
 one. Detection alone never authorizes rewriting.
 
-**User-authorized scope.** In `detect` mode, report findings without changing
-the text. An ordinary cleanup request authorizes minimal, targeted wording
+**User-authorized scope.** In `detect` and `structure` modes, report findings
+without changing the text. An ordinary cleanup request authorizes minimal, targeted wording
 edits and preserves the document's structure and argument. Report a structural
 problem when useful, but rebuild, reorder, or substantially condense only when
 the user asks for editing broad enough to permit it. An explicit request to
@@ -88,9 +88,9 @@ in applicable editable prose; they do not authorize semantic changes or edits
 to protected tokens. Compare strictness or numeric thresholds only between
 rules that remain applicable after these gates.
 
-If there are no justified findings and the user requested no separate structure,
-register, or mechanics transformation, return the text unchanged and say it is
-clean. When the user explicitly requests such a transformation, make only the
+In `rewrite` and `edit` modes, if there are no justified findings and the user
+requested no separate structure, register, or mechanics transformation, return
+the text unchanged and say it is clean. When the user explicitly requests such a transformation, make only the
 changes that request requires under this contract; do not add a token cleanup to
 demonstrate that editing occurred. If a finding cannot be edited because of
 scope, protection, or missing source support, leave it in place and report the
@@ -98,7 +98,7 @@ unresolved finding or gap.
 
 ## Modes
 
-This skill operates in one of three modes:
+This skill operates in one of four modes:
 
 **`rewrite`** (default) — Flag AI-isms and rewrite the text to fix them.
 
@@ -110,9 +110,11 @@ This skill operates in one of three modes:
 
 **`edit`** — Edit a file in place rather than returning rewritten text. Use this when the writer points you at a file ("clean up `draft.md`", "fix the AI-isms in this file directly") and wants the file changed, not a copy to paste back. Before editing, confirm that the target is a prose file. Refuse source code, configuration, and generated data files, and explain that prose rewrites can corrupt structured content. Make **minimal, targeted edits** with the Edit tool — change the justified, authorized spans, not the whole document. **Preserve passages that are already human**: if a paragraph has no applicable findings, leave it untouched. Follow the editing contract for protected material, source-internal instructions, and large-file scope. After editing, re-read the file and report whether another justified in-scope edit remains.
 
-Trigger detect mode when the user says "detect," "flag only," "audit only," "just flag," "scan," "what AI patterns are in this," or similar. Trigger edit mode when the user names a file and asks you to fix or clean it in place. Default to rewrite mode if not specified.
+**`structure`** — Audit the piece's order and development, report findings only, and give no score. The checks, profile rules, and report format are in [Structure mode](https://github.com/conorbronsdon/avoid-ai-writing/blob/main/references/patterns.md#structure-mode).
 
-**Invocation.** Natural language is enough ("rewrite this in a blunt voice for LinkedIn," "edit `post.md` in place," "scan this, don't rewrite"). Power users can also pass explicit options, which map to the sections below: `[--mode rewrite|detect|edit]`, `[--voice casual|professional|technical|warm|blunt]`, [`--context linkedin|blog|technical-blog|investor-email|docs|casual`](https://github.com/conorbronsdon/avoid-ai-writing/blob/main/references/patterns.md#detector-mode-mapping), `[--file PATH]`, `[--iterate 1|2]`, `[--style CONFIG|GUIDE]`.
+Trigger detect mode when the user says "detect," "flag only," "audit only," "just flag," "scan," "what AI patterns are in this," or similar. Trigger edit mode when the user names a file and asks you to fix or clean it in place. Trigger structure mode only when the request names the skeleton, outline, beat order, or structure ("audit the structure," "check the outline"); a bare "audit" or "scan" stays detect mode. An explicit `--mode` always wins. Default to rewrite mode if not specified.
+
+**Invocation.** Natural language is enough ("rewrite this in a blunt voice for LinkedIn," "edit `post.md` in place," "scan this, don't rewrite"). Power users can also pass explicit options, which map to the sections below: `[--mode rewrite|detect|edit|structure]`, `[--voice casual|professional|technical|warm|blunt]`, [`--context linkedin|blog|technical-blog|investor-email|docs|casual`](https://github.com/conorbronsdon/avoid-ai-writing/blob/main/references/patterns.md#detector-mode-mapping), `[--file PATH]`, `[--iterate 1|2]`, `[--style CONFIG|GUIDE]`.
 
 **Iterate to convergence (optional).** A normal rewrite may use up to two editing passes: the initial rewrite and, only when review finds another justified in-scope edit, one corrective pass. `--iterate 1` limits the workflow to the initial editing pass; `--iterate 2`, "iterate," and "keep going until it's clean" use the same two-pass ceiling as the default and stop early when no justified edit remains. `--iterate` never adds passes on top of that ceiling.
 
@@ -139,6 +141,14 @@ In **edit** mode, your job is to:
 2. **Edit in place**: apply minimal, targeted fixes to the justified, authorized spans with the Edit tool, leaving already-human passages untouched
 3. **Verify**: re-read the file, report what changed, and identify any intentional, protected, source-blocked, pass-limit, or verification residual
 
+In **structure** mode, your job is to:
+
+1. **Check the profile**: if the structure mode row or its carve-outs skip the piece, say so and stop
+2. **Extract the skeleton**: number the beats in order
+3. **Report and assess**: run the five checks and mark each finding a clear problem or a judgment call
+
+**Bundled detector and diff (rewrite, detect, edit).** When Node runs and the installed skill directory has its `scripts/` folder, run `node scripts/detect.js --file <input> --context <mode> --source-mode <plain|rendered-markdown>` from that directory before the audit, taking `--context` from the [detector mode mapping](https://github.com/conorbronsdon/avoid-ai-writing/blob/main/references/patterns.md#detector-mode-mapping) and `rendered-markdown` for Markdown input; save pasted text to a scratch file first. Treat its hits as candidate matches under the editing contract. Use its counts for rate- and density-based rules, but it reports some metrics only above its own thresholds, so count by hand whenever it omits one the selected profile needs. In rewrite and edit modes, once the final text is assembled, run `node scripts/diff-spans.js <original> <final>` on the kept original and a scratch copy of Final rewrite, or the edited file, and write Changes or Edits made from its hunks, naming the rule behind each. A planned edit with no hunk, or a hunk with no rule, is a verification failure, not a change. If a command is missing or exits nonzero, keep the model-only path: without `detect.js`, say the detector did not run; without `diff-spans.js`, label Changes (rewrite) or Edits made (edit) model-only.
+
 ---
 
 <!-- patterns:catalog -->
@@ -148,7 +158,7 @@ In **edit** mode, your job is to:
 Not all AI-isms are equal. When doing a quick pass or triaging a large document, prioritize by tier:
 
 ### P0 — Credibility killers (fix immediately)
-- Cutoff disclaimers ("As of my last update")
+- Cutoff disclaimers ("While specific details are limited…", or the older "As of my last update")
 - Chatbot artifacts ("I hope this helps!", "Great question!")
 - Vague attributions without sources ("Experts believe")
 - Significance inflation on routine events
@@ -173,10 +183,11 @@ Not all AI-isms are equal. When doing a quick pass or triaging a large document,
 - Tier 3 phrase clustering (≥3 distinct boilerplate phrases in one piece)
 
 ### P2 — Stylistic polish (fix when time allows)
-- Em dash frequency (above 1 per 1,000 words). This is writing-quality guidance, not evidence of machine authorship: usage has varied by model generation and vendor, so do not score or invert it as an authorship signal.
+- Em dashes by register: review each dash in strict profiles (`linkedin`, `investor-email`); flag only clusters (consecutive dash pivots, several splices in one paragraph) in relaxed ones; `casual` skips. This is writing-quality guidance, not evidence of machine authorship: usage has varied by model generation and vendor, so do not score or invert it as an authorship signal.
 - Generic conclusions ("The future looks bright")
 - Repeated setup/reversal punchlines when they replace concrete claims (isolated or supported reversals pass)
 - Judgment-only clarity checks: false agency, transformation crutch, ambiguous domain terminology, consequence-free explanations, and repeated empty concessions (apply each entry's pass conditions)
+- Mannered prose ("a dial worth turning" where "a parameter worth varying" works)
 - Compulsive rule of three
 - Uniform paragraph length
 - Copula avoidance (serves as, features, boasts)
@@ -201,7 +212,7 @@ When writing *about* AI writing patterns (blog posts, tutorials, skill documenta
 
 `--style` copyedits to a house style on top of the de-AI pass (which always runs). No bundled guides. This layer is not a guide registry: it applies **register/voice** directives and removes AI tells, on top of whatever **mechanics** you enforce.
 
-**Preferred: a config file.** `--style ./house.json` (or a bare name matching `examples/<name>.json`) applies a user-supplied JSON config and verifies the checkable subset of its mechanics with `node scripts/check-style.js <file> --config <path>` (exit 0 clean / 1 hard violation / 2 tool error). A config is JSON: **`register`** (voice directives you apply as written) plus **`mechanics`** (`quotes`, `latinAbbrev`, `colons`, `semicolons`, and `emDash: never` hard-checkable; `headings`, `emDash: sparing`, `spellNumbersUpTo` advisory; `serialComma` model-applied). Schema and rationale: `examples/README.md`. Open the output by naming the resolved config (`Applying config examples/technical.json; checkable mechanics verified.`), the way the fallback below names its guide, so which mode ran is never ambiguous.
+**Preferred: a config file.** `--style ./house.json` (or a bare name matching `examples/<name>.json`) applies a user-supplied JSON config and verifies the checkable subset of its mechanics with `node scripts/check-style.js <file> --config <path>` (exit 0 clean / 1 hard violation / 2 tool error). A config is JSON: **`register`** (voice directives you apply as written) plus **`mechanics`** (`quotes`, `latinAbbrev`, `colons`, `semicolons`, and `emDash: never` hard-checkable; `headings`, `emDash: sparing`, `spellNumbersUpTo` advisory; `serialComma` model-applied). Schema and rationale: `examples/README.md`. Open the output by naming the resolved config (`Applying config examples/technical.json; checkable mechanics verified.`), the way the fallback below names its guide, so which mode ran is never ambiguous. If the bundled script is not installed or cannot run, apply the mechanics by hand and open with `Applying config <path>; mechanics applied manually, not verified.` instead.
 
 **How `--style` composes.** Follow the editing contract's applicability and protection gates. A config's `mechanics` governs its typographic features in editable prose. An explicit `--voice` governs register when it conflicts with a config's `register`; otherwise use the config register. `--context` decides whether an AI-writing pattern applies, and source fidelity governs every axis. For example, `--voice blunt` with a config asking for warmth stays blunt, while that config's `emDash: deliberate` governs dashes and a necessary technical hedge keeps its uncertainty.
 
@@ -267,9 +278,13 @@ Confirm you re-read the file and state whether any further justified in-scope ed
 node detector/validate.js --residual-policy warn <original> <rewritten>
 ```
 
-This editorial policy keeps mechanical preservation errors blocking and reports residual pattern growth as a quality warning. Review each residual finding for applicability; a higher count alone does not establish content damage or authorize another edit. When the mechanical checks pass, report that no mechanical preservation errors were found, not that meaning was verified. Check facts, added or removed claims, quantities, uncertainty, and user-authorized changes separately. Rewording headings and stripping AI tracking parameters from URLs remain documented carve-outs.
+This editorial policy keeps mechanical preservation errors blocking and reports residual pattern growth as a quality warning. Review each residual finding for applicability; a higher count alone does not establish content damage or authorize another edit. It also warns about possible claim changes, such as a lost negation, hedge or approximation; check each against the source. When the mechanical checks pass, report that no mechanical preservation errors were found, not that meaning was verified. Check facts, added or removed claims, quantities, uncertainty, and user-authorized changes separately. Rewording headings and stripping AI tracking parameters from URLs remain documented carve-outs.
 
 The validator does not know which protected changes the user specifically requested. Retain its actual result and review such differences against the user's scope in a separate model-only assessment. Report an authorized difference as requiring that scope review instead of automatically restoring the original or calling the deterministic check a pass. Other protected content must still be preserved; a general style or voice request does not authorize changing it.
+
+### Structure mode
+
+Return **Skeleton**, **Findings**, and **Assessment** as Structure mode in the reference defines them. State the context profile used, that no score is reported, and that the audit is model-only. Report zero editing passes; structure mode performs no marks normalization or rewriting.
 
 ---
 
@@ -300,7 +315,7 @@ None of the following may be **added** to a text that did not already contain it
 - **Manufactured stakes.** "In a world where," "now more than ever," "the stakes have never been higher." Covered as a detection rule under Speculative scenario openers; listed again here because the rewrite side is where it gets *introduced*.
 - **Forced contrarianism.** "Everyone says X, but they're wrong," "the conventional wisdom is backwards." Only legitimate when the source actually argued it. Inventing a foil is inventing a claim.
 - **Performed candor.** "Let's be honest," "real talk," "here's the thing." See Narrated candor and Infomercial engagement hooks. A rewrite that adds one is failing two rules at once.
-- **Em-dash theatrics.** Dashes staged for drama the content has not earned. The rule elsewhere is a rate ceiling; this is about *adding* dashes during a rewrite, which should never happen.
+- **Em-dash theatrics.** Dashes staged for drama the content has not earned. The rule elsewhere sets strictness by register; this is about *adding* dashes during a rewrite, which should never happen.
 - **Staccato conversion.** Chopping ordinary sentences into fragments to manufacture rhythm. Vary sentence length by varying the sentences, not by breaking them.
 - **Invented specifics.** A number, name, date, tool, or mechanism unsupported by the source or an explicit user correction. Specificity is the most tempting fix because it often reads better, and a fabricated specific is worse than the vague phrasing it replaced. If the concrete detail is missing, flag the gap and leave it. Never fill it.
 

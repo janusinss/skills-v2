@@ -4,7 +4,7 @@
 # Run this after editing SKILL.md. CI fails if the copy is out of sync.
 #
 # The rule is a copy-out artifact: users curl it into their own project's
-# .cursor/rules/, where nothing else from this repo exists. Six spans in
+# .cursor/rules/, where nothing else from this repo exists. Seven spans in
 # SKILL.md point at files in this repo, so the generator rewrites them the
 # same way the claude-code-templates vendoring did (davila7/claude-code-templates#773):
 #   1. "this repo measures the ratios" -> passive form (no repo to measure)
@@ -13,6 +13,7 @@
 #   4. the --style config path (scripts/check-style.js, examples/) -> apply, unverified
 #   5. --style resolution by bare name out of examples/ -> a path only
 #   6. the automatic marks-pass paragraph -> the manual convention, stated once
+#   7. the bundled detector and diff paragraph -> model-only labels
 # Each rewrite is anchored on the exact upstream text and FAILS LOUDLY if the
 # anchor stops matching exactly once — so an upstream edit to one of those
 # spans breaks CI here instead of silently shipping a wrong Cursor rule.
@@ -25,6 +26,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 python_bin="$(command -v python3 || command -v python)"
 
+node "$repo_root/scripts/patterns-contents.js"
 node "$repo_root/scripts/flatten-skill.js"
 "$python_bin" - "$repo_root/SKILL.full.md" "$repo_root/cursor-rules/avoid-ai-writing.mdc" <<'PY'
 import io
@@ -58,6 +60,25 @@ if len(version_lines) != 1:
     sys.exit("sync-cursor-rules: expected exactly one version: line in frontmatter")
 version = version_lines[0].split(":", 1)[1].strip()
 
+# The description is derived from the same frontmatter, not copied into this
+# template (#452): a hard-coded copy here drifted from SKILL.md silently,
+# because the sync check diffs the generated file against this script's own
+# output. Only the Cursor-specific sentences below are template text.
+description_lines = [l for l in fm.splitlines() if l.startswith("description:")]
+if len(description_lines) != 1:
+    sys.exit("sync-cursor-rules: expected exactly one description: line in frontmatter")
+description = description_lines[0].split(":", 1)[1].strip()
+# The value is read as raw text, not decoded YAML, so refuse any spelling the
+# raw read would get wrong: a quoted or block scalar would be pasted with its
+# quotes or indicator, and a wrapped plain scalar would lose its continuation.
+# An inline " #" comment would swallow the appended text, and a continuation
+# may follow blank lines, so look at the first non-blank line after it.
+fm_lines = fm.splitlines()
+following = [l for l in fm_lines[fm_lines.index(description_lines[0]) + 1:] if l.strip()]
+continued = bool(following) and following[0].startswith((" ", "\t"))
+if not description or description[0] in "'\"|>" or " #" in description or continued:
+    sys.exit("sync-cursor-rules: the description must be a single-line plain YAML scalar")
+
 # ── Portability rewrites (see header comment) ────────────────────────
 body = replace_once(
     body,
@@ -79,9 +100,9 @@ body = replace_once(
 node detector/validate.js --residual-policy warn <original> <rewritten>
 ```
 
-This editorial policy keeps mechanical preservation errors blocking and reports residual pattern growth as a quality warning. Review each residual finding for applicability; a higher count alone does not establish content damage or authorize another edit. When the mechanical checks pass, report that no mechanical preservation errors were found, not that meaning was verified. Check facts, added or removed claims, quantities, uncertainty, and user-authorized changes separately. Rewording headings and stripping AI tracking parameters from URLs remain documented carve-outs.""",
+This editorial policy keeps mechanical preservation errors blocking and reports residual pattern growth as a quality warning. Review each residual finding for applicability; a higher count alone does not establish content damage or authorize another edit. It also warns about possible claim changes, such as a lost negation, hedge or approximation; check each against the source. When the mechanical checks pass, report that no mechanical preservation errors were found, not that meaning was verified. Check facts, added or removed claims, quantities, uncertainty, and user-authorized changes separately. Rewording headings and stripping AI tracking parameters from URLs remain documented carve-outs.""",
     """**3. Preservation check**
-Compare protected content and structure against the source. Review residual pattern findings for applicability; a higher count alone does not establish content damage or authorize another edit. Check facts, added or removed claims, quantities, uncertainty, and user-authorized changes separately. This standalone rule has no bundled validator: report the assessment as model-only and do not claim mechanical checks ran. Rewording headings and stripping AI tracking parameters from URLs remain documented carve-outs.""",
+Compare protected content and structure against the source, and check that no sentence lost its only negation or every hedge. Review residual pattern findings for applicability; a higher count alone does not establish content damage or authorize another edit. Check facts, added or removed claims, quantities, uncertainty, and user-authorized changes separately. This standalone rule has no bundled validator: report the assessment as model-only and do not claim mechanical checks ran. Rewording headings and stripping AI tracking parameters from URLs remain documented carve-outs.""",
     "span 3 (validate.js mechanical check)",
 )
 body = replace_once(
@@ -103,9 +124,15 @@ body = replace_once(
     """**Marks pass (rewrite and edit).** Keep a copy of the original document before rewriting. As part of each editing pass, normalize quotes and apostrophes in the editable prose you changed, against that original, before reviewing or delivering the result. Infer double quotes and single quotes/apostrophes independently from unprotected original prose: majority wins, ties use the first observed style, and no evidence leaves that family unchanged. An explicit house-style quote setting overrides inference. Apply the convention only to editable spans; quoted material, code, tables and attributed text retain the exemptions above. This standalone rule applies the convention by hand, so report that the marks pass was not mechanically verified. Detect mode never runs this pass.""",
     "span 6 (marks-pass paragraph)",
 )
+body = replace_once(
+    body,
+    """**Bundled detector and diff (rewrite, detect, edit).** When Node runs and the installed skill directory has its `scripts/` folder, run `node scripts/detect.js --file <input> --context <mode> --source-mode <plain|rendered-markdown>` from that directory before the audit, taking `--context` from the [detector mode mapping](https://github.com/conorbronsdon/avoid-ai-writing/blob/main/references/patterns.md#detector-mode-mapping) and `rendered-markdown` for Markdown input; save pasted text to a scratch file first. Treat its hits as candidate matches under the editing contract. Use its counts for rate- and density-based rules, but it reports some metrics only above its own thresholds, so count by hand whenever it omits one the selected profile needs. In rewrite and edit modes, once the final text is assembled, run `node scripts/diff-spans.js <original> <final>` on the kept original and a scratch copy of Final rewrite, or the edited file, and write Changes or Edits made from its hunks, naming the rule behind each. A planned edit with no hunk, or a hunk with no rule, is a verification failure, not a change. If a command is missing or exits nonzero, keep the model-only path: without `detect.js`, say the detector did not run; without `diff-spans.js`, label Changes (rewrite) or Edits made (edit) model-only.""",
+    """**Detector and diff (rewrite, detect, edit).** This standalone rule has no bundled detector or diff script. Say the detector did not run, count rate- and density-based metrics by hand, and label Changes (rewrite) or Edits made (edit) model-only. Before writing them, compare each claimed edit with the final text; a planned edit that the final text does not contain is not a change.""",
+    "span 7 (bundled detector and diff paragraph)",
+)
 
 cursor_fm = f"""---
-description: Audit and rewrite content to remove AI writing patterns ("AI-isms"). Activate whenever editing prose-heavy files (Markdown, documentation, blog posts, READMEs, release notes, emails). Cursor port of the avoid-ai-writing skill v{version}. See https://github.com/conorbronsdon/avoid-ai-writing.
+description: {description} Activate whenever editing prose-heavy files (Markdown, documentation, blog posts, READMEs, release notes, emails). Cursor port of the avoid-ai-writing skill v{version}. See https://github.com/conorbronsdon/avoid-ai-writing.
 globs: ["**/*.md", "**/*.mdx", "**/*.txt", "**/*.rst", "**/*.adoc"]
 alwaysApply: false
 ---

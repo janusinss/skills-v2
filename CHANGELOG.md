@@ -2,6 +2,16 @@
 
 All notable changes are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.2.1] - 2026-12-02
+
+### Changed
+- Surgically synced 12 upstream skills while preserving all local hook contracts, tuned frontmatter descriptions, and custom blend patches:
+  - `impeccable` (`pbakaus/impeccable` -> `b5394650`, CLI `4.13.0`, engine `0.1.34`, Windows backslash fix `#1462`, `impeccable shot`, motion reviewer) preserving `design-taste-frontend` palette routing.
+  - `avoid-ai-writing` (`conorbronsdon/avoid-ai-writing` -> `d2c789e2`, `v3.41.0`, expanded detector patterns + ReDoS fix, excluding `corpus/` bloat) verified at `0` false positives under `--threshold 6`.
+  - `agent-browser` (`vercel-labs/agent-browser` -> `1db5fe0e`, `v0.45.0`, Firefox WebDriver BiDi, WebMCP, BFCache refs, iframe scoping, WS origin hardening) merged from `skill-data/core/` while preserving all 16 local `references/`/`templates/` and the `playwright-skill` CDP handoff.
+  - `ui-ux-pro-max`, `design`, `design-system`, and `ui-styling` (`nextlevelbuilder/ui-ux-pro-max-skill` -> `a242a3ed`, `preview.py`, DTCG/CSS token export, PySide6/Qt stack, Windows UTF-8 script fixes, WCAG contrast & validator fixes) preserving `.agents/skills/` paths, `design/references/social-photos-design.md`, and excluding `canvas-fonts/*.ttf`.
+  - `typescript-expert`, `python-testing-patterns`, `database-design`, and `lint-and-validate` (`sickn33/antigravity-awesome-skills` -> `03be34ae`), plus `modern-web-guidance` (`GoogleChrome/modern-web-guidance` `v1.0.3` -> `9eb7c288`, preserving `## Scope Guardrail` and backfilling the missing commit pin for both `modern-web-guidance` and `chrome-extensions`).
+
 ## [2.2.0] - 2026-12-01
 
 ### Added
