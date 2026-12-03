@@ -38,7 +38,7 @@ Read and apply the matching workspace rule before selecting generic skills:
 
 ## 3. Browser Verification Policy
 
-- **Functional E2E & Regression Checks**: Pair [playwright-skill](.claude/skills/playwright-skill/SKILL.md) (`--detect-url`, `--audit`, `-e`, or Windows-safe `--stdin`/`-b`) for DOM, network, console, and regression verification with [agent-browser](.claude/skills/agent-browser/SKILL.md) (`open`, `snapshot -i`, `click`/`fill @eN`, `errors`, `console`, `close`) for semantic interactive flows. Create zero scratch `.js` files; the main agent runs ad-hoc checks (`e2e-runner` is strictly for persistent CI suites).
+- **Functional E2E & Regression Checks**: Pair [playwright-skill](.claude/skills/playwright-skill/SKILL.md) (`--detect-url`, `--daemon cdp`, `--audit --no-screenshots --touch-targets --a11y --block-third-party --block-media`, `--batch`, `--ax`, `-e`, or Windows-safe `--stdin`/`-b`) with [agent-browser](.claude/skills/agent-browser/SKILL.md) (`AGENT_BROWSER_NO_VERSION_CHECK=1`, `--cdp`, `batch --bail --json`, `snapshot -i --delta`, `errors`, `console`, `close`) over one warm browser. Create zero scratch `.js` files; the main agent runs ad-hoc checks (`e2e-runner` owns persistent CI suites).
 - **Artifacts**: Store screenshots and temporary diagnostics in git-ignored `scratch/`.
 
 ---

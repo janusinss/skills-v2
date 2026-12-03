@@ -1,21 +1,35 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundleRoot, filesIn, parseSkill, checkSkill, parseYaml, checkOpenai, snapshotSource, payloadHash, slash, json, isRecord, verifyBundleFiles } from './lib.mjs';
+import { bundleRoot, filesIn, parseSkill, checkSkill, parseYaml, checkOpenai, snapshotSource, payloadHashCached, slash, json, isRecord, verifyBundleFiles } from './lib.mjs';
+import { getValidateCache, statCached, existsCached, readJsonCached, cacheKeyFor, markHashCacheDirty } from '../hash-cache.mjs';
 import { loadModes, forbiddenSetForMode, normalizeMode } from './export.mjs';
 
 const MAX_POLICY_BYTES = 8192;
+const VALIDATE_CACHE_VERSION = 1;
 
-function missingLinks(text, absolute, root) {
+function extractLinkTargets(text) {
   const body = text.replace(/^```[^\n]*\n[\s\S]*?^```[^\n]*$/gm, '');
-  const missing = [];
+  const targets = [];
   for (const match of body.matchAll(/\[[^\]\n]*\]\(([^\s)]+)\)/g)) {
     const target = match[1].split('#')[0];
     if (!target || /^(?:[a-z][a-z0-9+.-]*:|<|\/)/i.test(target) || /[{}]/.test(target)) continue;
-    const file = /^(?:\.agents|\.codex)\//.test(target) ? path.join(root, target.replace(/^(?:\.agents|\.codex)\//, '')) : path.resolve(path.dirname(absolute), target);
-    if (!fs.existsSync(file)) missing.push(target);
+    targets.push(target);
   }
-  return [...new Set(missing)];
+  return [...new Set(targets)];
+}
+
+function missingLinksFromTargets(targets, absolute, root) {
+  const missing = [];
+  for (const target of targets) {
+    const file = /^(?:\.agents|\.codex)\//.test(target) ? path.join(root, target.replace(/^(?:\.agents|\.codex)\//, '')) : path.resolve(path.dirname(absolute), target);
+    if (!existsCached(file)) missing.push(target);
+  }
+  return missing;
+}
+
+function missingLinks(text, absolute, root) {
+  return missingLinksFromTargets(extractLinkTargets(text), absolute, root);
 }
 
 function isOppositeModeLink(link, fromFile, dataRoot, installedMode, modes) {
@@ -125,12 +139,16 @@ const harnessHookLeakChecks = [
   { pattern: /\bdesign-taste-frontend\b/i, message: 'Harness hooks must not reference design-taste-frontend' },
   { pattern: /\bavoid-ai-writing\b/i, message: 'Harness hooks must not reference avoid-ai-writing' },
   { pattern: /\bdesigner-hook\.cjs\b/i, message: 'Harness hooks must not reference designer-hook.cjs' },
+  { pattern: /\[\s*!\s*-f\b/, message: 'Harness hooks must not use POSIX "[ ! -f ... ]" shell syntax; use node .codex/scripts/harness-hook.cjs' },
+  { pattern: /&\s*exit\s*\/b\b/i, message: 'Harness hooks must not use "& exit /b" (swallows non-zero exit codes on Windows cmd.exe); use node .codex/scripts/harness-hook.cjs' },
 ];
 
 const designerHookLeakChecks = [
   { pattern: /\bharness\.mjs\b/i, message: 'Designer hooks must not reference harness.mjs' },
+  { pattern: /\bharness-hook\.cjs\b/i, message: 'Designer hooks must not reference harness-hook.cjs' },
   { pattern: /"PreToolUse"\s*:/, message: 'Designer hooks must not define PreToolUse harness guard' },
   { pattern: /\[\s*!\s*-f\b/, message: 'Designer hooks must not use POSIX "[ ! -f ... ]" shell syntax; use node .codex/scripts/designer-hook.cjs' },
+  { pattern: /&\s*exit\s*\/b\b/i, message: 'Designer hooks must not use "& exit /b" (swallows non-zero exit codes on Windows cmd.exe); use node .codex/scripts/designer-hook.cjs' },
 ];
 
 const ruleLeakChecks = [
@@ -181,25 +199,81 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
   }
   const skillsRoot = path.join(dataRoot, 'skills');
   const manifests = filesIn(skillsRoot).filter(file => path.basename(file) === 'SKILL.md');
+  const valCache = getValidateCache(VALIDATE_CACHE_VERSION);
   for (const file of manifests) {
     const relative = slash(path.relative(root, file));
     try {
-      const raw = fs.readFileSync(file, 'utf8');
-      const { frontmatter, body } = parseSkill(raw, file);
-      errors.push(...checkSkill(frontmatter, path.basename(path.dirname(file))).map(message => `${relative}: ${message}`));
-      checkLeaks(raw, relative, skillLeakChecks, errors);
+      const st = valCache ? statCached(file) : null;
+      const key = valCache ? cacheKeyFor(file) : null;
+      const dirName = path.basename(path.dirname(file));
+      const cached = valCache ? valCache.codexSkill[key] : null;
+      let skillName;
+      let skillDesc;
+      let linkTargets;
+
+      if (cached && cached.m === st.mtimeMs && cached.s === st.size && cached.dir === dirName) {
+        skillName = cached.name;
+        skillDesc = cached.desc;
+        linkTargets = cached.links;
+      } else {
+        const raw = fs.readFileSync(file, 'utf8');
+        const { frontmatter, body } = parseSkill(raw, file);
+        const skillErrors = checkSkill(frontmatter, dirName).map(message => `${relative}: ${message}`);
+        const leakErrors = [];
+        checkLeaks(raw, relative, skillLeakChecks, leakErrors);
+        errors.push(...skillErrors, ...leakErrors);
+        skillName = frontmatter.name;
+        skillDesc = frontmatter.description;
+        linkTargets = extractLinkTargets(body);
+        if (valCache) {
+          if (skillErrors.length === 0 && leakErrors.length === 0) {
+            valCache.codexSkill[key] = { m: st.mtimeMs, s: st.size, dir: dirName, name: skillName, desc: skillDesc, links: linkTargets };
+            markHashCacheDirty();
+          } else if (key in valCache.codexSkill) {
+            delete valCache.codexSkill[key];
+            markHashCacheDirty();
+          }
+        }
+      }
+
       const metadata = path.join(path.dirname(file), 'agents/openai.yaml');
-      if (!fs.existsSync(metadata)) errors.push(`${relative}: missing agents/openai.yaml`);
-      else errors.push(...checkOpenai(parseYaml(fs.readFileSync(metadata, 'utf8'), metadata), frontmatter.name).map(message => `${relative}: ${message}`));
-      for (const link of missingLinks(body, file, dataRoot)) {
+      let metaStat = null;
+      try { metaStat = statCached(metadata); } catch { /* missing */ }
+      if (!metaStat || !metaStat.isFile()) {
+        errors.push(`${relative}: missing agents/openai.yaml`);
+      } else {
+        const metaKey = valCache ? cacheKeyFor(metadata) : null;
+        const metaCached = valCache ? valCache.codexOpenai[metaKey] : null;
+        if (!(metaCached && metaCached.m === metaStat.mtimeMs && metaCached.s === metaStat.size && metaCached.name === skillName)) {
+          const metaErrors = checkOpenai(parseYaml(fs.readFileSync(metadata, 'utf8'), metadata), skillName).map(message => `${relative}: ${message}`);
+          errors.push(...metaErrors);
+          if (valCache) {
+            if (metaErrors.length === 0) {
+              valCache.codexOpenai[metaKey] = { m: metaStat.mtimeMs, s: metaStat.size, name: skillName };
+              markHashCacheDirty();
+            } else if (metaKey in valCache.codexOpenai) {
+              delete valCache.codexOpenai[metaKey];
+              markHashCacheDirty();
+            }
+          }
+        }
+      }
+
+      for (const link of missingLinksFromTargets(linkTargets, file, dataRoot)) {
         if (isOppositeModeLink(link, file, dataRoot, installedMode, modes)) continue;
         if (isDesignerInstall && /(?:^|\/)(?:learn|continuous-agent-loop)\/SKILL\.md$/.test(link)) continue;
         warnings.push(`${relative}: upstream or optional reference is unavailable: ${link}`);
       }
-      skills.push({ name: frontmatter.name, path: relative, description: frontmatter.description });
+      skills.push({ name: skillName, path: relative, description: skillDesc });
     } catch (error) { errors.push(`${relative}: ${error.message}`); }
   }
-  for (const name of new Set(skills.map(skill => skill.name))) if (skills.filter(skill => skill.name === name).length > 1) errors.push(`Duplicate discoverable skill name: ${name}`);
+  const seenSkillNames = new Set();
+  const duplicateSkillNames = new Set();
+  for (const skill of skills) {
+    if (seenSkillNames.has(skill.name)) duplicateSkillNames.add(skill.name);
+    else seenSkillNames.add(skill.name);
+  }
+  for (const name of duplicateSkillNames) errors.push(`Duplicate discoverable skill name: ${name}`);
   if (!manifests.length) errors.push('No skill manifests found');
   const instruction = path.join(root, 'AGENTS.md');
   const designerInstruction = path.join(root, 'AGENTS.designer.md');
@@ -284,6 +358,9 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
     if (!isDesignerInstall && fs.existsSync(path.join(dataRoot, 'scripts', 'designer-hook.cjs'))) {
       errors.push('Harness installation must not include designer-only .codex/scripts/designer-hook.cjs');
     }
+    if (isDesignerInstall && fs.existsSync(path.join(dataRoot, 'scripts', 'harness-hook.cjs'))) {
+      errors.push('Designer installation must not include harness-only .codex/scripts/harness-hook.cjs');
+    }
   }
   const projectIgnorePath = path.join(root, 'project.gitignore');
   if (fs.existsSync(projectIgnorePath)) {
@@ -307,8 +384,8 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
     if (!fs.existsSync(designerSwarmRule)) errors.push('Missing swarm.designer.md in Codex bundle');
     if (fs.existsSync(path.join(root, 'security.designer.md'))) errors.push('Obsolete security.designer.md must be retired from Codex bundle');
     try {
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-      try { verifyBundleFiles(root); } catch (error) { errors.push(error.message); }
+      const manifest = readJsonCached(manifestPath);
+      try { verifyBundleFiles(root, { loadBuffers: false }); } catch (error) { errors.push(error.message); }
       if (manifest?.summary?.discoverableSkills !== skills.length) errors.push('Skill count differs from manifest');
       if (checkSource && snapshotSource().digest !== manifest?.originalSnapshot?.digest) errors.push('The original edition differs from the conversion snapshot; rebuild after reviewing source changes');
     } catch (error) { errors.push(`manifest.json: ${error.message}`); }
@@ -321,7 +398,9 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
     if (installed.files !== undefined && !isRecord(installed.files)) errors.push('Invalid installation files record');
     else for (const [relative, hash] of Object.entries(installed.files || {})) {
       const absolute = path.join(root, relative);
-      if (!fs.existsSync(absolute) || payloadHash(fs.readFileSync(absolute)) !== hash) errors.push(`Installed file differs from manifest: ${relative}`);
+      let st = null;
+      try { st = fs.statSync(absolute); } catch { /* missing */ }
+      if (!st || !st.isFile() || payloadHashCached(absolute, st) !== hash) errors.push(`Installed file differs from manifest: ${relative}`);
     }
     if (installed.hooksIncluded) {
       const activeHooksPath = path.join(dataRoot, 'hooks.json');
@@ -340,8 +419,9 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
         }
       }
     }
-    const mdAgents = filesIn(agentsDir).filter(file => file.endsWith('.md'));
-    const tomlAgents = filesIn(agentsDir).filter(file => file.endsWith('.toml'));
+    const allAgentFiles = filesIn(agentsDir);
+    const mdAgents = allAgentFiles.filter(file => file.endsWith('.md'));
+    const tomlAgents = allAgentFiles.filter(file => file.endsWith('.toml'));
     const validEfforts = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
     const validSandboxes = new Set(['read-only', 'workspace-write', 'danger-full-access']);
     const forbiddenModels = new Set(['haiku', 'sonnet', 'opus']);
@@ -353,19 +433,39 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
     for (const agentFile of mdAgents) {
       const rel = slash(path.relative(root, agentFile));
       try {
-        const raw = fs.readFileSync(agentFile, 'utf8');
-        const { frontmatter, body } = parseSkill(raw, agentFile);
-        if (!['mini', 'codex', 'reasoning'].includes(frontmatter.model_tier)) errors.push(`${rel}: missing or invalid Codex model_tier`);
-        if (!validEfforts.has(frontmatter.reasoning_effort)) errors.push(`${rel}: missing or invalid Codex reasoning_effort`);
-        if (forbiddenModels.has(frontmatter.model)) errors.push(`${rel}: Codex agent must not use Claude model name ${frontmatter.model}`);
-        checkLeaks(raw, rel, agentLeakChecks, errors);
-        for (const target of missingLinks(body, agentFile, dataRoot)) {
+        const st = valCache ? statCached(agentFile) : null;
+        const key = valCache ? cacheKeyFor(agentFile) : null;
+        const cached = valCache ? valCache.codexAgent[key] : null;
+        let linkTargets;
+        if (cached && cached.m === st.mtimeMs && cached.s === st.size) {
+          linkTargets = cached.links;
+        } else {
+          const raw = fs.readFileSync(agentFile, 'utf8');
+          const { frontmatter, body } = parseSkill(raw, agentFile);
+          const agentErrors = [];
+          if (!['mini', 'codex', 'reasoning'].includes(frontmatter.model_tier)) agentErrors.push(`${rel}: missing or invalid Codex model_tier`);
+          if (!validEfforts.has(frontmatter.reasoning_effort)) agentErrors.push(`${rel}: missing or invalid Codex reasoning_effort`);
+          if (forbiddenModels.has(frontmatter.model)) agentErrors.push(`${rel}: Codex agent must not use Claude model name ${frontmatter.model}`);
+          checkLeaks(raw, rel, agentLeakChecks, agentErrors);
+          errors.push(...agentErrors);
+          linkTargets = extractLinkTargets(body);
+          if (valCache) {
+            if (agentErrors.length === 0) {
+              valCache.codexAgent[key] = { m: st.mtimeMs, s: st.size, links: linkTargets };
+              markHashCacheDirty();
+            } else if (key in valCache.codexAgent) {
+              delete valCache.codexAgent[key];
+              markHashCacheDirty();
+            }
+          }
+        }
+        for (const target of missingLinksFromTargets(linkTargets, agentFile, dataRoot)) {
           if (isDesignerInstall && /(?:^|\/)learned-invariants\.md$/.test(target)) continue;
           if (partialProfile && /^(?:\.\.\/|\.codex\/|\.agents\/)?skills\//.test(target)) warnings.push(`${rel}: out-of-profile skill link ${target}`);
           else errors.push(`${rel}: missing agent link ${target}`);
         }
         const expectedToml = path.join(path.dirname(agentFile), `${path.basename(agentFile, '.md')}.toml`);
-        if (!fs.existsSync(expectedToml)) errors.push(`${rel}: missing paired Codex role file ${path.basename(expectedToml)}`);
+        if (!existsCached(expectedToml)) errors.push(`${rel}: missing paired Codex role file ${path.basename(expectedToml)}`);
       } catch (error) { errors.push(`${rel}: ${error.message}`); }
     }
     for (const tomlFile of tomlAgents) {
@@ -425,7 +525,7 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
   }
   return {
     skills: skills.length, topLevelSkills: manifests.filter(file => path.dirname(path.dirname(file)) === skillsRoot).length,
-    rules: filesIn(path.join(dataRoot, 'rules')).filter(file => file.endsWith('.md')).length,
+    rules: ruleFiles.length,
     errors, warnings,
     descriptionCharacters: skills.reduce((sum, skill) => sum + (typeof skill.description === 'string' ? skill.description.length : 0), 0),
     catalogCharactersEstimate: skills.reduce((sum, skill) => sum + (typeof skill.description === 'string' ? skill.description.length : 0) + (skill.name?.length || 0) + path.join(root, skill.path).length + 30, 0),

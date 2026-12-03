@@ -18,16 +18,17 @@ Follow [rules/swarm.md](../../rules/swarm.md) for the active mode's model routin
 
 Spawn each worker with its native `.codex/agents/<role>.toml` profile and `fork_turns: "none"` so child threads do not inherit parent effort:
 
-1. **Wave 1 — Recon & Design (`read-only`)**:
+1. **Wave 1: Recon & Design (`read-only`)**:
    - Spawn `explorer` (`gpt-6.2-sol`, `medium`) to map files and call sites.
    - Spawn Rung 1 `architect` (`gpt-6.2-sol`, `high`; `xhigh` for complex multi-module architecture) when design boundaries are unclear.
-2. **Wave 2 — Parallel Implementation (`workspace-write`)**:
+2. **Wave 2: Parallel Implementation (`workspace-write`)**:
    - Spawn Rung 2 complex builders (`tdd-guide`, `penetration-tester` in Harness mode) at `gpt-6.2-sol` (`high`).
    - Spawn Rung 3 builders (`build-resolver`, `e2e-runner`) at `gpt-6.2-sol` (`medium`), or drive parallel implementation workers directly via coordinator briefs.
    - Include exact owned file paths, forbidden files, and required verification commands in every `spawn_agent` prompt.
-3. **Wave 3 — Collect & Verify (`read-only`)**:
+3. **Wave 3: Collect & Verify (`read-only`)**:
    - Block on child completions with native parent `wait` (`default_wait_timeout_ms = 30000`). Send follow-up fixes with `send_input` instead of spawning duplicate workers.
    - Spawn Rung 2 reviewers (`code-reviewer`, `agent-evaluator`, plus `security-auditor` / `skeptic` in Harness mode) at `gpt-6.2-sol` (`high`) to audit the resulting diff.
+   - **Strike-2 Escalation**: After 2 failed verification passes on the same issue, route redesign to Rung 1 (`architect` at `xhigh`) or resolve in the coordinator.
 
 ## 3. Closure
 

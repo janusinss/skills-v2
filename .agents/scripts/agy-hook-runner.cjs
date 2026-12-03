@@ -219,6 +219,7 @@ function runAvoidAiWriting(agentsDir, workspaceRoot, stdinObj) {
   const top = spawnSync('git', ['rev-parse', '--show-toplevel'], {
     cwd: workspaceRoot,
     encoding: 'utf8',
+    windowsHide: true,
   });
   if (top.status !== 0 || !String(top.stdout || '').trim()) {
     process.stdout.write('{}\n');
@@ -229,7 +230,7 @@ function runAvoidAiWriting(agentsDir, workspaceRoot, stdinObj) {
   const st = spawnSync(
     'git',
     ['-c', 'core.quotepath=false', 'status', '--porcelain', '--untracked-files=all'],
-    { cwd: repoRoot, encoding: 'utf8' }
+    { cwd: repoRoot, encoding: 'utf8', windowsHide: true }
   );
   if (st.status !== 0) {
     process.stdout.write('{}\n');

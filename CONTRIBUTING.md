@@ -9,12 +9,12 @@
 ## Setup
 
 ```bash
-cd tools/codex && npm install   # provides the yaml dependency used by all tools
+cd tools/codex && npm ci --ignore-scripts --no-audit --no-fund   # provides the yaml dependency used by all tools
 ```
 
 ## Change workflow
 
-1. Edit under `.agents/` (or `tools/`).
+1. Edit under `.agents/` (or `tools/`, including cross-platform hook dispatchers under `tools/{codex,claude}/templates/scripts/{harness-hook,designer-hook}.cjs`, `designer-craft-gate.cjs`, and v2.3.0 Turbo `playwright-skill` flags `--daemon`, `--viewports 5`, `--no-screenshots`, `--format png-fast`, `--batch`, `--ax`).
 2. Rebuild and regenerate:
    ```bash
    node tools/codex/build.mjs
@@ -22,15 +22,12 @@ cd tools/codex && npm install   # provides the yaml dependency used by all tools
    node tools/provenance.mjs --write
    node tools/readme-sync.mjs --write
    ```
-3. Run the checks CI runs:
+3. Run the unified verification pass (warm cache ~500 ms; set `SKILLS_NO_CACHE=1` for a cold uncached run matching CI):
    ```bash
-   node tools/codex/validate.mjs --source
-   node tools/claude/validate.mjs --source
-   node tools/provenance.mjs --check
-   node tools/readme-sync.mjs --check
-   node tools/scan-skills.mjs
-   node tools/lint-skills.mjs
+   node tools/check-all.mjs
+   SKILLS_NO_CACHE=1 node tools/check-all.mjs
    ```
+   Individual checks (`tools/codex/validate.mjs --source`, `tools/claude/validate.mjs --source`, `tools/provenance.mjs --check`, `tools/readme-sync.mjs --check`, `tools/scan-skills.mjs`, `tools/lint-skills.mjs`) remain available for targeted runs.
 4. Commit the source change **and** the regenerated bundles together. CI rebuilds and fails on any difference.
 
 ## Skill rules (enforced by `tools/lint-skills.mjs`)

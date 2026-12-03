@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundleRoot, sourceRoot, repoRoot, filesIn, parseSkill, snapshotSource, slash, json, sha256, payloadData, payloadHash, writeIfChanged, assertNoSymlinkAncestors, isBundleExcluded } from './lib.mjs';
+import { bundleRoot, sourceRoot, repoRoot, filesIn, parseSkill, snapshotSource, slash, json, sha256, payloadData, payloadHash, payloadHashCached, rawHashCached, writeIfChanged, assertNoSymlinkAncestors, isBundleExcluded } from './lib.mjs';
+import { invalidateHashCachePath } from '../hash-cache.mjs';
 import {
   convertSkill,
   openaiMetadata,
@@ -107,8 +108,8 @@ function buildCodexHooks({ designer = false } = {}) {
           hooks: [
             {
               type: 'command',
-              command: '[ ! -f ".codex/skills/continuous-agent-loop/scripts/harness.mjs" ] || node ".codex/skills/continuous-agent-loop/scripts/harness.mjs" sensor check-file',
-              commandWindows: 'if exist ".codex/skills/continuous-agent-loop/scripts/harness.mjs" (node ".codex/skills/continuous-agent-loop/scripts/harness.mjs" sensor check-file & exit /b)',
+              command: 'node .codex/scripts/harness-hook.cjs sensor',
+              commandWindows: 'node .codex/scripts/harness-hook.cjs sensor',
               timeout: 5,
               statusMessage: 'Checking harness contract scope'
             }
@@ -121,8 +122,8 @@ function buildCodexHooks({ designer = false } = {}) {
           hooks: [
             {
               type: 'command',
-              command: '[ ! -f ".codex/skills/continuous-agent-loop/scripts/harness.mjs" ] || node ".codex/skills/continuous-agent-loop/scripts/harness.mjs" sensor check-file',
-              commandWindows: 'if exist ".codex/skills/continuous-agent-loop/scripts/harness.mjs" (node ".codex/skills/continuous-agent-loop/scripts/harness.mjs" sensor check-file & exit /b)',
+              command: 'node .codex/scripts/harness-hook.cjs sensor',
+              commandWindows: 'node .codex/scripts/harness-hook.cjs sensor',
               timeout: 5,
               statusMessage: 'Auditing post-edit scope boundary'
             }
@@ -134,8 +135,8 @@ function buildCodexHooks({ designer = false } = {}) {
           hooks: [
             {
               type: 'command',
-              command: '[ ! -f ".codex/skills/continuous-agent-loop/scripts/harness.mjs" ] || node ".codex/skills/continuous-agent-loop/scripts/harness.mjs" verify status-check --hook codex',
-              commandWindows: 'if exist ".codex/skills/continuous-agent-loop/scripts/harness.mjs" (node ".codex/skills/continuous-agent-loop/scripts/harness.mjs" verify status-check --hook codex & exit /b)',
+              command: 'node .codex/scripts/harness-hook.cjs verify',
+              commandWindows: 'node .codex/scripts/harness-hook.cjs verify',
               timeout: 10,
               statusMessage: 'Verifying harness receipt & progress checkpoint'
             }
@@ -183,9 +184,10 @@ function buildProjectGitignore(rootIgnoreText) {
 
 export function buildBundle() {
   assertNoSymlinkAncestors(bundleRoot);
-  const before = snapshotSource();
+  const before = snapshotSource({ force: true });
   const sourceFiles = filesIn(sourceRoot);
   const skillFiles = sourceFiles.filter(file => path.basename(file) === 'SKILL.md');
+  const skillFileSet = new Set(skillFiles);
   const canonicalNames = new Map();
   const duplicates = new Map();
   for (const file of skillFiles.sort((a, b) => a.length - b.length || a.localeCompare(b))) {
@@ -209,14 +211,14 @@ export function buildBundle() {
     const sourceRelative = slash(path.relative(repoRoot, source));
     const sourceHash = before.files[sourceRelative] !== undefined
       ? before.files[sourceRelative]
-      : payloadHash(fs.readFileSync(source));
+      : payloadHashCached(source);
     records[relative] = { source: sourceRelative, sourceHash, outputHash: sha256(data) };
   }
 
   for (const source of sourceFiles) {
     const originalRelative = slash(path.relative(sourceRoot, source));
     if (originalRelative === 'hooks.example.json' || originalRelative === 'hooks.impeccable.example.json' || originalRelative === 'hooks.json' || originalRelative.startsWith('rules/') || isBundleExcluded(originalRelative)) continue;
-    if (/\/agents\/openai\.yaml$/.test(originalRelative) && skillFiles.includes(path.resolve(path.dirname(source), '../SKILL.md'))) continue;
+    if (/\/agents\/openai\.yaml$/.test(originalRelative) && skillFileSet.has(path.resolve(path.dirname(source), '../SKILL.md'))) continue;
     if (duplicates.has(source)) {
       const { text } = convertSkill(fs.readFileSync(source, 'utf8'), source, duplicates);
       add(slash(path.relative(sourceRoot, duplicates.get(source))), text, source);
@@ -278,6 +280,10 @@ export function buildBundle() {
   if (fs.existsSync(designerHookTemplate)) {
     add('scripts/designer-hook.cjs', fs.readFileSync(designerHookTemplate), designerHookTemplate);
   }
+  const harnessHookTemplate = path.join(templates, 'scripts/harness-hook.cjs');
+  if (fs.existsSync(harnessHookTemplate)) {
+    add('scripts/harness-hook.cjs', fs.readFileSync(harnessHookTemplate), harnessHookTemplate);
+  }
   const modesSource = path.join(repoRoot, 'tools/modes.json');
   if (!fs.existsSync(modesSource)) throw new Error('Missing canonical mode partition tools/modes.json');
   add('modes.json', fs.readFileSync(modesSource, 'utf8'), modesSource);
@@ -296,13 +302,29 @@ export function buildBundle() {
   // Preflight every generated destination before writing any files. Refuse to
   // overwrite manually edited generated files. Reviewed retired outputs and
   // removed source files are pruned cleanly.
+  const toWrite = [];
+  const prevIsV2 = previous.formatVersion === 2;
   for (const [relative, data] of outputs) {
     const absolute = path.join(bundleRoot, relative);
-    assertNoSymlinkAncestors(absolute);
-    if (fs.existsSync(absolute)) {
-      const currentData = fs.readFileSync(absolute);
-      const currentHash = previous.formatVersion === 2 ? payloadHash(currentData) : sha256(currentData);
-      if (currentHash !== sha256(data) && currentHash !== previous.files?.[relative]?.outputHash) throw new Error(`Edited or unowned generated file: ${relative}. Preserve it before rebuilding.`);
+    assertNoSymlinkAncestors(path.dirname(absolute));
+    let st = null;
+    try {
+      st = fs.lstatSync(absolute);
+      if (st.isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${absolute}`);
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
+    const nextOutputHash = records[relative].outputHash;
+    if (st) {
+      const currentHash = prevIsV2 ? payloadHashCached(absolute, st) : rawHashCached(absolute, st);
+      if (currentHash !== nextOutputHash && currentHash !== previous.files?.[relative]?.outputHash) {
+        throw new Error(`Edited or unowned generated file: ${relative}. Preserve it before rebuilding.`);
+      }
+      if (rawHashCached(absolute, st) !== nextOutputHash) {
+        toWrite.push([absolute, data]);
+      }
+    } else {
+      toWrite.push([absolute, data]);
     }
   }
   const retiredAllowed = new Set(['AGENTS.template.md', 'learned-invariants.designer.md', 'security.designer.md']);
@@ -315,19 +337,30 @@ export function buildBundle() {
     const isRetiredAgent = /^agents\/[^/]+\.(?:md|toml)$/.test(old) && !fs.existsSync(path.join(sourceRoot, 'agents', `${path.basename(old, path.extname(old))}.md`));
     if (!isSourceRemoved && !isExcluded && !isRetiredAgent && !retiredAllowed.has(old)) throw new Error(`Stale generated file ${old}; review it before rebuilding. No files were removed.`);
     const absolute = path.join(bundleRoot, old);
-    assertNoSymlinkAncestors(absolute);
-    if (fs.existsSync(absolute)) {
-      const data = fs.readFileSync(absolute);
-      const hash = previous.formatVersion === 2 ? payloadHash(data) : sha256(data);
+    assertNoSymlinkAncestors(path.dirname(absolute));
+    let st = null;
+    try {
+      st = fs.lstatSync(absolute);
+      if (st.isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${absolute}`);
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
+    if (st) {
+      const hash = prevIsV2 ? payloadHashCached(absolute, st) : rawHashCached(absolute, st);
       if (hash !== previous.files[old].outputHash) throw new Error(`Edited retired file: ${old}. Preserve it before rebuilding.`);
       retired.push(absolute);
     }
   }
-  for (const [relative, data] of outputs) writeIfChanged(path.join(bundleRoot, relative), data);
-  for (const file of retired) fs.unlinkSync(file);
-  pruneEmptyDirs(bundleRoot);
-  const after = snapshotSource();
-  if (before.digest !== after.digest) throw new Error('Original source changed during conversion');
+  for (const [absolute, data] of toWrite) {
+    fs.mkdirSync(path.dirname(absolute), { recursive: true });
+    fs.writeFileSync(absolute, data);
+    invalidateHashCachePath(absolute);
+  }
+  for (const file of retired) {
+    fs.unlinkSync(file);
+    invalidateHashCachePath(file);
+  }
+  if (retired.length) pruneEmptyDirs(bundleRoot);
   const manifest = {
     generatedBy: 'tools/codex/build.mjs', formatVersion: 2, hashing: 'sha256-lf-text', checkedOn: '2026-10-01',
     originalSnapshot: before, originalPreserved: true,

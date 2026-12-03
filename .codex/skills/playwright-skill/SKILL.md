@@ -6,13 +6,13 @@ compatibility: "Requires Node.js 20+, npm, and network access on first setup to 
 allowed-tools: "Bash(node:*) Bash(npm:*) Read Write"
 metadata:
   author: "lackeyjb"
-  version: "5.0.0"
+  version: "6.0.0"
 ---
 
 # Playwright Browser Automation
 
-Write and execute focused Playwright scripts for the user's request. Prefer the
-skill's executor and helpers, but use the full Playwright API when needed.
+Write and execute focused Playwright checks with a warm headless-Chromium daemon,
+5-slot pooled page fan-out, direct CDP accessibility trees, and single-roundtrip batch flows.
 
 ## Runner Path
 
@@ -24,25 +24,79 @@ node .codex/skills/playwright-skill/run.js --audit
 
 If installed in a different directory, substitute that path for `.codex/skills/playwright-skill`.
 
+## Turbo Warm Daemon (`--daemon`)
+
+`--audit`, `--batch`, `--ax`, and inline `-e`/`--stdin`/`-b` automatically reuse a persistent
+idle-timed headless Chromium daemon (`127.0.0.1` token-authenticated TCP RPC + 5-slot page pool,
+auto-exits after `PW_DAEMON_IDLE_MS`, default `120000` ms):
+
+```bash
+node .codex/skills/playwright-skill/run.js --daemon start   # pre-warm daemon + 5-page pool
+node .codex/skills/playwright-skill/run.js --daemon status  # inspect pid, poolSize, cdpUrl
+node .codex/skills/playwright-skill/run.js --daemon cdp     # print http://127.0.0.1:<port> for agent-browser
+node .codex/skills/playwright-skill/run.js --daemon stop    # clean shutdown (0 lingering processes)
+```
+
+- Pass `--no-daemon` (or `PW_NO_DAEMON=1`) to run isolated one-shot checks in-process without the daemon.
+- Share the warm Chromium browser directly with `agent-browser`:
+  ```bash
+  CDP=$(node .codex/skills/playwright-skill/run.js --daemon cdp)
+  agent-browser --cdp "$CDP" open http://localhost:3000
+  ```
+
 ## Workflow
 
-1. **Responsive Layout, Network & Accessibility Audit (`--audit`)**: Run built-in multi-viewport checks (`375x667`, `768x1024`, `1280x800`) with zero inline quoting overhead:
+1. **Responsive Layout, Network & In-Page A11y Audit (`--audit`)**:
    ```bash
-   node .codex/skills/playwright-skill/run.js --audit --screenshots scratch --touch-targets --a11y
-   node .codex/skills/playwright-skill/run.js --audit http://localhost:3000
+   # Fast 5-viewport logic/overflow/touch/a11y check (single load, zero screenshots)
+   node .codex/skills/playwright-skill/run.js --audit http://localhost:3000 --viewports 5 --no-screenshots --touch-targets --a11y
+
+   # Full 5-viewport parallel lossless PNG visual audit (320, 375, 768, 1280, 1440px)
+   node .codex/skills/playwright-skill/run.js --audit http://localhost:3000 --viewports 5 --screenshots scratch --format png-fast --touch-targets --a11y
+
+   # Authenticated route via active agent-browser session (reuses tab, restores viewport)
    node .codex/skills/playwright-skill/run.js --audit --session "$SID" --touch-targets --a11y
    ```
    Always checks horizontal overflow (`scrollWidth > innerWidth`), `pageerror`, `console.error`, and HTTP `>=400` / `requestfailed` network failures, exiting non-zero on failure. Optional flags:
-   - `--session <sid>`: connects over CDP to an active `agent-browser` session to audit authenticated routes in the same browser without launching Chromium twice (leaves the daemon running).
-   - `--cdp <url>`: connects to an explicit CDP endpoint URL.
-   - `--storage-state <file>`: loads a saved Playwright storage-state JSON file for authenticated routes.
-   - `--a11y`: runs accessibility checks alongside layout checks.
-   - `--touch-targets`: flags mobile interactive targets `< 44x44px` (applies the WCAG 2.5.8 exemption for inline prose links).
-   - `--screenshots <dir>`: saves per-viewport PNGs (e.g. `scratch`).
-2. **Inline Execution (`-e`, `--stdin`, `-b` / `--base64`)**: Run custom DOM/network assertions in-memory without writing scratch `.js` files. Pre-injects `chromium`, `firefox`, `webkit`, `devices`, and `helpers` with top-level `await`:
+   - `--viewports <spec>`: `3` (`375,768,1280`, default), `5` (`320,375,768,1280,1440`), or explicit `320,375,1440` / `WxH,...`.
+   - `--no-screenshots`: skips capture and uses single-load instant resize + single-pass `page.evaluate`.
+   - `--screenshots <dir>` / `--screenshot-dir <dir>`: captures per-viewport full-page screenshots in parallel across the warm pool.
+   - `--format <png-fast|jpeg|png>`: default `png-fast` (CDP lossless fast PNG); `jpeg` (quality 82); `png` (Playwright default).
+   - `--wait-until <domcontentloaded|load|networkidle>`: default `domcontentloaded` (+ bounded `document.fonts.ready` when capturing screenshots); `--full-load` sets `load`.
+   - `--block-third-party` / `--block-media`: blocks analytics/ads or video/audio via CDP `Network.setBlockedURLs` (never blocks fonts/images by default).
+   - `--animations-disabled`: freezes CSS transitions/animations for deterministic screenshots.
+   - `--a11y`: runs thorough in-page WCAG checks (and local `axe-core` if installed) on the active page with zero second Chrome spawn (`--a11y-cli` opts into legacy external `agent-browser a11y`).
+   - `--touch-targets`: flags mobile interactive targets `< 44x44px` (with WCAG 2.5.8 inline prose-link exemption).
+   - `--session <sid>` / `--cdp <url>` / `--storage-state <file>`: reuse authenticated browser sessions or storage state.
+   - `--no-network-errors` / `--json`: ignore network failures or emit structured JSON output.
+
+2. **Multi-Step Interactive Flows in One Roundtrip (`--batch`)**:
+   Execute login, form submission, `@eN` accessibility-tree interactions, assertions, and audits in one warm-daemon call (`@file`, inline JSON, or stdin):
    ```bash
-   # Short one-liner (Bash)
-   node .codex/skills/playwright-skill/run.js -e "const browser = await chromium.launch({ headless: true }); try { const page = await browser.newPage(); await page.goto('http://localhost:3000'); console.log(await page.title()); } finally { await browser.close(); }"
+   node .codex/skills/playwright-skill/run.js --batch '[
+     {"action":"goto","url":"http://localhost:3000/login"},
+     {"action":"snapshot"},
+     {"action":"fill","target":"@e1","value":"user@example.com"},
+     {"action":"fill","target":"@e2","value":"secret"},
+     {"action":"click","target":"@e3"},
+     {"action":"wait","url":"**/dashboard"},
+     {"action":"audit","viewports":"3","a11y":true},
+     {"action":"errors","failOnErrors":true}
+   ]'
+   ```
+   Supported actions: `goto`, `snapshot`, `fill`, `click`, `press`, `wait`, `eval`, `audit`, `errors`, `console`, `screenshot`, `state-save`, `state-load`, `block`.
+
+3. **Direct CDP Accessibility Tree (`--ax`)**:
+   Extract a compact `@e1..@eN` interactive accessibility tree via CDP `Accessibility.getFullAXTree`:
+   ```bash
+   node .codex/skills/playwright-skill/run.js --ax http://localhost:3000
+   node .codex/skills/playwright-skill/run.js --ax --session "$SID" --json
+   ```
+
+4. **Inline Execution (`-e`, `--stdin`, `-b` / `--base64`)**:
+   Run custom DOM/network assertions in-memory without writing scratch `.js` files. Pre-injects `chromium`, `firefox`, `webkit`, `devices`, and `helpers` with top-level `await` (automatically reuses the warm Chromium daemon unless `--no-daemon` is set):
+   ```bash
+   node .codex/skills/playwright-skill/run.js -e "const b = await chromium.launch({ headless: true }); try { const p = await b.newPage(); await p.goto('http://localhost:3000'); console.log(await p.title()); } finally { await b.close(); }"
 
    # Multi-line or PowerShell-safe execution via --stdin
    @'
@@ -56,13 +110,15 @@ If installed in a different directory, substitute that path for `.codex/skills/p
    }
    '@ | node .codex/skills/playwright-skill/run.js --stdin
    ```
-   For PowerShell commands where piping is awkward, pass base64-encoded JS via `-b <base64>` or `--base64 <base64>`. Close the browser inside the snippet before exit.
-3. **Fast Target Detection (`--detect-url`)**: Probe `localhost` and `127.0.0.1` across common dev/Apache ports (`3000-3002`, `4321`, `5173`, `5174`, `8080`, `8000`, `8787`, `4200`, `5000`, `9000`, `1234`, `80`) in-process without loading Playwright:
+   Pass base64-encoded JS via `-b <base64>` or `--base64 <base64>` when shell quoting is awkward.
+
+5. **Parallel TCP Target Detection (`--detect-url`)**:
+   Probes `127.0.0.1` / `::1` ports in parallel (`150ms` TCP timeout) then sends HTTP `HEAD` (`200ms`) only to open ports without loading Playwright:
    ```bash
    node .codex/skills/playwright-skill/run.js --detect-url
    ```
-4. **Interactive Flow Testing with `agent-browser`**: Drive login and multi-step flows with `agent-browser` (`open`, `snapshot -i`, `click @e1`, `fill @e2`, `errors`, `console`), then hand off `--session "$SID"` to `run.js --audit` before closing the session.
-5. **Artifacts Policy**: Save screenshots strictly to `./scratch/*.png` or the artifacts directory. Never write temporary `.js` scripts.
+
+6. **Artifacts Policy**: Save screenshots strictly to `./scratch/*.png` (or `.jpg`) or the artifacts directory. Never write temporary `.js` scripts.
 
 ## Setup
 
@@ -74,73 +130,23 @@ cd .codex/skills/playwright-skill && npm run setup
 
 This installs Playwright and Chromium. Run `cd .codex/skills/playwright-skill && npm run install-all-browsers` when Firefox or WebKit is required.
 
-## Current Playwright patterns
+## Current Playwright Patterns
 
-Prefer locators that describe what a user sees, in this order:
-
+Prefer user-visible locators in this order:
 1. `page.getByRole()` with an accessible name
 2. `page.getByLabel()` for form controls
 3. `page.getByText()` for visible content
-4. `page.getByTestId()` when the application provides a test contract
+4. `page.getByTestId()` when a test contract exists
 
-Actions auto-wait for actionability. Use web-first assertions or a locator's
-`waitFor()` instead of `waitForSelector()`, fixed sleeps, or `networkidle`.
-
-```javascript
-await page.getByLabel('Email').fill('test@example.com');
-await page.getByRole('button', { name: 'Sign in' }).click();
-await page.waitForURL('**/dashboard');
-await page.getByRole('heading', { name: 'Dashboard' }).waitFor();
-```
-
-## Common tasks
-
-### Responsive checks
+Actions auto-wait for actionability. Use web-first assertions or locator `waitFor()` instead of fixed sleeps.
 
 ```javascript
-{
-  const os = require('node:os');
-  const path = require('node:path');
-
-  const artifactDir = process.env.PW_ARTIFACT_DIR || os.tmpdir();
-  const viewports = [
-    { name: 'desktop', width: 1440, height: 900 },
-    { name: 'mobile', width: 390, height: 844 },
-  ];
-
-  for (const viewport of viewports) {
-    await page.setViewportSize(viewport);
-    await page.goto(targetUrl);
-    await page.screenshot({ path: path.join(artifactDir, `${viewport.name}.png`), fullPage: true });
-  }
-}
-```
-
-### Login flow
-
-Use test credentials supplied by the user. Never invent or expose real
-credentials. Verify both the navigation and a post-login element.
-
-```javascript
-await page.goto(`${targetUrl}/login`);
 await page.getByLabel('Email').fill(process.env.TEST_EMAIL);
 await page.getByLabel('Password').fill(process.env.TEST_PASSWORD);
 await page.getByRole('button', { name: /sign in|log in/i }).click();
 await page.waitForURL('**/dashboard');
 await page.getByRole('heading', { name: /dashboard/i }).waitFor();
 ```
-
-### Connect to an existing Chrome or `agent-browser` session
-
-For authenticated `--audit` runs without launching a second Chromium instance, pass `--session <sid>` (reuses the active `agent-browser` daemon via CDP) or `--cdp <url>`. In custom inline scripts, connect directly over CDP:
-
-```javascript
-const browser = await chromium.connectOverCDP('http://127.0.0.1:9222');
-const page = browser.contexts()[0].pages()[0];
-```
-
-This reuses cookies and extensions in that session. Do not use it for secrets
-unless the user explicitly asks; a connected browser has the user's access.
 
 ## Helpers
 
@@ -150,44 +156,39 @@ const helpers = require(`${process.env.PW_SKILL_DIR}/lib/helpers`);
 const url = await helpers.resolveTargetUrl();
 const report = await helpers.auditLayout({
   url,
+  viewports: '5',
   screenshotDir: 'scratch',
+  format: 'png-fast',
   checkTouchTargets: true,
-  checkA11y: true,
+  a11y: true, // checkA11y: true also accepted as alias
 });
 
-if (helpers.hasAgentBrowser()) {
-  const res = helpers.agentBrowser(['open', url]);
-  console.log(res.stdout);
-  helpers.agentBrowser(['close']);
-}
-
-const servers = await helpers.detectDevServers();
-const browser = await helpers.launchBrowser('chromium');
-const context = await helpers.createContext(browser);
-const page = await context.newPage();
-await helpers.handleCookieBanner(page);
-await helpers.takeScreenshot(page, 'result');
+const warmBrowser = await helpers.connectWarmBrowser({ autoStart: true });
+const ax = await helpers.inspectAXTree(url);
+const flow = await helpers.executeBatch([
+  { action: 'goto', url },
+  { action: 'snapshot' },
+]);
 ```
 
-Available helpers are `auditLayout`, `agentBrowser`, `hasAgentBrowser`,
+Available helpers: `auditLayout`, `executeBatch`, `inspectAXTree`, `getCompactAXTree`,
+`runInPageA11yAudit`, `captureScreenshotFast`, `connectWarmBrowser`, `parseViewportsSpec`,
+`applyBlockingViaCdp`, `disableAnimations`, `agentBrowser`, `hasAgentBrowser`,
 `resolveAgentBrowserBinary`, `detectDevServers`, `resolveTargetUrl`,
-`getExtraHeadersFromEnv`, `launchBrowser`, `createContext`,
-`handleCookieBanner`, and `takeScreenshot`.
-- `auditLayout(options)`: resolves `url`, runs across `viewports` (default `375x667`, `768x1024`, `1280x800`) via headless Chromium, `--session`/`--cdp` CDP handoff, or `--storage-state`, checks horizontal overflow, `console.error`, `pageerror`, and HTTP `>=400`/`requestfailed` network failures, optionally checks `<44x44px` mobile touch targets with WCAG 2.5.8 inline link exemption (`checkTouchTargets: true`), accessibility (`checkA11y: true`), and screenshots (`screenshotDir`), sets `process.exitCode = 1` on failure, and returns the structured report.
-- `agentBrowser(args, options)`: invokes the `agent-browser` CLI synchronously without Windows stdio pipe hangs, auto-scoping `--session` via `agent-browser session id --scope worktree --prefix ui` unless `options.session` is provided or `false`, returning `{ status, stdout, stderr }`.
+`getExtraHeadersFromEnv`, `launchBrowser`, `createContext`, `handleCookieBanner`,
+and `takeScreenshot`.
 
-Use Playwright locators and assertions for DOM/network/viewport audits, and `agent-browser` for `@eN` accessibility-tree interactions and multi-step flows.
+- `auditLayout(options)`: resolves `url` (querying `--session` URL before port scanning), runs across `viewports` (`3`, `5`, or custom array/spec), checks horizontal overflow, `console.error`, `pageerror`, HTTP `>=400`/`requestfailed`, mobile touch targets (`checkTouchTargets: true`), in-page accessibility (`a11y: true` / `checkA11y: true`), and fast CDP screenshots (`screenshotDir`, `format: 'png-fast'|'jpeg'|'png'`).
+- `agentBrowser(args, options)`: invokes native `agent-browser` synchronously with `AGENT_BROWSER_NO_VERSION_CHECK=1`, bypassing `.cmd` shims on Windows and auto-scoping `--session` unless `options.session` is provided or `false`.
 
 ## Configuration
 
-- `PW_BROWSER`: `chromium`, `firefox`, or `webkit` for `launchBrowser()`.
-- `PW_CHANNEL`: installed browser channel such as `chrome` or `msedge`.
-- `PW_EXECUTABLE_PATH`: explicit browser executable path.
-- `PW_HEADLESS`: `true` or `false` (`--audit` always runs headless unless connected via CDP).
-- `SLOW_MO`: action delay in milliseconds.
-- `PW_HEADER_NAME` and `PW_HEADER_VALUE`: one extra HTTP header.
-- `PW_EXTRA_HEADERS`: JSON object of extra HTTP headers.
-- `PW_ARTIFACT_DIR`: directory for helper-generated screenshots (defaults to `scratch` or OS temp dir).
+- `PW_DAEMON_IDLE_MS`: idle shutdown timeout in ms for the warm Chromium daemon (default `120000`).
+- `PW_NO_DAEMON`: set to `1` to disable warm daemon reuse globally.
+- `PW_CDP_URL` / `PW_DAEMON_PORT`: automatically injected into `<script.js>` runs when the warm daemon is active.
+- `PW_BROWSER`, `PW_CHANNEL`, `PW_EXECUTABLE_PATH`, `PW_HEADLESS`, `SLOW_MO`: browser launch overrides.
+- `PW_HEADER_NAME` / `PW_HEADER_VALUE` / `PW_EXTRA_HEADERS`: extra HTTP headers.
+- `PW_ARTIFACT_DIR`: default directory for `takeScreenshot()`.
 
 See [API_REFERENCE.md](API_REFERENCE.md) for network interception, API mocking,
 authentication state, video, visual checks, device emulation, and CI patterns.

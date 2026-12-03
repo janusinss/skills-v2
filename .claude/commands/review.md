@@ -1,4 +1,6 @@
 ---
 description: Review code quality, stack conventions, and silent failures using @code-reviewer
 ---
-Please invoke @code-reviewer to perform a thorough code quality, stack convention, and silent-failure review on recent changes.
+Invoke @code-reviewer to review code quality, stack conventions, and silent failures on recent changes.
+- In Harness Mode, also verify `harness.mjs surface check --edition claude` and active contract receipts.
+- In Designer Mode, also cross-check `designer-craft-gate.cjs`, `impeccable detect`, and `avoid-ai-writing-gate.js` findings.

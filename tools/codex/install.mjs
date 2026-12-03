@@ -4,7 +4,7 @@ import readline from 'node:readline/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { exportBundle, normalizeMode, parseArgs as parseExportArgs, resolveTarget, planCodexConfigToml, applyCodexConfigToml } from './export.mjs';
-import { bundleRoot, assertNoSymlinkAncestors, within, payloadHash, json, isRecord } from './lib.mjs';
+import { bundleRoot, assertNoSymlinkAncestors, within, payloadHash, payloadHashCached, json, isRecord } from './lib.mjs';
 import { planGitignore, applyGitignore } from './gitignore.mjs';
 
 const installRule = '.codex/rules/install.md';
@@ -23,8 +23,15 @@ function readInstallation(target) {
   for (const [relative, hash] of Object.entries(manifest.files)) {
     const absolute = path.resolve(target, relative);
     if (path.isAbsolute(relative) || !within(target, absolute) || !/^[a-f0-9]{64}$/.test(hash)) throw new Error(`Invalid installation record: ${relative}`);
-    assertNoSymlinkAncestors(absolute);
-    if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile() || payloadHash(fs.readFileSync(absolute)) !== hash) throw new Error(`Installed file changed or missing: ${relative}. Preserve it before retrying setup.`);
+    assertNoSymlinkAncestors(path.dirname(absolute));
+    let st = null;
+    try {
+      st = fs.lstatSync(absolute);
+      if (st.isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${absolute}`);
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
+    if (!st || !st.isFile() || payloadHashCached(absolute, st) !== hash) throw new Error(`Installed file changed or missing: ${relative}. Preserve it before retrying setup.`);
   }
   return { manifestPath, manifest };
 }
@@ -177,7 +184,7 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
     exported = exportBundle(options, root);
     if (options.dryRun) return { ...exported, setup: 'Playwright, Chromium, and agent-browser setup when the profile includes playwright-skill or agent-browser', removesAfterSuccess: [installRule] };
   }
-  const installation = readInstallation(target);
+  const installation = (!options.resume && exported?._installState) ? exported._installState : readInstallation(target);
   const manifestPath = installation.manifestPath;
   let manifest = installation.manifest;
   if (

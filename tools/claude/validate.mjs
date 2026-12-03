@@ -9,14 +9,16 @@ import {
   checkSkill,
   checkClaudeAgent,
   snapshotSource,
-  payloadHash,
+  payloadHashCached,
   slash,
   json,
   isRecord,
   verifyBundleFiles
 } from './lib.mjs';
+import { getValidateCache, statCached, existsCached, readJsonCached, cacheKeyFor, markHashCacheDirty } from '../hash-cache.mjs';
 
 const POLICY_MAX_BYTES = 8192;
+const VALIDATE_CACHE_VERSION = 1;
 
 const crossEditionLeakPatterns = [
   { label: 'invoke_subagent', regex: /\binvoke_subagent\b/ },
@@ -165,18 +167,30 @@ function validateClaudeHooksSchema(
   }
 }
 
-function missingLinks(text, absolute, root) {
+function extractLinkTargets(text) {
   const body = text.replace(/^```[^\n]*\n[\s\S]*?^```[^\n]*$/gm, '');
-  const missing = [];
+  const targets = [];
   for (const match of body.matchAll(/\[[^\]\n]*\]\(([^\s)]+)\)/g)) {
     const target = match[1].split('#')[0];
     if (!target || /^(?:[a-z][a-z0-9+.-]*:|<|\/)/i.test(target) || /[{}]/.test(target)) continue;
+    targets.push(target);
+  }
+  return [...new Set(targets)];
+}
+
+function missingLinksFromTargets(targets, absolute, root) {
+  const missing = [];
+  for (const target of targets) {
     const file = /^(?:\.agents|\.codex|\.claude)\//.test(target)
       ? path.join(root, target.replace(/^(?:\.agents|\.codex|\.claude)\//, ''))
       : path.resolve(path.dirname(absolute), target);
-    if (!fs.existsSync(file)) missing.push(target);
+    if (!existsCached(file)) missing.push(target);
   }
-  return [...new Set(missing)];
+  return missing;
+}
+
+function missingLinks(text, absolute, root) {
+  return missingLinksFromTargets(extractLinkTargets(text), absolute, root);
 }
 
 function isOppositeModeLink(link, fromFile, dataRoot, installedMode, modes) {
@@ -231,17 +245,46 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
   // 1. Validate Skills
   const skillsRoot = path.join(dataRoot, 'skills');
   const manifests = filesIn(skillsRoot).filter(file => path.basename(file) === 'SKILL.md');
+  const valCache = getValidateCache(VALIDATE_CACHE_VERSION);
   for (const file of manifests) {
     const relative = slash(path.relative(root, file));
     try {
-      const { frontmatter, body } = parseFrontmatter(fs.readFileSync(file, 'utf8'), file);
-      errors.push(...checkSkill(frontmatter, path.basename(path.dirname(file))).map(msg => `${relative}: ${msg}`));
-      for (const link of missingLinks(body, file, dataRoot)) {
+      const st = valCache ? statCached(file) : null;
+      const key = valCache ? cacheKeyFor(file) : null;
+      const dirName = path.basename(path.dirname(file));
+      const cached = valCache ? valCache.claudeSkill[key] : null;
+      let skillName;
+      let skillDesc;
+      let linkTargets;
+
+      if (cached && cached.m === st.mtimeMs && cached.s === st.size && cached.dir === dirName) {
+        skillName = cached.name;
+        skillDesc = cached.desc;
+        linkTargets = cached.links;
+      } else {
+        const { frontmatter, body } = parseFrontmatter(fs.readFileSync(file, 'utf8'), file);
+        const skillErrors = checkSkill(frontmatter, dirName).map(msg => `${relative}: ${msg}`);
+        errors.push(...skillErrors);
+        skillName = frontmatter.name;
+        skillDesc = frontmatter.description;
+        linkTargets = extractLinkTargets(body);
+        if (valCache) {
+          if (skillErrors.length === 0) {
+            valCache.claudeSkill[key] = { m: st.mtimeMs, s: st.size, dir: dirName, name: skillName, desc: skillDesc, links: linkTargets };
+            markHashCacheDirty();
+          } else if (key in valCache.claudeSkill) {
+            delete valCache.claudeSkill[key];
+            markHashCacheDirty();
+          }
+        }
+      }
+
+      for (const link of missingLinksFromTargets(linkTargets, file, dataRoot)) {
         if (isOppositeModeLink(link, file, dataRoot, installedMode, modes)) continue;
         if (isDesignerInstall && /(?:^|\/)learn\/SKILL\.md$/.test(link)) continue;
         warnings.push(`${relative}: upstream or optional reference is unavailable: ${link}`);
       }
-      skills.push({ name: frontmatter.name, path: relative, description: frontmatter.description });
+      skills.push({ name: skillName, path: relative, description: skillDesc });
     } catch (error) {
       errors.push(`${relative}: ${error.message}`);
     }
@@ -266,11 +309,33 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
       errors.push(`${relative}: retired agent must not exist in Claude bundle`);
     }
     try {
-      const raw = fs.readFileSync(file, 'utf8');
-      const { frontmatter, body } = parseFrontmatter(raw, file);
-      errors.push(...checkClaudeAgent(frontmatter, file).map(msg => `${relative}: ${msg}`));
-      checkLeaks(raw, relative, crossEditionLeakPatterns, errors);
-      for (const target of missingLinks(body, file, dataRoot)) {
+      const st = valCache ? statCached(file) : null;
+      const key = valCache ? cacheKeyFor(file) : null;
+      const cached = valCache ? valCache.claudeAgent[key] : null;
+      let agentName;
+      let linkTargets;
+      if (cached && cached.m === st.mtimeMs && cached.s === st.size && cached.base === baseName) {
+        agentName = cached.name;
+        linkTargets = cached.links;
+      } else {
+        const raw = fs.readFileSync(file, 'utf8');
+        const { frontmatter, body } = parseFrontmatter(raw, file);
+        const agentErrors = checkClaudeAgent(frontmatter, file).map(msg => `${relative}: ${msg}`);
+        checkLeaks(raw, relative, crossEditionLeakPatterns, agentErrors);
+        errors.push(...agentErrors);
+        agentName = frontmatter.name;
+        linkTargets = extractLinkTargets(body);
+        if (valCache) {
+          if (agentErrors.length === 0) {
+            valCache.claudeAgent[key] = { m: st.mtimeMs, s: st.size, base: baseName, name: agentName, links: linkTargets };
+            markHashCacheDirty();
+          } else if (key in valCache.claudeAgent) {
+            delete valCache.claudeAgent[key];
+            markHashCacheDirty();
+          }
+        }
+      }
+      for (const target of missingLinksFromTargets(linkTargets, file, dataRoot)) {
         if (isDesignerInstall && /(?:^|\/)learned-invariants\.md$/.test(target)) continue;
         if (partialProfile && /^(?:\.\.\/|\.claude\/|\.codex\/|\.agents\/)?skills\//.test(target)) {
           warnings.push(`${relative}: out-of-profile skill link ${target}`);
@@ -278,7 +343,7 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
           errors.push(`${relative}: missing agent link ${target}`);
         }
       }
-      agents.push({ name: frontmatter.name, path: relative });
+      agents.push({ name: agentName, path: relative });
     } catch (error) {
       errors.push(`${relative}: ${error.message}`);
     }
@@ -290,15 +355,32 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
   for (const file of commandFiles) {
     const relative = slash(path.relative(root, file));
     try {
-      const raw = fs.readFileSync(file, 'utf8');
-      const { frontmatter } = parseFrontmatter(raw, file);
-      if (!frontmatter.description || typeof frontmatter.description !== 'string') {
-        errors.push(`${relative}: command must have a non-empty description`);
+      const st = valCache ? statCached(file) : null;
+      const key = valCache ? cacheKeyFor(file) : null;
+      const base = path.basename(file);
+      const cached = valCache ? valCache.claudeCommand[key] : null;
+      if (!(cached && cached.m === st.mtimeMs && cached.s === st.size && cached.base === base)) {
+        const raw = fs.readFileSync(file, 'utf8');
+        const { frontmatter } = parseFrontmatter(raw, file);
+        const cmdErrors = [];
+        if (!frontmatter.description || typeof frontmatter.description !== 'string') {
+          cmdErrors.push(`${relative}: command must have a non-empty description`);
+        }
+        if (base === 'swarm.md' && frontmatter.model !== undefined) {
+          cmdErrors.push(`${relative}: /swarm command must omit model: frontmatter to preserve prompt cache`);
+        }
+        checkLeaks(raw, relative, crossEditionLeakPatterns, cmdErrors);
+        errors.push(...cmdErrors);
+        if (valCache) {
+          if (cmdErrors.length === 0) {
+            valCache.claudeCommand[key] = { m: st.mtimeMs, s: st.size, base };
+            markHashCacheDirty();
+          } else if (key in valCache.claudeCommand) {
+            delete valCache.claudeCommand[key];
+            markHashCacheDirty();
+          }
+        }
       }
-      if (path.basename(file) === 'swarm.md' && frontmatter.model !== undefined) {
-        errors.push(`${relative}: /swarm command must omit model: frontmatter to preserve prompt cache`);
-      }
-      checkLeaks(raw, relative, crossEditionLeakPatterns, errors);
       commands.push({ name: path.basename(file, '.md'), path: relative });
     } catch (error) {
       errors.push(`${relative}: ${error.message}`);
@@ -359,8 +441,9 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
   // 4. Validate Rules and Instruction Files
   const designerClaudeMd = path.join(root, 'CLAUDE.designer.md');
   const rootClaudeMd = path.join(root, 'CLAUDE.md');
+  const ruleFiles = filesIn(path.join(dataRoot, 'rules')).filter(file => file.endsWith('.md'));
   const instructionFiles = [
-    ...filesIn(path.join(dataRoot, 'rules')).filter(file => file.endsWith('.md')),
+    ...ruleFiles,
     rootClaudeMd,
     ...(fs.existsSync(designerClaudeMd) ? [designerClaudeMd] : [])
   ];
@@ -437,9 +520,9 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
   const manifestPath = path.join(root, 'manifest.json');
   if (checkManifest && fs.existsSync(manifestPath)) {
     try {
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8').replace(/^\uFEFF/, ''));
+      const manifest = readJsonCached(manifestPath);
       try {
-        verifyBundleFiles(root);
+        verifyBundleFiles(root, { loadBuffers: false });
       } catch (error) {
         errors.push(error.message);
       }
@@ -467,7 +550,9 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
     } else {
       for (const [relative, hash] of Object.entries(installed.files || {})) {
         const absolute = path.join(root, relative);
-        if (!fs.existsSync(absolute) || payloadHash(fs.readFileSync(absolute)) !== hash) {
+        let st = null;
+        try { st = fs.statSync(absolute); } catch { /* missing */ }
+        if (!st || !st.isFile() || payloadHashCached(absolute, st) !== hash) {
           errors.push(`Installed file differs from manifest: ${relative}`);
         }
       }
@@ -518,7 +603,7 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
     topLevelSkills: manifests.filter(file => path.dirname(path.dirname(file)) === skillsRoot).length,
     agents: agents.length,
     commands: commands.length,
-    rules: filesIn(path.join(dataRoot, 'rules')).filter(file => file.endsWith('.md')).length,
+    rules: ruleFiles.length,
     errors,
     warnings,
     descriptionCharacters: skills.reduce((sum, skill) => sum + (typeof skill.description === 'string' ? skill.description.length : 0), 0)

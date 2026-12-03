@@ -1,91 +1,59 @@
+> Codex guidance for the relevant parts of the requested task. Preserve the user's scope and existing project conventions. Examples require the installed tool's supported syntax; a skill or rule does not grant permissions or install its dependencies.
+
+
 # Frontend Quality Floor (`UI_Always.md`)
 
-Apply these rules automatically whenever inspecting, creating, or refactoring web interfaces, components, or styles. Keep the user's design choices and existing project conventions.
-
----
+Apply automatically when inspecting, writing, or refactoring UI; fix violations directly. Track A vs B/C rules (`100svh`/`100dvh`, press timing, media scrims) follow [frontend.md](frontend.md#conflict-tie-breaker-table).
 
 ## 1. Viewport & Layout Integrity (Zero Overflow)
-- **Horizontal Scrollbar Prevention:** Never allow accidental horizontal scrolling (`overflow-x`). Set `max-width: 100%` and `box-sizing: border-box` on containers. Never apply `overflow-x: hidden` on `body` as a band-aid.
-- **Flex & Grid Blowout:** Set `min-width: 0` on flex/grid items containing text or wrapping elements.
-- **Sticky Footer & Stable Gutter:** Use `min-height: 100dvh` (or `100vh`) with a flex column shell so footers stay anchored on sparse pages. Add `scrollbar-gutter: stable;` on root/body.
-- **Header Height Ceiling:** Keep top navigation headers under `80px` (`--header-height` max `4rem`-`5rem`).
-- **Fixed-Header Hero Clearance:** On marketing heroes placed under a fixed header, set hero top padding to `calc(var(--header-height, 4rem) + var(--space-lg, 1.5rem))` (24px inset). Omit this offset on sticky/static headers, full-bleed heroes, and dashboards.
-- **Concentric Corner Radius Math:** Use smaller radii on controls (`4px`-`6px`) than outer containers (`12px`-`16px`). Compute nested inner radii as `R_inner = Math.max(0, R_outer - Padding)`.
-
----
+- **Horizontal Clipping (`overflow-x: clip`):** Set `max-width: 100%` and `box-sizing: border-box` to prevent horizontal scrollbars. Use `overflow-x: clip` when clipping is needed; **ban `overflow-x: hidden` on `html`/`body`** (breaks `position: sticky` and masks root overflow).
+- **Flex/Grid & Sticky Footer:** Set `min-width: 0` on flex/grid items holding text/wrapping content. Use `min-height: 100dvh` (`100svh` on Track A per [frontend.md](frontend.md#conflict-tie-breaker-table)) with a flex column shell for sticky footers, plus `scrollbar-gutter: stable;` on root/body.
+- **Header & Hero Clearance:** Keep top headers `<80px` (`--header-height` max `4rem`-`5rem`). On marketing heroes under fixed headers, set top padding to `calc(var(--header-height, 4rem) + var(--space-lg, 1.5rem))` (`24px` inset); omit on sticky/static headers, full-bleed heroes, and dashboards.
+- **Concentric Radii:** Controls (`4px`-`6px`) < outer containers (`12px`-`16px`); compute nested radii as `R_inner = Math.max(0, R_outer - Padding)`.
 
 ## 2. Touch, Pointer & Mobile Affordance
-- **Pointer Affordance:** Set `cursor: pointer` on every interactive control (`<button>`, `<a>`, dropdowns, tabs, accordions, clickable cards).
-- **Minimum Touch Targets:** Interactive targets need at least a `44x44px` hit area on mobile (inline text links follow the WCAG 2.5.8 exemption).
-- **iOS Safari Auto-Zoom:** Keep `<input>`, `<select>`, and `<textarea>` font sizes at `>=16px` on mobile.
-- **Focus Rings:** Never remove `outline` without a visible, high-contrast `:focus-visible` replacement ring.
-
----
+- **Pointer & Targets:** Set `cursor: pointer` on interactive controls (`<button>`, `<a>`, dropdowns, tabs, accordions, clickable cards). Keep mobile hit areas `>=44x44px` via padding/pseudo-elements (inline prose links use WCAG 2.5.8 exemption).
+- **iOS Auto-Zoom & Focus:** Keep mobile `<input>`, `<select>`, `<textarea>` font sizes `>=16px`. Never remove `outline` without a high-contrast `:focus-visible` ring.
 
 ## 3. Typography & Scannability
-- **Line Length & Font Smoothing:** Cap body copy at `max-width: 65ch`-`75ch` and apply `-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;`.
-- **Tabular Numerals:** Apply `font-variant-numeric: tabular-nums` (`tabular-nums`) to prices, dates, counters, and data tables.
-- **Text Truncation:** Pair `text-overflow: ellipsis` with a `title` attribute or accessible disclosure carrying the full string.
-- **Contrast Floor (WCAG AA):** Maintain `>=4.5:1` for body text and `>=3:1` for large headlines using project tokens.
-
----
+- **Measure & Smoothing:** Cap body copy at `max-width: 65ch`-`75ch`; apply `-webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;`.
+- **Tabular Numerals & Truncation:** Use `font-variant-numeric: tabular-nums` on prices, dates, counters, tables. Pair `text-overflow: ellipsis` with `title` or accessible disclosure.
+- **Contrast (WCAG AA):** `>=4.5:1` body text, `>=3:1` large headlines.
 
 ## 4. Media & Asset Stability (Zero CLS)
-- **Layout Shift Prevention:** Declare explicit `width`/`height` or `aspect-ratio` on images, videos, and iframes.
-- **Image Fit & Contrast Scrims:** Use `object-fit: cover` and `display: block` on responsive showcase media. Place a semi-transparent scrim (e.g., `linear-gradient(to top, rgba(0,0,0,0.7), transparent)`) behind text over photography.
-- **Icon Accessibility & Sizing:** Keep SVG icons consistent (`16px`/`20px`, `1.5px` stroke). Add `aria-hidden="true"` on decorative icons and `aria-label` on standalone icon controls.
-
----
+- **Zero CLS & Fit:** Declare explicit `width`/`height` or `aspect-ratio` on images, videos, iframes. Use `object-fit: cover` and `display: block` on responsive editorial/hero media.
+- **Scrims & Icons:** On Track B/C text over photos, apply a `>=4.5:1` scrim (e.g., `linear-gradient(to top, rgba(0,0,0,0.7), transparent)`); Track A follows [frontend.md](frontend.md#conflict-tie-breaker-table). Keep SVG icons consistent (`16px`/`20px`, `1.5px` stroke), with `aria-hidden="true"` on decorative icons and `aria-label` on standalone icon controls.
 
 ## 5. Forms & Interactive Control States
-- **Form Labels & Button Types:** Associate every input with `<label for="id">` or `aria-label`. Set `type="button"` on non-submitting `<button>` elements inside `<form>`.
-- **Native Platform Primitives:** Prefer native `<dialog>`, `popover`, CSS Anchor Positioning, `@starting-style`, and `:user-invalid` per [modern-web-guidance](../skills/modern-web-guidance/SKILL.md).
-- **Baseline Interactive States (all controls: buttons, links, tabs, selects, inputs):**
-  - `Default`, `Hover`, `Focus-Visible` (`2px` high-contrast ring, `2px` offset), `Active` (`scale(0.97)` over `60ms` ease-out, unified with [MOTION.md](MOTION.md)), and `Disabled` (`disabled` + `cursor: not-allowed; opacity: 0.6;`).
-- **Async & Submittable Control States (form submits, inputs, async mutations):**
-  - Add `Loading` (inline spinner + locked width), `Error` (semantic border/text + `aria-invalid="true"`), and `Success` (semantic confirmation feedback).
+- **Labels & Native Primitives:** Bind every input to `<label for="id">` or `aria-label`; put `type="button"` on non-submitting `<button>` inside `<form>`. Prefer native `<dialog>`, `popover`, CSS Anchor Positioning, `@starting-style`, `:user-invalid` ([modern-web-guidance](../skills/modern-web-guidance/SKILL.md)).
+- **8 Control States:**
+  - Baseline (all controls): 1. `Default` · 2. `Hover` · 3. `Focus-Visible` (`2px` high-contrast ring, `2px` offset) · 4. `Active` (press timing per [MOTION.md](MOTION.md) / [frontend.md](frontend.md#conflict-tie-breaker-table)) · 5. `Disabled` (`disabled` + `cursor: not-allowed; opacity: 0.6;`).
+  - Async/submittable (submits, inputs, mutations): 6. `Loading` (inline spinner + locked width) · 7. `Error` (semantic error border/text + `aria-invalid="true"`) · 8. `Success` (semantic confirmation).
 
----
-
-## 6. Anti-AI-Slop & Copy Hygiene Delegation
-- Delegate visual, structural, palette, typography, media, and scroll/marquee anti-slop rules to [anti-ai-slop](../skills/anti-ai-slop/SKILL.md).
-- Delegate prose voice, synthetic-data bans, and automated copy gates to [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) paired with [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md).
-
----
+## 6. Anti-AI-Slop & Copy Delegation
+- Visual/structural/palette/type/media/scroll bans -> [anti-ai-slop](../skills/anti-ai-slop/SKILL.md).
+- Prose voice, synthetic-data bans, copy gates -> [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) + [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md).
 
 ## 7. Browser Verification Policy
-- **Engine Mandate (per `AGENTS.md` §3):** Pair [playwright-skill](../skills/playwright-skill/SKILL.md) with [agent-browser](../skills/agent-browser/SKILL.md). Create no scratch `.js` files and never delegate ad-hoc browser checks to subagents.
-- **Host Substitution:** Use a host browser tool only when requested or when Playwright/Agent Browser is unavailable; report that substitution. Preview viewers alone do not verify runtime behavior.
-- **Target Resolution:** Resolve running apps via `node .codex/skills/playwright-skill/run.js --detect-url`, `helpers.resolveTargetUrl()`, local `index.html`, or `$env:URL` (`URL=...`). Never guess a port.
-- **Scope Rule:** Skip browser automation for minor 1-line CSS/copy edits (verify statically). Run full audits for layout, navigation, responsive, or multi-step UI changes.
-- **Multi-Viewport Layout, Network & A11y Audit (`375x667`, `768x1024`, `1280x800`):**
-  ```powershell
-  node .codex/skills/playwright-skill/run.js --audit --screenshots scratch --touch-targets --a11y
-  ```
-  On Windows PowerShell, pass custom Playwright assertions via `--stdin` or base64 `-b` instead of `-e`.
-- **Interactive Flows & Shared-Browser CDP Handoff (`agent-browser` -> `--audit --session`):**
-  ```powershell
-  # PowerShell
-  $SESSION = (agent-browser session id --scope worktree --prefix ui).Trim()
-  agent-browser --session $SESSION open <url>
-  agent-browser --session $SESSION snapshot -i
-  agent-browser --session $SESSION fill @e1 "<value>"
-  agent-browser --session $SESSION click @e2
-  node .codex/skills/playwright-skill/run.js --audit --session $SESSION --touch-targets --a11y
-  agent-browser --session $SESSION errors
-  agent-browser --session $SESSION console
-  agent-browser --session $SESSION close
-  ```
+- **Engine (`AGENTS.md` §3):** Pair [playwright-skill](../skills/playwright-skill/SKILL.md) + [agent-browser](../skills/agent-browser/SKILL.md). Ban IDE previews, `browser_subagent`, and scratch `.js` files; the main agent runs ad-hoc checks directly.
+- **Target & Scope:** Resolve live apps via `--detect-url`, `helpers.resolveTargetUrl()`, local `index.html`, or `$env:URL`/`URL=`; never guess a port. Skip browser runs for 1-line CSS/copy edits; run audits for layout, nav, responsive, or multi-step UI changes.
+- **Two-Speed 5-Viewport Audit (`320`, `375`, `768`, `1280`, `1440px`):**
+  1. **Rapid Edit Loop (Structural Turbo, `~25-80 ms` via warm daemon):**
+     ```powershell
+     node .codex/skills/playwright-skill/run.js --audit --no-screenshots --viewports 5 --touch-targets --a11y --block-third-party --block-media
+     ```
+  2. **Completion Visual Pass (`~480 ms` lossless fast PNG; keep fonts, CSS, and images enabled, never `--block-media`):**
+     ```powershell
+     node .codex/skills/playwright-skill/run.js --audit --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y
+     ```
+  Use `--batch '<json-or-@file>'` for multi-step login/form/click + `@eN` snapshot + audit in one warm-daemon roundtrip, and `--ax <url>` for a compact `@eN` CDP accessibility snapshot. On Windows PowerShell, pass custom inline scripts via `--stdin` or base64 `-b` instead of `-e`.
+- **Shared Warm Browser CDP Handoff (`--daemon cdp`):** Reuse ONE warm `chrome-headless-shell`, set `AGENT_BROWSER_NO_VERSION_CHECK=1`, batch flows with `batch --bail --json`, and read `snapshot -i --delta` after the first snapshot. Prefer `--cdp` over standalone `--session`; never omit the URL on `--audit --session` without `--cdp`.
   ```bash
-  # Bash / zsh
-  SID=$(agent-browser session id --scope worktree --prefix ui)
-  agent-browser --session "$SID" open <url>
-  agent-browser --session "$SID" snapshot -i
-  agent-browser --session "$SID" fill @e1 "<value>"
-  agent-browser --session "$SID" click @e2
-  node .codex/skills/playwright-skill/run.js --audit --session "$SID" --touch-targets --a11y
-  agent-browser --session "$SID" errors
-  agent-browser --session "$SID" console
-  agent-browser --session "$SID" close
+  # POSIX; PowerShell: $env:AGENT_BROWSER_NO_VERSION_CHECK="1"; $CDP=(node .codex/skills/playwright-skill/run.js --daemon cdp).Trim()
+  export AGENT_BROWSER_NO_VERSION_CHECK=1
+  CDP="$(node .codex/skills/playwright-skill/run.js --daemon cdp)"
+  agent-browser --cdp "$CDP" --pin-tab batch --bail --json "open <url>" "snapshot -i"
+  agent-browser --cdp "$CDP" --pin-tab batch --bail --json "fill @e1 value" "click @e2" "snapshot -i --delta" "errors" "console"
+  node .codex/skills/playwright-skill/run.js --audit --cdp "$CDP" --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y
   ```
-- **Artifacts:** Keep `scratch/` git-ignored, preserve existing project tests, and report missing tooling, servers, or unresolved errors accurately.
+- **Artifacts:** Save screenshots in git-ignored `scratch/` only when visual proof is needed; zero scratch `.js` files.

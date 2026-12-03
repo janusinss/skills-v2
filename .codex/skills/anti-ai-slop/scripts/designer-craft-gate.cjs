@@ -202,6 +202,18 @@ function normalizeCandidate(filePath, baseDir) {
   };
 }
 
+function findGitRootFast(startDir) {
+  let curr = path.resolve(startDir);
+  for (;;) {
+    if (path.basename(curr) !== '.git' && fs.existsSync(path.join(curr, '.git'))) {
+      return curr;
+    }
+    const parent = path.dirname(curr);
+    if (parent === curr) return null;
+    curr = parent;
+  }
+}
+
 function discoverFiles(opts, stdinObj, workspaceRoot) {
   const seen = new Set();
   const out = [];
@@ -229,16 +241,11 @@ function discoverFiles(opts, stdinObj, workspaceRoot) {
     return out;
   }
 
-  // Stop phase: collect git-modified & untracked UI files
-  const top = spawnSync('git', ['rev-parse', '--show-toplevel'], {
-    cwd: workspaceRoot,
-    encoding: 'utf8',
-    windowsHide: true,
-  });
-  if (top.status !== 0 || !String(top.stdout || '').trim()) {
+  // Stop phase: collect git-modified & untracked UI files (pure-fs git root lookup avoids extra git spawn)
+  const repoRoot = findGitRootFast(workspaceRoot);
+  if (!repoRoot) {
     return out;
   }
-  const repoRoot = path.resolve(top.stdout.trim());
   const st = spawnSync(
     'git',
     ['-c', 'core.quotepath=false', 'status', '--porcelain', '--untracked-files=all'],
@@ -786,7 +793,7 @@ function emitClean(opts) {
 async function main() {
   const opts = parseCliArgs(process.argv.slice(2));
   try {
-    const rawStdin = opts.files.length > 0 && !opts.hook ? '' : await readStdin(STDIN_TIMEOUT_MS);
+    const rawStdin = (!opts.hook || opts.files.length > 0) ? '' : await readStdin(STDIN_TIMEOUT_MS);
     const stdinObj = parseJsonSafe(rawStdin);
 
     if (opts.phase === 'stop' && opts.files.length === 0 && shouldBypassStop(stdinObj)) {

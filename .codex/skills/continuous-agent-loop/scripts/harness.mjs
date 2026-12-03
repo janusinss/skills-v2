@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 
 /**
  * Self-Improving Agent Harness CLI (Zero External Dependencies)
@@ -166,13 +166,38 @@ function isProtectedPath(filePath) {
   return matchesAnyGlob(filePath, PROTECTED_GLOBS, { caseInsensitive: true });
 }
 
+function findGitRootFast(startDir = process.cwd()) {
+  let curr = path.resolve(startDir);
+  for (;;) {
+    if (path.basename(curr) !== '.git' && fs.existsSync(path.join(curr, '.git'))) {
+      return curr;
+    }
+    const parent = path.dirname(curr);
+    if (parent === curr) return null;
+    curr = parent;
+  }
+}
+
 function resolveWorkspaceRoot(cwd = process.cwd()) {
   let curr = path.resolve(cwd);
   while (true) {
     const gitPath = path.join(curr, '.git');
-    if (fs.existsSync(gitPath)) {
+    if (path.basename(curr) !== '.git' && fs.existsSync(gitPath)) {
       try {
         if (fs.statSync(gitPath).isFile()) {
+          // Pure-fs resolution of linked git worktree pointers (avoids ~35ms git subprocess spawn)
+          const rawPtr = fs.readFileSync(gitPath, 'utf8');
+          const ptrMatch = /^gitdir:\s*(.+)$/im.exec(rawPtr);
+          if (ptrMatch) {
+            const gitDir = path.resolve(curr, ptrMatch[1].trim());
+            const commonDirFile = path.join(gitDir, 'commondir');
+            if (fs.existsSync(commonDirFile)) {
+              const commonDir = path.resolve(gitDir, fs.readFileSync(commonDirFile, 'utf8').trim());
+              if (path.basename(commonDir) === '.git') {
+                return path.dirname(commonDir);
+              }
+            }
+          }
           const rawCommon = execFileSync('git', ['rev-parse', '--git-common-dir'], {
             cwd: curr,
             encoding: 'utf8',
@@ -202,16 +227,8 @@ function resolveWorkspaceRoot(cwd = process.cwd()) {
 
 function resolveWorktreeRoot(cwd = process.cwd()) {
   const absCwd = path.resolve(cwd);
-  try {
-    const top = execFileSync('git', ['rev-parse', '--show-toplevel'], {
-      cwd: absCwd,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    if (top) return path.resolve(top);
-  } catch {
-    // Not inside a git worktree
-  }
+  const fastRoot = findGitRootFast(absCwd);
+  if (fastRoot) return fastRoot;
   return resolveWorkspaceRoot(absCwd);
 }
 
@@ -972,7 +989,65 @@ function runShellCommand(cmdStr, execCwd, timeoutMs = 120000) {
   };
 }
 
-function cmdVerifyRun(hp, flags) {
+function runShellCommandAsync(cmdStr, execCwd, timeoutMs = 120000) {
+  return new Promise(resolve => {
+    const start = Date.now();
+    const maxBytes = 10 * 1024 * 1024;
+    let stdout = '';
+    let stderr = '';
+    let timedOut = false;
+    let settled = false;
+
+    const child = spawn(cmdStr, [], {
+      cwd: execCwd,
+      shell: true,
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+
+    const timer = setTimeout(() => {
+      timedOut = true;
+      try { child.kill('SIGTERM'); } catch { /* ignore */ }
+    }, timeoutMs);
+
+    const finalize = code => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      const durationMs = Date.now() - start;
+      const cleanOut = stdout.trim();
+      const cleanErr = stderr.trim();
+      const exitCode = timedOut ? 124 : (typeof code === 'number' ? code : 1);
+      resolve({
+        command: cmdStr,
+        exit_code: exitCode,
+        passed: exitCode === 0,
+        timed_out: timedOut,
+        duration_ms: durationMs,
+        stdout_sha256: sha256(cleanOut),
+        stderr_sha256: sha256(cleanErr),
+        stdout_preview: cleanOut.slice(0, 500),
+        stderr_preview: cleanErr.slice(0, 500),
+      });
+    };
+
+    child.stdout?.setEncoding('utf8');
+    child.stderr?.setEncoding('utf8');
+    child.stdout?.on('data', chunk => {
+      if (stdout.length < maxBytes) stdout += chunk;
+    });
+    child.stderr?.on('data', chunk => {
+      if (stderr.length < maxBytes) stderr += chunk;
+    });
+    child.on('error', err => {
+      if (!stderr) stderr = err?.message || String(err);
+      finalize(1);
+    });
+    child.on('close', code => finalize(code));
+  });
+}
+
+async function cmdVerifyRun(hp, flags) {
   const contract = loadContract(hp, flags.task);
   const taskId = contract.task_id;
   const execCwd = getExecutionCwd(hp, contract);
@@ -994,7 +1069,10 @@ function cmdVerifyRun(hp, flags) {
     }
   }
 
-  const commandResults = contract.acceptance_commands.map(cmd => runShellCommand(cmd, execCwd, 120000));
+  const runParallel = (Boolean(flags.parallel) || contract.parallel_verify === true) && contract.acceptance_commands.length > 1;
+  const commandResults = runParallel
+    ? await Promise.all(contract.acceptance_commands.map(cmd => runShellCommandAsync(cmd, execCwd, 120000)))
+    : contract.acceptance_commands.map(cmd => runShellCommand(cmd, execCwd, 120000));
   const allCommandsPassed = commandResults.every(r => r.passed);
   const status = scopeViolations.length === 0 && protectedViolations.length === 0 && allCommandsPassed ? 'PASS' : 'FAIL';
 
@@ -4037,9 +4115,9 @@ Commands:
       Manage isolated git worktrees under .harness/worktrees/<id> (branch agent/<id>).
       Verifies live diff_sha256/scope before merge and cleans up worktree task pointers.
 
-  verify run --task <id>
-      Deterministic verifier: checks allowed_paths, runs acceptance_commands, tracks Strike-2/3 failures,
-      auto-stages failures in regressions.jsonl, hashes git diff HEAD, and writes .harness/receipts/<id>.json.
+  verify run --task <id> [--parallel]
+      Deterministic verifier: checks allowed_paths, runs acceptance_commands (pass --parallel to run multiple commands concurrently),
+      tracks Strike-2/3 failures, auto-stages failures in regressions.jsonl, hashes git diff HEAD, and writes .harness/receipts/<id>.json.
 
   verify status-check [--task <id>] [--hook <antigravity|codex|claude>]
       Stop-hook gate verifying PASS receipt, non-REJECT skeptic verdict, and live diff_sha256/files_sha256 freshness.
@@ -4107,9 +4185,9 @@ async function main() {
 
   const [cmd, sub] = positional;
   const usesHookStdin =
-    (cmd === 'sensor' && sub === 'check-file') ||
-    (cmd === 'verify' && sub === 'status-check') ||
-    (cmd === 'memory' && sub === 'brief');
+    (cmd === 'sensor' && sub === 'check-file' && (!flags.file || Boolean(flags.hook))) ||
+    (cmd === 'verify' && sub === 'status-check' && Boolean(flags.hook)) ||
+    (cmd === 'memory' && (sub === 'brief' || !sub) && Boolean(flags.hook));
 
   const stdinData = usesHookStdin ? await readStdinPayload() : null;
   const stdinCwd =
@@ -4131,7 +4209,7 @@ async function main() {
     if (cmd === 'contract' && sub === 'init') return cmdContractInit(hp, flags);
     if (cmd === 'sensor' && sub === 'check-file') return cmdSensorCheckFile(hp, flags, stdinData);
     if (cmd === 'worktree') return cmdWorktree(hp, sub, flags);
-    if (cmd === 'verify' && (sub === 'run' || !sub)) return cmdVerifyRun(hp, flags);
+    if (cmd === 'verify' && (sub === 'run' || !sub)) return await cmdVerifyRun(hp, flags);
     if (cmd === 'verify' && sub === 'status-check') return cmdVerifyStatusCheck(hp, flags, stdinData);
     if (cmd === 'skeptic-packet') return cmdSkepticPacket(hp, flags);
     if (cmd === 'stamp-skeptic') return await cmdStampSkeptic(hp, flags);

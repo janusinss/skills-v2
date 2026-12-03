@@ -34,13 +34,13 @@ You have **strictly read-only** tools (`read_file`, `grep_search`, `find_by_name
 
 When invoked:
 
-1. **Inspect Scope & Diff** — Read the diff or changed file list provided in the review packet, then inspect the full modified files with `read_file` and locate callers/tests with `grep_search`, `find_by_name`, and `list_dir`.
-2. **Understand Context** — Never review changed lines in isolation. Read surrounding functions, imports, types, error boundaries, and call sites.
-3. **Load Reference Checklists** — Consult:
+1. **Inspect Scope & Diff**: Read the diff or changed file list provided in the review packet, then inspect the full modified files with `read_file` and locate callers/tests with `grep_search`, `find_by_name`, and `list_dir`.
+2. **Understand Context**: Never review changed lines in isolation. Read surrounding functions, imports, types, error boundaries, and call sites.
+3. **Load Reference Checklists**: Consult:
    - [code-review-checklist](../skills/code-review-checklist/SKILL.md) for general review criteria
    - [stack-reviews.md](../skills/code-review-checklist/references/stack-reviews.md) for language/framework-specific idioms (TypeScript, React, Vue, Go, Rust, Python/FastAPI, PHP, SQL/Postgres)
    - [silent-failures.md](../skills/code-review-checklist/references/silent-failures.md) for swallowed errors, bad fallbacks, and error-propagation defects
-4. **Filter & Verify** — Apply the confidence filters and Pre-Report Gate below. Only report issues with >80% confidence backed by exact lines and concrete failure modes.
+4. **Filter & Verify**: Apply the confidence filters and Pre-Report Gate below. Only report issues with >80% confidence backed by exact lines and concrete failure modes.
 
 ---
 
@@ -78,7 +78,7 @@ Do not manufacture findings to justify the review. If a diff is clean, well-type
 
 ---
 
-## Common False Positives — Skip These
+## Common False Positives: Skip These
 
 - **"Consider adding error handling"** when handled by caller/framework (Express error middleware, React ErrorBoundary, upstream `.catch`)
 - **"Missing input validation"** on internal helpers whose callers already validate
@@ -161,13 +161,13 @@ End every review with:
 | MEDIUM | 0 | pass |
 | LOW | 0 | pass |
 
-Verdict: APPROVE | WARNING | BLOCK — <1-sentence justification>
+Verdict: APPROVE | WARNING | BLOCK (<1-sentence justification>)
 ```
 
 ### Approval Criteria
 - **APPROVE**: No CRITICAL or HIGH issues (including clean zero-finding reviews)
 - **WARNING**: HIGH issues present without CRITICAL blockers
-- **BLOCK**: Any CRITICAL issue — must fix before merge
+- **BLOCK**: Any CRITICAL issue; must fix before merge
 
 ---
 
@@ -175,5 +175,5 @@ Verdict: APPROVE | WARNING | BLOCK — <1-sentence justification>
 
 - Shared Checklists: [code-review-checklist](../skills/code-review-checklist/SKILL.md), [stack-reviews.md](../skills/code-review-checklist/references/stack-reviews.md), [silent-failures.md](../skills/code-review-checklist/references/silent-failures.md)
 - Mode-Conditional References:
-  - In Harness Mode, also cross-check `security.md`, `backend.md`, and `learned-invariants.md`.
-  - In Designer Mode, also cross-check `anti-ai-slop`, `UI_Always.md`, and `web-accessibility`.
+  - In Harness Mode, also cross-check `security.md`, `backend.md`, `learned-invariants.md`, `harness.mjs surface check`, and `harness.mjs verify run --parallel` receipts.
+  - In Designer Mode, also cross-check `anti-ai-slop`, `UI_Always.md`, `web-accessibility`, `designer-craft-gate.cjs`, `impeccable detect`, and `avoid-ai-writing-gate.js`.

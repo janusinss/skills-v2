@@ -292,8 +292,8 @@ export function formatDesignerPolicy(agentsMdText) {
 export function formatDesignerSwarmRule(text) {
   let result = text.replace(/\r\n/g, '\n');
   result = result.replace(
-    /\*\*Rung 2 — [^*]+\*\*/g,
-    '**Rung 2 — Reviewers & Evaluators**'
+    /\*\*Rung 2 (?:— [^*]+|\([^)]+\))\*\*/g,
+    '**Rung 2 (Reviewers & Evaluators)**'
   );
   for (const agent of ['security-auditor', 'skeptic', 'tdd-guide', 'penetration-tester']) {
     result = result

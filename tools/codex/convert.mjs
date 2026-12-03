@@ -342,8 +342,8 @@ export function adaptPlaywrightRunner(text) {
 
 export function formatDesignerSwarmRule(text) {
   let result = text.replace(/\r\n/g, '\n');
-  result = result.replace(/^\| \*\*Rung 2 — Complex Builders\*\*[^\n]*\n?/gm, '');
-  result = result.replace(/\*\*Rung 2 — Reviewers, Verifiers & Security\*\*/g, '**Rung 2 — Reviewers & Evaluators**');
+  result = result.replace(/^\| \*\*Rung 2 (?:— Complex Builders|\(Complex Builders\))\*\*[^\n]*\n?/gm, '');
+  result = result.replace(/\*\*Rung 2 (?:— Reviewers, Verifiers & Security|\(Reviewers, Verifiers & Security\))\*\*/g, '**Rung 2 (Reviewers & Evaluators)**');
   result = result
     .replace(/\(`code-reviewer`,\s*`agent-evaluator`,\s*`security-auditor`,\s*or\s*`skeptic`\)/g, '(`code-reviewer` or `agent-evaluator`)')
     .replace(/,\s*`(?:security-auditor|skeptic|tdd-guide|penetration-tester)`/g, '')

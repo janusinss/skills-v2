@@ -131,7 +131,9 @@ export function planExport({ target, profile = 'all', includeHooks = true, mode 
           const topEntry = relInArea.split('/')[0];
           if (!allowedResources.has(topEntry)) continue;
         } else if (area === 'scripts') {
-          if (resolvedMode === 'harness' && path.basename(source) === 'designer-hook.cjs') continue;
+          const scriptName = path.basename(source);
+          if (resolvedMode === 'harness' && scriptName === 'designer-hook.cjs') continue;
+          if (resolvedMode === 'designer' && scriptName === 'harness-hook.cjs') continue;
         }
         add(effectiveSource, slash(path.join('.codex', area, relInArea)));
       }
@@ -256,7 +258,8 @@ export function applyCodexConfigToml(target, root = bundleRoot) {
 
 export function exportBundle(options, root = bundleRoot) {
   const plan = planExport(options, root);
-  const { manifest, files } = verifyBundleFiles(root);
+  const selectedRelatives = new Set(plan.entries.map(entry => slash(path.relative(root, entry.source))));
+  const { manifest, files } = verifyBundleFiles(root, { onlyRelatives: selectedRelatives, loadBuffers: !options.dryRun });
   for (const entry of plan.entries) {
     if (!files.has(slash(path.relative(root, entry.source)))) throw new Error(`Unverified bundle file: ${entry.source}`);
   }
@@ -277,8 +280,14 @@ export function exportBundle(options, root = bundleRoot) {
   const configToml = applyCodexConfigToml(plan.target, root);
   // .gitignore and .codex/config.toml are shared project configuration. Record
   // them outside immutable payload hashes so later user edits remain valid.
-  fs.writeFileSync(plan.installManifest, json({ source: 'skills-v2 Codex edition', formatVersion: 2, hashing: 'sha256-lf-text', profile: plan.profile, mode: plan.mode, topLevelSkills: plan.topLevelSkills, hooksIncluded: plan.includeHooks, hookSet: plan.hookSet, gitignore: plan.gitignore.record, files: hashes }), { flag: 'wx' });
-  return { target: plan.target, profile: plan.profile, mode: plan.mode, topLevelSkills: plan.topLevelSkills, includeHooks: plan.includeHooks, hookSet: plan.hookSet, files: plan.entries.length + 2, gitignore, configToml, dryRun: false };
+  const installManifestData = { source: 'skills-v2 Codex edition', formatVersion: 2, hashing: 'sha256-lf-text', profile: plan.profile, mode: plan.mode, topLevelSkills: plan.topLevelSkills, hooksIncluded: plan.includeHooks, hookSet: plan.hookSet, gitignore: plan.gitignore.record, files: hashes };
+  fs.writeFileSync(plan.installManifest, json(installManifestData), { flag: 'wx' });
+  const result = { target: plan.target, profile: plan.profile, mode: plan.mode, topLevelSkills: plan.topLevelSkills, includeHooks: plan.includeHooks, hookSet: plan.hookSet, files: plan.entries.length + 2, gitignore, configToml, dryRun: false };
+  Object.defineProperty(result, '_installState', {
+    value: { manifestPath: plan.installManifest, manifest: installManifestData },
+    enumerable: false,
+  });
+  return result;
 }
 
 export function parseArgs(args) {

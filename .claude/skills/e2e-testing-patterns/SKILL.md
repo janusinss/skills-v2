@@ -27,9 +27,16 @@ Build reliable, fast, and maintainable end-to-end test suites that provide confi
 ## Instructions
 
 1. Identify critical user journeys and success criteria.
-2. Build stable selectors and test data strategies.
-3. Implement isolated tests with observable assertions and tracing; diagnose retries rather than counting a retry as an ordinary pass.
-4. Run in CI with parallelization and artifact capture.
+2. Build stable role/label locators and isolated worker-scoped test data (`request.post` API auth -> `.auth/worker-${workerIndex}.json` `storageState`; avoid per-test UI logins).
+3. Implement deterministic tests with web-first assertions (`expect(locator).toBeVisible()`, never `waitForTimeout`, `networkidle`, or `waitForSelector`), `animations: 'disabled'`, `page.clock`, and `page.routeFromHAR(..., { notFound: 'fallback' })`. Diagnose retries instead of treating a retry pass as healthy.
+4. Run PR CI fast (`< 60 s` target): `fullyParallel: true`, `workers: process.env.CI ? '50%' : undefined`, Chromium `headless-shell`, `--only-changed=origin/main`, `--shard=x/y`, and `blob` reporter + `merge-reports`. Run the full Firefox/WebKit/Mobile matrix nightly.
+
+## Fast E2E Defaults (10x-100x Acceleration)
+
+- **Parallel Workers & Lightweight Headless:** Enable `fullyParallel: true`, scale CI `workers` to `'50%'` (or `'75%'` on dedicated runners — never serialize with `workers: 1`), run Playwright's `chromium-headless-shell` (`headless: true`), and restrict `trace` and `video` to `'on-first-retry'`.
+- **Worker-Scoped API `storageState`:** Authenticate once per parallel worker via `request.post('/api/auth/login')` into `.auth/worker-${workerIndex}.json`, eliminating `2-5 s` of UI login per test.
+- **Deterministic Network & Motion Control:** Replay stable backend fixtures with `page.routeFromHAR(..., { notFound: 'fallback' })`, stub third-party analytics with `route.fulfill({ status: 200, body: '' })` (avoids unhandled rejection console errors caused by `route.abort()`), freeze motion via `animations: 'disabled'` / `reducedMotion: 'reduce'`, and control timers with `page.clock`. **Never** block fonts, stylesheets, or images during Visual Regression Testing (VRT) or Designer visual audits.
+- **PR vs Nightly CI Split:** Gate PRs on Chromium (`headless-shell`) + `--only-changed=origin/main` + `--shard=x/y` + `reporter: [['blob'], ['github']]` + `npx playwright merge-reports` (`< 60 s` feedback). Schedule cross-browser Firefox/WebKit/Mobile suites nightly.
 
 ## Safety
 

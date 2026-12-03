@@ -5,6 +5,83 @@ on:
 permissions:
   contents: read
 jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/codex/package-lock.json
+      - name: Install tool dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: tools/codex
+      - name: Run unified source & bundle checks (cold)
+        env:
+          SKILLS_NO_CACHE: '1'
+        run: node tools/check-all.mjs
+      - name: Engine syntax & non-browser smoke checks
+        run: |
+          for f in \
+            install.mjs \
+            tools/check-all.mjs \
+            tools/hash-cache.mjs \
+            .agents/scripts/agy-hook-runner.cjs \
+            .agents/scripts/swarm-stop-guard.cjs \
+            .agents/skills/playwright-skill/run.js \
+            .agents/skills/playwright-skill/lib/daemon.js \
+            .agents/skills/playwright-skill/lib/helpers.js \
+            .agents/skills/continuous-agent-loop/scripts/harness.mjs \
+            .agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs \
+            tools/claude/templates/scripts/harness-hook.cjs \
+            tools/claude/templates/scripts/designer-hook.cjs \
+            tools/claude/templates/scripts/memory-brief.cjs \
+            tools/claude/templates/scripts/swarm-subagent-guard.cjs \
+            tools/codex/templates/scripts/harness-hook.cjs \
+            tools/codex/templates/scripts/designer-hook.cjs; do
+            node --check "$f"
+          done
+          node << 'EOF'
+          const fs = require('node:fs');
+          const os = require('node:os');
+          const path = require('node:path');
+          const { spawnSync } = require('node:child_process');
+
+          const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-ci-smoke-'));
+          try {
+            const gate = path.resolve('.agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs');
+            const clean = path.join(tmp, 'clean.tsx');
+            const slop = path.join(tmp, 'slop.tsx');
+            fs.writeFileSync(clean, 'export function Card(){ return <section className="p-6"><h2>Studio</h2></section>; }\n');
+            fs.writeFileSync(slop, 'export function Hero(){ return <div style={{fontFamily:"Inter",transition:"all 0.3s"}} className="bg-purple-500 blur-3xl">Elevate seamlessly</div>; }\n');
+
+            const r1 = spawnSync(process.execPath, [gate, '--phase', 'stop', '--files', clean, '--json'], { encoding: 'utf8' });
+            const j1 = JSON.parse(r1.stdout);
+            if (r1.status !== 0 || j1.ok !== true) throw new Error('designer-craft-gate clean file failed: ' + r1.stdout);
+
+            const r2 = spawnSync(process.execPath, [gate, '--phase', 'stop', '--files', slop, '--json'], { encoding: 'utf8' });
+            const j2 = JSON.parse(r2.stdout);
+            const rules = (j2.findings?.[0]?.rules || []).map(r => r.rule);
+            if (r2.status === 0 || j2.ok !== false || !rules.includes('banned-generic-font') || !rules.includes('layout-thrash-motion')) {
+              throw new Error('designer-craft-gate slop detection failed: ' + r2.stdout);
+            }
+
+            const harness = path.resolve('.agents/skills/continuous-agent-loop/scripts/harness.mjs');
+            const h1 = spawnSync(process.execPath, [harness, 'contract', 'init', '--cwd', tmp, '--task', 'ci-smoke', '--allow', 'src/**', '--cmd', 'node -e "process.exit(0)"'], { encoding: 'utf8' });
+            const hj1 = JSON.parse(h1.stdout);
+            if (h1.status !== 0 || hj1.ok !== true) throw new Error('harness contract init failed: ' + h1.stderr);
+
+            const h2 = spawnSync(process.execPath, [harness, 'verify', 'status-check', '--cwd', tmp], { encoding: 'utf8' });
+            if (h2.status === 0 || !String(h2.stderr || '').includes('HARNESS STOP CHECK')) {
+              throw new Error('harness verify status-check did not block missing receipt');
+            }
+
+            console.log('Engine smoke passed: designer-craft-gate.cjs & harness.mjs');
+          } finally {
+            fs.rmSync(tmp, { recursive: true, force: true });
+          }
+          EOF
   verify:
     strategy:
       fail-fast: false
@@ -17,21 +94,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: tools/codex/package-lock.json
       - name: Install tool dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: tools/codex
-      - name: Validate Codex edition
-        run: node tools/codex/validate.mjs --source
-      - name: Validate Claude Code edition
-        run: node tools/claude/validate.mjs --source
-      - name: Check provenance
-        run: node tools/provenance.mjs --check
-      - name: Scan skills for remote-execution patterns
-        run: node tools/scan-skills.mjs
-      - name: Lint skill descriptions and length
-        run: node tools/lint-skills.mjs
-      - name: Check README is generated from the repo
-        run: node tools/readme-sync.mjs --check
       - name: Install & validate Codex edition (${{ matrix.profile }}, harness)
         run: |
           node tools/codex/install.mjs --target "${{ runner.temp }}/codex-${{ matrix.profile }}-harness" --profile ${{ matrix.profile }} --mode harness
@@ -48,55 +115,93 @@ jobs:
         run: |
           node tools/claude/install.mjs --target "${{ runner.temp }}/claude-${{ matrix.profile }}-designer" --profile ${{ matrix.profile }} --mode designer
           node tools/claude/validate.mjs --target "${{ runner.temp }}/claude-${{ matrix.profile }}-designer"
-      - name: Verify remaining profiles on Ubuntu (frontend, backend, security, fullstack)
+      - name: Verify remaining profiles on Ubuntu (harness + designer frontend spot-check)
         if: matrix.os == 'ubuntu-latest' && matrix.profile == 'all'
         run: |
           for p in frontend backend security fullstack; do
             node tools/codex/install.mjs --target "${{ runner.temp }}/codex-$p" --profile "$p" --mode harness
             node tools/claude/install.mjs --target "${{ runner.temp }}/claude-$p" --profile "$p" --mode harness
           done
-      - name: Verify Harness vs Designer isolation and unified install.mjs on Ubuntu
+          node tools/codex/install.mjs --target "${{ runner.temp }}/codex-frontend-designer" --profile frontend --mode designer
+          node tools/codex/validate.mjs --target "${{ runner.temp }}/codex-frontend-designer"
+          node tools/claude/install.mjs --target "${{ runner.temp }}/claude-frontend-designer" --profile frontend --mode designer
+          node tools/claude/validate.mjs --target "${{ runner.temp }}/claude-frontend-designer"
+      - name: Verify AGY target-copy & Harness vs Designer isolation on Ubuntu
         if: matrix.os == 'ubuntu-latest' && matrix.profile == 'all'
         run: |
-          AGY_HARNESS=$(node install.mjs --edition agy --mode harness --target "${{ runner.temp }}/agy-harness" --dry-run)
-          AGY_DESIGNER=$(node install.mjs --edition agy --mode designer --target "${{ runner.temp }}/agy-designer" --dry-run)
-          AGY_HARNESS="$AGY_HARNESS" AGY_DESIGNER="$AGY_DESIGNER" node -e "
-            const fs = require('fs'), p = require('path'), t = process.env.RUNNER_TEMP;
-            const ah = JSON.parse(process.env.AGY_HARNESS), ad = JSON.parse(process.env.AGY_DESIGNER);
-            if (ah.mode !== 'harness' || ah.hookSet !== 'all') throw new Error('agy harness dry-run mismatch');
-            if (ad.mode !== 'designer' || ad.hookSet !== 'impeccable') throw new Error('agy designer dry-run mismatch');
-            const harnessTargets = [
-              ['codex-all-harness/.codex/codex-install.json', 'codex-all-harness/AGENTS.md', 'codex-all-harness/.codex/hooks.json', 'codex-all-harness/.codex/rules'],
-              ['claude-all-harness/.claude/claude-install.json', 'claude-all-harness/CLAUDE.md', 'claude-all-harness/.claude/hooks.json', 'claude-all-harness/.claude/rules'],
-            ];
-            for (const [m, r, h, rd] of harnessTargets) {
-              const j = JSON.parse(fs.readFileSync(p.join(t, m), 'utf8'));
-              if (j.mode !== 'harness') throw new Error(m + ' mode=' + j.mode);
-              const policy = fs.readFileSync(p.join(t, r), 'utf8');
-              if (!policy.includes('6-Stage Self-Improving Harness Lifecycle') || policy.includes('4-Stage Creative Web Delivery Loop')) throw new Error(r + ' lifecycle leak');
-              const hooks = fs.readFileSync(p.join(t, h), 'utf8');
-              if (/impeccable|design-taste-frontend|avoid-ai-writing/i.test(hooks)) throw new Error(h + ' leaked designer hook');
-              for (const f of ['frontend.md', 'MOTION.md', 'UI_Always.md']) {
-                if (fs.existsSync(p.join(t, rd, f))) throw new Error(rd + ' leaked designer rule ' + f);
-              }
+          node install.mjs --edition agy --mode harness --target "${{ runner.temp }}/agy-harness"
+          node install.mjs --edition agy --mode designer --target "${{ runner.temp }}/agy-designer"
+          node << 'EOF'
+          const fs = require('node:fs');
+          const p = require('node:path');
+          const t = process.env.RUNNER_TEMP;
+
+          // 1. Verify real AGY target-copy installs (Harness & Designer)
+          for (const [dir, mode, expectedLifecycle, forbiddenLifecycle] of [
+            ['agy-harness', 'harness', '6-Stage Self-Improving Harness Lifecycle', '4-Stage Creative Web Delivery Loop'],
+            ['agy-designer', 'designer', '4-Stage Creative Web Delivery Loop', '6-Stage Self-Improving Harness Lifecycle'],
+          ]) {
+            const root = p.join(t, dir);
+            const policy = fs.readFileSync(p.join(root, 'AGENTS.md'), 'utf8');
+            if (Buffer.byteLength(policy, 'utf8') > 8192) throw new Error(`${dir}/AGENTS.md exceeds 8,192 B`);
+            if (!policy.includes(expectedLifecycle) || policy.includes(forbiddenLifecycle)) throw new Error(`${dir}/AGENTS.md lifecycle mismatch`);
+            if (policy.includes('<!-- source-repository-only -->')) throw new Error(`${dir}/AGENTS.md leaked source-only section`);
+            if (!fs.existsSync(p.join(root, '.agents', 'hooks.json'))) throw new Error(`${dir}/.agents/hooks.json missing`);
+            if (!fs.existsSync(p.join(root, '.gitignore'))) throw new Error(`${dir}/.gitignore missing`);
+            if (fs.existsSync(p.join(root, '.agents', 'rules', 'install.md'))) throw new Error(`${dir} did not remove install.md`);
+            const hooks = fs.readFileSync(p.join(root, '.agents', 'hooks.json'), 'utf8');
+            if (mode === 'harness' && /impeccable|design-taste-frontend|designer-craft-gate|avoid-ai-writing/i.test(hooks)) {
+              throw new Error(`${dir} leaked designer hook`);
             }
-            const designerTargets = [
-              ['codex-all-designer/.codex/codex-install.json', 'codex-all-designer/AGENTS.md', 'codex-all-designer/.codex/hooks.json', 'codex-all-designer/.codex/rules'],
-              ['claude-all-designer/.claude/claude-install.json', 'claude-all-designer/CLAUDE.md', 'claude-all-designer/.claude/hooks.json', 'claude-all-designer/.claude/rules'],
-            ];
-            for (const [m, r, h, rd] of designerTargets) {
-              const j = JSON.parse(fs.readFileSync(p.join(t, m), 'utf8'));
-              if (j.mode !== 'designer') throw new Error(m + ' mode=' + j.mode);
-              const policy = fs.readFileSync(p.join(t, r), 'utf8');
-              if (!policy.includes('4-Stage Creative Web Delivery Loop') || policy.includes('6-Stage Self-Improving Harness Lifecycle')) throw new Error(r + ' lifecycle leak');
-              const hooks = fs.readFileSync(p.join(t, h), 'utf8');
-              if (/harness\.mjs/i.test(hooks)) throw new Error(h + ' leaked harness hook');
-              for (const f of ['backend.md', 'security.md', 'penetrating-and-testing.md', 'learned-invariants.md']) {
-                if (fs.existsSync(p.join(t, rd, f))) throw new Error(rd + ' leaked harness rule ' + f);
-              }
+            if (mode === 'designer' && (/harness\.mjs/i.test(hooks) || !/craft-gate/i.test(hooks))) {
+              throw new Error(`${dir} hook isolation failure`);
             }
-            console.log('Harness vs Designer isolation verified across Codex, Claude, and AGY');
-          "
+          }
+
+          // 2. Verify Codex & Claude Harness mode isolation (including harness-hook.cjs / designer-hook.cjs)
+          const harnessTargets = [
+            ['codex-all-harness/.codex/codex-install.json', 'codex-all-harness/AGENTS.md', 'codex-all-harness/.codex/hooks.json', 'codex-all-harness/.codex/rules', 'codex-all-harness/.codex/scripts'],
+            ['claude-all-harness/.claude/claude-install.json', 'claude-all-harness/CLAUDE.md', 'claude-all-harness/.claude/hooks.json', 'claude-all-harness/.claude/rules', 'claude-all-harness/.claude/scripts'],
+          ];
+          for (const [m, r, h, rd, sd] of harnessTargets) {
+            const j = JSON.parse(fs.readFileSync(p.join(t, m), 'utf8'));
+            if (j.mode !== 'harness') throw new Error(m + ' mode=' + j.mode);
+            const policy = fs.readFileSync(p.join(t, r), 'utf8');
+            if (Buffer.byteLength(policy, 'utf8') > 8192) throw new Error(r + ' exceeds 8,192 B');
+            if (!policy.includes('6-Stage Self-Improving Harness Lifecycle') || policy.includes('4-Stage Creative Web Delivery Loop')) throw new Error(r + ' lifecycle leak');
+            const hooks = fs.readFileSync(p.join(t, h), 'utf8');
+            if (!hooks.includes('harness-hook.cjs')) throw new Error(h + ' missing harness-hook.cjs');
+            if (/designer-hook\.cjs|impeccable|design-taste-frontend|designer-craft-gate|avoid-ai-writing/i.test(hooks)) throw new Error(h + ' leaked designer hook');
+            if (!fs.existsSync(p.join(t, sd, 'harness-hook.cjs'))) throw new Error(sd + ' missing harness-hook.cjs');
+            if (fs.existsSync(p.join(t, sd, 'designer-hook.cjs'))) throw new Error(sd + ' leaked designer-hook.cjs');
+            for (const f of ['frontend.md', 'MOTION.md', 'UI_Always.md']) {
+              if (fs.existsSync(p.join(t, rd, f))) throw new Error(rd + ' leaked designer rule ' + f);
+            }
+          }
+
+          // 3. Verify Codex & Claude Designer mode isolation (including designer-hook.cjs / harness-hook.cjs)
+          const designerTargets = [
+            ['codex-all-designer/.codex/codex-install.json', 'codex-all-designer/AGENTS.md', 'codex-all-designer/.codex/hooks.json', 'codex-all-designer/.codex/rules', 'codex-all-designer/.codex/scripts'],
+            ['claude-all-designer/.claude/claude-install.json', 'claude-all-designer/CLAUDE.md', 'claude-all-designer/.claude/hooks.json', 'claude-all-designer/.claude/rules', 'claude-all-designer/.claude/scripts'],
+          ];
+          for (const [m, r, h, rd, sd] of designerTargets) {
+            const j = JSON.parse(fs.readFileSync(p.join(t, m), 'utf8'));
+            if (j.mode !== 'designer') throw new Error(m + ' mode=' + j.mode);
+            const policy = fs.readFileSync(p.join(t, r), 'utf8');
+            if (Buffer.byteLength(policy, 'utf8') > 8192) throw new Error(r + ' exceeds 8,192 B');
+            if (!policy.includes('4-Stage Creative Web Delivery Loop') || policy.includes('6-Stage Self-Improving Harness Lifecycle')) throw new Error(r + ' lifecycle leak');
+            const hooks = fs.readFileSync(p.join(t, h), 'utf8');
+            if (!hooks.includes('designer-hook.cjs') || !/craft-gate/i.test(hooks)) throw new Error(h + ' missing designer-hook.cjs or craft-gate');
+            if (/harness-hook\.cjs|harness\.mjs/i.test(hooks)) throw new Error(h + ' leaked harness hook');
+            if (!fs.existsSync(p.join(t, sd, 'designer-hook.cjs'))) throw new Error(sd + ' missing designer-hook.cjs');
+            if (fs.existsSync(p.join(t, sd, 'harness-hook.cjs'))) throw new Error(sd + ' leaked harness-hook.cjs');
+            for (const f of ['backend.md', 'security.md', 'penetrating-and-testing.md', 'learned-invariants.md']) {
+              if (fs.existsSync(p.join(t, rd, f))) throw new Error(rd + ' leaked harness rule ' + f);
+            }
+          }
+
+          console.log('AGY target-copy and Harness vs Designer isolation verified across AGY, Codex, and Claude');
+          EOF
   commits:
     runs-on: ubuntu-latest
     steps:
@@ -132,7 +237,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - run: npm install --no-audit --no-fund
+          cache: npm
+          cache-dependency-path: tools/codex/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: tools/codex
       - name: Rebuild bundles
         run: |

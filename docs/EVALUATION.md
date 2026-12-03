@@ -1,30 +1,31 @@
 # skills-v2 Evaluation & Audit Remediation Benchmark
 
-Reproducible before-and-after metrics across all 6 remediation phases for `janusinss/skills-v2`.
+Reproducible before-and-after metrics across remediation phases for `janusinss/skills-v2` through **v2.3.0**.
 
 ---
 
 ## 1. Target Metrics (Before vs. After)
 
-| Metric | Baseline (Pre-Remediation) | Target | `v2.0.0` | Current (`v2.2.0`) | Status |
+| Metric | Baseline (Pre-Remediation) | Target | `v2.0.0` | Current (`v2.3.0`) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Fresh-clone installs (`2 automated editions x 6 profiles` + modes) | Claude: `0 / 6` (failed on missing GSAP `dist/`); Codex: `minimal` only | `12 / 12` in CI (+ AGY source + `designer` mode) | `12 / 12` verified on Ubuntu + Windows in CI | `12 / 12` in CI + `harness` & `designer` modes (`codex`, `claude`, `agy`) | **PASS** |
-| Skills with recorded provenance (`provenance.json`) | `24 / 118` (`103` unknown) | `100%` (`0` unknown) | `118 / 118` (`0` unknown) | `75 / 75` top-level (`81` discoverable; Codex `76` / `82` with `+$swarm`; `0` unknown) | **PASS** |
-| Root `LICENSE` + `THIRD_PARTY_NOTICES.md` | Missing | Present & scoped | `LICENSE` (MIT) + `THIRD_PARTY_NOTICES.md` | `LICENSE` (MIT) + `THIRD_PARTY_NOTICES.md` (`75` skills) | **PASS** |
+| Fresh-clone installs (`2 automated editions x 6 profiles` + modes) | Claude: `0 / 6` (failed on missing GSAP `dist/`); Codex: `minimal` only | `12 / 12` in CI (+ AGY target-copy + `designer` mode) | `12 / 12` verified on Ubuntu + Windows in CI | `12 / 12` in CI + `harness` & `designer` modes (`codex`, `claude`, `agy` target-copy) | **PASS** |
+| Skills with recorded provenance (`provenance.json`) | `24 / 118` (`103` unknown) | `100%` (`0` unknown, `0` orphans) | `118 / 118` (`0` unknown) | `78 / 78` top-level (`84` discoverable; Codex `79` / `85` with `+$swarm`; `0` unknown; `0 / 78` orphans) | **PASS** |
+| Root `LICENSE` + `THIRD_PARTY_NOTICES.md` | Missing | Present & scoped | `LICENSE` (MIT) + `THIRD_PARTY_NOTICES.md` | `LICENSE` (MIT) + `THIRD_PARTY_NOTICES.md` (`78` skills, 21 linked GitHub sources) | **PASS** |
 | Tracked binaries (`impeccable.exe`) | `3` copies (~59 MB total) | `0` | `0` (`**/impeccable/scripts/bin/` gitignored) | `0` (`**/impeccable/scripts/bin/` gitignored) | **PASS** |
-| CI status on `main` | No CI workflows | Green multi-OS CI | Green (`verify` x4, `commits`, `secrets`, `drift`) | Multi-OS CI covering `harness` + `designer` modes | **PASS** |
-| Description characters (`all` profile) | `24,896` (`.agents`: `27,250`) | `< 20,000` | `.agents`: `18,788` · `.codex`: `19,771` · `.claude`: `19,867` | `.agents`: `12,736` · `.codex`: `13,876` · `.claude`: `13,748` | **PASS** |
-| Descriptions with explicit trigger language | `29 / 118` | `100%` (`noTrigger: 0`) | `118 / 118` (`noTrigger: 0`) | `75 / 75` (`noTrigger: 0`) | **PASS** |
-| Skills over 500 lines (`SKILL.md`) | `18 / 118` (up to 1,401 lines) | `0` | `0 / 118` (`tooLong: 0`; 18 split into `references/`) | `0 / 75` (`tooLong: 0`) | **PASS** |
-| Minimal profile installed size (Codex) | `27.0 MB` (312 files) | Scoped to minimal skills | `0.7 MB` (39 files) | `25.19 MB` (`675` files, includes `resources/` for `MOTION.md`, `$swarm`, `$learn`, 32 agent TOMLs, `archify`, `agent-browser`, `anti-ai-slop`, `untangle-codebase`) | **PASS** |
-| Generated bundle file count (`.codex` / `.claude`) | `2,013` / `1,902` | Exclude `evals/`, `*.test.js` & empty dirs | `1,584` / `1,473` | `3,270` / `3,175` (`0` empty dirs) | **PASS** |
+| CI status & speed on `main` | No CI workflows | Green multi-OS CI + unified `check-all.mjs` | Green (`verify` x4, `commits`, `secrets`, `drift`) | Dedicated `source-checks` (`SKILLS_NO_CACHE=1 node tools/check-all.mjs` + `engine-smoke`) + multi-OS `verify` (`harness` + `designer` + AGY) | **PASS** |
+| Unified validator runtime (`node tools/check-all.mjs`) | 6 separate serial processes (~19.5 s cold) | Single-pass cached runner | 6 separate commands | `~500 ms` warm cache / `~11 s` cold (`SKILLS_NO_CACHE=1`), `0` errors across 6 checks | **PASS** |
+| Lean subagent roster | 32 overlapping agent definitions | `<= 10` skills-first agents | 32 agents | `10` Harness / `6` Designer lean agents (`10`/`6` Codex TOMLs + Claude/AGY `.md`) | **PASS** |
+| Cross-edition hook coverage | `.agents/hooks.json` active by default; broken Codex hooks | Mode-isolated cross-platform hooks | Opt-in example templates | `12 / 12` Harness hooks + `20 / 20` Designer hooks (`harness-hook.cjs`, `designer-hook.cjs`, `designer-craft-gate.cjs`, `agy-hook-runner.cjs`) | **PASS** |
+| Descriptions with explicit trigger language | `29 / 118` | `100%` (`noTrigger: 0`) | `118 / 118` (`noTrigger: 0`) | `78 / 78` (`noTrigger: 0`) | **PASS** |
+| Skills over 500 lines (`SKILL.md`) | `18 / 118` (up to 1,401 lines) | `0` | `0 / 118` (`tooLong: 0`; 18 split into `references/`) | `0 / 78` (`tooLong: 0`) | **PASS** |
+| Warm Playwright daemon (`v2.3.0` Turbo) | Cold Chromium launch per check (~3-5 s each) | Single warm CDP daemon + fast flags | Cold per-script launch | Warm `--daemon` CDP reuse (`~0.3-0.8 s` per check), `--viewports 5`, `--no-screenshots`, `--format png-fast`, `--batch`, `--ax` | **PASS** |
 
 ---
 
-## 2. Historical `v2.0.0` Remediation Baseline by Finding (`F-01` – `F-23`)
+## 2. Historical `v2.0.0` Remediation Baseline by Finding (`F-01` to `F-23`)
 
 > [!NOTE]
-> The table below preserves the historical `v2.0.0` audit remediation log (`118`-skill baseline) for traceability. See [CHANGELOG.md](../CHANGELOG.md) for `v2.1.0–v2.2.0` changes.
+> The table below preserves the historical `v2.0.0` audit remediation log (`118`-skill baseline) for traceability. See [CHANGELOG.md](../CHANGELOG.md) for `v2.1.0` through `v2.3.0` changes.
 
 | ID | Severity | Finding | Resolution |
 | :--- | :--- | :--- | :--- |
@@ -43,7 +44,7 @@ Reproducible before-and-after metrics across all 6 remediation phases for `janus
 | **F-13** | Medium | 18 `SKILL.md` files exceeded 500 lines | Split all 18 skills verbatim into `<445`-line `SKILL.md` + linked `references/*.md` files |
 | **F-14** | Medium | Circuit breaker rule implied discarding uncommitted work | Updated `AGENTS.md` and `CLAUDE.md` to `"STOP modifying code. Ask before reverting anything; never discard uncommitted work."` |
 | **F-15** | Low | `minimal` profile copied 27 MB of `resources/creative-libraries` | Updated `tools/codex/export.mjs` to copy `resources/` subdirectories only when referenced or on `--profile all` |
-| **F-16** | Low | Stale counts and missing 19 agents in `README.MD` | Added `tools/readme-sync.mjs` to generate counts, profile table, and 30-agent table from manifests |
+| **F-16** | Low | Stale counts and missing 19 agents in `README.MD` | Added `tools/readme-sync.mjs` to generate counts, profile table, and subagent table from manifests |
 | **F-17** | Low | `THIRD_PARTY_NOTICES.md` missing | Created `THIRD_PARTY_NOTICES.md` documenting all 18 upstream sources and vendored licenses |
 | **F-18** | Low | `playwright-skill/run.js` ran `npm install` implicitly at runtime | Removed runtime `npm install`; fails fast with explicit setup instructions |
 | **F-19** | Low | No `.gitattributes` line-ending policy | Added `.gitattributes` enforcing `* text=auto eol=lf` (`*.bat`/`*.cmd` as `crlf`) |
@@ -59,11 +60,7 @@ Reproducible before-and-after metrics across all 6 remediation phases for `janus
 Run from a fresh clone of `https://github.com/janusinss/skills-v2.git`:
 
 ```bash
-npm --prefix tools/codex install --no-audit --no-fund
-node tools/codex/validate.mjs --source
-node tools/claude/validate.mjs --source
-node tools/provenance.mjs --check
-node tools/lint-skills.mjs
-node tools/scan-skills.mjs
-node tools/readme-sync.mjs --check
+npm --prefix tools/codex ci --ignore-scripts --no-audit --no-fund
+node tools/check-all.mjs                    # unified 6-check runner (~500 ms warm cache)
+SKILLS_NO_CACHE=1 node tools/check-all.mjs  # cold uncached run (matches CI)
 ```

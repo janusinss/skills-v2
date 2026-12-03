@@ -2,6 +2,18 @@
 
 All notable changes are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.3.0] - 2026-12-03
+
+### Added
+- Idle-timed persistent warm Chromium daemon (`.agents/skills/playwright-skill/lib/daemon.js`) with 5-slot pooled contexts, token-authenticated localhost JSON-RPC, shared `chrome-headless-shell` CDP endpoint (`--daemon start|stop|status|cdp`), multi-step `--batch` runner, and direct CDP `Accessibility.getFullAXTree` (`--ax`) compact `@eN` snapshots.
+- Shared incremental hash/stat cache (`tools/hash-cache.mjs` backed by git-ignored `.cache/repo-hash-cache.json`, bypassable via `SKILLS_NO_CACHE=1`) and single-pass unified repo validator (`tools/check-all.mjs`).
+
+### Changed
+- Upgraded `playwright-skill` (`run.js`, `lib/helpers.js`, `SKILL.md`) to eliminate double-Node spawning, replace dual-Chrome `--a11y` spawning with single-pass in-page WCAG/axe auditing, fix `--session` URL resolution order before port scans, parallelize TCP `--detect-url`, fan out 5-viewport (`320–1440px`) CDP `optimizeForSpeed: true` lossless PNG/JPEG captures, and support `--no-screenshots`, `--viewports`, `--format`, `--wait-until`, `--block-third-party`, `--block-media`, and `--animations-disabled`.
+- Upgraded `agent-browser` (`SKILL.md`), `UI_Always.md` §7, `penetrating-and-testing.md`, `AGENTS.md` §3, `e2e-testing-patterns`, and `e2e-runner.md` with `AGENT_BROWSER_NO_VERSION_CHECK=1`, shared `--daemon cdp` single-browser handoff, `batch --bail --json`, `snapshot -i --delta`, `--state` auth reuse, worker-scoped API `storageState`, `fullyParallel: true`, `chromium-headless-shell`, `routeFromHAR`, `animations: 'disabled'`, `--only-changed`, and `blob` sharding.
+- Accelerated `tools/{codex,claude}/{build,validate,export,install}.mjs`, `install.mjs`, `tools/{provenance,scan-skills,lint-skills}.mjs`, `harness.mjs` (pure-`fs` `.git` walk-up, open-stdin stall elimination, opt-in `verify run --parallel`), and `designer-craft-gate.cjs` (open-stdin stall elimination, pure-`fs` `.git` walk-up).
+- Audited and empirically optimized all 11 rules and Claude/Codex rule templates (`-34.1 KB` / `-28.6%` across source + template files, `0` em-dashes, `0` tier-1 AI words): deleted stale `tools/codex/templates/rules/{frontend,UI_Always}.md` overrides to eliminate Codex Designer drift permanently, fixed `penetrating-and-testing.md` `$diffBase` and `install.md` accuracy bugs, routed all `14` unrouted Harness/Shared skills (`0/78` unrouted skills repo-wide), wired v2.3.0 `--batch`/`--ax`/`verify run --parallel`/`ab prepare|resolve`/`flywheel record` flags, and compressed `.agents/rules/swarm.md` (`-29.3%`) and Claude/Codex `install.md` (`-45.4%`/`-46.6%`).
+
 ## [2.2.1] - 2026-12-02
 
 ### Changed

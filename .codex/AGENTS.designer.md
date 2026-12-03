@@ -39,7 +39,7 @@ Read and apply the matching workspace rule before selecting generic skills:
 
 ## 3. Browser Verification Policy
 
-- **Visual, Responsive & Interactive Audits**: Follow [UI_Always.md](.codex/rules/UI_Always.md#7-browser-verification-policy) pairing [playwright-skill](.codex/skills/playwright-skill/SKILL.md) (`--detect-url`, `--audit --screenshots scratch --touch-targets --a11y` at `320/375/768/1280/1440px`) with [agent-browser](.codex/skills/agent-browser/SKILL.md) (`open`, `snapshot -i`, `click`/`fill @eN`, `errors`, `console`, `close`, CDP `--session <sid>`). Create zero scratch `.js` files; store screenshots and diagnostics in git-ignored `scratch/`.
+- **Visual, Responsive & Interactive Audits**: Follow [UI_Always.md](.codex/rules/UI_Always.md#7-browser-verification-policy) with [playwright-skill](.codex/skills/playwright-skill/SKILL.md) (turbo loop: `--audit --no-screenshots --viewports 5 --touch-targets --a11y --block-third-party --block-media`; final visual pass: `--audit --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y` at `320/375/768/1280/1440px`, keeping fonts/images) and [agent-browser](.codex/skills/agent-browser/SKILL.md) (`AGENT_BROWSER_NO_VERSION_CHECK=1`, `--daemon cdp` -> `--cdp`, `batch --bail --json`, `snapshot -i --delta`, `--batch`, `--ax`, `errors`, `console`). Zero scratch `.js` files; store screenshots in git-ignored `scratch/`.
 
 ---
 

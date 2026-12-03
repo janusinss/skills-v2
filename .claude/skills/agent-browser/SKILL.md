@@ -18,14 +18,42 @@ npm install -g agent-browser && agent-browser install
 
 On Linux CI/containers, add `--with-deps` (`agent-browser install --with-deps`) for system libraries. Pass `--engine firefox` to launch Firefox 150+, or attach to a running browser with `connect <port|url>` / `--cdp <port|url>` (auto-detects Firefox BiDi after CDP discovery fails; `/session` WebSocket URLs select BiDi directly; `--auto-connect` and `--pin-tab` are CDP-only). Verify with `agent-browser --version` and `agent-browser doctor --offline --quick`.
 
+## Turbo Execution Defaults
+
+Apply these defaults on every run to avoid cold-boot penalties and repeated CLI process spawns:
+
+- **Skip blocking version check (`-1,659 ms` cold boot):** Always export `AGENT_BROWSER_NO_VERSION_CHECK=1` (PowerShell: `$env:AGENT_BROWSER_NO_VERSION_CHECK = "1"`).
+- **Share ONE warm `chrome-headless-shell` via CDP (`97.8 ms` vs `2,546 ms` cold boot):** Start or query `playwright-skill`'s warm daemon (`--daemon cdp`) and attach with `--cdp "$CDP" --pin-tab` instead of booting a second full Chrome instance.
+- **Batch multi-step flows:** Use `agent-browser batch --bail --json` to collapse 8-10 Windows CLI spawns and LLM turns into one invocation.
+- **Delta snapshots after the first read:** Use `snapshot -i` once, then `snapshot -i --delta` on follow-up turns (`4.9x-220x` fewer tokens).
+- **Reuse auth state & cap route rules:** Save authenticated cookies/storage once (`state save auth.json`) and load with `--state auth.json` (or `state load`) instead of repeating UI logins. For non-visual functional flows, register at most one wildcard `network route "<glob>" --abort` rule once on the warm session. **Never** block fonts, stylesheets, or images during Designer visual audits.
+
 ## Pairing with `playwright-skill`
 
-- **Use `agent-browser`** for semantic navigation, accessibility-tree `@eN` interaction (`open`, `snapshot -i`, `click`, `fill`), multi-step flows, auth state, and exploratory QA.
-- **Use `playwright-skill`** (`node .claude/skills/playwright-skill/run.js --audit`) for deterministic 375/768/1280px responsive overflow checks, touch-target audits, HTTP `>=400` network checks, `--a11y`, and programmatic assertions.
-- **Shared-browser CDP handoff:** After authenticating or navigating in `agent-browser`, hand the running session directly to `playwright-skill --audit` without launching a second Chromium:
+- **Ultra-high-frequency local loops (`~10 ms` snapshot / `~64 ms` 8-step flow):** Use `playwright-skill --batch` or `--ax` (direct CDP `Accessibility.getFullAXTree` inside the warm daemon) when running rapid local edit-verify loops without iframe inlining or video capture.
+- **Use `agent-browser` CLI** for cross-origin iframe inlining (up to 4 levels deep), obscured-click geometry checks, video recording, saved flows, WebMCP tool calls, and exploratory QA.
+- **Use `playwright-skill`** (`node .claude/skills/playwright-skill/run.js --audit`) for deterministic multi-viewport responsive overflow checks, touch-target audits, HTTP `>=400` network checks, in-page `--a11y`, and programmatic assertions.
+- **Shared-browser warm CDP handoff (preferred — zero dual-Chrome boot):**
   ```bash
-  node .claude/skills/playwright-skill/run.js --audit --session "$SESSION" --touch-targets --a11y
-  # Or inspect the CDP WebSocket URL explicitly (never launches a browser):
+  export AGENT_BROWSER_NO_VERSION_CHECK=1
+  CDP="$(node .claude/skills/playwright-skill/run.js --daemon cdp)"
+  agent-browser --cdp "$CDP" --pin-tab batch --bail --json \
+    "open http://localhost:3000/login" \
+    "snapshot -i"
+  # After auth/navigation, audit the active warm browser without launching a second Chrome:
+  node .claude/skills/playwright-skill/run.js --audit --cdp "$CDP" --no-screenshots --touch-targets --a11y
+  ```
+  ```powershell
+  $env:AGENT_BROWSER_NO_VERSION_CHECK = "1"
+  $CDP = (node .claude/skills/playwright-skill/run.js --daemon cdp).Trim()
+  agent-browser --cdp $CDP --pin-tab batch --bail --json `
+    "open http://localhost:3000/login" `
+    "snapshot -i"
+  node .claude/skills/playwright-skill/run.js --audit --cdp $CDP --no-screenshots --touch-targets --a11y
+  ```
+- **Legacy `--session` handoff (when already running an isolated `agent-browser` daemon):** Pass the explicit URL or inspect `get cdp-url` directly so `--audit` skips port scanning:
+  ```bash
+  node .claude/skills/playwright-skill/run.js --audit http://localhost:3000 --session "$SESSION" --touch-targets --a11y
   agent-browser --session "$SESSION" get cdp-url
   ```
 
@@ -57,14 +85,16 @@ agent-browser --session "$SESSION" console           # 6. Check console errors/w
 agent-browser --session "$SESSION" close             # 7. Close when done
 ```
 
-Chain predictable multi-step flows in one turn with `batch`:
+Chain predictable multi-step flows in one turn with `batch --bail --json` and use `snapshot -i --delta` after the first snapshot:
 
 ```bash
-agent-browser --session "$SESSION" batch \
+export AGENT_BROWSER_NO_VERSION_CHECK=1
+agent-browser --cdp "$CDP" --pin-tab batch --bail --json \
   "open http://localhost:3000/login" \
   "fill @e1 user@example.com" \
   "click @e2" \
   "wait --url **/dashboard" \
+  "snapshot -i --delta" \
   "errors" \
   "console"
 ```

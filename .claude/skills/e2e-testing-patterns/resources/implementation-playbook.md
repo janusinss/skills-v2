@@ -52,21 +52,25 @@ export default defineConfig({
     timeout: 30000,
     expect: {
         timeout: 5000,
+        toHaveScreenshot: {
+            animations: 'disabled',
+        },
     },
     fullyParallel: true,
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 2 : 0,
-    workers: process.env.CI ? 1 : undefined,
-    reporter: [
-        ['html'],
-        ['junit', { outputFile: 'results.xml' }],
-    ],
+    // Scale parallel workers on CI ('75%' on dedicated runners); never serialize with 1
+    workers: process.env.CI ? '50%' : undefined,
+    reporter: process.env.CI ? [['blob'], ['github']] : 'html',
     use: {
         baseURL: 'http://localhost:3000',
+        headless: true,               // Uses Playwright's lightweight chromium-headless-shell
+        reducedMotion: 'reduce',      // Suppresses CSS/JS motion stalls
         trace: 'on-first-retry',
         screenshot: 'only-on-failure',
-        video: 'retain-on-failure',
+        video: 'on-first-retry',      // Avoids CPU video encoding on passing tests
     },
+    // Gate PRs on Chromium (`--project=chromium`); run full cross-browser matrix nightly
     projects: [
         { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
         { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
@@ -135,11 +139,15 @@ test('failed login shows error', async ({ page }) => {
 });
 ```
 
-### Pattern 2: Fixtures for Test Data
+### Pattern 2: Worker-Scoped API `storageState` & Test Data Fixtures
+
+Authenticate once per parallel worker through the backend API instead of driving `/login` in every test (eliminates `2-5 s` of UI login per test while keeping workers isolated):
 
 ```typescript
-// fixtures/test-data.ts
-import { test as base } from '@playwright/test';
+// fixtures/auth.ts
+import fs from 'node:fs';
+import path from 'node:path';
+import { test as base, expect, request } from '@playwright/test';
 
 type TestData = {
     testUser: {
@@ -147,20 +155,40 @@ type TestData = {
         password: string;
         name: string;
     };
-    adminUser: {
-        email: string;
-        password: string;
-    };
 };
 
-export const test = base.extend<TestData>({
+type WorkerFixtures = {
+    workerStorageState: string;
+};
+
+export const test = base.extend<TestData, WorkerFixtures>({
+    // Authenticate 1x per worker via API into git-ignored .auth/worker-<N>.json
+    workerStorageState: [async ({}, use, workerInfo) => {
+        const authDir = path.resolve('.auth');
+        fs.mkdirSync(authDir, { recursive: true });
+        const fileName = path.join(authDir, `worker-${workerInfo.workerIndex}.json`);
+
+        const api = await request.newContext({ baseURL: 'http://localhost:3000' });
+        const email = `worker-${workerInfo.workerIndex}@example.com`;
+        const password = process.env.E2E_USER_PASSWORD || 'Test123!@#';
+        await ensureWorkerUser({ email, password, name: `Worker ${workerInfo.workerIndex}` });
+
+        const res = await api.post('/api/auth/login', { data: { email, password } });
+        expect(res.ok()).toBeTruthy();
+        await api.storageState({ path: fileName });
+        await api.dispose();
+
+        await use(fileName);
+    }, { scope: 'worker' }],
+
+    storageState: ({ workerStorageState }, use) => use(workerStorageState),
+
     testUser: async ({}, use) => {
         const user = {
             email: `test-${crypto.randomUUID()}@example.com`,
             password: 'Test123!@#',
             name: 'Test User',
         };
-        // Setup: Create user in database
         await createTestUser(user);
         try {
             await use(user);
@@ -168,24 +196,14 @@ export const test = base.extend<TestData>({
             await deleteTestUser(user.email);
         }
     },
-
-    adminUser: async ({}, use) => {
-        await use({
-            email: 'admin@example.com',
-            password: process.env.ADMIN_PASSWORD!,
-        });
-    },
 });
 
-// Usage in tests
-import { test } from './fixtures/test-data';
+export { expect };
 
-test('user can update profile', async ({ page, testUser }) => {
-    await page.goto('/login');
-    await page.getByLabel('Email').fill(testUser.email);
-    await page.getByLabel('Password').fill(testUser.password);
-    await page.getByRole('button', { name: 'Login' }).click();
+// Usage in tests: page starts authenticated with zero UI login roundtrip
+import { test, expect } from './fixtures/auth';
 
+test('user can update profile', async ({ page }) => {
     await page.goto('/profile');
     await page.getByLabel('Name').fill('Updated Name');
     await page.getByRole('button', { name: 'Save' }).click();
@@ -194,20 +212,18 @@ test('user can update profile', async ({ page, testUser }) => {
 });
 ```
 
-### Pattern 3: Waiting Strategies
+### Pattern 3: Web-First Waiting, Motion Freeze, and `page.clock`
 
 ```typescript
-// ❌ Bad: Fixed timeouts
-await page.waitForTimeout(3000);  // Flaky!
+// ❌ Bad: Fixed timeouts or legacy waitForSelector
+await page.waitForTimeout(3000);                          // Flaky and slow
+await page.waitForSelector('[data-testid="user-profile"]'); // Legacy non-retrying API
 
-// ✅ Good: Wait for specific conditions
-await page.waitForURL('/dashboard');
-await page.waitForSelector('[data-testid="user-profile"]');
-
-// ✅ Better: Auto-waiting with assertions
+// ✅ Good: Auto-waiting web-first locator assertions
+await expect(page).toHaveURL('/dashboard');
+await expect(page.getByTestId('user-profile')).toBeVisible();
 await expect(page.getByText('Welcome')).toBeVisible();
-await expect(page.getByRole('button', { name: 'Submit' }))
-    .toBeEnabled();
+await expect(page.getByRole('button', { name: 'Submit' })).toBeEnabled();
 
 // Wait for API response
 const responsePromise = page.waitForResponse(
@@ -218,17 +234,39 @@ const response = await responsePromise;
 const data = await response.json();
 expect(data.users).toHaveLength(10);
 
-// Wait for multiple conditions
-await Promise.all([
-    page.waitForURL('/success'),
-    expect(page.getByText('Payment successful')).toBeVisible(),
-]);
+// Deterministic timers & instant transitions (zero waitForTimeout)
+await page.clock.install({ time: new Date('2026-01-01T09:00:00Z') });
+await page.goto('/session-banner');
+await page.clock.fastForward('05:00');
+await expect(page.getByRole('alert')).toContainText('Session expiring');
 ```
 
-### Pattern 4: Network Mocking and Interception
+### Pattern 4: Network Acceleration (`routeFromHAR`), Stubbing, and Interception
 
 ```typescript
-// Mock API responses
+// 1. Offline deterministic API replay via HAR (record once with update: true)
+test('dashboard renders from recorded HAR', async ({ page }) => {
+    await page.routeFromHAR('./e2e/hars/dashboard.har', {
+        url: '**/api/**',
+        notFound: 'fallback',
+    });
+
+    await page.goto('/dashboard');
+    await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
+});
+
+// 2. Stub third-party analytics/telemetry cleanly
+// Prefer fulfill({ status: 200, body: '' }) over abort() to avoid unhandled rejection console noise.
+// NEVER block fonts, stylesheets, or images during Visual Regression (VRT) or Designer visual audits.
+const ANALYTICS_PATTERN = /(google-analytics|googletagmanager|segment|mixpanel|hotjar|sentry)\./i;
+
+test.beforeEach(async ({ page }) => {
+    await page.route(ANALYTICS_PATTERN, route =>
+        route.fulfill({ status: 200, contentType: 'text/plain', body: '' })
+    );
+});
+
+// 3. Mock error states and inspect/modify requests
 test('displays error when API fails', async ({ page }) => {
     await page.route('**/api/users', route => {
         route.fulfill({
@@ -242,36 +280,22 @@ test('displays error when API fails', async ({ page }) => {
     await expect(page.getByText('Failed to load users')).toBeVisible();
 });
 
-// Intercept and modify requests
 test('can modify API request', async ({ page }) => {
     await page.route('**/api/users', async route => {
         const request = route.request();
         const postData = JSON.parse(request.postData() || '{}');
-
-        // Modify request
         postData.role = 'admin';
-
-        await route.continue({
-            postData: JSON.stringify(postData),
-        });
+        await route.continue({ postData: JSON.stringify(postData) });
     });
-
-    // Test continues...
 });
 
-// Mock third-party services
 test('payment flow with mocked Stripe', async ({ page }) => {
     await page.route('**/api/stripe/**', route => {
         route.fulfill({
             status: 200,
-            body: JSON.stringify({
-                id: 'mock_payment_id',
-                status: 'succeeded',
-            }),
+            body: JSON.stringify({ id: 'mock_payment_id', status: 'succeeded' }),
         });
     });
-
-    // Test payment flow with mocked response
 });
 ```
 
@@ -373,14 +397,18 @@ cy.intercept('GET', '/api/data', (req) => {
 
 ### Pattern 1: Visual Regression Testing
 
+Keep fonts, stylesheets, and images unblocked during VRT and wait for `document.fonts.ready` with `animations: 'disabled'`:
+
 ```typescript
 // With Playwright
 import { test, expect } from '@playwright/test';
 
 test('homepage looks correct', async ({ page }) => {
     await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
     await expect(page).toHaveScreenshot('homepage.png', {
         fullPage: true,
+        animations: 'disabled',
         maxDiffPixels: 100,
     });
 });
@@ -391,27 +419,34 @@ test('button in all states', async ({ page }) => {
     const button = page.getByRole('button', { name: 'Submit' });
 
     // Default state
-    await expect(button).toHaveScreenshot('button-default.png');
+    await expect(button).toHaveScreenshot('button-default.png', { animations: 'disabled' });
 
     // Hover state
     await button.hover();
-    await expect(button).toHaveScreenshot('button-hover.png');
+    await expect(button).toHaveScreenshot('button-hover.png', { animations: 'disabled' });
 
     // Disabled state
     await button.evaluate(el => el.setAttribute('disabled', 'true'));
-    await expect(button).toHaveScreenshot('button-disabled.png');
+    await expect(button).toHaveScreenshot('button-disabled.png', { animations: 'disabled' });
 });
 ```
 
-### Pattern 2: Parallel Testing with Sharding
+### Pattern 2: PR vs Nightly CI Split, Sharding, and Blob Merge
 
-```typescript
-// Keep one browser project configuration; shard the suite at the CLI level.
-// Run these as independent CI jobs against isolated test data:
-// npx playwright test --shard=1/4
-// npx playwright test --shard=2/4
-// npx playwright test --shard=3/4
-// npx playwright test --shard=4/4
+Target `< 60 s` PR feedback by running only changed tests on Chromium (`headless-shell`) across shards, then run the full browser matrix nightly:
+
+```bash
+# PR CI jobs (4 parallel shards; reporter: [['blob'], ['github']] in playwright.config.ts)
+npx playwright test --project=chromium --only-changed=origin/main --shard=1/4
+npx playwright test --project=chromium --only-changed=origin/main --shard=2/4
+npx playwright test --project=chromium --only-changed=origin/main --shard=3/4
+npx playwright test --project=chromium --only-changed=origin/main --shard=4/4
+
+# Merge shard blob reports into one HTML report
+npx playwright merge-reports --reporter=html ./all-blob-reports
+
+# Nightly CI job: full cross-browser & mobile matrix
+npx playwright test --shard=1/4
 ```
 
 ### Pattern 3: Accessibility Testing

@@ -96,7 +96,8 @@
       "source": "caldoai/skills",
       "sourceType": "github",
       "commit": "f3cf47774975a7d9fca45730babf4ff7ad765ada",
-      "skillPath": "skills/untangle-codebase/SKILL.md"
+      "skillPath": "skills/untangle-codebase/SKILL.md",
+      "computedHash": "361a5a76e5e9effff2a058e535326e23e31807d0a88ebc362e665d91ed621969"
     }
   }
 }

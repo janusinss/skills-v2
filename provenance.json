@@ -15,7 +15,7 @@
       "commit": "1db5fe0ee5fb66edeed895fff9f562276d8329ee",
       "license": "Apache-2.0",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "6b8e812ebd75a3e11135f5b6c2026bb701beece3fc16eb9b07d4b022701d0bc7"
+      "contentHash": "6757b09d86164ba31c6412f41c9b43427ed44acd7b2d0e935d8e4503039bfa51"
     },
     "agent-self-evaluation": {
       "source": "affaan-m/everything-claude-code",
@@ -31,7 +31,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "9e3f1074d3d7d8a050b8c830938af4cbe12edc57cad3a023f44f7ae4bc0c0cd5"
+      "contentHash": "3bc0607a73e9a2059a8689f47a392adc67ab91acc1443e146f25cad20561ed49"
     },
     "api-patterns": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -183,7 +183,7 @@
       "commit": "d2ef2680594f9a17526a6e1a2e18b3d242c5d17b",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "27eafd62dac6a134742049bf2cb7a2c8f5aaf6b4694139bf91493e3c307b927e"
+      "contentHash": "b99681bb372644dc4d07951f33edfe41447086ba471d2eb31e909aad7294c5d9"
     },
     "database-design": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -239,7 +239,7 @@
       "commit": "03be34ae9e08822f6ba5b3df3daf4198945129b0",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "66320c0f336c7dba3c076774767d3e0112df024a79cdca5578978cda9fe0db06"
+      "contentHash": "f2dd6bd414230c79e8b3b979a4b86b06021fd383db80126e72656fe1193fe867"
     },
     "ethical-hacking-methodology": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -423,7 +423,7 @@
       "commit": "dd47a6a023e249eb1b36e9e943eab89d0900865d",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "b6c0b0d3ad98e95bf297dc898b59144bbf061ecd93b717a23358d7d1349d896f"
+      "contentHash": "6ed9cc5be357515c932092c29c0f6b44647bc72b86e1e1bcf6db257303323731"
     },
     "postgres-best-practices": {
       "source": "supabase/agent-skills",

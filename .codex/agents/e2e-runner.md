@@ -10,9 +10,7 @@ tools:
   - grep_search
   - find_by_name
   - list_dir
-  - write_to_file
   - write_file
-  - replace_file_content
   - edit_file
   - run_command
 ---
@@ -43,44 +41,55 @@ You are an end-to-end testing specialist. Your job is to create, maintain, and r
 
 ## Primary Tool: Agent Browser (+ `playwright-skill --audit`)
 
-Use `agent-browser` for semantic `@eN` accessibility-tree flow exploration in isolated `--prefix ui` sessions, ending every flow with `errors` and `console` checks. Hand off `--session "$SESSION"` to `node .codex/skills/playwright-skill/run.js --audit --session "$SESSION" --touch-targets --a11y` to audit authenticated routes in the same browser.
+Use `agent-browser` for semantic `@eN` accessibility-tree flow exploration on `playwright-skill`'s shared warm `chrome-headless-shell` CDP endpoint (set `AGENT_BROWSER_NO_VERSION_CHECK=1` to skip the `-1,659 ms` version check, attach via `--cdp` + `--pin-tab`, batch multi-step flows with `batch --bail --json`, and use `snapshot -i --delta` after the first snapshot). Reuse saved auth state with `--state auth.json` instead of repeating UI logins. For ultra-high-frequency local loops that do not need iframe inlining or video capture, use `playwright-skill --batch` / `--ax` (`~10 ms` snapshot / `~64 ms` 8-step flow).
 
 Bash:
 
 ```bash
-SESSION="$(agent-browser session id --scope worktree --prefix ui)"
-agent-browser --session "$SESSION" open http://localhost:3000
-agent-browser --session "$SESSION" snapshot -i          # Inspect interactive refs (@e1, @e2...)
-agent-browser --session "$SESSION" click @e1            # Act on ref
-agent-browser --session "$SESSION" fill @e2 "text"      # Fill input by ref
-agent-browser --session "$SESSION" wait @e5 --state visible
-agent-browser --session "$SESSION" errors               # Check uncaught page errors
-agent-browser --session "$SESSION" console              # Check console errors/warnings
-agent-browser --session "$SESSION" screenshot scratch/result.png
-agent-browser --session "$SESSION" close
+export AGENT_BROWSER_NO_VERSION_CHECK=1
+CDP="$(node .codex/skills/playwright-skill/run.js --daemon cdp)"
+agent-browser --cdp "$CDP" --pin-tab batch --bail --json \
+  "open http://localhost:3000" \
+  "snapshot -i"
+agent-browser --cdp "$CDP" --pin-tab batch --bail --json \
+  "click @e1" \
+  "fill @e2 text" \
+  "wait @e5 --state visible" \
+  "snapshot -i --delta" \
+  "errors" \
+  "console"
+# Audit the active warm browser without launching a second Chrome:
+node .codex/skills/playwright-skill/run.js --audit --cdp "$CDP" --no-screenshots --viewports 5 --touch-targets --a11y --block-third-party --block-media
 ```
 
 PowerShell:
 
 ```powershell
-$SESSION = (agent-browser session id --scope worktree --prefix ui).Trim()
-agent-browser --session $SESSION open http://localhost:3000
-agent-browser --session $SESSION snapshot -i
-agent-browser --session $SESSION click @e1
-agent-browser --session $SESSION fill @e2 "text"
-agent-browser --session $SESSION wait @e5 --state visible
-agent-browser --session $SESSION errors
-agent-browser --session $SESSION console
-agent-browser --session $SESSION screenshot scratch/result.png
-agent-browser --session $SESSION close
+$env:AGENT_BROWSER_NO_VERSION_CHECK = "1"
+$CDP = (node .codex/skills/playwright-skill/run.js --daemon cdp).Trim()
+agent-browser --cdp $CDP --pin-tab batch --bail --json `
+  "open http://localhost:3000" `
+  "snapshot -i"
+agent-browser --cdp $CDP --pin-tab batch --bail --json `
+  "click @e1" `
+  "fill @e2 text" `
+  "wait @e5 --state visible" `
+  "snapshot -i --delta" `
+  "errors" `
+  "console"
+node .codex/skills/playwright-skill/run.js --audit --cdp $CDP --no-screenshots --viewports 5 --touch-targets --a11y --block-third-party --block-media
 ```
 
 ## Persistent CI Suites: Playwright Test
 
-Use Playwright Test for committed CI E2E suites:
+Use Playwright Test for committed CI E2E suites with parallel execution, `chromium-headless-shell`, worker-scoped API `storageState`, `routeFromHAR`, `animations: 'disabled'`, and PR vs nightly splitting:
 
 ```bash
-npx playwright test                        # Run all E2E tests
+# PR fast gate (< 60s target): Chromium headless-shell + git-diff selection + sharding
+npx playwright test --project=chromium --only-changed=origin/main --shard=1/4
+npx playwright merge-reports --reporter=html ./all-blob-reports
+
+# Local targeted debugging
 npx playwright test tests/auth.spec.ts     # Run specific file
 npx playwright test --headed               # See browser
 npx playwright test --debug                # Debug with inspector
@@ -96,25 +105,27 @@ npx playwright show-report                 # View HTML report
 - Prioritize by risk: HIGH (financial, auth), MEDIUM (search, nav), LOW (UI polish)
 
 ### 2. Create
+- Configure `fullyParallel: true`, `workers: process.env.CI ? '50%' : undefined` (never `1` on CI), `headless: true` (`chromium-headless-shell`), `reducedMotion: 'reduce'`, `animations: 'disabled'`, `trace: 'on-first-retry'`, `video: 'on-first-retry'`, and `reporter: process.env.CI ? [['blob'], ['github']] : 'html'`
+- Authenticate once per parallel worker via API `request.post('/api/auth/login')` into worker-scoped `storageState` (`.auth/worker-${workerIndex}.json`) instead of per-test UI logins
 - Use Page Object Model (POM) pattern
 - Prefer accessible locators first: `getByRole()` > `getByLabel()` > `getByText()`; use `getByTestId()` (`data-testid`) only as a fallback when no accessible role/label/text contract fits
-- Add assertions at key steps
-- Capture screenshots at critical points
-- Use web-first waits (never `waitForTimeout` or `networkidle`)
+- Use `page.routeFromHAR(..., { notFound: 'fallback' })` for deterministic backend replay and `route.fulfill({ status: 200, body: '' })` for third-party analytics noise (never block fonts or images during visual checks)
+- Use web-first waits (`expect(locator).toBeVisible()`, `waitForResponse()`, `page.clock`; never `waitForTimeout`, `networkidle`, or `waitForSelector`)
 
 ### 3. Execute
-- Run locally 3-5 times to check for flakiness
+- Run locally 3-5 times (`--repeat-each=5`) with retries disabled to check for flakiness
+- Gate PRs on `--project=chromium --only-changed=origin/main` + `--shard=x/y` + `blob` merge; run full Firefox/WebKit/Mobile matrix nightly
 - Quarantine flaky tests with `test.fixme()` or `test.skip()`
-- Upload artifacts to CI
+- Upload `blob` reports and failure artifacts (`trace`, `video`, screenshots) to CI
 
 ## Key Principles
 
 - **Use accessible locators first**: `getByRole()` > `getByLabel()` > `getByText()` > `getByTestId()` fallback (avoid brittle CSS/XPath selectors)
-- **Wait for conditions, not time**: `expect(locator).toBeVisible()` / `waitForResponse()` > `waitForTimeout()` (never wait for `networkidle`)
+- **Wait for conditions, not time**: `expect(locator).toBeVisible()` / `waitForResponse()` / `page.clock` > `waitForTimeout()` (never `networkidle` or `waitForSelector`)
 - **Auto-wait built in**: `page.getByRole(...).click()` auto-waits; raw `page.click()` does not
-- **Isolate tests**: Each test must be independent with no shared state
-- **Fail fast**: Use `expect()` assertions at every key step
-- **Trace on retry**: Configure `trace: 'on-first-retry'` for debugging failures
+- **Worker-scoped auth & isolation**: Authenticate once per worker via API `storageState`; keep test mutations isolated with no shared DB state
+- **Deterministic speed**: `fullyParallel: true`, `chromium-headless-shell`, `animations: 'disabled'`, `routeFromHAR`, and `--only-changed=origin/main`
+- **Trace & video on retry only**: Configure `trace: 'on-first-retry'` and `video: 'on-first-retry'` to avoid encoding overhead on passing tests
 
 ## Flaky Test Handling
 
@@ -128,22 +139,22 @@ test('flaky: market search', async ({ page }) => {
 // npx playwright test --repeat-each=10
 ```
 
-Common causes: race conditions (use auto-wait accessible locators), network timing (wait for specific response or UI state), and animation timing (wait for the target element state with `expect(locator).toBeVisible()` or disable animations in test config; never wait for `networkidle`).
+Common causes: race conditions (use auto-wait accessible locators), network timing (wait for specific response or replay via `routeFromHAR`), and animation or timer drift (set `animations: 'disabled'`, `reducedMotion: 'reduce'`, and `page.clock`; never wait for `networkidle`).
 
 ## Success Metrics
 
 - All critical journeys passing (100%)
 - Overall pass rate > 95%
 - Flaky rate < 5%
-- Test duration < 10 minutes
-- Artifacts uploaded and accessible
+- PR E2E gate duration < 60 seconds (`--only-changed=origin/main` + Chromium `headless-shell` + `--shard=x/y`)
+- Nightly full cross-browser matrix green with failure artifacts uploaded
 
 ## Reference
 
 - Shared Skills: [agent-browser](../skills/agent-browser/SKILL.md), [playwright-skill](../skills/playwright-skill/SKILL.md)
 - Mode-Conditional References:
   - In Harness Mode, also apply `e2e-testing-patterns` and `learned-invariants.md`.
-  - In Designer Mode, also verify responsive layout, touch targets, and interactive control states per `UI_Always.md`.
+  - In Designer Mode, also run the final visual pass (`--audit --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y`, keeping fonts and images) and verify responsive layout, touch targets, and interactive control states per `UI_Always.md`.
 
 ---
 

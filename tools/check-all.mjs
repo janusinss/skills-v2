@@ -1,0 +1,238 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  repoRoot,
+  beginReadOnlyPass,
+  endReadOnlyPass,
+  prewarmFilesInAsync,
+  prewarmLstatAsync,
+  readJsonCached,
+  getValidateCache,
+  statCached,
+  cacheKeyFor,
+  markHashCacheDirty,
+  flushHashCache,
+  isCacheDisabled,
+} from './hash-cache.mjs';
+import {
+  bundleRoot as codexBundleRoot,
+  sourceRoot,
+  snapshotSource,
+  parseSkill,
+} from './codex/lib.mjs';
+import { validateBundle as validateCodexBundle } from './codex/validate.mjs';
+import { bundleRoot as claudeBundleRoot } from './claude/lib.mjs';
+import { validateClaudeBundle } from './claude/validate.mjs';
+import { checkProvenance } from './provenance.mjs';
+import { runScanSkills } from './scan-skills.mjs';
+import { runLintSkills } from './lint-skills.mjs';
+
+function checkReadmeSync() {
+  const readmePath = path.join(repoRoot, 'README.MD');
+  const manifest = readJsonCached(path.join(repoRoot, '.claude/manifest.json')).summary;
+  const profiles = readJsonCached(path.join(repoRoot, '.codex/profiles.json'));
+  const allSkills = fs.readdirSync(path.join(sourceRoot, 'skills'), { withFileTypes: true })
+    .filter(entry => entry.isDirectory() && fs.existsSync(path.join(sourceRoot, 'skills', entry.name, 'SKILL.md')))
+    .map(entry => entry.name);
+
+  const preview = names => names.slice(0, 5).map(name => `\`${name}\``).join(', ') + (names.length > 5 ? `, +${names.length - 5} more` : '');
+  const profileRows = [
+    ['all', allSkills, 'Every skill, rule and subagent.'],
+    ['minimal', profiles.minimal],
+    ['frontend', profiles.frontend],
+    ['backend', profiles.backend],
+    ['security', profiles.security],
+    ['fullstack', [...new Set([...profiles.frontend, ...profiles.backend])]],
+  ].map(([name, skills, note]) => `| **\`${name}\`** | ${skills.length} | ${note || preview(skills)} |`);
+
+  const valCache = getValidateCache(1);
+  const agents = fs.readdirSync(path.join(sourceRoot, 'agents'))
+    .filter(file => file.endsWith('.md'))
+    .sort()
+    .map(file => {
+      const fullPath = path.join(sourceRoot, 'agents', file);
+      const st = valCache ? statCached(fullPath) : null;
+      const key = valCache ? cacheKeyFor(fullPath) : null;
+      const cached = valCache ? valCache.readmeAgent[key] : null;
+      if (cached && cached.m === st.mtimeMs && cached.s === st.size) {
+        return cached.row;
+      }
+      const { frontmatter } = parseSkill(fs.readFileSync(fullPath, 'utf8'), file);
+      const description = String(frontmatter.description || '').replace(/\s+/g, ' ').trim();
+      const first = description.split(/(?<=\.)\s/)[0].replace(/\|/g, '\\|');
+      const row = `| **\`${frontmatter.name || path.basename(file, '.md')}\`** | ${first} |`;
+      if (valCache) {
+        valCache.readmeAgent[key] = { m: st.mtimeMs, s: st.size, row };
+        markHashCacheDirty();
+      }
+      return row;
+    });
+
+  const blocks = {
+    counts: `A curated collection of **${manifest.topLevelSkills} top-level AI agent skills**, ${manifest.discoverableAgents} specialized subagents, ${manifest.rules} architectural rules and ${manifest.customCommands} Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.`,
+    profiles: ['| Profile | Skills | Contents |', '| :--- | :---: | :--- |', ...profileRows].join('\n'),
+    agents: ['| Subagent | Role |', '| :--- | :--- |', ...agents].join('\n'),
+  };
+
+  const text = fs.readFileSync(readmePath, 'utf8');
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  let next = text;
+  const errors = [];
+  for (const [name, body] of Object.entries(blocks)) {
+    const pattern = new RegExp(`(<!-- generated:${name} -->)[\\s\\S]*?(<!-- /generated:${name} -->)`);
+    if (!pattern.test(next)) {
+      errors.push(`README.MD is missing the generated:${name} markers`);
+      continue;
+    }
+    next = next.replace(pattern, (_, open, close) => `${open}${eol}${body.replace(/\n/g, eol)}${eol}${close}`);
+  }
+  if (!errors.length && next !== text) {
+    errors.push('README.MD is out of date. Run: node tools/readme-sync.mjs --write');
+  }
+  return { ok: errors.length === 0, agents: agents.length, profiles: profileRows.length, errors };
+}
+
+function timed(fn) {
+  const start = performance.now();
+  const value = fn();
+  const ms = Math.round((performance.now() - start) * 10) / 10;
+  return { value, ms };
+}
+
+function collectManifestPaths(bundleRoot) {
+  const manifestPath = path.join(bundleRoot, 'manifest.json');
+  if (!fs.existsSync(manifestPath)) return [];
+  try {
+    const manifest = readJsonCached(manifestPath);
+    if (!manifest || typeof manifest.files !== 'object' || !manifest.files) return [];
+    const resolvedRoot = path.resolve(bundleRoot);
+    const rootPrefix = resolvedRoot.endsWith(path.sep) ? resolvedRoot : resolvedRoot + path.sep;
+    const isWin = process.platform === 'win32';
+    return Object.keys(manifest.files).map(rel =>
+      (!rel.includes('..') && !rel.includes('\\') && !rel.startsWith('/'))
+        ? (isWin ? rootPrefix + rel.replaceAll('/', '\\') : rootPrefix + rel)
+        : path.resolve(resolvedRoot, rel)
+    );
+  } catch {
+    return [];
+  }
+}
+
+export async function runAllChecks({ checkSource = true } = {}) {
+  const totalStart = performance.now();
+  beginReadOnlyPass();
+  try {
+    // Overlap async directory walks with concurrent batch-lstat of bundle manifests
+    // in libuv's threadpool so downstream sync checks hit RAM instead of serial syscalls.
+    const prewarmStart = performance.now();
+    const bundlePaths = [
+      ...collectManifestPaths(codexBundleRoot),
+      ...collectManifestPaths(claudeBundleRoot),
+      ...['AGENTS.md', 'skills-lock.json', '.gitignore', 'tools/modes.json'].map(n => path.join(repoRoot, n)),
+    ];
+    const [[sourceFiles]] = await Promise.all([
+      prewarmFilesInAsync([
+        sourceRoot,
+        path.join(codexBundleRoot, 'skills'),
+        path.join(claudeBundleRoot, 'skills'),
+      ]),
+      prewarmLstatAsync(bundlePaths, 64),
+    ]);
+    await prewarmLstatAsync(sourceFiles, 64);
+    const allStatTargetsCount = bundlePaths.length + sourceFiles.length;
+    const prewarmMs = Math.round((performance.now() - prewarmStart) * 10) / 10;
+
+    // Compute the source snapshot ONCE and share it across codex/validate,
+    // claude/validate, and provenance checks in this single Node process.
+    const snap = timed(() => snapshotSource());
+    const sourceSnapshot = snap.value;
+
+    const codex = timed(() => validateCodexBundle(codexBundleRoot, { checkSource }));
+    const claude = timed(() => validateClaudeBundle(claudeBundleRoot, { checkSource }));
+    const prov = timed(() => checkProvenance({ sourceFilesMap: sourceSnapshot.files }));
+    const scan = timed(() => runScanSkills());
+    const lint = timed(() => runLintSkills());
+    const readme = timed(() => checkReadmeSync());
+
+    const checks = {
+      ioPrewarm: { ok: true, ms: prewarmMs, statFiles: allStatTargetsCount },
+      sourceSnapshot: { ok: true, ms: snap.ms, files: Object.keys(sourceSnapshot.files).length },
+      codexValidate: {
+        ok: codex.value.errors.length === 0,
+        ms: codex.ms,
+        skills: codex.value.skills,
+        errors: codex.value.errors.length,
+        warnings: codex.value.warnings.length,
+      },
+      claudeValidate: {
+        ok: claude.value.errors.length === 0,
+        ms: claude.ms,
+        skills: claude.value.skills,
+        agents: claude.value.agents,
+        errors: claude.value.errors.length,
+        warnings: claude.value.warnings.length,
+      },
+      provenance: {
+        ok: prov.value.errors.length === 0,
+        ms: prov.ms,
+        skills: prov.value.skills,
+        errors: prov.value.errors.length,
+      },
+      scanSkills: {
+        ok: scan.value.findings.length === 0,
+        ms: scan.ms,
+        findings: scan.value.findings.length,
+      },
+      lintSkills: {
+        ok: lint.value.errors.length === 0,
+        ms: lint.ms,
+        skills: lint.value.skills,
+        errors: lint.value.errors.length,
+      },
+      readmeSync: {
+        ok: readme.value.ok,
+        ms: readme.ms,
+        errors: readme.value.errors.length,
+      },
+    };
+
+    const allErrors = [
+      ...codex.value.errors.map(e => `[codex-validate] ${e}`),
+      ...claude.value.errors.map(e => `[claude-validate] ${e}`),
+      ...prov.value.errors.map(e => `[provenance] ${e}`),
+      ...scan.value.findings.map(e => `[scan-skills] ${e}`),
+      ...lint.value.errors.map(e => `[lint-skills] ${e}`),
+      ...readme.value.errors.map(e => `[readme-sync] ${e}`),
+    ];
+
+    const totalMs = Math.round((performance.now() - totalStart) * 10) / 10;
+    return {
+      ok: allErrors.length === 0,
+      cached: !isCacheDisabled(),
+      totalMs,
+      checks,
+      errors: allErrors,
+    };
+  } finally {
+    endReadOnlyPass();
+    flushHashCache();
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log('Usage: node tools/check-all.mjs [--no-cache] [--skip-source]');
+    process.exit(0);
+  }
+  const checkSource = !args.includes('--skip-source');
+  try {
+    const result = await runAllChecks({ checkSource });
+    console.log(JSON.stringify(result, null, 2));
+    if (!result.ok) process.exitCode = 1;
+  } catch (error) {
+    console.error(error.stack || error.message);
+    process.exitCode = 1;
+  }
+}

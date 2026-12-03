@@ -1,9 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { isUtf8 } from 'node:buffer';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import {
+  payloadDataFast,
+  payloadHashCached,
+  rawHashCached,
+  verifyBundleFilesFast,
+  filesInCached,
+  getCachedSourceSnapshot,
+  invalidateHashCachePath,
+  lstatCached,
+  isVerifiedNonSymlinkDir,
+  readJsonCached,
+} from '../hash-cache.mjs';
 
 const require = createRequire(import.meta.url);
 let yamlParser;
@@ -32,23 +43,14 @@ export const json = value => JSON.stringify(value, null, 2) + '\n';
 export const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 export function payloadData(value) {
-  const data = Buffer.isBuffer(value) ? value : Buffer.from(value);
-  if (!data.includes(13) || data.includes(0) || !isUtf8(data)) return data;
-  return Buffer.from(data.toString('utf8').replaceAll('\r\n', '\n'));
+  return payloadDataFast(value);
 }
 
 export const payloadHash = value => sha256(payloadData(value));
+export { payloadHashCached, rawHashCached };
 
 export function filesIn(directory) {
-  const result = [];
-  if (!fs.existsSync(directory)) return result;
-  for (const entry of fs.readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
-    const absolute = path.join(directory, entry.name);
-    if (entry.isSymbolicLink()) throw new Error(`Symlink requires an explicit copy decision: ${absolute}`);
-    if (entry.isDirectory() && !skippedDirectories.has(entry.name)) result.push(...filesIn(absolute));
-    else if (entry.isFile() && !skippedDirectories.has(entry.name) && !/^\.env(?:\.|$)/.test(entry.name) && !/\.(?:pem|key|pfx|p12)$/i.test(entry.name)) result.push(absolute);
-  }
-  return result;
+  return filesInCached(directory);
 }
 
 export function parseYaml(text, label = 'YAML') {
@@ -97,13 +99,15 @@ export function checkClaudeAgent(frontmatter, filename) {
   return errors;
 }
 
-export function snapshotSource() {
-  const names = filesIn(sourceRoot)
-    .map(file => slash(path.relative(repoRoot, file)))
-    .filter(name => name !== '.agents/hooks.json');
-  names.push(...['AGENTS.md', 'skills-lock.json', '.gitignore', 'tools/modes.json'].filter(name => fs.existsSync(path.join(repoRoot, name))));
-  const files = Object.fromEntries(names.sort().map(name => [name, payloadHash(fs.readFileSync(path.join(repoRoot, name)))]));
-  return { digest: sha256(json(files)), files };
+export function snapshotSource({ force = false } = {}) {
+  return getCachedSourceSnapshot(() => {
+    const names = filesIn(sourceRoot)
+      .map(file => slash(path.relative(repoRoot, file)))
+      .filter(name => name !== '.agents/hooks.json');
+    names.push(...['AGENTS.md', 'skills-lock.json', '.gitignore', 'tools/modes.json'].filter(name => fs.existsSync(path.join(repoRoot, name))));
+    const files = Object.fromEntries(names.sort().map(name => [name, payloadHashCached(path.join(repoRoot, name), null, name)]));
+    return { digest: sha256(json(files)), files };
+  }, { force });
 }
 
 export function writeIfChanged(absolute, content) {
@@ -111,15 +115,22 @@ export function writeIfChanged(absolute, content) {
   if (fs.existsSync(absolute) && fs.readFileSync(absolute).equals(data)) return;
   fs.mkdirSync(path.dirname(absolute), { recursive: true });
   fs.writeFileSync(absolute, data);
+  invalidateHashCachePath(absolute);
 }
 
 const verifiedAncestors = new Set();
 export function assertNoSymlinkAncestors(absolute) {
-  let current = path.resolve(absolute);
+  let current = path.isAbsolute(absolute) ? absolute : path.resolve(absolute);
+  if (verifiedAncestors.has(current) || isVerifiedNonSymlinkDir(current)) return;
+  current = path.resolve(current);
   const toVerify = [];
   for (;;) {
-    if (verifiedAncestors.has(current)) break;
-    if (fs.existsSync(current) && fs.lstatSync(current).isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${current}`);
+    if (verifiedAncestors.has(current) || isVerifiedNonSymlinkDir(current)) break;
+    try {
+      if (lstatCached(current).isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${current}`);
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
     toVerify.push(current);
     const parent = path.dirname(current);
     if (parent === current) break;
@@ -133,25 +144,21 @@ export function within(parent, child) {
   return relative === '' || (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep));
 }
 
-export function verifyBundleFiles(root = bundleRoot) {
+export function verifyBundleFiles(root = bundleRoot, { loadBuffers = true, onlyRelatives = null } = {}) {
   const manifestFile = path.join(root, 'manifest.json');
   if (!fs.existsSync(manifestFile)) throw new Error('Missing prebuilt Claude bundle manifest.');
-  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+  const manifest = readJsonCached(manifestFile);
   if (manifest.generatedBy !== 'tools/claude/build.mjs' || !isRecord(manifest.files)) throw new Error('Invalid Claude bundle manifest');
-  const files = new Map();
-  const errors = [];
-  for (const [relative, record] of Object.entries(manifest.files)) {
-    const absolute = path.resolve(root, relative);
-    if (path.isAbsolute(relative) || !within(root, absolute) || !/^[a-f0-9]{64}$/.test(record?.outputHash || '')) throw new Error(`Invalid manifest entry: ${relative}`);
-    assertNoSymlinkAncestors(absolute);
-    if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile()) { errors.push(`Missing generated file: ${relative}`); continue; }
-    const data = fs.readFileSync(absolute);
-    const checked = payloadData(data);
-    if (sha256(checked) !== record.outputHash) errors.push(`Generated file differs from manifest: ${relative}`);
-    else files.set(relative, checked);
-  }
+  const { files, errors } = verifyBundleFilesFast(root, manifest.files, {
+    useLfHashing: true,
+    loadBuffers,
+    onlyRelatives,
+    assertNoSymlinkAncestors,
+    within,
+  });
   if (errors.length) throw new Error(`Claude bundle integrity check failed (${errors.length} files): ${errors.slice(0, 4).join('; ')}`);
-  const skills = [...files.keys()].filter(relative => relative.startsWith('skills/') && path.basename(relative) === 'SKILL.md');
-  if (!skills.length || skills.length !== manifest.summary?.discoverableSkills || Object.keys(manifest.files).length !== manifest.summary?.generatedFiles) throw new Error('Claude bundle file or skill count differs from manifest');
+  const allManifestKeys = Object.keys(manifest.files);
+  const skills = allManifestKeys.filter(relative => relative.startsWith('skills/') && path.basename(relative) === 'SKILL.md');
+  if (!skills.length || skills.length !== manifest.summary?.discoverableSkills || allManifestKeys.length !== manifest.summary?.generatedFiles) throw new Error('Claude bundle file or skill count differs from manifest');
   return { manifest, files };
 }

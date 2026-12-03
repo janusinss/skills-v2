@@ -1,22 +1,29 @@
 # Learned Invariants & Memory Flywheel Guardrails
 
-Core project invariants and winning playbooks loaded before planning, code edits, or verification gates. See [learn](../skills/learn/SKILL.md) for the `/learn` workflow and [continuous-agent-loop](../skills/continuous-agent-loop/SKILL.md) for full CLI flags and schemas.
+Loaded before planning, edits, or verification gates. Full workflows: [learn](../skills/learn/SKILL.md) (`/learn`) and [continuous-agent-loop](../skills/continuous-agent-loop/SKILL.md).
 
-## 1. 3-Tier Memory Flywheel & Budget
+## 1. 3-Tier Flywheel, Caps & CLI
 
-- **Tier 1 (`.harness/evals/`)**: Append-only raw ledgers—`regressions.jsonl` (failures from `verify run`, [skeptic.md](../agents/skeptic.md), `evaluate.py`, or user corrections), `exemplars.jsonl` (verified winning patterns), and `orchestration-metrics.jsonl` (run telemetry including `blocked` outcomes, `unhealthy_rules`, and `recurring_failure_domains`). Entries carry `scope_type` (`invariant|domain`) and `attribution` (`verified|isolated|confounded`).
-- **Tier 2 (This file)**: Promoted Project Invariants (Section 3, `<= 20` soft cap), Promoted Positive Exemplars (Section 4, `<= 8` soft cap), and Staged Candidates (Section 5). `flywheel promote` enforces concrete `cue` (`>= 12` chars), non-boilerplate `rule` (`>= 20` chars), non-confounded attribution, `harmful <= helpful`, `flywheel test` PASS (or `--force-manual --evidence`), and a hard `24,000 B` write cap. `flywheel feedback --vote harmful` instantly auto-demotes promoted entries when `harmful > helpful`. At `SessionStart`, `memory brief` injects a stopword-filtered, relevance-gated (`<= 600 B`, zero noise on clean/unrelated trees) brief with matching Tier-3 skill pointers.
-- **Tier 3 (`.claude/skills/project-<domain>/SKILL.md`)**: Graduate recurring clusters (`>= 3` verified hits) or relieve size pressure near `12 KB` (`12,288` bytes; `24 KB` hard cap) via `harness.mjs flywheel digest --graduate <domain>` (auto-validates graduated skill frontmatter), then prune superseded bullets. Run `harness.mjs surface check` to verify harness surface integrity and `harness.mjs flywheel prune` to expire stale 1-hit staged items.
-- **Repo Scope**: Keep project invariants, exemplars, and `project-*` skills local to target repos; commit only universal workflow invariants in the `Skills` source repo.
+| Tier | Store | Caps & Rules |
+| :--- | :--- | :--- |
+| **Tier 1** | `.harness/evals/` (`regressions.jsonl`, `exemplars.jsonl`, `orchestration-metrics.jsonl`) | Append-only ledgers (`verify run`, [skeptic.md](../agents/skeptic.md), `evaluate.py`, user corrections) with `scope_type` (`invariant\|domain`) and `attribution` (`verified\|isolated\|confounded`). |
+| **Tier 2** | This file (§3 invariants, §4 exemplars, §5 staged) | Soft caps: `<= 20` invariants, `<= 8` exemplars, `12 KB` (`12,288 B`). Hard cap: `24 KB` (`24,000 B`) fail-closed. Promotion requires `cue >= 12` chars, `rule >= 20` chars, non-confounded attribution, `harmful <= helpful`, and `flywheel test` PASS (or `--force-manual --evidence`). |
+| **Tier 3** | `.claude/skills/project-<domain>/SKILL.md` | Graduate at `>= 3` verified hits or near `12 KB`, then prune superseded bullets. Keep project items local to target repos; commit only universal invariants in `Skills`. |
+
+**`harness.mjs` Commands** (`node .claude/skills/continuous-agent-loop/scripts/harness.mjs ...`):
+- `flywheel record [--kind <regression|exemplar>] --source <skeptic|verify|evaluator|user|swarm> --domain <d> --cue "<trigger>" --cause "<cause>" --rule "<rule>" --scope-type <invariant|domain> --attribution <verified|isolated|confounded> [--repro "<cmd>"]`
+- `flywheel test --domain <d>` -> `flywheel promote --id <id>`; `flywheel feedback --id <id> --vote harmful` (auto-demotes when `harmful > helpful`).
+- `memory brief --max-bytes 600` (relevance-gated `SessionStart` injection); `flywheel digest --graduate <domain>` (validates Tier-3 frontmatter); `flywheel prune` (expires stale 1-hit staged items); `surface check`.
+- `verify run --task <id> --parallel` (concurrent acceptance commands); `ab prepare --task <id> --candidates "<label=path,...>" [--include-base]` & `ab resolve --task <id> --choice <A|B> --why "<text>"`.
 
 ## 2. Core Baseline Invariants
 
-- **[Harness-Scope]**: Never edit outside the active contract's `allowed_paths` in `.harness/contracts/<task_id>.json` or mutate `.harness/receipts/**` and `.git/hooks/**` directly (Source: baseline-contract-gate).
-- **[Harness-Verification]**: Never claim completion, pass a gate, or commit without `.harness/receipts/<task_id>.json` having `status === "PASS"` and all `acceptance_commands` exiting `0` (Source: baseline-receipt-gate).
-- **[Harness-Skeptic]**: Never send author prose or chat history to [skeptic.md](../agents/skeptic.md); evaluate only `.harness/context/<task_id>-brief.json` (Contract, raw `git diff`, Receipt) (Source: baseline-cold-skeptic).
-- **[Harness-Tests]**: Never weaken assertions, delete failing tests, or add `.skip` / `.todo` to manufacture a green receipt (Source: baseline-anti-gaming).
-- **[Harness-Compaction]**: Record failed hypotheses and active state in `.harness/PROGRESS.md` via `harness.mjs checkpoint` before compaction, escalation, or exit (Source: baseline-progress-ledger).
-- **[Security-Boundary]**: Reviewers, auditors ([security-auditor.md](../agents/security-auditor.md)), and skeptics ([skeptic.md](../agents/skeptic.md)) must stay strictly read-only and never mutate workspace files during audits (Source: baseline-readonly-audit).
+- **[Harness-Scope]**: Never edit outside active `allowed_paths` in `.harness/contracts/<task_id>.json` or mutate `.harness/receipts/**` and `.git/hooks/**` directly (`baseline-contract-gate`).
+- **[Harness-Verification]**: Never claim completion, pass a gate, or commit without `.harness/receipts/<task_id>.json` having `status === "PASS"` and all `acceptance_commands` exiting `0` (`baseline-receipt-gate`).
+- **[Harness-Skeptic]**: Never pass author prose or chat history to [skeptic.md](../agents/skeptic.md); evaluate only `.harness/context/<task_id>-brief.json` (Contract, raw `git diff`, Receipt) (`baseline-cold-skeptic`).
+- **[Harness-Tests]**: Never weaken assertions, delete failing tests, or add `.skip`/`.todo` to force a green receipt (`baseline-anti-gaming`).
+- **[Harness-Compaction]**: Log failed hypotheses and state in `.harness/PROGRESS.md` via `harness.mjs checkpoint` before compaction, escalation, or exit (`baseline-progress-ledger`).
+- **[Security-Boundary]**: Reviewers, [security-auditor.md](../agents/security-auditor.md), and [skeptic.md](../agents/skeptic.md) stay strictly read-only during audits (`baseline-readonly-audit`).
 
 ## 3. Promoted Project Invariants
 

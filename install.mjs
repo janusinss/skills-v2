@@ -12,6 +12,7 @@ import {
   within,
   payloadData,
   payloadHash,
+  payloadHashCached,
   sha256,
   slash,
   json,
@@ -65,6 +66,7 @@ function formatDesignerAgyRule(rel, rawText) {
     return rawText
       .replace(/`tdd-guide`,\s*`penetration-tester`,\s*/g, '')
       .replace(/`brain` Review & Security: `qa-verifier`, `code-reviewer`, `agent-evaluator`, `skeptic`, `security-auditor`\./g, '`brain` Review & QA: `qa-verifier`, `code-reviewer`, `agent-evaluator`.')
+      .replace(/`brain` Review & Security\)/g, '`brain` Review & QA)')
       .replace(/for auth\/crypto\/exploit surfaces, `security-auditor`, high-stakes `skeptic`, or Strike-2 failures\./g, 'for complex architectural reviews or Strike-2 failures.')
       .replace(/dedicated reviewers, auditors, or skeptics:/g, 'dedicated reviewers or auditors:')
       .replace(/\s*\(plus `skeptic\.md` and `security-auditor\.md` in Harness Mode\)/g, '')
@@ -245,8 +247,15 @@ function readAgyInstallation(target) {
     if (path.isAbsolute(relative) || !within(target, absolute) || !/^[a-f0-9]{64}$/.test(hash)) {
       throw new Error(`Invalid installation record: ${relative}`);
     }
-    assertNoSymlinkAncestors(absolute);
-    if (!fs.existsSync(absolute) || !fs.statSync(absolute).isFile() || payloadHash(fs.readFileSync(absolute)) !== hash) {
+    assertNoSymlinkAncestors(path.dirname(absolute));
+    let st = null;
+    try {
+      st = fs.lstatSync(absolute);
+      if (st.isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${absolute}`);
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
+    if (!st || !st.isFile() || payloadHashCached(absolute, st) !== hash) {
       throw new Error(`Installed file changed or missing: ${relative}. Preserve it before retrying setup.`);
     }
   }
@@ -425,6 +434,7 @@ export function installAgy(options, execute = spawnSync) {
   const requestedHookSet = !requestedIncludeHooks ? 'none' : requestedMode === 'designer' ? 'impeccable' : 'all';
 
   let initialGitignore;
+  let freshInstallation = null;
   if (!options.resume) {
     const { entries, installManifest } = planAgyEntries(destination, requestedMode, requestedIncludeHooks);
     const ignorePlan = planAgyGitignore(destination);
@@ -449,23 +459,25 @@ export function installAgy(options, execute = spawnSync) {
       hashes[entry.relative] = sha256(entry.data);
     }
     initialGitignore = applyGitignore(ignorePlan);
+    const manifestObj = {
+      source: 'skills-v2 AGY edition',
+      formatVersion: 1,
+      hashing: 'sha256-lf-text',
+      mode: requestedMode,
+      hooksIncluded: requestedIncludeHooks,
+      hookSet: requestedHookSet,
+      gitignore: ignorePlan.record,
+      files: hashes
+    };
     fs.writeFileSync(
       installManifest,
-      json({
-        source: 'skills-v2 AGY edition',
-        formatVersion: 1,
-        hashing: 'sha256-lf-text',
-        mode: requestedMode,
-        hooksIncluded: requestedIncludeHooks,
-        hookSet: requestedHookSet,
-        gitignore: ignorePlan.record,
-        files: hashes
-      }),
+      json(manifestObj),
       { flag: 'wx' }
     );
+    freshInstallation = { manifestPath: installManifest, manifest: manifestObj };
   }
 
-  const installation = readAgyInstallation(destination);
+  const installation = freshInstallation || readAgyInstallation(destination);
   const manifestPath = installation.manifestPath;
   let manifest = installation.manifest;
   if (

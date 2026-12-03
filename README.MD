@@ -36,14 +36,14 @@ Ask your coding assistant:
 
 The agent reads [INSTALL.md](INSTALL.md), asks **Question 1** (edition: **AGY** / **CODEX** / **CLAUDE**) and **Question 2** (hook mode: **HARNESS MODE** vs **DESIGNER MODE**, or `--no-hooks` opt-out), and installs the matching mode-pure bundle partitioned via [tools/modes.json](tools/modes.json):
 
-- **HARNESS MODE (`--mode harness`)** — Pure engineering harness: `55` skills (`56` in Codex including `$swarm`), `10` lean subagents, engineering rules (`backend`, `security`, `penetrating-and-testing`, `learned-invariants`, `swarm`), Harness-only lifecycle hooks (`SessionStart` Active Memory Brief on AGY/Claude, `PreToolUse`/`PostToolUse` scope sensor, `Stop` receipt check, `.git/hooks/pre-commit`), and `10` Claude commands. Zero Impeccable/`design-taste-frontend`/`avoid-ai-writing` hooks or `creative-libraries`.
-- **DESIGNER MODE (`--mode designer`)** — Pure creative UI/UX web design: `42` skills (`43` in Codex including `$swarm`), `6` lean subagents, creative rules (`starting-brandnew`, `starting-existing`, `frontend`, `UI_Always`, `MOTION`, `swarm`), `resources/creative-libraries/`, `impeccable` + `design-taste-frontend` + `avoid-ai-writing` + swarm-guard hooks, and `4` shared Claude commands. Zero `SessionStart`/`PreToolUse`, `.git/hooks/pre-commit`, backend, pentest, or Harness files.
+- **HARNESS MODE (`--mode harness`)**: Pure engineering harness with `55` skills (`56` in Codex including `$swarm`), `10` lean subagents, engineering rules (`backend`, `security`, `penetrating-and-testing`, `learned-invariants`, `swarm`), Harness-only lifecycle hooks (`SessionStart` Active Memory Brief on AGY/Claude, `PreToolUse`/`PostToolUse` scope sensor, `Stop` receipt check via cross-platform `harness-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` on AGY, plus `.git/hooks/pre-commit`), and `10` Claude commands. Zero Impeccable, `design-taste-frontend`, `designer-craft-gate.cjs`, `avoid-ai-writing`, or `creative-libraries` files.
+- **DESIGNER MODE (`--mode designer`)**: Pure creative UI/UX web design with `42` skills (`43` in Codex including `$swarm`), `6` lean subagents, creative rules (`starting-brandnew`, `starting-existing`, `frontend`, `UI_Always`, `MOTION`, `swarm`), `resources/creative-libraries/`, Designer-only hooks via cross-platform `designer-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` on AGY (`impeccable`, `designer-craft-gate.cjs`, `design-taste-frontend`, `avoid-ai-writing`, plus swarm guards), and `4` shared Claude commands. Zero `SessionStart`/`PreToolUse`, `.git/hooks/pre-commit`, backend, pentest, or Harness files.
 
 | Edition | Payload | Target Instructions |
 | :--- | :--- | :--- |
-| **GPT / CODEX** | Mode-filtered `.codex/` bundle + verified Playwright & `agent-browser` | `AGENTS.md` (Harness) or `AGENTS.designer.md` (Designer), configured with `.codex/` paths (`<= 8 KB`) |
+| **GPT / CODEX** | Mode-filtered `.codex/` bundle + verified v2.3.0 Turbo Playwright (`--daemon`, `--viewports 5`, `--no-screenshots`, `--format png-fast`, `--batch`, `--ax`) & `agent-browser` | `AGENTS.md` (Harness) or `.codex/AGENTS.designer.md` (Designer), configured with `.codex/` paths (`<= 8 KB`) |
 | **AGY / GEMINI** | Mode-filtered `.agents/` tree + `skills-lock.json` | Compiled `AGENTS.md` (Harness or Designer without Section 5 Harness, configured with `.agents/` paths) |
-| **ANTHROPIC / CLAUDE CODE** | Mode-filtered `.claude/` bundle (`skills/`, `agents/`, `commands/`, `rules/`, `resources/` in Designer, `scripts/`) | `CLAUDE.md` (Harness) or `CLAUDE.designer.md` (Designer), configured with `.claude/` paths (`<= 8 KB`) |
+| **ANTHROPIC / CLAUDE CODE** | Mode-filtered `.claude/` bundle (`skills/`, `agents/`, `commands/`, `rules/`, `resources/` in Designer, `scripts/`) | `CLAUDE.md` (Harness) or `.claude/CLAUDE.designer.md` (Designer), configured with `.claude/` paths (`<= 8 KB`) |
 
 ---
 
@@ -73,11 +73,11 @@ Both the Codex and Claude Code installers accept `--profile <name>` to install t
 | Profile | Skills | Contents |
 | :--- | :---: | :--- |
 | **`all`** | 78 | Every skill, rule and subagent. |
-| **`minimal`** | 19 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +14 more |
+| **`minimal`** | 22 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +17 more |
 | **`frontend`** | 48 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +43 more |
-| **`backend`** | 39 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +34 more |
-| **`security`** | 20 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +15 more |
-| **`fullstack`** | 71 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +66 more |
+| **`backend`** | 40 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +35 more |
+| **`security`** | 21 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +16 more |
+| **`fullstack`** | 72 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +67 more |
 <!-- /generated:profiles -->
 
 ---
@@ -105,10 +105,10 @@ Domain-specific subagents configured for background task delegation:
 
 Claude Code exports `4` shared commands in both modes and `6` Harness-only commands (`10` total in Harness mode):
 
-- **Shared (`4` — Harness & Designer)**:
+- **Shared (`4`, Harness & Designer)**:
   - `/plan <task>`: Invoke `@architect` for atomic implementation planning and trade-off blueprints.
   - `/review`: Invoke `@code-reviewer` for cold-context correctness, stack idiom, and silent-failure checks.
-  - `/eval`: Invoke `@agent-evaluator` to grade delivery quality on a 1–5 scale against unmodified baselines.
+  - `/eval`: Invoke `@agent-evaluator` to grade delivery quality on a 1-5 scale against unmodified baselines.
   - `/swarm <task>`: Run a non-CLI parallel Agent swarm (VS Code / Desktop) with worktree isolation and Advisor-First Sonnet/Haiku + Opus advisor routing (no `model:` frontmatter; Strike-2 `opus` escalation; `10` agents in Harness, `6` in Designer).
 - **Harness-only (`6`)**:
   - `/contract <task>`: Initialize a pre-flight task contract and adaptive worktree via `explorer`, `architect`, and `harness.mjs`.
@@ -116,7 +116,7 @@ Claude Code exports `4` shared commands in both modes and `6` Harness-only comma
   - `/audit`: Invoke `@security-auditor` and `@code-reviewer` (silent-failure pass) for defense-in-depth audits.
   - `/verify <task>`: Run deterministic receipt verification (`harness.mjs`) and cold-context `@skeptic` evaluation (`EVIDENCE_BOUNDARY`).
   - `/flywheel <task>`: Record a root-cause invariant (`--cue`) into the Calibrated Dual-Store Memory Flywheel and checkpoint progress.
-  - `/learn <insight>`: Run bidirectional self-improvement (stage `exemplar` or `regression` learnings, replay-gate promotions, graduate recurring domains into skills).
+  - `/learn <insight>`: Run bidirectional self-improvement (stage `exemplar` or `regression` lessons, replay-gate promotions, graduate recurring domains into skills).
 
 ---
 
@@ -157,22 +157,23 @@ Claude Code exports `4` shared commands in both modes and `6` Harness-only comma
 ## 🔄 Maintenance & Rebuilding
 
 ```powershell
-# Rebuild & validate Codex edition
+# Rebuild & validate both editions in one pass
 node tools/codex/build.mjs
-node tools/codex/validate.mjs --source
-
-# Rebuild & validate Claude Code edition
 node tools/claude/build.mjs
-node tools/claude/validate.mjs --source
+node tools/check-all.mjs                    # unified 6-check runner (~500 ms warm cache)
+SKILLS_NO_CACHE=1 node tools/check-all.mjs  # cold uncached run (exact CI command)
 
 # Update target workspace .gitignore or re-verify installation
 node tools/codex/install.mjs --target "C:/Projects/my-project" --resume
 node tools/claude/install.mjs --target "C:/Projects/my-project" --resume
 
-# Repository checks (also run in CI)
+# Individual repository checks (also aggregated by tools/check-all.mjs)
+node tools/codex/validate.mjs --source
+node tools/claude/validate.mjs --source
 node tools/lint-skills.mjs        # description length/trigger wording, SKILL.md <= 500 lines (baseline-gated)
 node tools/scan-skills.mjs        # remote-execution patterns
 node tools/provenance.mjs --check # per-skill source/license/hash record
+node tools/readme-sync.mjs --check
 ```
 
 Skills with a non-null `modified` in [provenance.json](provenance.json) diverge from upstream. Do not run `npx skills update` on them without reviewing the diff.

@@ -189,5 +189,5 @@ node .codex/skills/continuous-agent-loop/scripts/harness.mjs pre-commit-check
 | **Parallel Swarm Shards** | Independent module slices | One contract + worktree pointer per shard (`--task shard-1`, `--task shard-2`) |
 
 1. Run `harness.mjs checkpoint` with `--failed-hypothesis` before compaction or escalation.
-2. On **Strike 2**, escalate from Builder tier to Brain tier (`code-architect`) for root-cause re-architecture.
+2. On **Strike 2**, escalate from Builder tier to Brain tier (`architect`) for root-cause re-architecture.
 3. On **Strike 3**, trigger the Circuit Breaker: stop editing and present the invalid assumption plus a diagnostic choice, or run `harness.mjs worktree abort --task <id>`.

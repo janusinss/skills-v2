@@ -11,12 +11,15 @@ import {
   sha256,
   payloadData,
   payloadHash,
+  payloadHashCached,
+  rawHashCached,
   writeIfChanged,
   assertNoSymlinkAncestors,
   snapshotSource,
   isBundleExcluded,
   parseFrontmatter
 } from './lib.mjs';
+import { invalidateHashCachePath } from '../hash-cache.mjs';
 import {
   convertSkill,
   convertAgent,
@@ -40,55 +43,66 @@ Follow [.claude/rules/swarm.md](.claude/rules/swarm.md) to orchestrate parallel 
   'plan.md': `---
 description: Deconstruct a feature or refactoring task into atomic steps using @architect
 ---
-Please invoke the @architect subagent to create a Phase 1 implementation checklist for: $ARGUMENTS. Follow the operating rules in CLAUDE.md (Action-first on Line 1, numbered bounded atomic steps, max 5 items per group).
+Invoke the @architect subagent to create a Phase 1 implementation checklist for: $ARGUMENTS. Follow the operating rules in CLAUDE.md (Action-first on Line 1, numbered bounded atomic steps, max 5 items per group).
 `,
   'tdd.md': `---
 description: Author failing unit and integration tests before implementation using @tdd-guide
 ---
-Please invoke the @tdd-guide subagent to author Phase 2 test specifications for: $ARGUMENTS. Enforce RED state before writing feature code.
+Invoke the @tdd-guide subagent to author Phase 2 test specifications for: $ARGUMENTS. Enforce RED state before writing feature code.
 `,
   'audit.md': `---
 description: Run adversarial security and silent-failure audit using @security-auditor and @code-reviewer
 ---
-Please run a defensive audit on recent changes. First, invoke @security-auditor to check for injection, auth, and OWASP vulnerabilities. Then invoke @code-reviewer for a silent-failure pass (applying [.claude/skills/code-review-checklist/references/silent-failures.md](.claude/skills/code-review-checklist/references/silent-failures.md)) to catch swallowed errors and missing telemetry.
+Run a defensive audit on recent changes. First, invoke @security-auditor to check for injection, auth, and OWASP vulnerabilities. Then invoke @code-reviewer for a silent-failure pass (applying [.claude/skills/code-review-checklist/references/silent-failures.md](.claude/skills/code-review-checklist/references/silent-failures.md)) to catch swallowed errors and missing telemetry.
 `,
   'review.md': `---
 description: Review code quality, stack conventions, and silent failures using @code-reviewer
 ---
-Please invoke @code-reviewer to perform a thorough code quality, stack convention, and silent-failure review on recent changes.
+Invoke @code-reviewer to review code quality, stack conventions, and silent failures on recent changes.
+- In Harness Mode, also verify \`harness.mjs surface check --edition claude\` and active contract receipts.
+- In Designer Mode, also cross-check \`designer-craft-gate.cjs\`, \`impeccable detect\`, and \`avoid-ai-writing-gate.js\` findings.
 `,
   'eval.md': `---
 description: Grade task delivery against 5-axis quality rubric using @agent-evaluator
 ---
-Please invoke the @agent-evaluator subagent to evaluate task delivery across accuracy, completeness, clarity, actionability, and conciseness.
+Invoke the @agent-evaluator subagent to evaluate task delivery across accuracy, completeness, clarity, actionability, and conciseness.
+- In Harness Mode, include \`harness.mjs surface check --edition claude\` and use \`harness.mjs ab prepare|resolve\` for blinded candidate comparisons.
+- In Designer Mode, include \`designer-craft-gate.cjs\` and 5-viewport \`UI_Always.md\` visual verification evidence.
 `,
   'contract.md': `---
 description: Initialize a pre-flight task contract and adaptive worktree using harness.mjs
 ---
-Initialize a scoped task contract before editing files for: $ARGUMENTS. First use @explorer (fast reconnaissance) and @architect to identify exact allowed file globs and acceptance commands, then execute \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs contract init --task <id> --allow "<globs>" --cmd "<commands>"\`.
+Initialize a scoped task contract before editing files for: $ARGUMENTS.
+1. Use @explorer (fast reconnaissance) and @architect to identify exact allowed file globs and acceptance commands.
+2. Execute \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs contract init --task <id> --allow "<globs>" --cmd "<commands>" [--mode <adaptive|worktree|in-tree>]\`.
+3. For multi-file or parallel work, spawn an isolated worktree via \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs worktree spawn --task <id>\`.
 `,
   'verify.md': `---
 description: Run deterministic receipt verification and cold-context @skeptic evaluation
 ---
 Execute deterministic receipt verification and cold-context Skeptic review for: $ARGUMENTS.
-1. Run \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs verify run --task <id>\`.
-2. Generate the sanitized brief via \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs skeptic-packet --task <id>\`.
-3. Invoke the @skeptic subagent on \`.harness/context/<id>-brief.json\` (Contract + Raw Diff + Receipt only, zero author commentary) and stamp its verdict via \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs stamp-skeptic --task <id> --verdict <APPROVE|REJECT>\`.
+1. Run \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs verify run --task <id> [--parallel]\` and verify harness integrity via \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs surface check --edition claude\`.
+2. Generate the sanitized brief via \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs skeptic-packet --task <id> [--strict-boundary]\`.
+3. Invoke @skeptic on \`.harness/context/<id>-brief.json\` (Contract + Raw Diff + Receipt only, zero author commentary) and pipe its JSON verdict into \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs stamp-skeptic --task <id> --from-json -\`.
+4. When comparing candidate variants, run blinded baseline-inclusive selection via \`harness.mjs ab prepare --task <id> --include-base\` and unblind the winner with \`harness.mjs ab resolve --task <id> --choice <slot>\`.
 `,
   'flywheel.md': `---
 description: Record a regression guardrail or positive exemplar into the Calibrated Dual-Store Memory Flywheel and checkpoint progress
 ---
 Record a failure root cause, positive exemplar, or invariant and checkpoint task progress for: $ARGUMENTS (or use \`/learn\` for quick bidirectional insight capture).
-1. Execute \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs flywheel record --task <id> --kind <regression|exemplar> --source <skeptic|verify|user> --domain <domain> --cue "<trigger>" --cause "<root_cause_or_context>" --rule "<guardrail_or_exemplar_rule>" --promote\` to stage into \`.harness/evals/regressions.jsonl\` (or \`exemplars.jsonl\`) and promote deduplicated rules to \`.claude/rules/learned-invariants.md\`.
-2. Update \`.harness/PROGRESS.md\` via \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs checkpoint --task <id> --step "<completed_step>"\`.
+1. Stage first via \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs flywheel record --task <id> --kind <regression|exemplar> --source <skeptic|verify|evaluator|user|swarm> --domain <domain> --scope-type <invariant|domain> --attribution <verified|isolated|confounded> --cue "<trigger>" --cause "<root_cause_or_context>" --repro "<cmd>" --rule "<concrete_rule>"\`.
+2. Replay and gate promotion: run \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs flywheel test --id <id>\` before \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs flywheel promote --id <id>\` (when no repro script applies, pass \`--force-manual --evidence "<citation>"\` instead of unverified \`--promote\`).
+3. Maintain signal hygiene: vote outcomes via \`flywheel feedback --id <id> --vote <helpful|harmful>\`, graduate \`>= 3\`-hit domains via \`flywheel digest --graduate <domain> --edition claude\`, prune stale items via \`flywheel prune\`, and validate via \`surface check --edition claude\`.
+4. Update \`.harness/PROGRESS.md\` via \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs checkpoint --task <id> --step "<completed_step>"\`.
 `,
   'learn.md': `---
 description: Record a bidirectional positive exemplar or negative anti-pattern into the Memory Flywheel
 ---
 Follow [.claude/skills/learn/SKILL.md](.claude/skills/learn/SKILL.md) to capture a reusable insight for: $ARGUMENTS.
 1. Classify the insight as a positive **exemplar** (verified technique, pattern, or workflow to repeat) or negative **regression** (bug root cause, user correction, or guardrail to prevent).
-2. Record it via \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs flywheel record --kind <regression|exemplar> --source user --domain <domain> --cue "<trigger>" --cause "<context>" --rule "<actionable_rule>" --promote\` (or directly into \`.claude/rules/learned-invariants.md\` when running without the harness script).
-3. Run \`flywheel digest\` when a domain reaches 3+ related learnings to graduate recurring clusters into a dedicated project skill.
+2. Stage first via \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs flywheel record --kind <regression|exemplar> --source user --domain <domain> --scope-type <invariant|domain> --attribution <verified|isolated|confounded> --cue "<trigger>" --cause "<context>" --repro "<cmd>" --rule "<concrete_rule>"\` (or stage directly under Section 5 of \`.claude/rules/learned-invariants.md\` when running without the harness script).
+3. Replay and gate promotion: run \`flywheel test --id <id>\` before \`flywheel promote --id <id>\` (when no repro script applies, pass \`--force-manual --evidence "<citation>"\`; never use unverified \`--promote\`).
+4. Maintain memory hygiene: vote outcomes via \`flywheel feedback --id <id> --vote <helpful|harmful>\`, graduate \`>= 3\`-hit domains via \`flywheel digest --graduate <domain> --edition claude\`, run \`flywheel prune\`, and validate with \`surface check --edition claude\`.
 `
 };
 
@@ -245,7 +259,7 @@ function buildClaudeHooks({ designer = false } = {}) {
 
 export function buildClaudeBundle() {
   assertNoSymlinkAncestors(bundleRoot);
-  const before = snapshotSource();
+  const before = snapshotSource({ force: true });
   const sourceFiles = filesIn(sourceRoot);
   const skillFiles = sourceFiles.filter(file => path.basename(file) === 'SKILL.md');
 
@@ -275,7 +289,7 @@ export function buildClaudeBundle() {
       source: sourceRelative,
       sourceHash: sourceRelative && before.files[sourceRelative] !== undefined
         ? before.files[sourceRelative]
-        : source ? payloadHash(fs.readFileSync(source)) : sha256(data),
+        : source ? payloadHashCached(source) : sha256(data),
       outputHash: sha256(data)
     };
   }
@@ -392,14 +406,30 @@ export function buildClaudeBundle() {
     if (fs.existsSync(absolute)) retired.push(absolute);
   }
 
-  // 6. Write new outputs and purge retired files
+  // 6. Write new or changed outputs and purge retired files
   for (const [relative, data] of outputs) {
-    writeIfChanged(path.join(bundleRoot, relative), data);
+    const absolute = path.join(bundleRoot, relative);
+    let unchanged = false;
+    try {
+      const st = fs.lstatSync(absolute);
+      if (st.isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${absolute}`);
+      if (st.isFile() && rawHashCached(absolute, st) === records[relative].outputHash) {
+        unchanged = true;
+      }
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
+    if (!unchanged) {
+      fs.mkdirSync(path.dirname(absolute), { recursive: true });
+      fs.writeFileSync(absolute, data);
+      invalidateHashCachePath(absolute);
+    }
   }
   for (const file of retired) {
     fs.unlinkSync(file);
+    invalidateHashCachePath(file);
   }
-  pruneEmptyDirs(bundleRoot);
+  if (retired.length) pruneEmptyDirs(bundleRoot);
 
   // 7. Write manifest
   const manifest = {

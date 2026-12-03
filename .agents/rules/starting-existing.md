@@ -5,62 +5,35 @@ description: Existing codebase design and remediation pipeline. Activate when au
 
 # Existing Codebase Design & Remediation Pipeline (`starting-existing.md`)
 
-Bring an existing frontend codebase to validated token and browser-quality compliance across these 7 bounded phases (Phases 0-6).
-
----
+Bring an existing frontend codebase to validated token and browser-quality compliance across 7 bounded phases (Phases 0-6).
 
 ## Phase 0: Pre-Flight & Environment Setup
-1. **Stack & Manifest Check:** Inspect the stack first. Run `npm init -y` only in JS/TS repos missing `package.json`; never run it in PHP, Python, Go, Rust, or other non-Node repos. Preserve existing scripts.
-2. **Browser Verification:** Follow [UI_Always.md](./UI_Always.md#7-browser-verification-policy) for all browser audits.
-3. **Git Hygiene:** Verify `.gitignore` exists (create if absent) and ignores `node_modules/`, `scratch/`, `test-results/`, `tests/screenshots/`, `.impeccable/*.png`, `.impeccable/live/`, and `.impeccable/config.local.json`.
-
----
+1. **Stack Check:** Inspect the repo first. Run `npm init -y` only in JS/TS repos missing `package.json`; never in PHP, Python, Go, Rust, or other non-Node repos. Preserve existing scripts.
+2. **Git Hygiene:** Ensure `.gitignore` covers `node_modules/`, `scratch/`, `test-results/`, `tests/screenshots/`, `.impeccable/*.png`, `.impeccable/live/`, `.impeccable/config.local.json` (keeping `.impeccable/design.json` trackable if desired).
 
 ## Phase 1: Codebase Audit & Baseline Extraction
-1. **Reconnaissance & Detection:** Run [explorer](../agents/explorer.md) across templates, styles, and components, and run `.agents/skills/impeccable/scripts/impeccable detect .` (Windows: `impeccable.cmd`).
-2. **Extract Existing System:** Follow [impeccable/reference/document.md](../skills/impeccable/reference/document.md) (Scan mode) to extract colors, typography, spacing, radii, elevation, and components.
-3. **Seed Canonical `DESIGN.md`:** If `./DESIGN.md` exists, show it first and ask whether to refresh, overwrite, or merge; never overwrite silently.
-   - Use Stitch YAML frontmatter (`name`, `description`, `colors`, `typography`, `rounded`, `spacing`, `components`) and canonical headings (`Overview`, `Colors`, `Typography`, `Layout`, `Elevation & Depth`, `Shapes`, `Components`, `Do's and Don'ts`).
-   - Store schema extensions (shadows, motion, breakpoints, snippets) in `.impeccable/design.json`.
-4. **Architecture & Scoped Legacy Checks:**
-   - Map coupled boundaries and migration blueprints with [architect](../agents/architect.md).
-   - Run [modern-web-guidance](../skills/modern-web-guidance/SKILL.md) (`legacy-scan`) **only** for broad full-codebase modernization requests; never on targeted audits or scoped edits.
-
----
+1. **Recon & Extract:** Scout templates/styles/components with [explorer](../agents/explorer.md), run `.agents/skills/impeccable/scripts/impeccable detect .` (Windows: `impeccable.cmd`), and extract colors, typography, spacing, radii, elevation, and components via [impeccable/reference/document.md](../skills/impeccable/reference/document.md) (Scan mode).
+2. **Seed `DESIGN.md`:** If `./DESIGN.md` exists, show it and ask whether to refresh, overwrite, or merge; never overwrite silently. Use Stitch YAML frontmatter (`name`, `description`, `colors`, `typography`, `rounded`, `spacing`, `components`), canonical headings (`Overview`, `Colors`, `Typography`, `Layout`, `Elevation & Depth`, `Shapes`, `Components`, `Do's and Don'ts`), and store extensions in `.impeccable/design.json`.
+3. **Architecture & Legacy Scan:** Map coupled boundaries via [architect](../agents/architect.md). Run [modern-web-guidance](../skills/modern-web-guidance/SKILL.md) (`legacy-scan`) **only** for broad full-codebase modernization; skip on scoped edits.
 
 ## Phase 2: Target Aesthetic Direction
 Choose one path with the user (`ask_question` when unspecified):
-1. **Path A (Full Overhaul):** Establish a replacement visual world via [awesome-design-md](../skills/awesome-design-md/SKILL.md) (up to 5 presets) or [design-taste-frontend](../skills/design-taste-frontend/SKILL.md) (`start.mjs deal --no-gate` for Track B/C React/Next.js/Vite apps; `start.mjs deal --arm-gate` or `gate.mjs --start` only for Track A static editorial sites; plus `css`/`brand`, `layout-v4.md`, `copy-voice.md`).
-   - Confirm before replacing `./DESIGN.md` and keep canonical Stitch headings.
-2. **Path B (Incremental Polish):** Keep extracted `DESIGN.md` and refine palette, typography, and copy in place via [design-taste-frontend](../skills/design-taste-frontend/SKILL.md) (`start.mjs deal --no-gate`, `layout-v4.md`, `copy-voice.md`).
-   - Let [impeccable](../skills/impeccable/SKILL.md) (`document.md`, `layout.md`, `craft-floor.md`, `detect`) own baseline extraction, layout structure, and polish, regenerating `.impeccable/design.json` alongside it.
-   - For vibecoded screens, live URLs (`snapshot.mjs`), dashboard/chart cleanup, or RTL layouts (`rtl.md`), apply [unslop](../skills/unslop/SKILL.md)'s 9 ordered redline passes.
+1. **Path A (Full Overhaul):** Set a new visual world via [awesome-design-md](../skills/awesome-design-md/SKILL.md) (up to 5 presets) or [design-taste-frontend](../skills/design-taste-frontend/SKILL.md) (`start.mjs deal --no-gate` for Track B/C; `--arm-gate`/`gate.mjs --start` for Track A static sites only; `css`/`brand`, `layout-v4.md`, `copy-voice.md`). Confirm before replacing `./DESIGN.md` and keep Stitch headings.
+2. **Path B (Incremental Polish):** Keep extracted `DESIGN.md`; refine palette, type, and copy in place via `design-taste-frontend` (`--no-gate`, `layout-v4.md`, `copy-voice.md`) while [impeccable](../skills/impeccable/SKILL.md) (`document.md`, `layout.md`, `craft-floor.md`, `detect`) owns extraction, layout, polish, and `.impeccable/design.json`. Use [unslop](../skills/unslop/SKILL.md)'s 9 redline passes for vibecoded screens, live URLs (`snapshot.mjs`), dashboards/charts, or RTL (`rtl.md`).
 
----
-
-## Phase 3: Product Truth & Scope ([prompt-enhancer](../skills/prompt-enhancer/SKILL.md))
-1. **Existing `PRODUCT.md`:** Confirm reuse or refine via [prompt-enhancer-frontend](../skills/prompt-enhancer-frontend/SKILL.md) or [prompt-enhancer](../skills/prompt-enhancer/SKILL.md).
-2. **Absent `PRODUCT.md`:** Extract intent, audience, and workflows from the codebase, run the matching enhancer, and write Sections 1-5 to `./PRODUCT.md`.
-3. **Execution Plan:** Use Section 6 (Master Prompt) as the contract and sequence phased remediation tasks with [architect](../agents/architect.md).
-
----
+## Phase 3: Product Truth & Scope
+1. Reuse/refine `PRODUCT.md` via [prompt-enhancer-frontend](../skills/prompt-enhancer-frontend/SKILL.md) or [prompt-enhancer](../skills/prompt-enhancer/SKILL.md); if absent, extract intent/workflows from code and write Sections 1-5 to `./PRODUCT.md`.
+2. Use Section 6 (Master Prompt) as the contract and sequence phased remediation via [architect](../agents/architect.md).
 
 ## Phase 4: Direction & Visitor-Mode Synthesis
-Follow [frontend.md](./frontend.md) Stage 2 to align Track (A/B/C), Visitor Mode, Page Type, Audience, Visual World, and Constraints directly from `PRODUCT.md` and `DESIGN.md` without a preamble.
+Follow [frontend.md](./frontend.md) Stage 2 to resolve Track (A/B/C), Visitor Mode, Page Type, Audience, Visual World, and Constraints from `PRODUCT.md` + `DESIGN.md` with zero preamble.
 
----
+## Phase 5: Scoped Redesign & Rapid Edit Loop
+1. **Preserve Stack & Ship P0:** Keep the existing framework unless migration is requested. Follow [frontend.md](./frontend.md) Stages 1-2, `DESIGN.md`, [UI_Always.md](./UI_Always.md), [MOTION.md](./MOTION.md) + [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md), [anti-ai-slop](../skills/anti-ai-slop/SKILL.md), [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md), `unslop` (when applicable), and WCAG 2.2 checks via [web-accessibility](../skills/web-accessibility/SKILL.md). Ship **P0** first; defer P1-P3.
+2. **Rapid Edit Loop:** During iterative edits, run Turbo structural checks (`--audit --no-screenshots --viewports 5 --touch-targets --a11y --block-third-party --block-media`, plus `--batch`/`--ax`) per [UI_Always.md](./UI_Always.md#7-browser-verification-policy).
+3. **Cleanup, Sync & Review:** Remove dead code, duplicate CSS, and wrapper debt; sync final tokens to `./DESIGN.md` via `impeccable/reference/document.md`; verify with [code-reviewer](../agents/code-reviewer.md) and [architect](../agents/architect.md).
 
-## Phase 5: Scoped Redesign & Remediation
-1. **Preserve Stack & Follow [frontend.md](./frontend.md) Stages 1-2:** Keep the existing framework unless a migration is requested (use Stage 1 for migrations or new modules).
-   - Pair `design-taste-frontend` (visual identity, typography, palette, copy) with `impeccable` (`layout.md`, `craft-floor.md`, `operate.md`) for layout structure and ergonomics.
-   - Apply `DESIGN.md`, [UI_Always.md](./UI_Always.md), and [MOTION.md](./MOTION.md) + [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md).
-   - Enforce [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) and [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md) across UI copy, pairing [unslop](../skills/unslop/SKILL.md) when redlining vibecoded screens, live URLs, or RTL layouts.
-2. **Accessibility & Scope:** Audit WCAG 2.2 semantics and keyboard flows with [web-accessibility](../skills/web-accessibility/SKILL.md). Deliver **P0** remediation first; defer P1-P3 to later cycles.
-3. **Cleanup, Sync & Review:** Remove dead code, duplicate stylesheets, and wrapper debt, sync final tokens back to `./DESIGN.md` via `impeccable/reference/document.md`, then verify with [code-reviewer](../agents/code-reviewer.md) and [architect](../agents/architect.md).
-
----
-
-## Phase 6: Audit & Real-Browser Verification
-1. **Static & Copy Gates:** Run `.agents/skills/impeccable/scripts/impeccable detect .` (Windows: `impeccable.cmd`) plus [frontend.md](./frontend.md) Stage 3 gates (`designer-craft-gate.cjs`, `avoid-ai-writing-gate.js`, and opt-in `gate.mjs` for Track A only). Fix findings in one bounded pass and re-verify.
-2. **Real-Browser Verification:** Run Chromium checks (`320`, `375`, `768`, `1280`, `1440px`) directly per [frontend.md](./frontend.md) Stage 4 and [UI_Always.md](./UI_Always.md#7-browser-verification-policy). Reserve `e2e-runner` for persistent CI E2E suites only.
-3. **Git Hygiene:** Confirm `.gitignore` matches Phase 0 (keeping `.impeccable/design.json` trackable if desired while ignoring ephemeral `.impeccable/` files). Never run `git commit` unless requested.
+## Phase 6: Completion Visual Gate & Craft Eval
+1. **Static & Copy Gates:** Run [frontend.md](./frontend.md) Stage 3 gates (`impeccable detect .`, `designer-craft-gate.cjs`, `avoid-ai-writing-gate.js`, Track A `gate.mjs` only), fix in one pass, and re-verify.
+2. **Completion Visual Gate & Eval:** Run the full 5-viewport visual pass (`--audit --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y`, keeping fonts/images) per [UI_Always.md](./UI_Always.md#7-browser-verification-policy) (`e2e-runner` for persistent CI suites only), then score craft via [agent-evaluator](../agents/agent-evaluator.md) ([agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md)).
+3. **Git Hygiene:** Confirm `.gitignore` still matches Phase 0. Never run `git commit` unless requested.

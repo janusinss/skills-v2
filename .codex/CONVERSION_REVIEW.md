@@ -1,5 +1,8 @@
 # Review of codex_gpt_conversion_plan.md
 
+> [!NOTE]
+> **Historical Archival Baseline (October 2026)**: This document preserves the original Oct 2026 conversion audit (`174` skills, `191` manifests, `9` rules, `GEMINI.MD`). For the live **v2.3.0** Codex architecture (`79` top-level / `85` discoverable skills, `11` auto-converted rules, `10` Harness / `6` Designer lean agents, `.codex/scripts/harness-hook.cjs`, `.codex/scripts/designer-hook.cjs`, and `node tools/check-all.mjs`), see [.codex/README.md](README.md).
+
 Checked on 1 October 2026 against the local directory and current official OpenAI documentation.
 
 The plan is based on a real supported skills format, but it needs corrections before implementation. This repository is primarily a reusable instruction and tooling collection, rather than an application. Its Gemini policy layer is host-specific; most of its skill content already uses the shared `SKILL.md` format. The attached plan was treated as a proposal to evaluate, not as authorization to run its installation steps or adopt its policies.
@@ -86,6 +89,6 @@ The user's full supplied ignore list is now included in `project.gitignore`, gen
 
 Inline checks verified exact default copying, exception ordering, merge preservation, unchanged retries, previews without writes, full export, shared-file edits, and completed-installation repair. Native Git passed 52 ignore and exception cases across new and merged files. Source and full installed validation found all 191 skills with no errors or missing-link warnings. Temporary verification artifacts were removed; no permanent test files were added.
 
-## Installed policy replacement — 2026-10-02
+## Installed policy replacement (2026-10-02)
 
 The installed `AGENTS.md` now uses the user's three sections for operating rules, frontend rule selection, and Playwright verification. Pasted Markdown escapes were removed. At the user's request, the Hook Configuration section and global hook setup instructions were removed. Root `AGENTS.md` remains the authoring source. Installation routing and maintenance notes follow `<!-- source-repository-only -->` and are excluded from the generated installed policy. The bundle and its manifest were regenerated; no tests or validation commands were run, as requested.

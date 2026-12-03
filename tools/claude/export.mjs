@@ -251,7 +251,8 @@ export function planExport({ target, profile = 'all', includeHooks = true, mode 
 
 export function exportBundle(options, root = bundleRoot) {
   const plan = planExport(options, root);
-  const { manifest, files } = verifyBundleFiles(root);
+  const selectedRelatives = new Set(plan.entries.map(entry => slash(path.relative(root, entry.source))));
+  const { manifest, files } = verifyBundleFiles(root, { onlyRelatives: selectedRelatives, loadBuffers: !options.dryRun });
   for (const entry of plan.entries) {
     if (!files.has(slash(path.relative(root, entry.source)))) {
       throw new Error(`Unverified bundle file: ${entry.source}`);
@@ -283,24 +284,25 @@ export function exportBundle(options, root = bundleRoot) {
 
   const gitignore = applyGitignore(plan.gitignore);
   if (plan.includeHooks) applyClaudeSettingsHooks(plan.target, root, { mode: plan.mode });
+  const installManifestData = {
+    source: 'skills-v2 Claude Code edition',
+    formatVersion: 1,
+    hashing: 'sha256-lf-text',
+    profile: plan.profile,
+    mode: plan.mode,
+    topLevelSkills: plan.topLevelSkills,
+    hooksIncluded: plan.includeHooks,
+    hookSet: plan.hookSet,
+    gitignore: plan.gitignore.record,
+    files: hashes
+  };
   fs.writeFileSync(
     plan.installManifest,
-    json({
-      source: 'skills-v2 Claude Code edition',
-      formatVersion: 1,
-      hashing: 'sha256-lf-text',
-      profile: plan.profile,
-      mode: plan.mode,
-      topLevelSkills: plan.topLevelSkills,
-      hooksIncluded: plan.includeHooks,
-      hookSet: plan.hookSet,
-      gitignore: plan.gitignore.record,
-      files: hashes
-    }),
+    json(installManifestData),
     { flag: 'wx' }
   );
 
-  return {
+  const result = {
     target: plan.target,
     profile: plan.profile,
     mode: plan.mode,
@@ -311,6 +313,11 @@ export function exportBundle(options, root = bundleRoot) {
     gitignore,
     dryRun: false
   };
+  Object.defineProperty(result, '_installState', {
+    value: { manifestPath: plan.installManifest, manifest: installManifestData },
+    enumerable: false,
+  });
+  return result;
 }
 
 export function parseArgs(args) {

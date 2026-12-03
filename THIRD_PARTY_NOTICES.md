@@ -2,7 +2,7 @@
 
 This repository bundles third-party skills and libraries. They keep their own licenses and are **not** covered by the root [LICENSE](LICENSE) (MIT, material authored here only).
 
-Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sourceType`, `license`, `modified`, `contentHash`). Regenerate with `node tools/provenance.mjs --write`; CI enforces `node tools/provenance.mjs --check`.
+Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sourceType`, `license`, `modified`, `contentHash`). Regenerate with `node tools/provenance.mjs --write`; CI enforces `node tools/provenance.mjs --check` via `tools/check-all.mjs`.
 
 > [!IMPORTANT]
 > License values below come from each skill's `license:` frontmatter, bundled `LICENSE` file, or recorded upstream catalog metadata. Entries marked **unverified** have no explicit license file in this repo and require upstream verification before standalone redistribution.
@@ -11,28 +11,28 @@ Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sou
 
 | Upstream Source | Skill Count | License | Representative Skills |
 | :--- | ---: | :--- | :--- |
-| `sickn33/antigravity-awesome-skills` | 39 | MIT | Representative active skills: `api-patterns`, `architecture-patterns`, `database-design`, `docker-expert`, `ethical-hacking-methodology`, `python-patterns`, `react-patterns`, `tailwind-patterns`, `top-web-vulnerabilities`, `seo-audit` |
-| `original` (`janusinss/skills-v2`) | 8 | MIT | `anti-ai-slop`, `learn`, `performance-profiling`, `prompt-enhancer`, `prompt-enhancer-backend`, `prompt-enhancer-frontend`, `spec-driven-delivery`, `web-accessibility` |
-| `usestrix/strix` | 4 | Apache-2.0 | `application-security-testing`, `ci-security-scanning-with-strix`, `fix-security-vulnerabilities-with-strix`, `penetration-testing-with-strix` |
-| `nextlevelbuilder/ui-ux-pro-max-skill` | 4 | MIT | `ui-ux-pro-max`, plus `design`, `design-system`, `ui-styling` (derived from `mrgoonie/claudekit-skills`) |
-| `Leonxlnx/imagegen-skills` | 3 | MIT | `brandkit`, `image-to-code`, `imagegen-frontend-web` |
-| `vibeforge1111/vibeship-spawner-skills` | 2 | Apache-2.0 | `3d-web-experience`, `scroll-experience` |
-| `affaan-m/everything-claude-code` | 2 | MIT | `agent-self-evaluation`, `continuous-agent-loop` |
-| `GoogleChrome/modern-web-guidance` | 2 | Apache-2.0 | `chrome-extensions`, `modern-web-guidance` |
-| `caldoai/skills` | 1 | MIT | `untangle-codebase` |
-| `Leonxlnx/taste-skill` | 1 | MIT | `design-taste-frontend` |
-| `anthropics/skills` | 1 | Apache-2.0 | `mcp-builder` |
-| `basementstudio/scrollytelling` | 1 | MIT | `scrollytelling` |
-| `conorbronsdon/avoid-ai-writing` | 1 | MIT | `avoid-ai-writing` |
-| `cloudflare/security-audit-skill` | 1 | MIT | `security-audit` |
-| `heydamir/unslop` | 1 | CC-BY-4.0 | `unslop` (Damir Sokolovsky `@heydamir`) |
-| `lackeyjb/playwright-skill` | 1 | MIT | `playwright-skill` |
-| `pbakaus/impeccable` | 1 | Apache-2.0 | `impeccable` |
-| `supabase/agent-skills` | 1 | MIT | `postgres-best-practices` |
-| `tt-a1i/archify` | 1 | Apache-2.0 | `archify` |
-| `vercel-labs/agent-browser` | 1 | Apache-2.0 | `agent-browser` |
-| `vercel-labs/agent-skills` | 1 | MIT | `react-best-practices` |
-| `VoltAgent/awesome-design-md` | 1 | MIT | `awesome-design-md` |
+| [`sickn33/antigravity-awesome-skills`](https://github.com/sickn33/antigravity-awesome-skills) | 39 | MIT | Representative active skills: `api-patterns`, `architecture-patterns`, `database-design`, `docker-expert`, `ethical-hacking-methodology`, `python-patterns`, `react-patterns`, `tailwind-patterns`, `top-web-vulnerabilities`, `seo-audit` |
+| `original` ([`janusinss/skills-v2`](https://github.com/janusinss/skills-v2)) | 8 | MIT | `anti-ai-slop`, `learn`, `performance-profiling`, `prompt-enhancer`, `prompt-enhancer-backend`, `prompt-enhancer-frontend`, `spec-driven-delivery`, `web-accessibility` |
+| [`usestrix/strix`](https://github.com/usestrix/strix) | 4 | Apache-2.0 | `application-security-testing`, `ci-security-scanning-with-strix`, `fix-security-vulnerabilities-with-strix`, `penetration-testing-with-strix` |
+| [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 4 | MIT | `ui-ux-pro-max`, plus `design`, `design-system`, `ui-styling` (derived from `mrgoonie/claudekit-skills`) |
+| [`Leonxlnx/imagegen-skills`](https://github.com/Leonxlnx/imagegen-skills) | 3 | MIT | `brandkit`, `image-to-code`, `imagegen-frontend-web` |
+| [`vibeforge1111/vibeship-spawner-skills`](https://github.com/vibeforge1111/vibeship-spawner-skills) | 2 | Apache-2.0 | `3d-web-experience`, `scroll-experience` |
+| [`affaan-m/everything-claude-code`](https://github.com/affaan-m/everything-claude-code) | 2 | MIT | `agent-self-evaluation`, `continuous-agent-loop` |
+| [`GoogleChrome/modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) | 2 | Apache-2.0 | `chrome-extensions`, `modern-web-guidance` |
+| [`caldoai/skills`](https://github.com/caldoai/skills) | 1 | MIT | `untangle-codebase` |
+| [`Leonxlnx/taste-skill`](https://github.com/Leonxlnx/taste-skill) | 1 | MIT | `design-taste-frontend` |
+| [`anthropics/skills`](https://github.com/anthropics/skills) | 1 | Apache-2.0 | `mcp-builder` |
+| [`basementstudio/scrollytelling`](https://github.com/basementstudio/scrollytelling) | 1 | MIT | `scrollytelling` |
+| [`conorbronsdon/avoid-ai-writing`](https://github.com/conorbronsdon/avoid-ai-writing) | 1 | MIT | `avoid-ai-writing` |
+| [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) | 1 | MIT | `security-audit` |
+| [`heydamir/unslop`](https://github.com/heydamir/unslop) | 1 | CC-BY-4.0 | `unslop` (Damir Sokolovsky `@heydamir`) |
+| [`lackeyjb/playwright-skill`](https://github.com/lackeyjb/playwright-skill) | 1 | MIT | `playwright-skill` |
+| [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) | 1 | Apache-2.0 | `impeccable` |
+| [`supabase/agent-skills`](https://github.com/supabase/agent-skills) | 1 | MIT | `postgres-best-practices` |
+| [`tt-a1i/archify`](https://github.com/tt-a1i/archify) | 1 | Apache-2.0 | `archify` |
+| [`vercel-labs/agent-browser`](https://github.com/vercel-labs/agent-browser) | 1 | Apache-2.0 | `agent-browser` |
+| [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills) | 1 | MIT | `react-best-practices` |
+| [`VoltAgent/awesome-design-md`](https://github.com/VoltAgent/awesome-design-md) | 1 | MIT | `awesome-design-md` |
 
 ## Architectural & Research Pattern Acknowledgements
 
@@ -47,6 +47,7 @@ Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sou
 | `.agents/skills/archify/` | `LICENSE` (Apache-2.0), `LICENSE-MIT` |
 | `.agents/skills/archify/explainer/vendor/pele/` | `LICENSE` |
 | `.agents/skills/avoid-ai-writing/` | `LICENSE` (MIT) |
+| `.agents/skills/avoid-ai-writing/vale/AvoidAIWriting/` | `LICENSE` (MIT) |
 | `.agents/skills/awesome-design-md/` | `LICENSE` (MIT) |
 | `.agents/skills/mcp-builder/` | `LICENSE.txt` (Apache-2.0) |
 | `.agents/skills/ui-styling/` | `LICENSE.txt` (MIT) |

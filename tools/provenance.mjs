@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { repoRoot, sourceRoot, filesIn, payloadHash, parseSkill, sha256, slash } from './codex/lib.mjs';
+import { fileURLToPath } from 'node:url';
+import { repoRoot, sourceRoot, filesIn, payloadHashCached, parseSkill, sha256, slash } from './codex/lib.mjs';
+import { getValidateCache, statCached, cacheKeyFor, markHashCacheDirty } from './hash-cache.mjs';
+
+const PROVENANCE_CACHE_VERSION = 1;
 
 const provenancePath = path.join(repoRoot, 'provenance.json');
 const skillsRoot = path.join(sourceRoot, 'skills');
@@ -101,27 +105,72 @@ function inferUpstream(name, directory, skillText, locked) {
   return { source: 'unknown', sourceType: 'unknown', license: detectLicense(directory, skillText) };
 }
 
-function folderHash(directory) {
+function folderHash(directory, preGrouped = null) {
+  if (preGrouped) {
+    return sha256(preGrouped.sort().join('\n'));
+  }
   const parts = filesIn(directory)
-    .map(file => `${slash(path.relative(directory, file))}:${payloadHash(fs.readFileSync(file))}`)
+    .map(file => `${slash(path.relative(directory, file))}:${payloadHashCached(file)}`)
     .sort();
   return sha256(parts.join('\n'));
 }
 
-export function buildProvenance() {
+export function buildProvenance({ sourceFilesMap = null } = {}) {
   const lock = JSON.parse(fs.readFileSync(path.join(repoRoot, 'skills-lock.json'), 'utf8')).skills || {};
   const previous = fs.existsSync(provenancePath) ? JSON.parse(fs.readFileSync(provenancePath, 'utf8')).skills : {};
+  let groupedBySkill = null;
+  if (sourceFilesMap) {
+    groupedBySkill = new Map();
+    const prefix = '.agents/skills/';
+    for (const [rel, hash] of Object.entries(sourceFilesMap)) {
+      if (!rel.startsWith(prefix)) continue;
+      const rest = rel.slice(prefix.length);
+      const slashIdx = rest.indexOf('/');
+      if (slashIdx === -1) continue;
+      const skillName = rest.slice(0, slashIdx);
+      const subPath = rest.slice(slashIdx + 1);
+      let list = groupedBySkill.get(skillName);
+      if (!list) {
+        list = [];
+        groupedBySkill.set(skillName, list);
+      }
+      list.push(`${subPath}:${hash}`);
+    }
+  }
+  const valCache = getValidateCache(PROVENANCE_CACHE_VERSION);
   const skills = {};
   const names = fs.readdirSync(skillsRoot, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
   for (const name of names) {
     const directory = path.join(skillsRoot, name);
     const skillFile = path.join(directory, 'SKILL.md');
-    if (!fs.existsSync(skillFile)) continue;
-    const skillText = fs.readFileSync(skillFile, 'utf8');
+    let skillStat = null;
+    try { skillStat = statCached(skillFile); } catch { continue; }
+    if (!skillStat.isFile()) continue;
     const locked = lock[name];
     const kept = previous[name] || {};
-    const inferred = inferUpstream(name, directory, skillText, locked);
-    const hash = folderHash(directory);
+    const hash = folderHash(directory, groupedBySkill ? (groupedBySkill.get(name) || []) : null);
+    const lockSig = locked ? `${locked.source || ''}|${locked.sourceType || ''}` : '';
+    const cacheKey = valCache ? cacheKeyFor(skillFile) : null;
+    const cached = valCache ? valCache.provenance[cacheKey] : null;
+    let inferred;
+    if (cached && cached.m === skillStat.mtimeMs && cached.s === skillStat.size && cached.h === hash && cached.lk === lockSig) {
+      inferred = { source: cached.src, sourceType: cached.st, license: cached.lic };
+    } else {
+      const skillText = fs.readFileSync(skillFile, 'utf8');
+      inferred = inferUpstream(name, directory, skillText, locked);
+      if (valCache) {
+        valCache.provenance[cacheKey] = {
+          m: skillStat.mtimeMs,
+          s: skillStat.size,
+          h: hash,
+          lk: lockSig,
+          src: inferred.source,
+          st: inferred.sourceType,
+          lic: inferred.license,
+        };
+        markHashCacheDirty();
+      }
+    }
     const changedSincePrevious = kept.contentHash && kept.contentHash !== hash;
     const source = inferred.source !== 'unknown' ? inferred.source : (kept.source || 'unknown');
     skills[name] = {
@@ -136,19 +185,16 @@ export function buildProvenance() {
   return skills;
 }
 
-function main() {
-  const mode = process.argv[2];
-  const current = buildProvenance();
-  if (mode === '--write') {
-    fs.writeFileSync(provenancePath, JSON.stringify({ version: 1, skills: current }, null, 2) + '\n');
-    console.log(`Wrote provenance.json (${Object.keys(current).length} skills)`);
-    return;
+export function checkProvenance({ sourceFilesMap = null } = {}) {
+  const current = buildProvenance({ sourceFilesMap });
+  if (!fs.existsSync(provenancePath)) {
+    return {
+      skills: Object.keys(current).length,
+      unknownSource: 0,
+      unverifiedLicense: 0,
+      errors: ['provenance.json missing. Run: node tools/provenance.mjs --write'],
+    };
   }
-  if (mode !== '--check') {
-    console.error('Usage: node tools/provenance.mjs --write | --check');
-    process.exit(2);
-  }
-  if (!fs.existsSync(provenancePath)) { console.error('provenance.json missing. Run: node tools/provenance.mjs --write'); process.exit(1); }
   const recorded = JSON.parse(fs.readFileSync(provenancePath, 'utf8')).skills;
   const errors = [];
   let unknown = 0;
@@ -158,10 +204,33 @@ function main() {
     if ((recorded[name]?.source || entry.source) === 'unknown') unknown++;
   }
   for (const name of Object.keys(recorded)) if (!current[name]) errors.push(`${name}: recorded but missing on disk`);
-  const summary = { skills: Object.keys(current).length, unknownSource: unknown, unverifiedLicense: Object.values(current).filter(entry => entry.license === 'unverified').length, errors };
-  console.log(JSON.stringify(summary, null, 2));
-  if (unknown) console.error(`WARNING: ${unknown} skills have unknown source.`);
-  if (errors.length) { console.error('Fix: node tools/provenance.mjs --write'); process.exit(1); }
+  return {
+    skills: Object.keys(current).length,
+    unknownSource: unknown,
+    unverifiedLicense: Object.values(current).filter(entry => entry.license === 'unverified').length,
+    errors,
+  };
 }
 
-main();
+function main() {
+  const mode = process.argv[2];
+  if (mode === '--write') {
+    const current = buildProvenance();
+    fs.writeFileSync(provenancePath, JSON.stringify({ version: 1, skills: current }, null, 2) + '\n');
+    console.log(`Wrote provenance.json (${Object.keys(current).length} skills)`);
+    return;
+  }
+  if (mode !== '--check') {
+    console.error('Usage: node tools/provenance.mjs --write | --check');
+    process.exit(2);
+  }
+  if (!fs.existsSync(provenancePath)) { console.error('provenance.json missing. Run: node tools/provenance.mjs --write'); process.exit(1); }
+  const summary = checkProvenance();
+  console.log(JSON.stringify(summary, null, 2));
+  if (summary.unknownSource) console.error(`WARNING: ${summary.unknownSource} skills have unknown source.`);
+  if (summary.errors.length) { console.error('Fix: node tools/provenance.mjs --write'); process.exit(1); }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}
