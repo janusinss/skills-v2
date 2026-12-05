@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "be705cd5bb004c8bd8eb71dc525accab6836da259620b897e49c8c331ba414d7",
+    "digest": "79027d8c2ad5a5383ac5652429aef73fd660823ba2fe4d7d608af9222ff51fd9",
     "files": {
       ".agents/agents/agent-evaluator.md": "654708c51eac56338892dac284376088b743eb92fac45339dca9341586ddb457",
       ".agents/agents/architect.md": "bb2918e873a2cdc06d2c3bb41db73db22a2b6a903aa933328cdc4f0aa239858b",
@@ -322,7 +322,7 @@
       ".agents/rules/starting-brandnew.md": "487f1b4541c9b14a854e67b9be807eb453e2bb572851a2405dfcf6e8231c7869",
       ".agents/rules/starting-existing.md": "fd89729bf67440767be3ba6443893a85b9c716da464d47caabd9e348f9ebf1df",
       ".agents/rules/swarm.md": "0b4f50870144103c2fa3d856bb765c0a036c913079870b6aee02ef4548265df2",
-      ".agents/scripts/agy-hook-runner.cjs": "81e699209ba97bf107b2eac7413e9c7bc4d3ce7b626cb252015d5bc6066c7431",
+      ".agents/scripts/agy-hook-runner.cjs": "cf7a1a4df96fd148c94dbcd6032c29a1b4bf6879b03f29c30d4e683b2b08dd5b",
       ".agents/scripts/swarm-stop-guard.cjs": "1e09d0220b6fbde83951dfc7931d716cec7c42073601d8dd5b01a578e3080206",
       ".agents/skills/3d-web-experience/SKILL.md": "961624327b16a6c5badbf0923f11f665050f7253da2b00df0bb10acd389a80fb",
       ".agents/skills/3d-web-experience/references/realtime-graphics-vocabulary.md": "3b9ab29e81bbfbfee93ee03a4c05d4a501abac9b68ffbd1972bc6eb2c7db9954",
@@ -19985,8 +19985,8 @@
     },
     "scripts/designer-hook.cjs": {
       "source": "tools/codex/templates/scripts/designer-hook.cjs",
-      "sourceHash": "24cd1e76d8ab3b5d2f053f5156e64dcaa94a1950af6f7a36f2ff9f8523172ecd",
-      "outputHash": "24cd1e76d8ab3b5d2f053f5156e64dcaa94a1950af6f7a36f2ff9f8523172ecd"
+      "sourceHash": "ac6f27048a81438111ed5cb24e39bb3503c422b7c4e6369f0daf3ecb9dbba18d",
+      "outputHash": "ac6f27048a81438111ed5cb24e39bb3503c422b7c4e6369f0daf3ecb9dbba18d"
     },
     "scripts/harness-hook.cjs": {
       "source": "tools/codex/templates/scripts/harness-hook.cjs",

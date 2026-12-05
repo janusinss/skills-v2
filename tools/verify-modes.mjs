@@ -2162,18 +2162,22 @@ async function runGate3(tmpRoot, opts) {
   const impeccableScript = path.join(repoRoot, '.agents', 'skills', 'impeccable', 'scripts', isWin ? 'impeccable.cmd' : 'impeccable');
   const startMjsScript = path.join(repoRoot, '.agents', 'skills', 'design-taste-frontend', 'scripts', 'start.mjs');
 
-  const runImpeccableDetect = files => {
-    const quotedFiles = files.map(f => `"${f}"`).join(' ');
+  const runImpeccableCmd = (args, timeoutMs = 20000) => {
     if (isWin) {
       const comspec = process.env.ComSpec || 'cmd.exe';
-      return spawnAsync(comspec, ['/d', '/s', '/c', `""${impeccableScript}" detect --json --no-config ${quotedFiles}"`], {
+      const quotedArgs = args.map(a => (/\s/.test(a) ? `"${a}"` : a)).join(' ');
+      return spawnAsync(comspec, ['/d', '/s', '/c', `""${impeccableScript}" ${quotedArgs}"`], {
         cwd: fixturesDir,
         windowsVerbatimArguments: true,
-        timeoutMs: 20000,
+        timeoutMs,
       });
     }
-    return spawnAsync(impeccableScript, ['detect', '--json', '--no-config', ...files], { cwd: fixturesDir, timeoutMs: 20000 });
+    return spawnAsync('sh', [impeccableScript, ...args], { cwd: fixturesDir, timeoutMs });
   };
+  const runImpeccableDetect = files => runImpeccableCmd(['detect', '--json', '--no-config', ...files], 20000);
+
+  // Pre-warm impeccable engine binary once before parallel fan-out (avoids concurrent first-run download races on clean CI runners)
+  await runImpeccableCmd(['engine-probe'], 30000);
 
   // Measure open-stdin CLI latency uncontended before parallel hook fan-out
   const craftOpenStdinRes = await spawnOpenStdinAsync(

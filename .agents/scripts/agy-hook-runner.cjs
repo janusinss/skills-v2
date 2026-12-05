@@ -153,7 +153,7 @@ function runImpeccable(agentsDir, workspaceRoot, rawStdin, stdinObj) {
       maxBuffer: 5 * 1024 * 1024,
     });
   } else {
-    res = spawnSync(scriptPath, ['hook'], {
+    res = spawnSync('sh', [scriptPath, 'hook'], {
       cwd: workspaceRoot,
       input: effectiveStdin,
       encoding: 'utf8',
