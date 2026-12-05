@@ -1,59 +1,48 @@
 # Motion & Interactive Animation Standards (`MOTION.md`)
 
-Motion communicates state, manipulation, or spatial continuity. Pick 1 track, 1 easing grammar, and 1 reveal idiom per page.
+Pick 1 track, 1 easing grammar, and 1 reveal idiom per page. Mechanical checks (layout-thrash motion, `transition: all`, legacy `framer-motion`, GSAP `useEffect` leaks, unguarded scroll listeners, missing/universal reduced-motion, scroll-reveal opacity traps, unguarded smooth scroll) run automatically via the 24-check `designer-craft-gate.cjs`.
 
 ## 1. 3-Track Motion Authority Router
-Select the active track before writing animation code:
-
 | Track | Scope & Trigger | Authority | Press & Easing | Allowed Engines |
 | --- | --- | --- | --- | --- |
-| **Track A: Tasteskill Static** | `.taste-skill/build.json` armed (`--arm-gate` or `gate.mjs --start`) | Yield 100% to [design-taste-frontend/references/motion.md](../skills/design-taste-frontend/references/motion.md) (`motion.css`/`motion.js`) | `90ms` `translateY(1px) scale(.985)`; zero spring/bounce | `motion.css`/`motion.js`, `html.m-enter` + `[data-enter]` hero reveal, paused `[data-m-loop]` `--m-still`; **ban** GSAP, Lenis, `pin`, loaders, magnetic pull, card tilt |
-| **Track B: React / Next.js Experience & Persuade** | Marketing, launches, portfolios, storefronts without `.taste-skill/build.json` | `MOTION.md` + [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md) | `60ms` `:active` `scale(0.97)`; `cubic-bezier(0.25, 1, 0.5, 1)` or `cubic-bezier(0.65, 0, 0.35, 1)` | `motion/react`, GSAP + Lenis (`LenisGsapBridge`), [scrollytelling](../skills/scrollytelling/SKILL.md), [scroll-experience](../skills/scroll-experience/SKILL.md), [3d-web-experience](../skills/3d-web-experience/SKILL.md) |
-| **Track C: Operate / Read Apps** | SaaS, dashboards, admin, editors, docs | Tactile micro-feedback (`<=150ms`); instant text visibility | `60ms` `:active` `scale(0.97)`; `cubic-bezier(0.22, 1, 0.36, 1)` | CSS transitions, shared-layout tabs, `GSAP Flip` reflows; **zero** bouncy springs, preloaders, custom cursors, scroll choreography |
+| **Track A: Tasteskill Static** | `.taste-skill/build.json` armed (`--arm-gate` / `gate.mjs --start`) | Yield 100% to [design-taste-frontend/references/motion.md](../skills/design-taste-frontend/references/motion.md) | `90ms` `translateY(1px) scale(.985)`; zero spring | `motion.css`/`motion.js`, `html.m-enter` + `[data-enter]`, paused `[data-m-loop]` `--m-still`; **ban** GSAP, Lenis, `pin`, loaders, magnetic pull, tilt |
+| **Track B: React / Next.js Experience & Persuade** | Marketing, launches, portfolios, storefronts (unarmed) | `MOTION.md` + [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md) | `60ms` `scale(0.97)`; `cubic-bezier(0.25, 1, 0.5, 1)` or `(0.65, 0, 0.35, 1)` | `motion/react`, GSAP + Lenis (`LenisGsapBridge`), [scrollytelling](../skills/scrollytelling/SKILL.md), [scroll-experience](../skills/scroll-experience/SKILL.md), [3d-web-experience](../skills/3d-web-experience/SKILL.md) |
+| **Track C: Operate / Read Apps** | SaaS, dashboards, admin, editors, docs | Tactile micro-feedback (`<=150ms`); instant text visibility | `60ms` `scale(0.97)`; `cubic-bezier(0.22, 1, 0.36, 1)` | CSS transitions, shared-layout tabs, `GSAP Flip`; **zero** bouncy springs, preloaders, custom cursors, scroll choreography |
 
-## 2. Track B: React 19 / Next.js, Springs & GSAP Rules
-- **Imports & Islands:** Import from `motion/react` (never `framer-motion`). Put `"use client"` strictly on leaf motion islands; keep pages/layouts as Server Components.
-- **Viewport & Reduced Motion:** Require `viewport={{ once: true, amount: "some" }}` on scroll-revealed Motion blocks so tall sections never stall at `opacity: 0`. Wrap client roots in `<MotionConfig reducedMotion="user">` (or gate via `useReducedMotion()`).
-- **GSAP Lifecycle & A11y:** Wrap GSAP/ScrollTrigger in `gsap.context()` with `ctx.revert()` on unmount (or `useGSAP`); gate spatial motion inside `gsap.matchMedia()` for `(prefers-reduced-motion: no-preference)`.
-- **Spring Presets (Track B only, `stiffness/damping`):** Gentle (`120/14`: modals, sheets, drawers, large reveals) · Snappy (`280/20`: buttons, tabs, compact states) · Bouncy (`400/12`, `3%`-`8%` overshoot, `<=300ms`: celebratory accents only; banned on Track A/C).
-- **Signature Budget:** `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or page transition (`<=500ms`) + 2-3 scroll/gallery moments + unified hover/menu/footer. `Persuade`: 1 hero + 1-2 scroll/section moments + unified hover/button feel.
-- **Native CSS Motion:** Check Baseline support for `animation-timeline` or View Transitions per [frontend.md](frontend.md) Stage 1 (`modern-web-guidance`).
+## 2. Track B: React 19 / Next.js, Springs & GSAP
+- **Islands & Viewport:** Keep `"use client"` strictly on leaf `motion/react` islands (Server Components for pages/layouts); require `viewport={{ once: true, amount: "some" }}` and `<MotionConfig reducedMotion="user">` (or `useReducedMotion()`).
+- **GSAP & Native CSS:** Wrap GSAP/ScrollTrigger in `gsap.context()` + `ctx.revert()` (or `useGSAP`), gating spatial motion in `gsap.matchMedia()` for `(prefers-reduced-motion: no-preference)`. Check Baseline support for `animation-timeline` / View Transitions via [frontend.md](frontend.md) Stage 1.
+- **Springs (`stiffness/damping`, Track B only):** Gentle (`120/14`: modals/sheets/reveals) · Snappy (`280/20`: buttons/tabs) · Bouncy (`400/12`, `3%`-`8%` overshoot, `<=300ms`: celebratory only; banned Track A/C).
+- **Signature Budget:** `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or page transition (`<=500ms`) + 2-3 scroll/gallery moments + unified hover/menu/footer. `Persuade`: 1 hero + 1-2 scroll moments + unified hover/button feel.
 
-## 3. Shared GPU, Responsive & Cleanup Invariants (All Tracks)
-1. **Compositor-Only:** Animate only `transform` (`translate3d`, `scale`, `rotate`), `opacity`, `clip-path`, and composited `filter`.
-2. **Layout & `transition: all` Ban:** Ban `transition: all` and animating `width`, `height`, `top`, `left`, `right`, `bottom`, `margin`, or `padding`. Use FLIP or View Transitions for layout shifts.
-3. **Scroll Listeners:** Never read/write layout geometry in unguarded `scroll` listeners without `requestAnimationFrame` throttling (prefer `IntersectionObserver`, `ScrollTrigger`, or CSS Scroll-Driven Animations).
-4. **Frequency-Gated, Interruptible & Anchored Motion:** Apply `frequency-gated motion` (skip entrance animations on high-frequency tools/controls), enforce `interruptible animation` (`[Rest] -> [Active] -> [Rest]`, blending mid-flight without snapping), and anchor popovers/menus to trigger `transform-origin` for spatial continuity.
-5. **Bounds & Cleanup:** Cap mobile (`320px`-`430px`) drift at `16px`-`32px`, clamp desktop (`1280px+`) travel in-container, clear `will-change` on settle, pause off-screen RAF/canvas loops via `IntersectionObserver`, and obey [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) scroll fade-up and marquee bans.
+## 3. GPU, Progressive-Reveal & Cleanup Invariants (All Tracks)
+1. **Compositor & FLIP:** Animate `transform` (`translate3d`/`scale`/`rotate`), `opacity`, `clip-path`, and composited `filter` only; use FLIP/View Transitions for layout shifts and `IntersectionObserver`/`ScrollTrigger`/CSS Scroll-Driven Animations over scroll listeners.
+2. **JS-Gated Progressive Reveals (Zero `opacity: 0` Traps):** Never set unconditional `opacity: 0` (or `0.01`) on sections in CSS. Gate initial hidden reveal states behind a JS-ready root class (`.js-ready .m-enter`, `.js-ready [data-reveal]`) with visible fallback so sections never trap blank; gate `scrollIntoView({ behavior: 'smooth' })` on `!matchMedia('(prefers-reduced-motion: reduce)').matches`.
+3. **Feel, Bounds & Cleanup:** Skip entrances on high-frequency tools, blend mid-flight interruptions (`[Rest] -> [Active] -> [Rest]`), anchor menus to trigger `transform-origin`, cap mobile (`320`-`430px`) drift at `16`-`32px`, clear `will-change` on settle, pause off-screen RAF/canvas loops, and obey [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) scroll/marquee bans.
 
-## 4. Surgical Reduced-Motion Protocol
-Never use a nuclear `* { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }` reset (breaks Track A `[data-m-loop]` `--m-still` freezes and kills `120ms` color/opacity feedback). Use this stylesheet:
+## 4. Surgical Reduced-Motion Protocol (Zero Universal `*` Wipe)
+Never use `*` or `*:not([data-m-loop])` inside `@media (prefers-reduced-motion: reduce)`. Target strictly component-scoped selectors plus `html { scroll-behavior: auto; }`:
 
 ```css
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto !important;
-  }
+  html { scroll-behavior: auto; }
 
   /* Preserve Track A still-frame loops frozen at --m-still */
-  [data-m-loop],
-  [data-m-loop] * {
+  [data-m-loop], [data-m-loop] * {
     animation-iteration-count: infinite !important;
     animation-play-state: paused !important;
     animation-delay: var(--m-still, 0s) !important;
   }
 
-  /* Disable spatial transform choreography while preserving brief color/opacity state feedback */
-  *:not([data-m-loop]):not([data-m-loop] *),
-  *:not([data-m-loop]):not([data-m-loop] *)::before,
-  *:not([data-m-loop]):not([data-m-loop] *)::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-property: color, background-color, border-color, opacity !important;
-    transition-duration: 120ms !important;
+  /* Component-scoped reveal & motion reset — zero universal * selector */
+  .m-enter, [data-reveal], .js-ready .m-enter, .js-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition-property: color, background-color, border-color, opacity;
+    transition-duration: 120ms;
   }
 }
 ```
 
-## 5. Verification
-Verify transitions, interruptions, and `prefers-reduced-motion: reduce` in a real browser per [UI_Always.md](UI_Always.md#7-browser-verification-policy) for zero clipping, zero layout thrash, and intact `[data-m-loop]` still-frames.
+Verify transitions, below-fold visibility, and `prefers-reduced-motion: reduce` per [UI_Always.md](UI_Always.md#7-browser-verification-policy).

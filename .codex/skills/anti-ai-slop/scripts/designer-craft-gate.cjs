@@ -622,7 +622,7 @@ function checkA11yDefect(code, isMarkup) {
   }
 
   if (isMarkup) {
-    const tags = extractOpenTags(code, new Set(['div', 'span', 'img', 'button']));
+    const tags = extractOpenTags(code, new Set(['div', 'span', 'img', 'button', 'a']));
 
     for (const tag of tags) {
       if (tag.name === 'div' || tag.name === 'span') {
@@ -646,23 +646,41 @@ function checkA11yDefect(code, isMarkup) {
       }
     }
 
+    let flaggedTinyButton = false;
+    let flaggedTinyLink = false;
     for (const tag of tags) {
-      if (tag.name !== 'button') continue;
+      if (tag.name !== 'button' && tag.name !== 'a') continue;
+      if (tag.name === 'button' && flaggedTinyButton) continue;
+      if (tag.name === 'a' && flaggedTinyLink) continue;
 
-      // Undersized explicit button (< 44px touch target)
+      // Undersized explicit button or <a> interactive link (< 44px touch target)
       const hasMin44 =
-        /\bmin-[wh]-\[4[4-9]px\]|\bmin-[wh]-1[12]\b|minWidth\s*:\s*['"]?4[4-9]|minHeight\s*:\s*['"]?4[4-9]/i.test(
+        /\bmin-[wh]-\[(?:4[4-9]|[5-9]\d)px\]|\bmin-[wh]-1[1-9]\b|min-?(?:width|height)\s*:\s*['"]?(?:4[4-9]|[5-9]\d)px|min(?:Width|Height)\s*:\s*(?:['"]?(?:4[4-9]|[5-9]\d)px|\b(?:4[4-9]|[5-9]\d)\b)/i.test(
           tag.attrs
         );
       if (!hasMin44) {
+        const tinyBoxTw =
+          /\b(?:w-[456]|size-[456])\b/.test(tag.attrs) && /\b(?:h-[456]|size-[456])\b/.test(tag.attrs);
         const tinyTw =
-          (/\b(?:w-[456]|size-[456])\b/.test(tag.attrs) && /\b(?:h-[456]|size-[456])\b/.test(tag.attrs)) ||
-          /\b(?:w|h)-\[(?:1\d|2[0-8])px\]/.test(tag.attrs);
+          tinyBoxTw ||
+          /\bh-\[(?:1\d|2\d|3[0-6])px\]/.test(tag.attrs) ||
+          /\bw-\[(?:1\d|2[0-8])px\]/.test(tag.attrs);
         const tinyInline =
-          /(?:width|height)\s*:\s*(?:['"]?(?:1\d|2[0-8])px|\b(?:1\d|2[0-8])\b(?!\s*%))/i.test(tag.attrs);
+          /(?<![a-zA-Z0-9_-])height\s*:\s*(?:['"]?(?:1\d|2\d|3[0-6])px['"]?|\b(?:1\d|2\d|3[0-6])\b(?!\s*%))/i.test(
+            tag.attrs
+          ) ||
+          (tag.name === 'button' &&
+            /(?<![a-zA-Z0-9_-])width\s*:\s*(?:['"]?(?:1\d|2[0-8])px['"]?|\b(?:1\d|2[0-8])\b(?!\s*%))/i.test(
+              tag.attrs
+            ));
         if (tinyTw || tinyInline) {
-          defects.push('undersized button (<44px touch target)');
-          break;
+          if (tag.name === 'button') {
+            defects.push('undersized button (<44px touch target)');
+            flaggedTinyButton = true;
+          } else {
+            defects.push('undersized <a> link (<44px touch target)');
+            flaggedTinyLink = true;
+          }
         }
       }
     }
@@ -746,9 +764,498 @@ function checkLegacyMotionOrBloatedInline(code) {
   return null;
 }
 
-function scanFileContent(content, ext) {
+const SYNTHETIC_PLACEHOLDER_RE =
+  /\b(?:Sarah\s+Chen|Marcus\s+Williams|Elena\s+Rostova|Alex\s+Rivera|Jane\s+Doe|John\s+Doe|Acme\s+Corp|Nexus\s+AI|SmartFlow|Aura\s+Studio)\b/i;
+
+const UNICODE_EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+const GEOMETRIC_SYMBOL_EXEMPT_RE = /[→←↑↓×✓✔✕✖•—–]/g;
+
+function checkEyebrowPillOrPing(code, isMarkup) {
+  if (!isMarkup) return null;
+
+  // 1. Floating rounded-full kicker/badge pill immediately preceding <h1 or <h2
+  const headingRe = /<h[12](?=[\s>])/gi;
+  let m;
+  while ((m = headingRe.exec(code)) !== null) {
+    const win = code.slice(Math.max(0, m.index - 400), m.index);
+    const pillTags = extractOpenTags(win, new Set(['span', 'div', 'p']));
+    for (const tag of pillTags) {
+      if (/\bavatar\b/i.test(tag.attrs)) continue;
+      const hasRoundedFull = /\brounded-full\b/.test(tag.attrs);
+      const hasInline = /\binline-(?:flex|block)\b/.test(tag.attrs);
+      const hasPx = /\bpx-[^\s"'`]+/.test(tag.attrs);
+      const hasSurface = /\b(?:bg-|border(?:\b|-))/.test(tag.attrs);
+      if (hasRoundedFull && hasInline && hasPx && hasSurface) {
+        return 'floating rounded-full eyebrow/kicker pill immediately preceding <h1>/<h2>';
+      }
+    }
+  }
+
+  // 2. animate-ping / animate-pulse status dots inside hero/header/h1-h2/badge spans
+  const pingRe = /\banimate-(?:ping|pulse)\b/g;
+  while ((m = pingRe.exec(code)) !== null) {
+    const localWin = code.slice(Math.max(0, m.index - 220), Math.min(code.length, m.index + 220));
+    if (/\b(?:skeleton|loading|placeholder|shimmer)\b/i.test(localWin)) continue;
+
+    const wideWin = code.slice(Math.max(0, m.index - 360), Math.min(code.length, m.index + 360));
+    const isDot = /\b(?:rounded-full|w-[1-3]|h-[1-3]|size-[1-3])\b/.test(localWin);
+    const isHeroOrBadge =
+      /<(?:header|h1|h2)\b|\b(?:hero|badge|eyebrow|kicker|pill|status|live|available)\b/i.test(wideWin);
+    if (m[0] === 'animate-ping' || (isDot && isHeroOrBadge)) {
+      return `${m[0]} status dot in hero/header/badge (remove decorative pulsing dot)`;
+    }
+  }
+
+  return null;
+}
+
+function checkSideTabAccentStripe(code, isMarkup) {
+  const twStripeRe = /\b(?:border-l-[248]|border-l-\[[3-8]px\]|border-t-4)\b/;
+  const cssStripeRe = /\bborder-left\s*:\s*[3-8]px\s+solid\b/i;
+  const exemptAttrRe = /\brole\s*=\s*["'](?:alert|status)["']|\b(?:toast|callout|notice)\b/i;
+  const exemptSelectorRe = /\b(?:blockquote|alert|toast|callout|notice)\b|role\s*=\s*["']?(?:alert|status)/i;
+
+  if (isMarkup) {
+    const containerTags = extractOpenTags(code, new Set(['div', 'article', 'section', 'aside', 'li']));
+    for (const tag of containerTags) {
+      if (twStripeRe.test(tag.attrs) || cssStripeRe.test(tag.attrs)) {
+        if (exemptAttrRe.test(tag.attrs)) continue;
+        return 'side-tab accent stripe (border-l-2/4/8 or border-t-4) on non-alert card/container';
+      }
+    }
+  }
+
+  // Check CSS blocks (standalone CSS/SCSS or inline <style> blocks in HTML)
+  const cssSources = [];
+  if (!isMarkup) {
+    cssSources.push(code);
+  } else {
+    const styleRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+    let sm;
+    while ((sm = styleRe.exec(code)) !== null) {
+      cssSources.push(sm[1]);
+    }
+  }
+
+  for (const css of cssSources) {
+    const ruleRe = /([^{}@]+)\{/g;
+    let rm;
+    while ((rm = ruleRe.exec(css)) !== null) {
+      const braceIdx = rm.index + rm[0].length - 1;
+      const block = extractBalanced(css, braceIdx, '{', '}');
+      if (!block) break;
+      if (cssStripeRe.test(block.content)) {
+        const selector = rm[1].trim();
+        if (!exemptSelectorRe.test(selector)) {
+          return 'side-tab accent stripe (border-left: 3-8px solid) on non-alert container';
+        }
+      }
+      ruleRe.lastIndex = block.end + 1;
+    }
+  }
+
+  return null;
+}
+
+function checkUnicodeEmojiUi(code, isMarkup) {
+  if (!isMarkup) return null;
+
+  const tags = extractOpenTags(code, new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'button', 'nav', 'a']));
+  for (const tag of tags) {
+    if (tag.selfClosing) continue;
+    const closeRe = new RegExp(`</${tag.name}\\s*>`, 'i');
+    const rest = code.slice(tag.end);
+    const closeMatch = closeRe.exec(rest);
+    if (!closeMatch) continue;
+    const inner = rest.slice(0, closeMatch.index);
+    const visible = inner
+      .replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ')
+      .replace(/<\/?[A-Za-z][A-Za-z0-9-]*\b(?:"[^"]*"|'[^']*'|`[^`]*`|\{[^}]*\}|[^>])*>/g, ' ')
+      .replace(GEOMETRIC_SYMBOL_EXEMPT_RE, '');
+    const emojiMatch = UNICODE_EMOJI_RE.exec(visible);
+    if (emojiMatch) {
+      return `raw Unicode emoji (${emojiMatch[0]}) inside <${tag.name}> label (use SVG icons)`;
+    }
+  }
+  return null;
+}
+
+function checkSecondOrderSlopPalette(code) {
+  const hasEmerald = /#10b981(?![0-9a-fA-F])|\bemerald-(?:400|500)\b/i.test(code);
+  const hasDarkSlate = /\bslate-(?:900|950)\b|#(?:0f172a|020617)(?![0-9a-fA-F])/i.test(code);
+  if (hasEmerald && hasDarkSlate) {
+    return 'emerald (#10b981/emerald-400/500) paired with dark slate (second-order slop palette)';
+  }
+  if (/#808080(?![0-9a-fA-F])/i.test(code)) {
+    return 'untinted neutral #808080 gray (use tinted neutral surfaces/text)';
+  }
+  return null;
+}
+
+function checkMonoUnderscoreButton(code, isMarkup) {
+  if (!isMarkup) return null;
+
+  const tags = extractOpenTags(code, new Set(['button', 'a']));
+  for (const tag of tags) {
+    if (
+      tag.name === 'button' &&
+      /\bfont-mono\b/.test(tag.attrs) &&
+      /\buppercase\b/.test(tag.attrs) &&
+      /\btracking-widest\b/.test(tag.attrs)
+    ) {
+      return 'generic terminal-slop <button> (font-mono + uppercase + tracking-widest)';
+    }
+
+    if (tag.selfClosing) continue;
+    const closeRe = new RegExp(`</${tag.name}\\s*>`, 'i');
+    const rest = code.slice(tag.end);
+    const closeMatch = closeRe.exec(rest);
+    if (!closeMatch) continue;
+    const inner = rest.slice(0, closeMatch.index);
+    const visible = inner
+      .replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ')
+      .replace(/\{[^}]*\}/g, ' ')
+      .replace(/<\/?[A-Za-z][A-Za-z0-9-]*\b(?:"[^"]*"|'[^']*'|`[^`]*`|\{[^}]*\}|[^>])*>/g, ' ');
+    const underscoreMatch = /\b[A-Z]{2,}_[A-Z]{2,}(?:_[A-Z0-9]+)*\b/.exec(visible);
+    if (underscoreMatch) {
+      return `UPPERCASE_WITH_UNDERSCORE CTA label (${underscoreMatch[0]}) inside <${tag.name}>`;
+    }
+  }
+  return null;
+}
+
+function checkSyntheticPlaceholderData(code, isMarkup) {
+  if (!isMarkup) return null;
+
+  const visible = code
+    .replace(/^\s*import\s+[^\n]*$/gm, '')
+    .replace(/<\/?[A-Za-z][A-Za-z0-9-]*\b(?:"[^"]*"|'[^']*'|`[^`]*`|\{[^}]*\}|[^>])*>/g, ' ');
+  const m = SYNTHETIC_PLACEHOLDER_RE.exec(visible);
+  if (m) {
+    return `synthetic AI placeholder persona/brand in UI copy (${m[0]})`;
+  }
+  return null;
+}
+
+function checkIosInputAutozoom(code, isMarkup) {
+  if (!isMarkup) return null;
+
+  const tags = extractOpenTags(code, new Set(['input', 'select', 'textarea']));
+  for (const tag of tags) {
+    if (tag.name === 'input' && /\btype\s*=\s*["'](?:checkbox|radio|hidden|range)["']/i.test(tag.attrs)) {
+      continue;
+    }
+    const hasBaseSmallTw =
+      /(?<![a-zA-Z0-9_:-])(?:text-xs|text-sm|text-\[(?:1[0-5]|[89])px\])(?![a-zA-Z0-9_-])/.test(tag.attrs);
+    const hasInlineSmallCss = /\bfont-size\s*:\s*(?:1[0-5]|[89])px\b/i.test(tag.attrs);
+    const hasInlineSmallJs = /\bfontSize\s*:\s*(?:['"](?:1[0-5]|[89])px['"]|(?:1[0-5]|[89])\b)/.test(tag.attrs);
+    if (hasBaseSmallTw || hasInlineSmallCss || hasInlineSmallJs) {
+      return `<${tag.name}> font size <16px triggers iOS auto-zoom (use text-base / >=16px on mobile)`;
+    }
+  }
+  return null;
+}
+
+function checkFormButtonMissingType(code, isMarkup) {
+  if (!isMarkup) return null;
+
+  const formTags = extractOpenTags(code, new Set(['form']));
+  for (const formTag of formTags) {
+    if (formTag.selfClosing) continue;
+    const rest = code.slice(formTag.end);
+    const closeMatch = /<\/form\s*>/i.exec(rest);
+    if (!closeMatch) continue;
+    const formBody = rest.slice(0, closeMatch.index);
+    const buttons = extractOpenTags(formBody, new Set(['button']));
+    for (const btn of buttons) {
+      if (/\btype\s*=\s*(?:["'](?:button|submit|reset)["']|\{)/i.test(btn.attrs)) continue;
+      if (/\{\s*\.\.\./.test(btn.attrs)) continue;
+      return '<button> inside <form> missing explicit type="button"|"submit"|"reset"';
+    }
+  }
+  return null;
+}
+
+function checkNuclearReducedMotion(code) {
+  const mediaRe = /@media\s*\([^)]*prefers-reduced-motion[^)]*\)\s*\{/gi;
+  const animZeroRe = /\banimation-duration\s*:\s*0?\.01ms\b/i;
+  const iterOneRe = /\banimation-iteration-count\s*:\s*1\s*!important\b/i;
+  const transZeroRe = /\btransition-duration\s*:\s*0?\.01ms\b/i;
+  const surgicalTransRe = /\btransition-duration\s*:\s*(?:[5-9]\d|1\d\d|2[0-4]\d)ms\b/i;
+
+  let m;
+  while ((m = mediaRe.exec(code)) !== null) {
+    const braceIdx = m.index + m[0].length - 1;
+    const mediaBlock = extractBalanced(code, braceIdx, '{', '}');
+    if (!mediaBlock) break;
+    const inner = mediaBlock.content;
+    const ruleRe = /([^{}]+)\{/g;
+    let rm;
+    while ((rm = ruleRe.exec(inner)) !== null) {
+      const ruleBraceIdx = rm.index + rm[0].length - 1;
+      const ruleBlock = extractBalanced(inner, ruleBraceIdx, '{', '}');
+      if (!ruleBlock) break;
+      const decls = ruleBlock.content;
+      const hasAnimZero = animZeroRe.test(decls);
+      const hasIterOne = iterOneRe.test(decls);
+      const hasTransZero = transZeroRe.test(decls);
+      if (hasAnimZero || hasIterOne || hasTransZero) {
+        const hasSurgicalTrans = surgicalTransRe.test(decls);
+        const selectors = rm[1].split(',').map(s => s.trim()).filter(Boolean);
+        for (const sel of selectors) {
+          const isUniversalSel = /^(?:(?:html|body)\s+)?\*(?![a-zA-Z0-9_-])/i.test(sel);
+          if (!isUniversalSel) continue;
+          if (!/data-m-loop/i.test(sel)) {
+            return 'nuclear universal * reduced-motion reset without surgical scoping';
+          }
+          if (hasTransZero) {
+            return 'disguised universal * reduced-motion wipe zeroes transition-duration (scope to motion classes)';
+          }
+          const hasDescendantGuard = /:\s*not\s*\(\s*\[data-m-loop\]\s+\*\s*\)/i.test(sel);
+          if (!hasDescendantGuard || !hasSurgicalTrans) {
+            return 'disguised universal *:not([data-m-loop]) reduced-motion wipe (scope to motion classes like .m-enter/[data-reveal])';
+          }
+        }
+      }
+      ruleRe.lastIndex = ruleBlock.end + 1;
+    }
+    mediaRe.lastIndex = mediaBlock.end + 1;
+  }
+  return null;
+}
+
+function extractCssSources(code, isMarkup) {
+  if (!isMarkup) return [code];
+  const out = [];
+  const styleRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+  let m;
+  while ((m = styleRe.exec(code)) !== null) {
+    out.push(m[1]);
+  }
+  return out;
+}
+
+function collectCssStyleRules(css, out = []) {
+  let i = 0;
+  const len = css.length;
+  while (i < len) {
+    while (i < len && /[\s;}]/.test(css[i])) i++;
+    if (i >= len) break;
+
+    let braceIdx = -1;
+    let semiIdx = -1;
+    let quote = null;
+    for (let j = i; j < len; j++) {
+      const ch = css[j];
+      if (quote) {
+        if (ch === '\\') {
+          j++;
+          continue;
+        }
+        if (ch === quote) quote = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === '`') {
+        quote = ch;
+        continue;
+      }
+      if (ch === '{') {
+        braceIdx = j;
+        break;
+      }
+      if (ch === ';') {
+        semiIdx = j;
+        break;
+      }
+    }
+
+    if (semiIdx !== -1 && (braceIdx === -1 || semiIdx < braceIdx)) {
+      i = semiIdx + 1;
+      continue;
+    }
+    if (braceIdx === -1) break;
+
+    const prelude = css.slice(i, braceIdx).trim();
+    const block = extractBalanced(css, braceIdx, '{', '}');
+    if (!block) break;
+
+    if (prelude.startsWith('@')) {
+      if (
+        /^@(?:-webkit-)?keyframes\b/i.test(prelude) ||
+        /^@media\s*\([^)]*prefers-reduced-motion\s*:\s*reduce[^)]*\)/i.test(prelude)
+      ) {
+        // Skip keyframes and reduced-motion: reduce blocks
+      } else {
+        collectCssStyleRules(block.content, out);
+      }
+    } else if (prelude) {
+      out.push({ selector: prelude, decls: block.content });
+    }
+
+    i = block.end + 1;
+  }
+  return out;
+}
+
+const REVEAL_SELECTOR_RE =
+  /(?:\.(?:reveal|m-enter|is-pending|fade-in|scroll-reveal)(?![a-zA-Z0-9_-])|\[\s*data-reveal\b)/i;
+const JS_READY_SCOPE_RE =
+  /(?:\.js(?:\s|[-_.]|[>+~])|\[\s*data-js\b|\.has-js(?![a-zA-Z0-9_-]))/i;
+
+function checkScrollRevealOpacityTrap(code, isMarkup) {
+  const cssSources = extractCssSources(code, isMarkup);
+  for (const css of cssSources) {
+    // Check if @media (prefers-reduced-motion: reduce) restores opacity: 1 in this stylesheet
+    const reducedMediaRe = /@media\s*\([^)]*prefers-reduced-motion\s*:\s*reduce[^)]*\)\s*\{/gi;
+    let reducedRestoresOpacity = false;
+    let rm;
+    while ((rm = reducedMediaRe.exec(css)) !== null) {
+      const block = extractBalanced(css, rm.index + rm[0].length - 1, '{', '}');
+      if (!block) break;
+      if (/\bopacity\s*:\s*1(?:\.0+)?(?![0-9.])/i.test(block.content)) {
+        reducedRestoresOpacity = true;
+      }
+      reducedMediaRe.lastIndex = block.end + 1;
+    }
+
+    const rules = collectCssStyleRules(css);
+    for (const rule of rules) {
+      if (!REVEAL_SELECTOR_RE.test(rule.selector)) continue;
+
+      if (/\bopacity\s*:\s*0?\.0[1-9]\d*\b/i.test(rule.decls)) {
+        return 'scroll-reveal opacity check-gaming (opacity: 0.01-0.09) on reveal selector';
+      }
+
+      if (/\bopacity\s*:\s*0(?:\.0+)?(?![0-9.])/i.test(rule.decls)) {
+        const selectors = rule.selector.split(',').map(s => s.trim()).filter(Boolean);
+        for (const sel of selectors) {
+          if (!REVEAL_SELECTOR_RE.test(sel)) continue;
+          if (!JS_READY_SCOPE_RE.test(sel)) {
+            return `unconditional opacity: 0 on reveal selector (${sel}) without JS-ready root scope`;
+          }
+          if (!reducedRestoresOpacity) {
+            return `JS-scoped reveal opacity: 0 (${sel}) without @media (prefers-reduced-motion: reduce) opacity: 1 restore`;
+          }
+        }
+      }
+    }
+  }
+
+  if (isMarkup) {
+    const revealTags = extractOpenTags(
+      code,
+      new Set(['div', 'section', 'article', 'header', 'main', 'aside', 'figure', 'li', 'ul', 'p', 'h1', 'h2', 'h3'])
+    );
+    for (const tag of revealTags) {
+      const hasRevealAttr =
+        /\bdata-reveal\b/i.test(tag.attrs) ||
+        /\b(?:class|className)\s*=\s*["'`][^"'`]*\b(?:reveal|m-enter|is-pending|fade-in|scroll-reveal)\b/i.test(
+          tag.attrs
+        );
+      if (!hasRevealAttr) continue;
+      if (/\bopacity-\[0?\.0[1-9]\d*\]|\bopacity\s*:\s*['"]?0?\.0[1-9]\d*\b/i.test(tag.attrs)) {
+        return 'scroll-reveal opacity check-gaming (opacity: 0.01-0.09) in markup';
+      }
+      if (
+        /(?<![a-zA-Z0-9_:-])opacity-0(?![a-zA-Z0-9_-])|\bopacity\s*:\s*['"]?0(?:\.0+)?(?![0-9.])/i.test(tag.attrs)
+      ) {
+        return 'unconditional inline opacity: 0 on reveal element without JS-ready root scope';
+      }
+    }
+  }
+
+  return null;
+}
+
+function stripNoPreferenceMotionBlocks(code) {
+  const re = /@media\s*\([^)]*prefers-reduced-motion\s*:\s*no-preference[^)]*\)\s*\{/gi;
+  let result = '';
+  let lastIdx = 0;
+  let m;
+  while ((m = re.exec(code)) !== null) {
+    const block = extractBalanced(code, m.index + m[0].length - 1, '{', '}');
+    if (!block) break;
+    result += code.slice(lastIdx, m.index);
+    lastIdx = block.end + 1;
+    re.lastIndex = lastIdx;
+  }
+  result += code.slice(lastIdx);
+  return result;
+}
+
+function checkUnguardedSmoothScroll(code) {
+  // 1. CSS scroll-behavior: smooth outside prefers-reduced-motion: no-preference
+  const outsideNoPref = stripNoPreferenceMotionBlocks(code);
+  if (/\bscroll-behavior\s*:\s*smooth\b/i.test(outsideNoPref)) {
+    const mediaRe = /@media\s*\([^)]*prefers-reduced-motion[^)]*\)\s*\{/gi;
+    let hasAutoReset = false;
+    let m;
+    while ((m = mediaRe.exec(code)) !== null) {
+      const block = extractBalanced(code, m.index + m[0].length - 1, '{', '}');
+      if (!block) break;
+      if (/\bscroll-behavior\s*:\s*auto\b/i.test(block.content)) {
+        hasAutoReset = true;
+        break;
+      }
+      mediaRe.lastIndex = block.end + 1;
+    }
+    if (!hasAutoReset) {
+      return 'scroll-behavior: smooth without prefers-reduced-motion scroll-behavior: auto override';
+    }
+  }
+
+  // 2. JS/TSX/HTML scrollIntoView({ behavior: 'smooth' }) without prefers-reduced-motion guard
+  const sivRe = /\bscrollIntoView\s*\(/g;
+  let m;
+  while ((m = sivRe.exec(code)) !== null) {
+    const call = extractBalanced(code, m.index + m[0].length - 1, '(', ')');
+    if (call && /\bbehavior\s*:\s*['"`]smooth['"`]/i.test(call.content)) {
+      if (!/prefers-reduced-motion|\buseReducedMotion\b/.test(code)) {
+        return "scrollIntoView({ behavior: 'smooth' }) without prefers-reduced-motion guard";
+      }
+    }
+  }
+
+  return null;
+}
+
+function checkExampleEmailOrSvgStretch(code, isMarkup) {
+  if (!isMarkup) return null;
+
+  const noImports = code.replace(/^\s*import\s+[^\n]*$/gm, '');
+  const emailMatch = /@[a-z0-9.-]+\.example\b/i.exec(noImports);
+  if (emailMatch) {
+    return `placeholder .example email (${emailMatch[0]}) in UI copy/markup`;
+  }
+
+  const svgTags = extractOpenTags(code, new Set(['svg']));
+  for (const tag of svgTags) {
+    if (tag.selfClosing) continue;
+    if (!/\bpreserveAspectRatio\s*=\s*["']none["']/i.test(tag.attrs)) continue;
+    const closeIdx = code.toLowerCase().indexOf('</svg>', tag.end);
+    const innerEnd = closeIdx === -1 ? Math.min(code.length, tag.end + 1500) : Math.min(closeIdx, tag.end + 1500);
+    const inner = code.slice(tag.end, innerEnd);
+    if (/<circle\b/i.test(inner)) {
+      return '<svg preserveAspectRatio="none"> contains <circle> (distorts circles into ovals)';
+    }
+  }
+
+  return null;
+}
+
+const READOUT_MARKER_RE = /(?:#calc-[a-zA-Z0-9_-]*|<output\b|\bdata-metric\b|\bkpi-value\b|\bprice-readout\b)/i;
+
+function checkMissingTabularNumsReadout(code, context = {}) {
+  if (!READOUT_MARKER_RE.test(code)) return null;
+  if (!/\{/.test(code)) return null;
+  if (context.hasCrossFileTabularNums) return null;
+  if (/\btabular-nums\b/i.test(code)) return null;
+  return 'calculator/pricing/metric readout missing font-variant-numeric: tabular-nums (or tabular-nums class)';
+}
+
+function scanFileContent(content, ext, context = {}) {
   const isMarkup = MARKUP_EXTENSIONS.has(ext);
-  const code = stripComments(content, isMarkup);
+  const code = typeof context.strippedCode === 'string' ? context.strippedCode : stripComments(content, isMarkup);
   const checks = [
     ['ai-neon-slop', checkAiNeonSlop(code)],
     ['banned-generic-font', checkBannedGenericFont(code)],
@@ -761,6 +1268,19 @@ function scanFileContent(content, ext) {
     ['css-anti-pattern', checkCssAntiPattern(code)],
     ['gsap-memory-leak', checkGsapMemoryLeak(code)],
     ['legacy-motion-or-bloated-inline', checkLegacyMotionOrBloatedInline(code)],
+    ['eyebrow-pill-or-ping', checkEyebrowPillOrPing(code, isMarkup)],
+    ['side-tab-accent-stripe', checkSideTabAccentStripe(code, isMarkup)],
+    ['unicode-emoji-ui', checkUnicodeEmojiUi(code, isMarkup)],
+    ['second-order-slop-palette', checkSecondOrderSlopPalette(code)],
+    ['mono-underscore-button', checkMonoUnderscoreButton(code, isMarkup)],
+    ['synthetic-placeholder-data', checkSyntheticPlaceholderData(code, isMarkup)],
+    ['ios-input-autozoom', checkIosInputAutozoom(code, isMarkup)],
+    ['form-button-missing-type', checkFormButtonMissingType(code, isMarkup)],
+    ['nuclear-reduced-motion', checkNuclearReducedMotion(code)],
+    ['scroll-reveal-opacity-trap', checkScrollRevealOpacityTrap(code, isMarkup)],
+    ['unguarded-smooth-scroll', checkUnguardedSmoothScroll(code)],
+    ['example-email-or-svg-stretch', checkExampleEmailOrSvgStretch(code, isMarkup)],
+    ['missing-tabular-nums-readout', checkMissingTabularNumsReadout(code, context)],
   ];
   const findings = [];
   for (const [rule, detail] of checks) {
@@ -804,7 +1324,7 @@ async function main() {
     const workspaceRoot = resolveWorkspaceRoot(stdinObj);
     const targets = discoverFiles(opts, stdinObj, workspaceRoot);
 
-    const fileFindings = [];
+    const loadedTargets = [];
     for (const target of targets) {
       let content;
       try {
@@ -813,9 +1333,22 @@ async function main() {
         continue;
       }
       const ext = path.extname(target.abs).toLowerCase();
-      const rules = scanFileContent(content, ext);
+      const strippedCode = stripComments(content, MARKUP_EXTENSIONS.has(ext));
+      loadedTargets.push({ target, content, ext, strippedCode });
+    }
+
+    const hasCrossFileTabularNums =
+      loadedTargets.length > 1 &&
+      loadedTargets.some(item => /\btabular-nums\b/i.test(item.strippedCode));
+
+    const fileFindings = [];
+    for (const item of loadedTargets) {
+      const rules = scanFileContent(item.content, item.ext, {
+        strippedCode: item.strippedCode,
+        hasCrossFileTabularNums,
+      });
       if (rules.length > 0) {
-        fileFindings.push({ file: target.display, rules });
+        fileFindings.push({ file: item.target.display, rules });
       }
     }
 

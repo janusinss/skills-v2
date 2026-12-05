@@ -27,6 +27,11 @@
             "type": "command",
             "command": "node skills/continuous-agent-loop/scripts/harness.mjs sensor check-file --hook antigravity",
             "timeout": 5
+          },
+          {
+            "type": "command",
+            "command": "node skills/continuous-agent-loop/scripts/harness-code-gate.cjs --hook antigravity --phase post-edit",
+            "timeout": 5
           }
         ]
       }
@@ -41,6 +46,11 @@
         "type": "command",
         "command": "node skills/continuous-agent-loop/scripts/harness.mjs verify status-check --hook antigravity",
         "timeout": 10
+      },
+      {
+        "type": "command",
+        "command": "node skills/continuous-agent-loop/scripts/harness-code-gate.cjs --hook antigravity --phase stop",
+        "timeout": 15
       }
     ]
   }

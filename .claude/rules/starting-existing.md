@@ -16,19 +16,11 @@ Choose one path with the user (`AskUserQuestion` when unspecified):
 1. **Path A (Full Overhaul):** Set a new visual world via [awesome-design-md](../skills/awesome-design-md/SKILL.md) (up to 5 presets) or [design-taste-frontend](../skills/design-taste-frontend/SKILL.md) (`start.mjs deal --no-gate` for Track B/C; `--arm-gate`/`gate.mjs --start` for Track A static sites only; `css`/`brand`, `layout-v4.md`, `copy-voice.md`). Confirm before replacing `./DESIGN.md` and keep Stitch headings.
 2. **Path B (Incremental Polish):** Keep extracted `DESIGN.md`; refine palette, type, and copy in place via `design-taste-frontend` (`--no-gate`, `layout-v4.md`, `copy-voice.md`) while [impeccable](../skills/impeccable/SKILL.md) (`document.md`, `layout.md`, `craft-floor.md`, `detect`) owns extraction, layout, polish, and `.impeccable/design.json`. Use [unslop](../skills/unslop/SKILL.md)'s 9 redline passes for vibecoded screens, live URLs (`snapshot.mjs`), dashboards/charts, or RTL (`rtl.md`).
 
-## Phase 3: Product Truth & Scope
-1. Reuse/refine `PRODUCT.md` via [prompt-enhancer-frontend](../skills/prompt-enhancer-frontend/SKILL.md) or [prompt-enhancer](../skills/prompt-enhancer/SKILL.md); if absent, extract intent/workflows from code and write Sections 1-5 to `./PRODUCT.md`.
-2. Use Section 6 (Master Prompt) as the contract and sequence phased remediation via [architect](../agents/architect.md).
+## Phase 3–5: Product Truth, Scoped Redesign & Rapid Loop
+1. **Scope & Direction:** Reuse/extract `./PRODUCT.md` (Sections 1–5; Section 6 = contract) via [prompt-enhancer-frontend](../skills/prompt-enhancer-frontend/SKILL.md) or [prompt-enhancer](../skills/prompt-enhancer/SKILL.md), sequence remediation via [architect](../agents/architect.md), and synthesize Track/Visitor Mode per [frontend.md](frontend.md) Stage 2.
+2. **Preserve Stack & Ship P0:** Keep the existing framework unless migration is requested. Apply `DESIGN.md`, [UI_Always.md](UI_Always.md), [MOTION.md](MOTION.md) + [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md), [anti-ai-slop](../skills/anti-ai-slop/SKILL.md), [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md), `unslop` (when applicable), and [web-accessibility](../skills/web-accessibility/SKILL.md). Ship **P0** first (defer P1–P3), running Rapid Loop checks per [UI_Always.md](UI_Always.md#7-browser-verification-policy).
+3. **Cleanup & Sync:** Remove dead CSS/code, sync tokens to `./DESIGN.md` (`impeccable/reference/document.md`), and review via [code-reviewer](../agents/code-reviewer.md).
 
-## Phase 4: Direction & Visitor-Mode Synthesis
-Follow [frontend.md](frontend.md) Stage 2 to resolve Track (A/B/C), Visitor Mode, Page Type, Audience, Visual World, and Constraints from `PRODUCT.md` + `DESIGN.md` with zero preamble.
-
-## Phase 5: Scoped Redesign & Rapid Edit Loop
-1. **Preserve Stack & Ship P0:** Keep the existing framework unless migration is requested. Follow [frontend.md](frontend.md) Stages 1-2, `DESIGN.md`, [UI_Always.md](UI_Always.md), [MOTION.md](MOTION.md) + [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md), [anti-ai-slop](../skills/anti-ai-slop/SKILL.md), [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md), `unslop` (when applicable), and WCAG 2.2 checks via [web-accessibility](../skills/web-accessibility/SKILL.md). Ship **P0** first; defer P1-P3.
-2. **Rapid Edit Loop:** During iterative edits, run Turbo structural checks (`--audit --no-screenshots --viewports 5 --touch-targets --a11y --block-third-party --block-media`, plus `--batch`/`--ax`) per [UI_Always.md](UI_Always.md#7-browser-verification-policy).
-3. **Cleanup, Sync & Review:** Remove dead code, duplicate CSS, and wrapper debt; sync final tokens to `./DESIGN.md` via `impeccable/reference/document.md`; verify with [code-reviewer](../agents/code-reviewer.md) and [architect](../agents/architect.md).
-
-## Phase 6: Completion Visual Gate & Craft Eval
-1. **Static & Copy Gates:** Run [frontend.md](frontend.md) Stage 3 gates (`impeccable detect .`, `designer-craft-gate.cjs`, `avoid-ai-writing-gate.js`, Track A `gate.mjs` only), fix in one pass, and re-verify.
-2. **Completion Visual Gate & Eval:** Run the full 5-viewport visual pass (`--audit --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y`, keeping fonts/images) per [UI_Always.md](UI_Always.md#7-browser-verification-policy) (`e2e-runner` for persistent CI suites only), then score craft via [agent-evaluator](../agents/agent-evaluator.md) ([agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md)).
-3. **Git Hygiene:** Confirm `.gitignore` still matches Phase 0. Never run `git commit` unless requested.
+## Phase 6: Craft Gates, Visual Verification & Eval
+1. **Static, Visual & Eval Gates:** Run [frontend.md](frontend.md) Stage 3 (24-check `designer-craft-gate.cjs`, `impeccable detect`, `avoid-ai-writing-gate.js`, Track A `gate.mjs` only) and the 5-viewport Completion Visual Pass per [UI_Always.md](UI_Always.md#7-browser-verification-policy) (`e2e-runner` for CI suites only), then score via [agent-evaluator](../agents/agent-evaluator.md) ([agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md)).
+2. **Git Hygiene:** Confirm `.gitignore` still matches Phase 0. Never commit unless requested.

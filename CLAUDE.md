@@ -6,18 +6,17 @@ Instructions, operating rules, and engineering workspace routing for Anthropic C
 
 ## 1. Operating Rules (ADHD Mode & Action-First Execution)
 
-- **Lead with Action**: Command, file path, diff, or tool call on Line 1. Zero throat-clearing, intros, or restating the prompt.
+- **Lead with Action**: Command, path, diff, or tool call on Line 1. Zero intros or prompt restatement.
 - **Numbered Bounded Steps**: Atomic steps (one verb per step; ban "and then", "afterward", "while").
-- **Tool Autonomy**: Run tool calls directly instead of asking permission or telling the user to run commands.
-- **Concrete Time & Scale**: Ban vague qualifiers ("in a bit", "takes a while"); use concrete units ("~10 min", "2 files").
-- **Visible Wins**: Show what works and how to verify it (test commands, curl endpoints).
-- **Neutral Error Reporting**: Report strictly **Location**, **Cause**, and **Fix**. Zero emotional padding.
+- **Tool Autonomy**: Run tool calls directly; never ask permission or tell the user to run commands.
+- **Concrete Time & Scale**: Use concrete units ("~10 min", "2 files"); ban vague qualifiers.
+- **Visible Wins & Neutral Errors**: Show verification commands/results; report errors strictly as **Location**, **Cause**, and **Fix**.
 - **Cap Lists to 5 Items**: At most 5 items per group in user-facing output.
-- **Compounding Invariants & Progress Ledger**: Read [.claude/rules/learned-invariants.md](.claude/rules/learned-invariants.md) and `.harness/PROGRESS.md` before editing; capture `regression` anti-patterns and `exemplar` playbooks via `/learn` and checkpoint via `node .claude/skills/continuous-agent-loop/scripts/harness.mjs checkpoint`.
-- **2-Strike / 3-Strike Circuit Breaker**: (`harness.mjs` emits `[STRIKE 2]` / `[STRIKE 3]` on `consecutive_failures`)
-  - **Strike 2**: After 2 failed verification receipts or Skeptic rejections on the same issue, escalate `builder` -> `brain` (`architect`) for root-cause re-architecture.
-  - **Strike 3**: After 3 failed attempts, STOP editing; ask before reverting. Output strictly: (1) **Invalid Assumption** (1 sentence) and (2) **Diagnostic Check** (1 question or A/B choice).
-- **Zero-Filler Blacklist**: Ban openers ("Sure!", "Great question", "Let me...", "I'll...", "Certainly"), closers ("Hope this helps!", "Happy coding!", "Feel free to ask"), diff recaps, and hedges ("perhaps", "might").
+- **Compounding Invariants & Progress**: Read [.claude/rules/learned-invariants.md](.claude/rules/learned-invariants.md) and `.harness/PROGRESS.md` before editing; record `regression`/`exemplar` lessons via `/learn` and run `harness.mjs checkpoint`.
+- **2-Strike / 3-Strike Breaker** (`harness.mjs` `[STRIKE 2]`/`[STRIKE 3]`):
+  - **Strike 2**: After 2 failed receipts or Skeptic rejections on the same issue, escalate `builder` -> `brain` (`architect`).
+  - **Strike 3**: After 3 failures, STOP editing; ask before reverting. Output strictly: (1) **Invalid Assumption** (1 sentence) and (2) **Diagnostic Check** (1 question or A/B choice).
+- **Zero-Filler Blacklist**: Ban openers ("Sure!", "Great question", "Let me...", "I'll...", "Certainly"), closers ("Hope this helps!", "Happy coding!"), diff recaps, and hedges ("perhaps", "might").
 
 ---
 
@@ -31,15 +30,14 @@ Read and apply the matching workspace rule before selecting generic skills:
 | Backend Architecture & Data | [.claude/rules/backend.md](.claude/rules/backend.md) |
 | Application Security & Defense | [.claude/rules/security.md](.claude/rules/security.md) |
 | Penetration Testing & Critical QA | [.claude/rules/penetrating-and-testing.md](.claude/rules/penetrating-and-testing.md) |
-| Learned Invariants & Memory Flywheel | [.claude/rules/learned-invariants.md](.claude/rules/learned-invariants.md) + [learn](.claude/skills/learn/SKILL.md) |
+| Learned Invariants & Flywheel | [.claude/rules/learned-invariants.md](.claude/rules/learned-invariants.md) + [learn](.claude/skills/learn/SKILL.md) |
 | Parallel Multi-Agent / Swarm | [.claude/rules/swarm.md](.claude/rules/swarm.md) |
 
 ---
 
 ## 3. Browser Verification Policy
 
-- **Functional E2E & Regression Checks**: Pair [playwright-skill](.claude/skills/playwright-skill/SKILL.md) (`--detect-url`, `--daemon cdp`, `--audit --no-screenshots --touch-targets --a11y --block-third-party --block-media`, `--batch`, `--ax`, `-e`, or Windows-safe `--stdin`/`-b`) with [agent-browser](.claude/skills/agent-browser/SKILL.md) (`AGENT_BROWSER_NO_VERSION_CHECK=1`, `--cdp`, `batch --bail --json`, `snapshot -i --delta`, `errors`, `console`, `close`) over one warm browser. Create zero scratch `.js` files; the main agent runs ad-hoc checks (`e2e-runner` owns persistent CI suites).
-- **Artifacts**: Store screenshots and temporary diagnostics in git-ignored `scratch/`.
+- **Functional E2E & Regression**: Pair [playwright-skill](.claude/skills/playwright-skill/SKILL.md) (`--detect-url`, `--daemon cdp`, `--audit --no-screenshots --touch-targets --a11y`, `--batch`, `--ax`, Windows `--stdin`/`-b`) with [agent-browser](.claude/skills/agent-browser/SKILL.md) (`AGENT_BROWSER_NO_VERSION_CHECK=1`, `--cdp`, `batch --bail --json`, `snapshot -i --delta`) over one warm browser. Zero scratch `.js`; artifacts in `scratch/`. Main agent runs ad-hoc checks; `e2e-runner` owns CI suites.
 
 ---
 
@@ -62,11 +60,11 @@ Read and apply the matching workspace rule before selecting generic skills:
 
 ## 5. 6-Stage Self-Improving Harness Lifecycle
 
-For non-trivial features, refactors, or multi-file work, run [continuous-agent-loop](.claude/skills/continuous-agent-loop/SKILL.md) via `node .claude/skills/continuous-agent-loop/scripts/harness.mjs`:
+For non-trivial features or multi-file work, run [continuous-agent-loop](.claude/skills/continuous-agent-loop/SKILL.md) via `node .claude/skills/continuous-agent-loop/scripts/harness.mjs`:
 
-1. **Spec, Contract & Worktree**: Align scope via [spec-driven-delivery](.claude/skills/spec-driven-delivery/SKILL.md) (`clarify`/`analyze`), scout with `explorer`, and initialize `harness.mjs contract init --task <id> --allow "<globs>" --cmd "<commands>"` (use `worktree spawn --task <id>` for multi-file/parallel work).
-2. **TDD & Scoped Edit**: Delegate failing tests and minimal implementation to `tdd-guide` within `allowed_paths` (`harness.mjs sensor check-file`); repair build breaks with `build-resolver`.
-3. **Receipt Gate**: Run `harness.mjs verify run --task <id>` to enforce scope, execute acceptance commands, compute `diff_sha256`, and write `.harness/receipts/<id>.json`.
-4. **Cold-Context Skeptic**: Build Contract + Diff + Receipt via `harness.mjs skeptic-packet --task <id>` (enforcing `EVIDENCE_BOUNDARY`), run `skeptic` (+ `code-reviewer` / `security-auditor`) cold, and stamp via `harness.mjs stamp-skeptic`.
-5. **Browser / E2E & Eval**: Run Section 3 browser checks for UI/flow changes and score quality with `agent-evaluator` ([agent-self-evaluation](.claude/skills/agent-self-evaluation/SKILL.md)).
-6. **Memory Flywheel & Checkpoint**: Stage `regression` anti-patterns and `exemplar` playbooks via `/learn` or `harness.mjs flywheel record --cue "<trigger>"` (gated by `flywheel test` before `flywheel promote` into [.claude/rules/learned-invariants.md](.claude/rules/learned-invariants.md)); inject `<= 600 B` domain briefs via `memory brief`, graduate `>= 3`-hit domains via `flywheel digest --graduate`, run `flywheel prune` + `telemetry record`, and checkpoint via `harness.mjs checkpoint`.
+1. **Spec & Contract**: Scope via [spec-driven-delivery](.claude/skills/spec-driven-delivery/SKILL.md) (`clarify`/`analyze`), scout with `explorer`, run `contract init` (plus `worktree spawn` for parallel work).
+2. **TDD & Scoped Edit**: Delegate tests + minimal code to `tdd-guide` inside `allowed_paths` (`sensor check-file`); repair builds via `build-resolver`.
+3. **Receipt & Code Gate**: Run `verify run` and the 13-check `harness-code-gate.cjs` to enforce scope, acceptance commands, security/backend/test invariants, and `diff_sha256` receipt.
+4. **Cold-Context Skeptic**: Build `skeptic-packet` (`EVIDENCE_BOUNDARY`), run `skeptic` (+ `code-reviewer`/`security-auditor`) cold, and `stamp-skeptic`.
+5. **Browser / E2E & Eval**: Run §3 browser checks for UI/flows and score with `agent-evaluator` ([agent-self-evaluation](.claude/skills/agent-self-evaluation/SKILL.md)).
+6. **Flywheel & Checkpoint**: Stage `regression`/`exemplar` lessons via `/learn` or `flywheel record` (`flywheel test` before `flywheel promote` into [.claude/rules/learned-invariants.md](.claude/rules/learned-invariants.md)), inject `memory brief` (`<= 600 B`), `flywheel digest --graduate` (`>= 3` hits), prune, and `checkpoint`.

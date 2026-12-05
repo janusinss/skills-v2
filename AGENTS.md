@@ -8,25 +8,24 @@ Instructions, operating rules, and workspace routing for Antigravity (AGY / Gemi
 
 ## 1. Operating Rules (ADHD Mode & Action-First Execution)
 
-- **Lead with Action**: Command, file path, diff, or tool call on Line 1. Zero throat-clearing, intros, or restating the prompt.
+- **Lead with Action**: Command, path, diff, or tool call on Line 1. Zero intros or prompt restatement.
 - **Numbered Bounded Steps**: Atomic steps (one verb per step; ban "and then", "afterward", "while").
-- **Tool Autonomy**: Run tool calls directly instead of asking permission or telling the user to run commands.
-- **Concrete Time & Scale**: Ban vague qualifiers ("in a bit", "takes a while"); use concrete units ("~10 min", "2 files").
-- **Visible Wins**: Show what works and how to verify it (test commands, curl endpoints).
-- **Neutral Error Reporting**: Report strictly **Location**, **Cause**, and **Fix**. Zero emotional padding.
+- **Tool Autonomy**: Run tool calls directly; never ask permission or tell the user to run commands.
+- **Concrete Time & Scale**: Use concrete units ("~10 min", "2 files"); ban vague qualifiers.
+- **Visible Wins & Neutral Errors**: Show verification commands/results; report errors strictly as **Location**, **Cause**, and **Fix**.
 - **Cap Lists to 5 Items**: At most 5 items per group in user-facing output.
 <!-- mode-harness-start -->
-- **Compounding Invariants & Progress Ledger**: Read [.agents/rules/learned-invariants.md](.agents/rules/learned-invariants.md) and `.harness/PROGRESS.md` before editing; capture `regression` anti-patterns and `exemplar` playbooks via `/learn` and checkpoint via `node .agents/skills/continuous-agent-loop/scripts/harness.mjs checkpoint`.
-- **2-Strike / 3-Strike Circuit Breaker**: (`harness.mjs` emits `[STRIKE 2]` / `[STRIKE 3]` on `consecutive_failures`)
-  - **Strike 2**: After 2 failed verification receipts or Skeptic rejections on the same issue, escalate `builder` -> `brain` (`architect`) for root-cause re-architecture.
-  - **Strike 3**: After 3 failed attempts, STOP editing; ask before reverting. Output strictly: (1) **Invalid Assumption** (1 sentence) and (2) **Diagnostic Check** (1 question or A/B choice).
+- **Compounding Invariants & Progress**: Read [.agents/rules/learned-invariants.md](.agents/rules/learned-invariants.md) and `.harness/PROGRESS.md` before editing; record `regression`/`exemplar` lessons via `/learn` and run `harness.mjs checkpoint`.
+- **2-Strike / 3-Strike Breaker** (`harness.mjs` `[STRIKE 2]`/`[STRIKE 3]`):
+  - **Strike 2**: After 2 failed receipts or Skeptic rejections on the same issue, escalate `builder` -> `brain` (`architect`).
+  - **Strike 3**: After 3 failures, STOP editing; ask before reverting. Output strictly: (1) **Invalid Assumption** (1 sentence) and (2) **Diagnostic Check** (1 question or A/B choice).
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
-- **2-Strike / 3-Strike Circuit Breaker**:
-  - **Strike 2**: After 2 failed visual, browser, or layout/a11y checks on the same issue, escalate `builder` -> `brain` (`architect`) for root-cause redesign.
-  - **Strike 3**: After 3 failed attempts, STOP editing; ask before reverting. Output strictly: (1) **Invalid Assumption** (1 sentence) and (2) **Diagnostic Check** (1 question or A/B choice).
+- **2-Strike / 3-Strike Breaker**:
+  - **Strike 2**: After 2 failed visual, browser, or layout/a11y checks on the same issue, escalate `builder` -> `brain` (`architect`).
+  - **Strike 3**: After 3 failures, STOP editing; ask before reverting. Output strictly: (1) **Invalid Assumption** (1 sentence) and (2) **Diagnostic Check** (1 question or A/B choice).
 <!-- mode-designer-end -->
-- **Zero-Filler Blacklist**: Ban openers ("Sure!", "Great question", "Let me...", "I'll...", "Certainly"), closers ("Hope this helps!", "Happy coding!", "Feel free to ask"), diff recaps, and hedges ("perhaps", "might").
+- **Zero-Filler Blacklist**: Ban openers ("Sure!", "Great question", "Let me...", "I'll...", "Certainly"), closers ("Hope this helps!", "Happy coding!"), diff recaps, and hedges ("perhaps", "might").
 
 ---
 
@@ -41,7 +40,7 @@ Read and apply the matching workspace rule before selecting generic skills:
 | Backend Architecture & Data | [.agents/rules/backend.md](.agents/rules/backend.md) |
 | Application Security & Defense | [.agents/rules/security.md](.agents/rules/security.md) |
 | Penetration Testing & Critical QA | [.agents/rules/penetrating-and-testing.md](.agents/rules/penetrating-and-testing.md) |
-| Learned Invariants & Memory Flywheel | [.agents/rules/learned-invariants.md](.agents/rules/learned-invariants.md) + [learn](.agents/skills/learn/SKILL.md) |
+| Learned Invariants & Flywheel | [.agents/rules/learned-invariants.md](.agents/rules/learned-invariants.md) + [learn](.agents/skills/learn/SKILL.md) |
 | Parallel Multi-Agent / Swarm | [.agents/rules/swarm.md](.agents/rules/swarm.md) |
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
@@ -49,7 +48,7 @@ Read and apply the matching workspace rule before selecting generic skills:
 | --- | --- |
 | Brand New Creative Web App | [.agents/rules/starting-brandnew.md](.agents/rules/starting-brandnew.md) |
 | Existing App / Redesign / Polish | [.agents/rules/starting-existing.md](.agents/rules/starting-existing.md) |
-| Active UI & Visual Direction | [.agents/rules/frontend.md](.agents/rules/frontend.md) ([design-taste-frontend](.agents/skills/design-taste-frontend/SKILL.md) visual/typography/palette + [impeccable](.agents/skills/impeccable/SKILL.md) layout/craft-floor) |
+| Active UI & Visual Direction | [.agents/rules/frontend.md](.agents/rules/frontend.md) ([design-taste-frontend](.agents/skills/design-taste-frontend/SKILL.md) + [impeccable](.agents/skills/impeccable/SKILL.md)) |
 | Layout, Responsive & CSS Hygiene | [.agents/rules/UI_Always.md](.agents/rules/UI_Always.md) |
 | Native Web APIs & Accessibility | [modern-web-guidance](.agents/skills/modern-web-guidance/SKILL.md) + [web-accessibility](.agents/skills/web-accessibility/SKILL.md) |
 | Motion, Physics, Scroll & 3D | [.agents/rules/MOTION.md](.agents/rules/MOTION.md) + [interaction-catalog.md](.agents/resources/creative-libraries/interaction-catalog.md) + [3d-web-experience](.agents/skills/3d-web-experience/SKILL.md) + [scrollytelling](.agents/skills/scrollytelling/SKILL.md) |
@@ -62,11 +61,10 @@ Read and apply the matching workspace rule before selecting generic skills:
 ## 3. Browser Verification Policy
 
 <!-- mode-harness-start -->
-- **Functional E2E & Regression Checks**: Pair [playwright-skill](.agents/skills/playwright-skill/SKILL.md) (`--detect-url`, `--daemon cdp`, `--audit --no-screenshots --touch-targets --a11y --block-third-party --block-media`, `--batch`, `--ax`, `-e`, or Windows-safe `--stdin`/`-b`) with [agent-browser](.agents/skills/agent-browser/SKILL.md) (`AGENT_BROWSER_NO_VERSION_CHECK=1`, `--cdp`, `batch --bail --json`, `snapshot -i --delta`, `errors`, `console`, `close`) over one warm browser. Create zero scratch `.js` files; the main agent runs ad-hoc checks (`e2e-runner` owns persistent CI suites).
-- **Artifacts**: Store screenshots and temporary diagnostics in git-ignored `scratch/`.
+- **Functional E2E & Regression**: Pair [playwright-skill](.agents/skills/playwright-skill/SKILL.md) (`--detect-url`, `--daemon cdp`, `--audit --no-screenshots --touch-targets --a11y`, `--batch`, `--ax`, Windows `--stdin`/`-b`) with [agent-browser](.agents/skills/agent-browser/SKILL.md) (`AGENT_BROWSER_NO_VERSION_CHECK=1`, `--cdp`, `batch --bail --json`, `snapshot -i --delta`) over one warm browser. Zero scratch `.js`; artifacts in `scratch/`. Main agent runs ad-hoc checks; `e2e-runner` owns CI suites.
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
-- **Visual, Responsive & Interactive Audits**: Follow [UI_Always.md](.agents/rules/UI_Always.md#7-browser-verification-policy) with [playwright-skill](.agents/skills/playwright-skill/SKILL.md) (turbo loop: `--audit --no-screenshots --viewports 5 --touch-targets --a11y --block-third-party --block-media`; final visual pass: `--audit --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y` at `320/375/768/1280/1440px`, keeping fonts/images) and [agent-browser](.agents/skills/agent-browser/SKILL.md) (`AGENT_BROWSER_NO_VERSION_CHECK=1`, `--daemon cdp` -> `--cdp`, `batch --bail --json`, `snapshot -i --delta`, `--batch`, `--ax`, `errors`, `console`). Zero scratch `.js` files; store screenshots in git-ignored `scratch/`.
+- **Visual, Responsive & Interactive Audits**: Follow [UI_Always.md](.agents/rules/UI_Always.md#7-browser-verification-policy) with [playwright-skill](.agents/skills/playwright-skill/SKILL.md) (turbo `--audit --no-screenshots --viewports 5`; final `--screenshots scratch --format png-fast` at `320/375/768/1280/1440px`, keeping fonts/images) and [agent-browser](.agents/skills/agent-browser/SKILL.md) (`--cdp`, `batch --bail --json`, `snapshot -i --delta`). Zero scratch `.js`; screenshots in `scratch/`.
 <!-- mode-designer-end -->
 
 ---
@@ -74,26 +72,25 @@ Read and apply the matching workspace rule before selecting generic skills:
 ## 4. Subagents & Skills-First Cognitive Routing
 
 <!-- edition-routing-start -->
-- **Skills-First Principle**: Default to Skills for domain checklists and workflows; invoke lean role Subagents for isolated context, read-only boundaries, cold-context review, or parallel worktrees.
-- **Invocation**: `invoke_subagent{TypeName: "<agent>", Model: "<tier>"}` (in `/swarm`, drive implementation workers via direct coordinator briefs and bind `.agents/agents/<agent>.md` selectively for specialist review/audit workers per [.agents/rules/swarm.md](.agents/rules/swarm.md)).
+- **Skills-First**: Default to Skills for domain checklists; invoke lean Subagents (`invoke_subagent{TypeName, Model}`) for isolated/read-only/cold-context review or parallel worktrees. In `/swarm`, drive writers via coordinator briefs and bind `.agents/agents/<agent>.md` for specialist reviewers per [.agents/rules/swarm.md](.agents/rules/swarm.md) (user-chosen `gemini-4-hydrogen-xhigh` caps all workers to `gemini-4-hydrogen-high`; zero Argon).
 
 <!-- mode-harness-start -->
 | Tier | AGY / Gemini Routing | Agents ([.agents/agents/](.agents/agents/)) |
 | --- | --- | --- |
-| `reflex` | `gemini-4-hydrogen-high` (`invoke_subagent`: `inherit`, never `flash`/`flash_lite`) | `explorer` (fast read-only recon; never plans or edits) |
-| `builder` | Routine: `gemini-4-neon-medium` (`gemini-4-hydrogen-high` trivial lint); Complex: `gemini-4-neon-high` / `gemini-4-carbon-high` (Hydrogen mode: `gemini-4-hydrogen-high` only; `invoke_subagent`: `inherit`) | `tdd-guide`, `build-resolver`, `e2e-runner`, `penetration-tester` |
-| `brain` *(read-only)* | `/swarm` coordinator & architects: `gemini-4-carbon-high` or `gemini-4-neon-xhigh` (user-chosen `gemini-4-hydrogen-xhigh` caps ALL workers to `gemini-4-hydrogen-high` only; single-session: `gemini-pro-orchestrator` -> `gemini-pro-orchestrator-neon`; zero Argon); auditors/reviewers: `gemini-4-neon-high` / `gemini-4-carbon-high` (`invoke_subagent`: `pro` or `inherit`) | `architect`, `code-reviewer`, `security-auditor`, `skeptic`, `agent-evaluator` |
+| `reflex` | `gemini-4-hydrogen-high` (`inherit`; never `flash`/`flash_lite`) | `explorer` (read-only recon; never plans/edits) |
+| `builder` | Routine: `gemini-4-neon-medium`; Complex: `gemini-4-neon-high`/`gemini-4-carbon-high` (`inherit`) | `tdd-guide`, `build-resolver`, `e2e-runner`, `penetration-tester` |
+| `brain` *(read-only)* | Coordinator/architect: `gemini-4-carbon-high` or `gemini-4-neon-xhigh` (single-session: `gemini-pro-orchestrator` -> `gemini-pro-orchestrator-neon`); auditors: `gemini-4-neon-high`/`gemini-4-carbon-high` (`pro`/`inherit`) | `architect`, `code-reviewer`, `security-auditor`, `skeptic`, `agent-evaluator` |
 
-- **Mandatory Triggers**: `explorer` (`>= 3` files) -> `architect` (non-trivial design/plan) -> `tdd-guide` / `build-resolver` / `e2e-runner` (TDD, build repair, CI E2E) -> `code-reviewer` + `security-auditor` (+ `penetration-tester` on auth/API/input) -> `skeptic` / `agent-evaluator` (cold verification before delivery).
+- **Mandatory Triggers**: `explorer` (`>= 3` files) -> `architect` -> `tdd-guide` / `build-resolver` / `e2e-runner` -> `code-reviewer` + `security-auditor` (+ `penetration-tester` on auth/API/input) -> `skeptic` / `agent-evaluator`.
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
 | Tier | AGY / Gemini Routing | Agents ([.agents/agents/](.agents/agents/)) |
 | --- | --- | --- |
-| `reflex` | `gemini-4-hydrogen-high` (`invoke_subagent`: `inherit`, never `flash`/`flash_lite`) | `explorer` (fast read-only recon; never plans or edits) |
-| `builder` | Routine: `gemini-4-neon-medium`; Complex: `gemini-4-neon-high` / `gemini-4-carbon-high` (Hydrogen mode: `gemini-4-hydrogen-high` only; `invoke_subagent`: `inherit`) | `build-resolver`, `e2e-runner` |
-| `brain` *(read-only)* | `/swarm` coordinator & architects: `gemini-4-carbon-high` or `gemini-4-neon-xhigh` (user-chosen `gemini-4-hydrogen-xhigh` caps ALL workers to `gemini-4-hydrogen-high` only; single-session: `gemini-pro-orchestrator` -> `gemini-pro-orchestrator-neon`; zero Argon); reviewers: `gemini-4-neon-high` / `gemini-4-carbon-high` (`invoke_subagent`: `pro` or `inherit`) | `architect`, `code-reviewer`, `agent-evaluator` |
+| `reflex` | `gemini-4-hydrogen-high` (`inherit`; never `flash`/`flash_lite`) | `explorer` (read-only recon; never plans/edits) |
+| `builder` | Routine: `gemini-4-neon-medium`; Complex: `gemini-4-neon-high`/`gemini-4-carbon-high` (`inherit`) | `build-resolver`, `e2e-runner` |
+| `brain` *(read-only)* | Coordinator/architect: `gemini-4-carbon-high` or `gemini-4-neon-xhigh` (single-session: `gemini-pro-orchestrator` -> `gemini-pro-orchestrator-neon`); reviewers: `gemini-4-neon-high`/`gemini-4-carbon-high` (`pro`/`inherit`) | `architect`, `code-reviewer`, `agent-evaluator` |
 
-- **Creative Triggers**: `explorer` (`>= 3` files) -> `architect` + `frontend.md` / `MOTION.md` (direction & layout architecture) -> build + `build-resolver` -> visual/a11y browser audit + `code-reviewer` / `agent-evaluator` (before delivery).
+- **Creative Triggers**: `explorer` (`>= 3` files) -> `architect` + `frontend.md`/`MOTION.md` -> build + `build-resolver` -> visual/a11y browser audit + `code-reviewer`/`agent-evaluator`.
 <!-- mode-designer-end -->
 <!-- edition-routing-end -->
 
@@ -102,24 +99,24 @@ Read and apply the matching workspace rule before selecting generic skills:
 <!-- mode-harness-start -->
 ## 5. 6-Stage Self-Improving Harness Lifecycle
 
-For non-trivial features, refactors, or multi-file work, run [continuous-agent-loop](.agents/skills/continuous-agent-loop/SKILL.md) via `node .agents/skills/continuous-agent-loop/scripts/harness.mjs`:
+For non-trivial features or multi-file work, run [continuous-agent-loop](.agents/skills/continuous-agent-loop/SKILL.md) via `node .agents/skills/continuous-agent-loop/scripts/harness.mjs`:
 
-1. **Spec, Contract & Worktree**: Align scope via [spec-driven-delivery](.agents/skills/spec-driven-delivery/SKILL.md) (`clarify`/`analyze`), scout with `explorer`, and initialize `harness.mjs contract init --task <id> --allow "<globs>" --cmd "<commands>"` (use `worktree spawn --task <id>` for multi-file/parallel work).
-2. **TDD & Scoped Edit**: Delegate failing tests and minimal implementation to `tdd-guide` within `allowed_paths` (`harness.mjs sensor check-file`); repair build breaks with `build-resolver`.
-3. **Receipt Gate**: Run `harness.mjs verify run --task <id>` to enforce scope, execute acceptance commands, compute `diff_sha256`, and write `.harness/receipts/<id>.json`.
-4. **Cold-Context Skeptic**: Build Contract + Diff + Receipt via `harness.mjs skeptic-packet --task <id>` (enforcing `EVIDENCE_BOUNDARY`), run `skeptic` (+ `code-reviewer` / `security-auditor`) cold, and stamp via `harness.mjs stamp-skeptic`.
-5. **Browser / E2E & Eval**: Run Section 3 browser checks for UI/flow changes and score quality with `agent-evaluator` ([agent-self-evaluation](.agents/skills/agent-self-evaluation/SKILL.md)).
-6. **Memory Flywheel & Checkpoint**: Stage `regression` anti-patterns and `exemplar` playbooks via `/learn` or `harness.mjs flywheel record --cue "<trigger>"` (gated by `flywheel test` before `flywheel promote` into [.agents/rules/learned-invariants.md](.agents/rules/learned-invariants.md)); inject `<= 600 B` domain briefs via `memory brief`, graduate `>= 3`-hit domains via `flywheel digest --graduate`, run `flywheel prune` + `telemetry record`, and checkpoint via `harness.mjs checkpoint`.
+1. **Spec & Contract**: Scope via [spec-driven-delivery](.agents/skills/spec-driven-delivery/SKILL.md) (`clarify`/`analyze`), scout with `explorer`, run `contract init` (plus `worktree spawn` for parallel work).
+2. **TDD & Scoped Edit**: Delegate tests + minimal code to `tdd-guide` inside `allowed_paths` (`sensor check-file`); repair builds via `build-resolver`.
+3. **Receipt & Code Gate**: Run `verify run` and the 13-check `harness-code-gate.cjs` to enforce scope, acceptance commands, security/backend/test invariants, and `diff_sha256` receipt.
+4. **Cold-Context Skeptic**: Build `skeptic-packet` (`EVIDENCE_BOUNDARY`), run `skeptic` (+ `code-reviewer`/`security-auditor`) cold, and `stamp-skeptic`.
+5. **Browser / E2E & Eval**: Run §3 browser checks for UI/flows and score with `agent-evaluator` ([agent-self-evaluation](.agents/skills/agent-self-evaluation/SKILL.md)).
+6. **Flywheel & Checkpoint**: Stage `regression`/`exemplar` lessons via `/learn` or `flywheel record` (`flywheel test` before `flywheel promote` into [.agents/rules/learned-invariants.md](.agents/rules/learned-invariants.md)), inject `memory brief` (`<= 600 B`), `flywheel digest --graduate` (`>= 3` hits), prune, and `checkpoint`.
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
 ## 5. 4-Stage Creative Web Delivery Loop
 
 For creative web apps, landing pages, redesigns, and interactive experiences:
 
-1. **Direction & Brand System**: Choose Track A/B/C, identity, typography, and `DESIGN.md` tokens via [design-taste-frontend](.agents/skills/design-taste-frontend/SKILL.md), [awesome-design-md](.agents/skills/awesome-design-md/SKILL.md), and [spec-driven-delivery](.agents/skills/spec-driven-delivery/SKILL.md) (`clarify`).
-2. **Tokenized Build, Motion & 3D**: Build UI, motion, and accessibility via [.agents/rules/frontend.md](.agents/rules/frontend.md), [.agents/rules/MOTION.md](.agents/rules/MOTION.md), [interaction-catalog.md](.agents/resources/creative-libraries/interaction-catalog.md), [3d-web-experience](.agents/skills/3d-web-experience/SKILL.md), and [web-accessibility](.agents/skills/web-accessibility/SKILL.md).
-3. **Anti-Slop, Impeccable & Prose Polish**: Run [anti-ai-slop](.agents/skills/anti-ai-slop/SKILL.md), [impeccable](.agents/skills/impeccable/SKILL.md), [unslop](.agents/skills/unslop/SKILL.md), and [avoid-ai-writing](.agents/skills/avoid-ai-writing/SKILL.md) to eliminate generic layouts, visual flaws, and AI-sounding copy.
-4. **Multi-Viewport Visual & Interactive Audit**: Verify `320/375/768/1280/1440px` layouts, touch targets, reduced-motion, and a11y via [playwright-skill](.agents/skills/playwright-skill/SKILL.md) + [agent-browser](.agents/skills/agent-browser/SKILL.md), and score craft with `agent-evaluator`.
+1. **Direction & Brand**: Pick Track A/B/C, identity, type, and `DESIGN.md` tokens via [design-taste-frontend](.agents/skills/design-taste-frontend/SKILL.md), [awesome-design-md](.agents/skills/awesome-design-md/SKILL.md), and [spec-driven-delivery](.agents/skills/spec-driven-delivery/SKILL.md).
+2. **Tokenized Build & Motion**: Build UI, motion, and a11y via [.agents/rules/frontend.md](.agents/rules/frontend.md), [.agents/rules/MOTION.md](.agents/rules/MOTION.md), [interaction-catalog.md](.agents/resources/creative-libraries/interaction-catalog.md), [3d-web-experience](.agents/skills/3d-web-experience/SKILL.md), and [web-accessibility](.agents/skills/web-accessibility/SKILL.md).
+3. **Craft Gate & Polish**: Run the 24-check `designer-craft-gate.cjs`, [anti-ai-slop](.agents/skills/anti-ai-slop/SKILL.md), [impeccable](.agents/skills/impeccable/SKILL.md), [unslop](.agents/skills/unslop/SKILL.md), and [avoid-ai-writing](.agents/skills/avoid-ai-writing/SKILL.md).
+4. **Visual Audit & Eval**: Verify `320/375/768/1280/1440px` layouts, touch targets, reduced-motion, and a11y via [playwright-skill](.agents/skills/playwright-skill/SKILL.md) + [agent-browser](.agents/skills/agent-browser/SKILL.md), then score with `agent-evaluator`.
 <!-- mode-designer-end -->
 
 <!-- source-repository-only -->

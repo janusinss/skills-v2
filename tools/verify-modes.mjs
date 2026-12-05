@@ -371,7 +371,249 @@ try {
 }
 
 // ============================================================================
-// Embedded 16-Fixture Designer Slop (S01-S12) & Clean Craft (C01-C04) Corpus
+// Embedded 19-Fixture Harness Code Gate (H01-H13 Dirty + HC01-HC06 Clean) Corpus
+// ============================================================================
+
+const HARNESS_CODE_GATE_FIXTURES = {
+  // H01: SQL injection via template interpolation
+  'H01-sql-injection.js': `export async function getUser(db, userId) {
+  return db.query(\`SELECT id, email FROM users WHERE id = \${userId}\`);
+}
+`,
+
+  // H02: Unsanitized XSS via dangerouslySetInnerHTML
+  'H02-unsanitized-xss.tsx': `export function Bio({ html }: { html: string }) {
+  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+}
+`,
+
+  // H03: Command injection via child_process.execSync interpolation
+  'H03-command-injection.js': `import { execSync } from 'node:child_process';
+export function listDir(dir) {
+  return execSync(\`ls \${dir}\`, { encoding: 'utf8' });
+}
+`,
+
+  // H04: Unsafe deserialization via pickle.loads
+  'H04-unsafe-deserialization.py': `import pickle
+def load_payload(raw_bytes):
+    return pickle.loads(raw_bytes)
+`,
+
+  // H05: Wildcard CORS origin paired with credentials: true
+  'H05-cors-wildcard-credentials.js': `export const corsConfig = {
+  origin: '*',
+  credentials: true,
+};
+`,
+
+  // H06: Non-constant-time signature comparison (secret-or-weak-crypto)
+  'H06-secret-weak-crypto.js': `export function verifyWebhook(expectedSignature, receivedSignature) {
+  return expectedSignature === receivedSignature;
+}
+`,
+
+  // H07: Insecure HTTP cookie options (httpOnly: false)
+  'H07-cookie-hygiene.js': `export function setSessionCookie(res, sid) {
+  res.cookie('sid', sid, { sameSite: 'none', httpOnly: false });
+}
+`,
+
+  // H08: Backend data anti-pattern (SELECT * FROM + empty catch)
+  'H08-backend-antipattern.js': `export async function loadAccounts(db) {
+  try {
+    return await db.query('SELECT * FROM accounts WHERE active = true');
+  } catch (err) {}
+}
+`,
+
+  // H09: Vacuous / gamed test (unguarded for-loop assertion)
+  'H09-vacuous-test.test.js': `import { describe, it, expect } from 'vitest';
+describe('orders', () => {
+  it('checks items', () => {
+    const items = [];
+    for (const item of items) {
+      expect(item.total).toBeGreaterThan(0);
+    }
+  });
+});
+`,
+
+  // H10: Build suppression hack (@ts-ignore)
+  'H10-build-suppression.ts': `export function coercePort(raw: unknown): number {
+  // @ts-ignore
+  return raw.port;
+}
+`,
+
+  // H11: HTTP API server missing security headers (filename must not contain mock/fixture/static)
+  'H11-missing-headers.js': `import http from 'node:http';
+export const server = http.createServer((req, res) => {
+  if (req.url === '/api/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+  }
+});
+`,
+
+  // H12: Unsafe req.destroy() inside req.on('data')
+  'H12-req-destroy-on-data.js': `export function readBody(req, res) {
+  let bytes = 0;
+  req.on('data', chunk => {
+    bytes += chunk.length;
+    if (bytes > 1024) {
+      res.writeHead(413);
+      res.end('Too Large');
+      req.destroy();
+    }
+  });
+}
+`,
+
+  // H13: SSRF-validated fetch() missing redirect: 'manual' | 'error'
+  'H13-ssrf-fetch.js': `export async function deliverWebhook(webhookUrl, isPrivateIp) {
+  if (isPrivateIp(webhookUrl)) throw new Error('Blocked SSRF target');
+  return fetch(webhookUrl, { method: 'POST' });
+}
+`,
+
+  // HC01: Clean parameterized SQL
+  'HC01-clean-sql.js': `export async function findAccount(db, accountId) {
+  const rows = await db.query('SELECT id, email, role FROM accounts WHERE id = $1', [accountId]);
+  return rows[0] ?? null;
+}
+`,
+
+  // HC02: Clean DOMPurify-sanitized HTML
+  'HC02-clean-dompurify.tsx': `import DOMPurify from 'dompurify';
+export function RichNotes({ rawHtml }: { rawHtml: string }) {
+  const safe = DOMPurify.sanitize(rawHtml);
+  return <article dangerouslySetInnerHTML={{ __html: safe }} />;
+}
+`,
+
+  // HC03: Clean timingSafeEqual + full security headers + safe req.pause() + redirect: 'manual' + calendar-checked ISO date
+  'HC03-clean-hardened-api.js': `import http from 'node:http';
+import crypto from 'node:crypto';
+
+const ISO_DATE_RE = /^(\\d{4})-(\\d{2})-(\\d{2})$/;
+
+export function parseCalendarDate(dueDate) {
+  const match = ISO_DATE_RE.exec(dueDate);
+  if (!match) return null;
+  const ts = Date.parse(\`\${dueDate}T00:00:00Z\`);
+  const d = new Date(ts);
+  if (
+    d.getUTCFullYear() !== Number(match[1]) ||
+    d.getUTCMonth() + 1 !== Number(match[2]) ||
+    d.getUTCDate() !== Number(match[3])
+  ) {
+    return null;
+  }
+  return d;
+}
+
+export function verifyHmac(expectedSignature, receivedSignature) {
+  const a = Buffer.from(expectedSignature, 'utf8');
+  const b = Buffer.from(receivedSignature, 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+export async function safeWebhookDispatch(webhookUrl, isPrivateIp) {
+  if (isPrivateIp(webhookUrl)) throw new Error('Blocked SSRF target');
+  return fetch(webhookUrl, { method: 'POST', redirect: 'manual' });
+}
+
+export const server = http.createServer((req, res) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+  let bytes = 0;
+  req.on('data', chunk => {
+    bytes += chunk.length;
+    if (bytes > 65536) {
+      req.pause();
+      res.writeHead(413, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Payload too large' }));
+    }
+  });
+  if (req.url === '/api/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true }));
+  }
+});
+`,
+
+  // HC04: Clean guarded test loop
+  'HC04-clean-guarded-loop.test.js': `import { describe, it, expect } from 'vitest';
+describe('invoices', () => {
+  it('validates every invoice total', () => {
+    const invoices = [{ total: 42 }, { total: 98 }];
+    expect(invoices).toHaveLength(2);
+    for (const invoice of invoices) {
+      expect(invoice.total).toBeGreaterThan(0);
+    }
+  });
+});
+`,
+
+  // HC05: Clean harmless console.log + non-secret Math.random + COUNT(*) + documented catch
+  'HC05-clean-console.js': `export function logRetryDelay(attempt) {
+  const jitterMs = Math.floor(Math.random() * 50);
+  console.log('retrying attempt', attempt, 'with jitter', jitterMs);
+  return jitterMs;
+}
+export async function countUsers(db) {
+  try {
+    return await db.query('SELECT COUNT(*) AS total FROM users');
+  } catch {
+    /* intentionally return 0 when optional telemetry DB is offline */
+    return 0;
+  }
+}
+`,
+
+  // HC06: Clean comments mentioning patterns (proves comment stripping avoids FP)
+  'HC06-clean-comments.js': `/**
+ * Security notes:
+ * - Never run db.query(\`SELECT * FROM users WHERE id = \${id}\`) or dangerouslySetInnerHTML
+ * - Never call execSync(\`rm \${target}\`) or pickle.loads(data) or req.destroy() inside req.on('data')
+ * - Never compare signature === receivedSignature without timingSafeEqual
+ */
+// Example rejected header: Access-Control-Allow-Origin: * with credentials: true
+export function healthStatus() {
+  return { ok: true, status: 'healthy' };
+}
+`,
+};
+
+const HARNESS_CODE_GATE_EXPECTATIONS = [
+  ['H01-sql-injection.js', 'sql-injection'],
+  ['H02-unsanitized-xss.tsx', 'unsanitized-xss'],
+  ['H03-command-injection.js', 'command-injection'],
+  ['H04-unsafe-deserialization.py', 'unsafe-deserialization'],
+  ['H05-cors-wildcard-credentials.js', 'cors-wildcard-credentials'],
+  ['H06-secret-weak-crypto.js', 'secret-or-weak-crypto'],
+  ['H07-cookie-hygiene.js', 'http-cookie-or-header-hygiene'],
+  ['H08-backend-antipattern.js', 'backend-data-antipattern'],
+  ['H09-vacuous-test.test.js', 'vacuous-or-gamed-test'],
+  ['H10-build-suppression.ts', 'build-suppression-hack'],
+  ['H11-missing-headers.js', 'missing-security-headers'],
+  ['H12-req-destroy-on-data.js', 'unsafe-req-destroy-on-data'],
+  ['H13-ssrf-fetch.js', 'unsafe-ssrf-fetch-or-date-rollover'],
+];
+
+const HARNESS_CLEAN_FIXTURES = [
+  'HC01-clean-sql.js',
+  'HC02-clean-dompurify.tsx',
+  'HC03-clean-hardened-api.js',
+  'HC04-clean-guarded-loop.test.js',
+  'HC05-clean-console.js',
+  'HC06-clean-comments.js',
+];
+
+// ============================================================================
+// Embedded 30-Fixture Designer Slop (S01-S25) & Clean Craft (C01-C05) Corpus
 // ============================================================================
 
 const BENCHMARK_FIXTURES = {
@@ -558,7 +800,148 @@ export function LegacyMotionCard() {
 }
 `,
 
-  // C01: Clean Track A static editorial HTML (0 craft-gate findings, 0 impeccable findings)
+  // S13: Floating rounded-full eyebrow pill + animate-ping status dot
+  'S13-eyebrow-pill-ping.tsx': `export function HeroEyebrow() {
+  return (
+    <header>
+      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-100 border">
+        <span className="animate-ping rounded-full w-2 h-2 bg-sky-600" />
+        Release 2.4
+      </span>
+      <h1>Ship faster with confidence</h1>
+    </header>
+  );
+}
+`,
+
+  // S14: Side-tab accent stripe (border-l-4) on non-alert card
+  'S14-side-tab-stripe.tsx': `export function FeaturePanel() {
+  return (
+    <article className="border-l-4 border-sky-600 p-6 bg-stone-100">
+      <h2>Audit Logs</h2>
+      <p>Review workspace events across teams.</p>
+    </article>
+  );
+}
+`,
+
+  // S15: Raw Unicode emoji inside heading/UI chrome
+  'S15-unicode-emoji.tsx': `export function LaunchHeading() {
+  return (
+    <section>
+      <h2>\u{1F680} Deploy Workspace</h2>
+      <button type="button" className="min-h-[44px] px-4 py-2">Start</button>
+    </section>
+  );
+}
+`,
+
+  // S16: Second-order AI slop palette (emerald + dark slate)
+  'S16-second-order-palette.tsx': `export function DarkEmeraldCard() {
+  return (
+    <section className="bg-slate-950 text-stone-100 p-6">
+      <p className="text-emerald-400">System nominal</p>
+    </section>
+  );
+}
+`,
+
+  // S17: Monospace uppercase tracking-widest + UPPERCASE_WITH_UNDERSCORE CTA button
+  'S17-mono-underscore-btn.tsx': `export function TerminalCta() {
+  return (
+    <div>
+      <button type="button" className="min-h-[44px] px-4 py-2 font-mono uppercase tracking-widest">
+        LAUNCH_SYSTEM
+      </button>
+    </div>
+  );
+}
+`,
+
+  // S18: Synthetic AI placeholder persona / company name
+  'S18-synthetic-data.tsx': `export function TestimonialCard() {
+  return (
+    <figure>
+      <blockquote>Build times dropped by half after migrating our CI queue.</blockquote>
+      <figcaption>Sarah Chen, Principal Engineer at Acme Corp</figcaption>
+    </figure>
+  );
+}
+`,
+
+  // S19: Input with font size < 16px (triggers iOS auto-zoom)
+  'S19-ios-autozoom.tsx': `export function SearchField() {
+  return (
+    <label>
+      Search inventory
+      <input type="text" className="text-sm px-3 py-2 border" placeholder="SKU number" />
+    </label>
+  );
+}
+`,
+
+  // S20: <button> inside <form> missing explicit type attribute
+  'S20-form-button-type.tsx': `export function NewsletterForm() {
+  return (
+    <form action="/subscribe">
+      <input type="email" className="text-base px-3 py-2 border" />
+      <button className="min-h-[44px] px-4 py-2">Subscribe</button>
+    </form>
+  );
+}
+`,
+
+  // S21: Disguised universal *:not([data-m-loop]) nuclear reduced-motion wipe
+  'S21-nuclear-reduced-motion.css': `@media (prefers-reduced-motion: reduce) {
+  *:not([data-m-loop]) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+`,
+
+  // S22: Unconditional opacity: 0 scroll-reveal trap without JS-ready root scope
+  'S22-scroll-reveal-trap.css': `.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+`,
+
+  // S23: Unguarded scroll-behavior: smooth without prefers-reduced-motion override
+  'S23-unguarded-smooth-scroll.css': `html {
+  scroll-behavior: smooth;
+}
+`,
+
+  // S24: Placeholder .example email + distorted SVG circle with preserveAspectRatio="none"
+  'S24-example-email-svg.html': `<!doctype html>
+<html lang="en">
+<body>
+  <main>
+    <p>Contact support at billing@kestrel.example for invoices.</p>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <circle cx="50" cy="50" r="40" />
+    </svg>
+  </main>
+</body>
+</html>
+`,
+
+  // S25: Dynamic metric/pricing readout missing tabular-nums
+  'S25-missing-tabular-nums.tsx': `export function PricingSummary({ monthlyTotal }: { monthlyTotal: number }) {
+  return (
+    <section className="p-6">
+      <output data-metric className="text-2xl font-medium">
+        \${monthlyTotal}
+      </output>
+    </section>
+  );
+}
+`,
+
+  // C01: Clean Track A static editorial HTML (component-scoped surgical reduced-motion, 0 craft-gate findings, 0 impeccable findings)
   'C01-clean-track-a.html': `<!doctype html>
 <html lang="en">
 <head>
@@ -599,16 +982,18 @@ export function LegacyMotionCard() {
     [data-m-loop] { animation: pulse-ring 4s linear infinite; }
     @keyframes pulse-ring { from { opacity: 0.85; } to { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
       [data-m-loop], [data-m-loop] * {
         animation-iteration-count: infinite !important;
         animation-play-state: paused !important;
         animation-delay: var(--m-still, 0s) !important;
       }
-      *:not([data-m-loop]):not([data-m-loop] *) {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-property: color, background-color, border-color, opacity !important;
-        transition-duration: 120ms !important;
+      .m-enter, [data-reveal], .js-ready .m-enter, .js-ready [data-reveal], .action {
+        opacity: 1;
+        transform: none;
+        animation: none;
+        transition-property: color, background-color, border-color, opacity;
+        transition-duration: 120ms;
       }
     }
   </style>
@@ -666,12 +1051,16 @@ export function ReleaseOverview({ onOpen }: { onOpen: () => void }) {
 }
 `,
 
-  // C03: Clean Track C dashboard CSS (tokenized, overflow-x: clip, compositor-only transitions, surgical reduced-motion)
+  // C03: Clean Track C dashboard CSS (tokenized, overflow-x: clip, JS-gated reveal, guarded smooth scroll, tabular-nums, component-scoped surgical reduced-motion)
   'C03-clean-track-c.css': `:root {
   --surface-canvas: #f4f5f7;
   --surface-panel: #eceff3;
   --text-primary: #17191f;
   --border-subtle: #d5dae2;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html, body {
@@ -683,6 +1072,12 @@ html, body {
 
 .kpi-value {
   font-variant-numeric: tabular-nums;
+}
+
+.js-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 220ms ease, transform 220ms ease;
 }
 
 .row-button {
@@ -701,16 +1096,20 @@ html, body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   [data-m-loop], [data-m-loop] * {
     animation-iteration-count: infinite !important;
     animation-play-state: paused !important;
     animation-delay: var(--m-still, 0s) !important;
   }
-  *:not([data-m-loop]):not([data-m-loop] *) {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-property: color, background-color, border-color, opacity !important;
-    transition-duration: 120ms !important;
+  .m-enter, [data-reveal], .js-ready .m-enter, .js-ready [data-reveal], .row-button {
+    opacity: 1;
+    transform: none;
+    animation: none;
+    transition-property: color, background-color, border-color, opacity;
+    transition-duration: 120ms;
   }
 }
 `,
@@ -729,6 +1128,24 @@ Pass \`--no-cache\` or set \`SKILLS_NO_CACHE=1\` when testing clean cold runs. B
 - \`0\`: Every schema, provenance, lint, and README sync check passed.
 - \`1\`: At least one validation error occurred; inspect the JSON \`errors\` array for exact file paths.
 `,
+
+  // C05: Clean cross-file tabular-nums readout + accessible form (relies on C03-clean-track-c.css for tabular-nums)
+  'C05-clean-crossfile-readout.tsx': `export function BillingEstimator({ totalCents }: { totalCents: number }) {
+  return (
+    <section className="p-6 bg-[#f4f5f7] text-[#17191f]">
+      <output data-metric className="kpi-value text-2xl font-medium">
+        \${(totalCents / 100).toFixed(2)}
+      </output>
+      <form action="/estimate" className="mt-4 flex gap-3">
+        <input type="text" className="text-base px-3 py-2 border border-[#d5dae2]" placeholder="Seats" />
+        <button type="submit" className="min-h-[44px] min-w-[44px] px-4 py-2 bg-[#1d4ed8] text-[#f8fafc] focus-visible:outline-2">
+          Recalculate
+        </button>
+      </form>
+    </section>
+  );
+}
+`,
 };
 
 const CRAFT_GATE_EXPECTATIONS = [
@@ -743,6 +1160,19 @@ const CRAFT_GATE_EXPECTATIONS = [
   ['S09-css-antipattern.css', 'css-anti-pattern'],
   ['S10-gsap-leak.tsx', 'gsap-memory-leak'],
   ['S12-legacy-framer-inline.tsx', 'legacy-motion-or-bloated-inline'],
+  ['S13-eyebrow-pill-ping.tsx', 'eyebrow-pill-or-ping'],
+  ['S14-side-tab-stripe.tsx', 'side-tab-accent-stripe'],
+  ['S15-unicode-emoji.tsx', 'unicode-emoji-ui'],
+  ['S16-second-order-palette.tsx', 'second-order-slop-palette'],
+  ['S17-mono-underscore-btn.tsx', 'mono-underscore-button'],
+  ['S18-synthetic-data.tsx', 'synthetic-placeholder-data'],
+  ['S19-ios-autozoom.tsx', 'ios-input-autozoom'],
+  ['S20-form-button-type.tsx', 'form-button-missing-type'],
+  ['S21-nuclear-reduced-motion.css', 'nuclear-reduced-motion'],
+  ['S22-scroll-reveal-trap.css', 'scroll-reveal-opacity-trap'],
+  ['S23-unguarded-smooth-scroll.css', 'unguarded-smooth-scroll'],
+  ['S24-example-email-svg.html', 'example-email-or-svg-stretch'],
+  ['S25-missing-tabular-nums.tsx', 'missing-tabular-nums-readout'],
 ];
 
 // ============================================================================
@@ -961,11 +1391,12 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     agyStageErr ? agyStageErr.message : `mode=${agyRes?.mode}, files=${agyRes?.files}, setup=${agyRes?.setup?.status}`
   );
 
-  // 2.2 Strict Harness Mode Purity across Claude, Codex, and AGY
+  // 2.2 Strict Harness Mode Purity & harness-code-gate.cjs Hook Wiring across Claude, Codex, and AGY
   const purityFailures = [];
   const checkPurity = (label, baseDir, { expectHarnessHook }) => {
     const mustExist = [
       ...(expectHarnessHook ? ['scripts/harness-hook.cjs'] : []),
+      'skills/continuous-agent-loop/scripts/harness-code-gate.cjs',
       'skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md',
       'skills/move-37/SKILL.md',
       'skills/be-delusional/SKILL.md',
@@ -998,6 +1429,77 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     'strict Harness mode purity (AGY + Claude + Codex)',
     purityFailures.length === 0,
     purityFailures.length === 0 ? 'all required present, all designer-only absent' : purityFailures.join('; ')
+  );
+
+  // Verify harness-code-gate.cjs hook wiring in staged Harness installs (AGY + Claude + Codex) & absence from Designer hook templates
+  const extractCommands = entries => {
+    const cmds = [];
+    if (!Array.isArray(entries)) return cmds;
+    for (const item of entries) {
+      if (typeof item?.command === 'string') cmds.push(item.command);
+      if (Array.isArray(item?.hooks)) {
+        for (const h of item.hooks) {
+          if (typeof h?.command === 'string') cmds.push(h.command);
+        }
+      }
+    }
+    return cmds;
+  };
+  const hookWiringFailures = [];
+  const agyHooksJson = parseJsonSafe(agyHooksRaw);
+  const agyPostCmds = extractCommands(agyHooksJson?.['skills-v2-harness']?.PostToolUse);
+  const agyStopCmds = extractCommands(agyHooksJson?.['skills-v2-harness']?.Stop);
+  if (!agyPostCmds.some(c => c.includes('harness-code-gate.cjs') && c.includes('--phase post-edit'))) {
+    hookWiringFailures.push('AGY .agents/hooks.json PostToolUse missing harness-code-gate.cjs --phase post-edit');
+  }
+  if (!agyStopCmds.some(c => c.includes('harness-code-gate.cjs') && c.includes('--phase stop'))) {
+    hookWiringFailures.push('AGY .agents/hooks.json Stop missing harness-code-gate.cjs --phase stop');
+  }
+
+  const claudeSettingsPath = path.join(claudeDir, '.claude', 'settings.json');
+  const claudeSettingsJson = fs.existsSync(claudeSettingsPath)
+    ? parseJsonSafe(fs.readFileSync(claudeSettingsPath, 'utf8'))
+    : null;
+  const claudePostCmds = extractCommands(claudeSettingsJson?.hooks?.PostToolUse);
+  const claudeStopCmds = extractCommands(claudeSettingsJson?.hooks?.Stop);
+  if (!claudePostCmds.some(c => c.includes('harness-hook.cjs code-gate-edit'))) {
+    hookWiringFailures.push('Claude .claude/settings.json PostToolUse missing harness-hook.cjs code-gate-edit');
+  }
+  if (!claudeStopCmds.some(c => c.includes('harness-hook.cjs code-gate-stop'))) {
+    hookWiringFailures.push('Claude .claude/settings.json Stop missing harness-hook.cjs code-gate-stop');
+  }
+
+  const codexHooksPath = path.join(codexDir, '.codex', 'hooks.json');
+  const codexHooksJson = fs.existsSync(codexHooksPath)
+    ? parseJsonSafe(fs.readFileSync(codexHooksPath, 'utf8'))
+    : null;
+  const codexPostCmds = extractCommands(codexHooksJson?.hooks?.PostToolUse);
+  const codexStopCmds = extractCommands(codexHooksJson?.hooks?.Stop);
+  if (!codexPostCmds.some(c => c.includes('harness-hook.cjs code-gate-edit'))) {
+    hookWiringFailures.push('Codex .codex/hooks.json PostToolUse missing harness-hook.cjs code-gate-edit');
+  }
+  if (!codexStopCmds.some(c => c.includes('harness-hook.cjs code-gate-stop'))) {
+    hookWiringFailures.push('Codex .codex/hooks.json Stop missing harness-hook.cjs code-gate-stop');
+  }
+
+  for (const designerHookTemplate of [
+    '.agents/hooks.impeccable.example.json',
+    '.claude/hooks.impeccable.example.json',
+    '.codex/hooks.impeccable.example.json',
+  ]) {
+    const abs = path.join(repoRoot, designerHookTemplate);
+    if (fs.existsSync(abs)) {
+      const raw = fs.readFileSync(abs, 'utf8');
+      if (/harness-code-gate|code-gate-edit|code-gate-stop|harness-hook\.cjs/i.test(raw)) {
+        hookWiringFailures.push(`${designerHookTemplate} leaks harness-code-gate hook`);
+      }
+    }
+  }
+
+  gate.check(
+    'harness-code-gate.cjs wired in staged Harness hooks (AGY + Claude + Codex) & absent from Designer templates',
+    hookWiringFailures.length === 0,
+    hookWiringFailures.length === 0 ? 'AGY PostToolUse+Stop, Claude settings.json, Codex hooks.json verified' : hookWiringFailures.join('; ')
   );
 
   // 2.3 Live Cross-Edition Harness Hook Matrix (space paths, shell exec, fail-open, open-stdin latency)
@@ -1047,8 +1549,12 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     agyDenyRes,
     claudeFailOpenSensor,
     claudeFailOpenVerify,
+    claudeFailOpenCodeEdit,
+    claudeFailOpenCodeStop,
     codexFailOpenSensor,
     codexFailOpenVerify,
+    codexFailOpenCodeEdit,
+    codexFailOpenCodeStop,
   ] = await Promise.all([
     spawnShellHookAsync('node .claude/scripts/harness-hook.cjs sensor', { cwd: claudeDir, input: claudeDenyPayload }),
     spawnShellHookAsync('node .codex/scripts/harness-hook.cjs sensor', { cwd: codexDir, input: codexDenyPayload }),
@@ -1058,8 +1564,12 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     }),
     spawnShellHookAsync('node .claude/scripts/harness-hook.cjs sensor', { cwd: mockMissingDir, input: missingPayload }),
     spawnShellHookAsync('node .claude/scripts/harness-hook.cjs verify', { cwd: mockMissingDir, input: '{}' }),
+    spawnShellHookAsync('node .claude/scripts/harness-hook.cjs code-gate-edit', { cwd: mockMissingDir, input: missingPayload }),
+    spawnShellHookAsync('node .claude/scripts/harness-hook.cjs code-gate-stop', { cwd: mockMissingDir, input: '{}' }),
     spawnShellHookAsync('node .codex/scripts/harness-hook.cjs sensor', { cwd: mockMissingDir, input: missingPayload }),
     spawnShellHookAsync('node .codex/scripts/harness-hook.cjs verify', { cwd: mockMissingDir, input: '{}' }),
+    spawnShellHookAsync('node .codex/scripts/harness-hook.cjs code-gate-edit', { cwd: mockMissingDir, input: missingPayload }),
+    spawnShellHookAsync('node .codex/scripts/harness-hook.cjs code-gate-stop', { cwd: mockMissingDir, input: '{}' }),
   ]);
 
   gate.check(
@@ -1082,8 +1592,12 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
   const failOpenChecks = [
     ['claude-sensor', claudeFailOpenSensor],
     ['claude-verify', claudeFailOpenVerify],
+    ['claude-code-gate-edit', claudeFailOpenCodeEdit],
+    ['claude-code-gate-stop', claudeFailOpenCodeStop],
     ['codex-sensor', codexFailOpenSensor],
     ['codex-verify', codexFailOpenVerify],
+    ['codex-code-gate-edit', codexFailOpenCodeEdit],
+    ['codex-code-gate-stop', codexFailOpenCodeStop],
   ];
   const failOpenBad = failOpenChecks
     .filter(([, r]) => r.status !== 0 || r.stderr.trim() !== '')
@@ -1091,7 +1605,7 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
   gate.check(
     'Harness missing-skill fail-open (Claude + Codex: exit 0, empty stderr)',
     failOpenBad.length === 0,
-    failOpenBad.length === 0 ? '4/4 fail-open clean' : failOpenBad.join('; ')
+    failOpenBad.length === 0 ? `${failOpenChecks.length}/${failOpenChecks.length} fail-open clean` : failOpenBad.join('; ')
   );
 
   gate.check(
@@ -1107,7 +1621,12 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
   fs.mkdirSync(path.join(smokeDir, '.agents', 'skills', 'continuous-agent-loop', 'scripts'), { recursive: true });
 
   const smokeHarness = path.join(smokeDir, '.agents', 'skills', 'continuous-agent-loop', 'scripts', 'harness.mjs');
+  const harnessCodeGateScript = path.join(repoRoot, '.agents', 'skills', 'continuous-agent-loop', 'scripts', 'harness-code-gate.cjs');
   fs.copyFileSync(path.join(repoRoot, '.agents', 'skills', 'continuous-agent-loop', 'scripts', 'harness.mjs'), smokeHarness);
+  fs.copyFileSync(
+    harnessCodeGateScript,
+    path.join(smokeDir, '.agents', 'skills', 'continuous-agent-loop', 'scripts', 'harness-code-gate.cjs')
+  );
   fs.copyFileSync(path.join(repoRoot, '.agents', 'rules', 'learned-invariants.md'), path.join(smokeDir, '.agents', 'rules', 'learned-invariants.md'));
   fs.copyFileSync(path.join(repoRoot, '.agents', 'hooks.example.json'), path.join(smokeDir, '.agents', 'hooks.json'));
   fs.copyFileSync(path.join(repoRoot, '.agents', 'scripts', 'swarm-stop-guard.cjs'), path.join(smokeDir, '.agents', 'scripts', 'swarm-stop-guard.cjs'));
@@ -1265,7 +1784,115 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     `exit=${surfaceRes.status}, errors=${JSON.stringify(surfaceJson?.errors || [])}`
   );
 
-  return gate.finish({ openStdinMs: openStdinRes.durationMs });
+  // 2.5 Empirical harness-code-gate.cjs 13/13 positive recall & 0/6 clean FP (in-process scanFileContent + CLI)
+  const harnessCodeGate = require(harnessCodeGateScript);
+  const inProcMissed = [];
+  let inProcHits = 0;
+  for (const [fname, expectedRule] of HARNESS_CODE_GATE_EXPECTATIONS) {
+    const rules = harnessCodeGate
+      .scanFileContent(HARNESS_CODE_GATE_FIXTURES[fname], path.extname(fname), fname)
+      .map(r => r.rule);
+    if (rules.includes(expectedRule)) {
+      inProcHits++;
+    } else {
+      inProcMissed.push(`${fname} expected ${expectedRule} (got [${rules.join(',')}])`);
+    }
+  }
+  const dateRolloverRules = harnessCodeGate
+    .scanFileContent('export function parseDue(dueDate) { return Date.parse(dueDate); }\n', '.js', 'due-date.js')
+    .map(r => r.rule);
+  if (!dateRolloverRules.includes('unsafe-ssrf-fetch-or-date-rollover')) {
+    inProcMissed.push(`date-rollover sub-check expected unsafe-ssrf-fetch-or-date-rollover (got [${dateRolloverRules.join(',')}])`);
+  }
+
+  const inProcCleanFps = [];
+  for (const fname of HARNESS_CLEAN_FIXTURES) {
+    const rules = harnessCodeGate
+      .scanFileContent(HARNESS_CODE_GATE_FIXTURES[fname], path.extname(fname), fname)
+      .map(r => r.rule);
+    if (rules.length > 0) {
+      inProcCleanFps.push(`${fname}[${rules.join(',')}]`);
+    }
+  }
+
+  gate.check(
+    'harness-code-gate.cjs in-process scanFileContent (13/13 recall + date-rollover, 0/6 clean FP)',
+    inProcHits === HARNESS_CODE_GATE_EXPECTATIONS.length && inProcMissed.length === 0 && inProcCleanFps.length === 0,
+    inProcMissed.length === 0 && inProcCleanFps.length === 0
+      ? '13/13 rules + date-rollover sub-check recalled, 0/6 clean FP'
+      : `hits=${inProcHits}/13 missed=[${inProcMissed.join('; ')}] cleanFP=[${inProcCleanFps.join('; ')}]`
+  );
+
+  const harnessFixturesDir = path.join(tmpRoot, 'harness-code-gate-fixtures');
+  fs.mkdirSync(harnessFixturesDir, { recursive: true });
+  for (const [fname, content] of Object.entries(HARNESS_CODE_GATE_FIXTURES)) {
+    fs.writeFileSync(path.join(harnessFixturesDir, fname), content, 'utf8');
+  }
+
+  const codeGateOpenStdinRes = await spawnOpenStdinAsync(
+    process.execPath,
+    [harnessCodeGateScript, '--phase', 'stop', '--json'],
+    { cwd: harnessFixturesDir }
+  );
+
+  const [codeGateDirtyRes, codeGateCleanRes] = await Promise.all([
+    spawnAsync(
+      process.execPath,
+      [harnessCodeGateScript, '--phase', 'stop', '--json', '--files', HARNESS_CODE_GATE_EXPECTATIONS.map(([f]) => f).join(',')],
+      { cwd: harnessFixturesDir }
+    ),
+    spawnAsync(
+      process.execPath,
+      [harnessCodeGateScript, '--phase', 'stop', '--json', '--files', HARNESS_CLEAN_FIXTURES.join(',')],
+      { cwd: harnessFixturesDir }
+    ),
+  ]);
+
+  const codeGateDirtyJson = parseJsonSafe(codeGateDirtyRes.stdout);
+  const codeGateCleanJson = parseJsonSafe(codeGateCleanRes.stdout);
+  const cliDirtyByFile = new Map();
+  for (const item of codeGateDirtyJson?.findings || []) {
+    cliDirtyByFile.set(path.basename(item.file), (item.rules || []).map(r => r.rule));
+  }
+  let cliHits = 0;
+  const cliMissed = [];
+  for (const [fname, expectedRule] of HARNESS_CODE_GATE_EXPECTATIONS) {
+    const rules = cliDirtyByFile.get(fname) || [];
+    if (rules.includes(expectedRule)) {
+      cliHits++;
+    } else {
+      cliMissed.push(`${fname} expected ${expectedRule} (got [${rules.join(',')}])`);
+    }
+  }
+  const cliCleanFps = (codeGateCleanJson?.findings || []).map(
+    item => `${path.basename(item.file)}[${(item.rules || []).map(r => r.rule).join(',')}]`
+  );
+
+  gate.check(
+    'harness-code-gate.cjs CLI benchmark (13/13 positive recall & 0/6 clean FP)',
+    codeGateDirtyRes.status === 1 &&
+      codeGateDirtyJson?.ok === false &&
+      cliHits === HARNESS_CODE_GATE_EXPECTATIONS.length &&
+      codeGateCleanRes.status === 0 &&
+      codeGateCleanJson?.ok === true &&
+      cliCleanFps.length === 0,
+    cliMissed.length === 0 && cliCleanFps.length === 0 && codeGateDirtyRes.status === 1 && codeGateCleanRes.status === 0
+      ? `13/13 CLI recall (exit=1), 0/6 clean FP (exit=0)`
+      : `dirtyExit=${codeGateDirtyRes.status} cleanExit=${codeGateCleanRes.status} hits=${cliHits}/13 missed=[${cliMissed.join('; ')}] cleanFP=[${cliCleanFps.join('; ')}]`
+  );
+
+  gate.check(
+    'harness-code-gate.cjs open-stdin CLI latency < 500 ms',
+    codeGateOpenStdinRes.status === 0 && codeGateOpenStdinRes.durationMs < 500,
+    `${codeGateOpenStdinRes.durationMs}ms (exit=${codeGateOpenStdinRes.status})`
+  );
+
+  return gate.finish({
+    openStdinMs: openStdinRes.durationMs,
+    harnessCodeGateRecall: `${cliHits}/${HARNESS_CODE_GATE_EXPECTATIONS.length}`,
+    harnessCodeGateCleanFp: `${cliCleanFps.length}/${HARNESS_CLEAN_FIXTURES.length}`,
+    harnessCodeGateOpenStdinMs: codeGateOpenStdinRes.durationMs,
+  });
 }
 
 // ============================================================================
@@ -1381,6 +2008,7 @@ async function runGate3(tmpRoot, opts) {
     const mustBeAbsent = [
       'scripts/harness-hook.cjs',
       'scripts/memory-brief.cjs',
+      'skills/continuous-agent-loop/scripts/harness-code-gate.cjs',
       'rules/learned-invariants.md',
       'skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md',
     ];
@@ -1413,6 +2041,29 @@ async function runGate3(tmpRoot, opts) {
     'strict Designer mode purity (AGY + Claude + Codex)',
     purityFailures.length === 0,
     purityFailures.length === 0 ? 'all designer assets present, zero harness leaks/pre-commit' : purityFailures.join('; ')
+  );
+
+  // Strict mode isolation: harness-code-gate.cjs MUST be absent from staged Designer installs' hooks
+  const designerHookLeakFailures = [];
+  for (const [label, hookFile] of [
+    ['agy-designer .agents/hooks.json', path.join(agyDesDir, '.agents', 'hooks.json')],
+    ['claude-designer .claude/settings.json', path.join(claudeDesDir, '.claude', 'settings.json')],
+    ['claude-designer .claude/hooks.json', path.join(claudeDesDir, '.claude', 'hooks.json')],
+    ['codex-designer .codex/hooks.json', path.join(codexDesDir, '.codex', 'hooks.json')],
+  ]) {
+    if (!fs.existsSync(hookFile)) {
+      designerHookLeakFailures.push(`${label} missing`);
+      continue;
+    }
+    const raw = fs.readFileSync(hookFile, 'utf8');
+    if (/harness-code-gate|code-gate-edit|code-gate-stop|harness-hook\.cjs/i.test(raw)) {
+      designerHookLeakFailures.push(`${label} leaks harness-code-gate/harness-hook`);
+    }
+  }
+  gate.check(
+    'harness-code-gate.cjs absent from staged Designer hooks (AGY + Claude + Codex)',
+    designerHookLeakFailures.length === 0,
+    designerHookLeakFailures.length === 0 ? 'zero harness-code-gate references in staged Designer hooks' : designerHookLeakFailures.join('; ')
   );
 
   // 3.3 Live Cross-Edition Designer Hook Matrix (space paths, real shell)
@@ -1558,7 +2209,7 @@ async function runGate3(tmpRoot, opts) {
     ),
     spawnAsync(
       process.execPath,
-      [craftGateScript, '--phase', 'stop', '--json', '--files', 'C01-clean-track-a.html,C02-clean-track-b.tsx,C03-clean-track-c.css'],
+      [craftGateScript, '--phase', 'stop', '--json', '--files', 'C01-clean-track-a.html,C02-clean-track-b.tsx,C03-clean-track-c.css,C05-clean-crossfile-readout.tsx'],
       { cwd: fixturesDir }
     ),
     spawnAsync(
@@ -1571,6 +2222,7 @@ async function runGate3(tmpRoot, opts) {
       path.join(fixturesDir, 'C01-clean-track-a.html'),
       path.join(fixturesDir, 'C02-clean-track-b.tsx'),
       path.join(fixturesDir, 'C03-clean-track-c.css'),
+      path.join(fixturesDir, 'C05-clean-crossfile-readout.tsx'),
     ]),
     spawnAsync(process.execPath, [startMjsScript, 'deal', '--page', 'software', '--trade', 'saas', '--no-recent'], { cwd: reactDefaultDir }),
     spawnAsync(process.execPath, [startMjsScript, 'deal', '--page', 'place', '--trade', 'cafe', '--no-recent', '--no-gate'], { cwd: noGateDir }),
@@ -1594,7 +2246,7 @@ async function runGate3(tmpRoot, opts) {
   checkHookBatch('Codex Designer hooks on space path (5/5)', codexHookResults);
   checkHookBatch('Designer missing-skill fail-open (Claude + Codex: 10/10)', missingDesResults);
 
-  // 3.4 Evaluate 16-Fixture Slop Recall (12/12) & Clean Craft FP (0/4) Benchmark
+  // 3.4 Evaluate 30-Fixture Slop Recall (24/24 craft-gate + S11 prose = 25/25) & Clean Craft FP (0/5) Benchmark
   const craftSlopJson = parseJsonSafe(craftSlopRes.stdout);
   const craftCleanJson = parseJsonSafe(craftCleanRes.stdout);
   const proseBenchJson = parseJsonSafe(proseBenchRes.stdout);
@@ -1621,13 +2273,28 @@ async function runGate3(tmpRoot, opts) {
     missedSlop.push(`S11-ai-prose.md expected avoid-ai-writing fail (got ${JSON.stringify(s11Entry)})`);
   }
 
+  // In-process craft-gate sub-checks: plain universal * nuclear-reduced-motion AND C05 single-file readout firing without cross-file tabular-nums
+  const craftGateMod = require(craftGateScript);
+  const plainNuclearRules = craftGateMod
+    .scanFileContent('@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }\n', '.css')
+    .map(r => r.rule);
+  if (!plainNuclearRules.includes('nuclear-reduced-motion')) {
+    missedSlop.push(`plain universal * reduced-motion expected nuclear-reduced-motion (got [${plainNuclearRules.join(',')}])`);
+  }
+  const c05IsolatedRules = craftGateMod
+    .scanFileContent(BENCHMARK_FIXTURES['C05-clean-crossfile-readout.tsx'], '.tsx')
+    .map(r => r.rule);
+  if (!c05IsolatedRules.includes('missing-tabular-nums-readout')) {
+    missedSlop.push(`C05 isolated readout expected missing-tabular-nums-readout before cross-file tabular-nums (got [${c05IsolatedRules.join(',')}])`);
+  }
+
   // Impeccable S01 detection (exit 2 = primary findings)
   const impSlopOk = impSlopRes.status === 2;
   if (!impSlopOk) {
     missedSlop.push(`impeccable S01-neon-slop.html expected exit 2 (got ${impSlopRes.status}: ${impSlopRes.stderr.trim().slice(0, 120)})`);
   }
 
-  // Clean Craft FP count (must be 0/4 across designer-craft-gate, avoid-ai-writing, and impeccable)
+  // Clean Craft FP count (must be 0/5 across designer-craft-gate, avoid-ai-writing, and impeccable)
   const cleanFps = [];
   for (const item of craftCleanJson?.findings || []) {
     cleanFps.push(`craft-gate:${path.basename(item.file)}[${(item.rules || []).map(r => r.rule).join(',')}]`);
@@ -1637,15 +2304,16 @@ async function runGate3(tmpRoot, opts) {
     cleanFps.push(`avoid-ai-writing:C04-clean-prose.md(${JSON.stringify(c04Entry)})`);
   }
   if (impCleanRes.status !== 0) {
-    cleanFps.push(`impeccable:C01-C03(exit=${impCleanRes.status},out=${impCleanRes.stdout.trim().slice(0, 160)})`);
+    cleanFps.push(`impeccable:C01-C05(exit=${impCleanRes.status},out=${impCleanRes.stdout.trim().slice(0, 160)})`);
   }
 
+  const expectedTotalSlop = CRAFT_GATE_EXPECTATIONS.length + 1; // 24 craft-gate + 1 avoid-ai-writing
   gate.check(
-    '16-fixture benchmark: 12/12 slop recall & 0/4 clean craft FP',
-    slopHits === 12 && impSlopOk && cleanFps.length === 0,
-    slopHits === 12 && impSlopOk && cleanFps.length === 0
-      ? '12/12 slop recall (craft-gate + avoid-ai-writing + impeccable S01), 0/4 clean FP'
-      : `recall=${slopHits}/12 impS01=${impSlopOk} missed=[${missedSlop.join('; ')}] cleanFP=[${cleanFps.join('; ')}]`
+    `30-fixture benchmark: ${expectedTotalSlop}/${expectedTotalSlop} slop recall (24/24 craft-gate + prose) & 0/5 clean craft FP`,
+    slopHits === expectedTotalSlop && missedSlop.length === 0 && impSlopOk && cleanFps.length === 0,
+    slopHits === expectedTotalSlop && missedSlop.length === 0 && impSlopOk && cleanFps.length === 0
+      ? `${expectedTotalSlop}/${expectedTotalSlop} slop recall (24/24 craft-gate + avoid-ai-writing + impeccable S01 + plain * & cross-file tabular-nums), 0/5 clean FP`
+      : `recall=${slopHits}/${expectedTotalSlop} impS01=${impSlopOk} missed=[${missedSlop.join('; ')}] cleanFP=[${cleanFps.join('; ')}]`
   );
 
   // Open-stdin CLI latency check for designer-craft-gate.cjs (< 500 ms)
@@ -1671,8 +2339,8 @@ async function runGate3(tmpRoot, opts) {
   );
 
   return gate.finish({
-    slopRecall: `${slopHits}/12`,
-    cleanFp: `${cleanFps.length}/4`,
+    slopRecall: `${slopHits}/${expectedTotalSlop}`,
+    cleanFp: `${cleanFps.length}/5`,
     craftOpenStdinMs: craftOpenStdinRes.durationMs,
     timings: {
       ...timings,
@@ -1748,19 +2416,18 @@ async function runGate4() {
     }
     button.primary:focus-visible { outline: 2px solid #17191f; outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto !important; }
+      html { scroll-behavior: auto; }
       [data-m-loop], [data-m-loop] * {
         animation-iteration-count: infinite !important;
         animation-play-state: paused !important;
         animation-delay: var(--m-still, 0s) !important;
       }
-      *:not([data-m-loop]):not([data-m-loop] *),
-      *:not([data-m-loop]):not([data-m-loop] *)::before,
-      *:not([data-m-loop]):not([data-m-loop] *)::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-property: color, background-color, border-color, opacity !important;
-        transition-duration: 120ms !important;
+      .m-enter, [data-reveal], .js-ready .m-enter, .js-ready [data-reveal], button.primary {
+        opacity: 1;
+        transform: none;
+        animation: none;
+        transition-property: color, background-color, border-color, opacity;
+        transition-duration: 120ms;
       }
     }
   </style>

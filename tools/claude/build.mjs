@@ -236,6 +236,12 @@ function buildClaudeHooks({ designer = false } = {}) {
               command: 'node .claude/scripts/harness-hook.cjs sensor',
               timeout: 5,
               statusMessage: 'Auditing post-edit scope boundary'
+            },
+            {
+              type: 'command',
+              command: 'node .claude/scripts/harness-hook.cjs code-gate-edit',
+              timeout: 5,
+              statusMessage: 'Checking backend, security, and test quality gates'
             }
           ]
         }
@@ -248,6 +254,12 @@ function buildClaudeHooks({ designer = false } = {}) {
               command: 'node .claude/scripts/harness-hook.cjs verify',
               timeout: 10,
               statusMessage: 'Verifying harness receipt & progress checkpoint'
+            },
+            {
+              type: 'command',
+              command: 'node .claude/scripts/harness-hook.cjs code-gate-stop',
+              timeout: 15,
+              statusMessage: 'Running deterministic harness code gate'
             }
           ]
         }

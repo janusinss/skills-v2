@@ -2,6 +2,21 @@
 
 All notable changes are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.4.0] - 2026-12-05
+
+### Added
+- Added `.agents/skills/continuous-agent-loop/scripts/harness-code-gate.cjs` with `13` deterministic 0%-FP static checks (`13/13` recall + `5/5` sub-variants, `0/8` clean FP, `0/451` FP across `.agents/`, `11.6 ms` in-process / `54.7 ms` CLI), wired into `PostToolUse` + `Stop` hooks across AGY, Claude Code, and Codex (Harness Mode only), converting recurring ablation failures (`missing-security-headers` `3/3` C, `unsafe-req-destroy-on-data` `5/9`, `unsafe-ssrf-fetch-or-date-rollover` `7/9`) into executable checks.
+- Recorded the `v2.4.0` empirical context inventory and blinded 18-replicate A/B/C ablation scorecard in [docs/EVALUATION.md](docs/EVALUATION.md) (`2` tasks x `3` conditions x `3` isolated clean-git replicates on `gemini-4-hydrogen-high`; `0/18` parent-repo leaks; `60 pts` automated stress/Playwright probes + `40 pts` cold-context `gemini-4-carbon-high` judge on stripped `Cand-1..9` bundles + `18` rendered screenshots; `0` key leaks; pre-registered `+2.0` median retention rule):
+  - **Harness Mode** (Multi-tenant Invoice Checkout & Webhook Service): `A` (`100,738 B`) med `95.0` (mean `94.33`, `170s`, `126,487` fresh tok) vs `B` (`4,124 B`) med `85.0` (mean `85.33`, `120s`, `103,513` fresh tok) vs `C` (`388 B`) med `84.0` (mean `84.33`, `156s`, `105,006` fresh tok); `A` beat `B` by `+10.0` and `C` by `+11.0`, with `h-a-1 (92)` and `h-a-2 (95)` opening `0` skills (`code-review-checklist`, `top-web-vulnerabilities`, `swarm.md` `0/3`), showing full `security.md` + `backend.md` judgment rules drove the lift.
+  - **Designer Mode** ("Klangwerk" Architectural Acoustic-Panel Studio + Room Calculator): `A` (`127,743 B`) med `89.0` (mean `89.00`, `157s`, `134,542` fresh tok) vs `B` (`4,185 B`, 0 skills) med `85.0` (mean `87.00`, `124s`, `100,389` fresh tok) vs `C` (`373 B`) med `76.0` (mean `75.33`, `127s`, `105,212` fresh tok); `B` beat `C` by `+9.0` and `A` beat `B` by `+4.0`.
+
+### Changed
+- Upgraded `.agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs` from `11` to `24` deterministic 0%-FP checks (`24/24` recall + `9/9` sub-variants, `0/8` clean FP, `22.0 ms` in-process / `57.3 ms` CLI), converting recurring ablation failures (`scroll-reveal-opacity-trap` `9/9`, `unguarded-smooth-scroll` `3/9`, `example-email-or-svg-stretch` `3/9`, `missing-tabular-nums-readout` `2/3` C) and tightening `nuclear-reduced-motion` (`4/9`) plus undersized `<a>` touch targets (`3/3` C).
+- Pruned `-36,273 B` (`-22.4%`: `161,876 -> 125,603 B`) of dead and restated prose across `AGENTS.md` (`-2,061 B`), `9` rules (`-7,896 B`), `10` agents (`-21,092 B` / `-30.8%`, removing `9,920 B` of 10x copy-pasted Prompt Defense boilerplate), and `anti-ai-slop/SKILL.md` (`-5,224 B` / `-44.4%`) while retaining 100% of winning high-signal domain judgment rules and `0/81` orphans.
+
+### Fixed
+- Replaced the universal `*:not([data-m-loop])` reduced-motion wipe in `.agents/rules/MOTION.md` (which caused all `3/3` Designer A replicates to be docked during blinded evaluation) with component-scoped `.m-enter`/`[data-reveal]` rules, `html { scroll-behavior: auto; }`, and JS-gated reveals.
+
 ## [2.3.1] - 2026-12-05
 
 ### Added

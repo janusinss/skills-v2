@@ -7,45 +7,27 @@ description: Active UI pipeline pairing design-taste-frontend (primary visual, t
 
 Enforce [UI_Always.md](./UI_Always.md) (layout/CSS), [MOTION.md](./MOTION.md) (3-track motion), and [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) (visual/copy).
 
-## Core Task-Driven Skill Routing
+## Core & Specialized Skill Routing
 Load only the 1-2 skills matching the active surface (`AGENTS.md` §2/§4 holds the full catalog):
-- **Scoping & Tokens:** [prompt-enhancer-frontend](../skills/prompt-enhancer-frontend/SKILL.md) · [awesome-design-md](../skills/awesome-design-md/SKILL.md) · [design-system](../skills/design-system/SKILL.md)
-- **Direction, Type & Copy:** [design-taste-frontend](../skills/design-taste-frontend/SKILL.md) · [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) · [unslop](../skills/unslop/SKILL.md) · [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md)
-- **Layout & Craft Floor:** [impeccable](../skills/impeccable/SKILL.md) (`layout.md`, `craft-floor.md`, `operate.md`, `adapt.md`, `polish.md`, `harden.md`, `detect`)
-- **Frameworks, Styling & Eval:** [frontend-developer](../skills/frontend-developer/SKILL.md) · [ui-styling](../skills/ui-styling/SKILL.md) · [tailwind-patterns](../skills/tailwind-patterns/SKILL.md) · [modern-web-guidance](../skills/modern-web-guidance/SKILL.md) · [react-best-practices](../skills/react-best-practices/SKILL.md) · [react-patterns](../skills/react-patterns/SKILL.md) · [nextjs-best-practices](../skills/nextjs-best-practices/SKILL.md) · [nextjs-app-router-patterns](../skills/nextjs-app-router-patterns/SKILL.md) · [typescript-expert](../skills/typescript-expert/SKILL.md) · [javascript-pro](../skills/javascript-pro/SKILL.md) · [agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md)
-- **Motion, 3D & Media:** [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md) · [scrollytelling](../skills/scrollytelling/SKILL.md) · [scroll-experience](../skills/scroll-experience/SKILL.md) · [3d-web-experience](../skills/3d-web-experience/SKILL.md) · [image-to-code](../skills/image-to-code/SKILL.md)
-- **Browser QA, A11y & Review:** [playwright-skill](../skills/playwright-skill/SKILL.md) · [agent-browser](../skills/agent-browser/SKILL.md) · [web-accessibility](../skills/web-accessibility/SKILL.md) · [performance-profiling](../skills/performance-profiling/SKILL.md) · [code-reviewer](../agents/code-reviewer.md) · [agent-evaluator](../agents/agent-evaluator.md)
-
-## Specialized Designer Skill Routing
-| Skill | Trigger & Boundary |
-| --- | --- |
-| [move-37](../skills/move-37/SKILL.md) · [be-delusional](../skills/be-delusional/SKILL.md) · [be-ambitious](../skills/be-ambitious/SKILL.md) | Break obvious visual/UX priors, scope 10x-100x leaps, and deepen creative briefs before Stage 1 |
-| [brandkit](../skills/brandkit/SKILL.md) | Image-only brand bento boards, logo grids, identity decks |
-| [design](../skills/design/SKILL.md) | Off-web visual assets (logos, mockups, decks, banners, social graphics) |
-| [ui-ux-pro-max](../skills/ui-ux-pro-max/SKILL.md) | Secondary chart/UX/palette/font lookup (`design-taste-frontend` + `impeccable` stay primary) |
-| [imagegen-frontend-web](../skills/imagegen-frontend-web/SKILL.md) | Section comp images or user-approved custom hero visuals (zero neon/purple clichés) |
-| [content-creator](../skills/content-creator/SKILL.md) | Brand-aligned blog posts, social copy, editorial calendars |
-| [competitor-alternatives](../skills/competitor-alternatives/SKILL.md) | "Us vs Competitor" and "[Competitor] Alternative" comparison pages |
-| [programmatic-seo](../skills/programmatic-seo/SKILL.md) | Data-driven SEO templates, canonicals, structured-data generators |
-| [seo-audit](../skills/seo-audit/SKILL.md) | Technical/on-page SEO diagnostics (crawlability, CWV, indexation, canonicals, schema) |
+- **Scoping, Reframing & Tokens:** [move-37](../skills/move-37/SKILL.md) · [be-delusional](../skills/be-delusional/SKILL.md) · [be-ambitious](../skills/be-ambitious/SKILL.md) · [prompt-enhancer-frontend](../skills/prompt-enhancer-frontend/SKILL.md) · [awesome-design-md](../skills/awesome-design-md/SKILL.md) · [design-system](../skills/design-system/SKILL.md)
+- **Direction, Type, Brand & Copy:** [design-taste-frontend](../skills/design-taste-frontend/SKILL.md) · [impeccable](../skills/impeccable/SKILL.md) · [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) · [unslop](../skills/unslop/SKILL.md) · [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md) · [ui-ux-pro-max](../skills/ui-ux-pro-max/SKILL.md) *(secondary lookup)* · [brandkit](../skills/brandkit/SKILL.md) *(bento/logo decks)* · [design](../skills/design/SKILL.md) *(off-web assets)* · [imagegen-frontend-web](../skills/imagegen-frontend-web/SKILL.md) *(approved custom visuals)*
+- **Content & SEO:** [content-creator](../skills/content-creator/SKILL.md) · [competitor-alternatives](../skills/competitor-alternatives/SKILL.md) · [programmatic-seo](../skills/programmatic-seo/SKILL.md) · [seo-audit](../skills/seo-audit/SKILL.md)
+- **Frameworks, Styling & Motion/3D:** [frontend-developer](../skills/frontend-developer/SKILL.md) · [ui-styling](../skills/ui-styling/SKILL.md) · [tailwind-patterns](../skills/tailwind-patterns/SKILL.md) · [modern-web-guidance](../skills/modern-web-guidance/SKILL.md) · [react-best-practices](../skills/react-best-practices/SKILL.md) · [react-patterns](../skills/react-patterns/SKILL.md) · [nextjs-best-practices](../skills/nextjs-best-practices/SKILL.md) · [nextjs-app-router-patterns](../skills/nextjs-app-router-patterns/SKILL.md) · [typescript-expert](../skills/typescript-expert/SKILL.md) · [javascript-pro](../skills/javascript-pro/SKILL.md) · [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md) · [scrollytelling](../skills/scrollytelling/SKILL.md) · [scroll-experience](../skills/scroll-experience/SKILL.md) · [3d-web-experience](../skills/3d-web-experience/SKILL.md) · [image-to-code](../skills/image-to-code/SKILL.md)
+- **Browser QA, A11y & Eval:** [playwright-skill](../skills/playwright-skill/SKILL.md) · [agent-browser](../skills/agent-browser/SKILL.md) · [web-accessibility](../skills/web-accessibility/SKILL.md) · [performance-profiling](../skills/performance-profiling/SKILL.md) · [agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md) · [code-reviewer](../agents/code-reviewer.md) · [agent-evaluator](../agents/agent-evaluator.md)
 
 ## Conflict Tie-Breaker Table
 | # | Conflict Surface | Canonical Resolution |
 | --- | --- | --- |
 | 1 | **`DESIGN.md` Timing** | Seed `./DESIGN.md` before first UI edit (`awesome-design-md` or `start.mjs deal`); sync back post-build via `impeccable/reference/document.md`. |
-| 2 | **Scrims & Hero Imagery** | Track A static editorial blocks without overlaid text stay un-scrimmed; Track B/C text over photos needs a `>=4.5:1` scrim. Prefer real photos (`photos.mjs`/Unsplash/Pexels); approved custom visuals via [imagegen-frontend-web](../skills/imagegen-frontend-web/SKILL.md) ban neon/purple clichés. |
+| 2 | **Scrims & Hero Imagery** | Track A static editorial blocks without overlaid text stay un-scrimmed; Track B/C text over photos needs a `>=4.5:1` scrim. Prefer real photos (`photos.mjs`/Unsplash/Pexels); approved custom visuals via `imagegen-frontend-web` ban neon/purple clichés. |
 | 3 | **Font Blacklist & Defaults** | Ban `Inter`, `Roboto`, `Open Sans`, `Lato`, `Arial`. Use `start.mjs deal` bespoke pairings; never repeat `impeccable` default fonts across projects. |
 | 4 | **Track A vs B/C Ergonomics** | Track A (`.taste-skill/build.json` armed): `motion.md`, `100svh`, `90ms` `translateY(1px) scale(.985)` press. Track B/C: `MOTION.md`/`UI_Always.md`, `100dvh`, `60ms` `scale(0.97)` press. Container nesting `<=1` (`<=2` complex data grids); one radius system. |
-| 5 | **Automated Craft Gates** | Always run `impeccable detect`, `designer-craft-gate.cjs`, `avoid-ai-writing-gate.js`. Run `design-taste-frontend` `gate.mjs` **only** when Track A is armed (`--arm-gate` or `gate.mjs --start`). |
+| 5 | **Automated Craft Gates** | Always run `impeccable detect`, 24-check `designer-craft-gate.cjs`, `avoid-ai-writing-gate.js`. Run `design-taste-frontend` `gate.mjs` **only** when Track A is armed (`--arm-gate` or `gate.mjs --start`). |
 
 ## Stage 1: Stack, Scoping & Token Alignment
 - **Stack:** Greenfield defaults to **Next.js App Router + React 19 + TypeScript + Tailwind CSS + shadcn/ui** (or Vite+React+TS+Tailwind, Astro, SvelteKit); skip vanilla HTML/CSS/JS unless requested or editing one.
-- **Scoping & Baseline APIs:** Run `prompt-enhancer-frontend` on new/complex views for P0-P3 states/flows. Query [modern-web-guidance](../skills/modern-web-guidance/SKILL.md) (`search`->`retrieve`) before polyfills for `<dialog>`, `popover`, anchors, View Transitions, Scroll-Driven CSS, forms, or CWV (skip trivial/backend; degrade offline).
-- **Library Intake:**
-  - Creative motion (Track B): [creative-libraries](../resources/creative-libraries/README.md) (GSAP Club Suite, Lenis, `LenisGsapBridge`) + `interaction-catalog.md`.
-  - Scrollytelling: `npm install @bsmnt/scrollytelling gsap`.
-  - ThreeUI: `npm install @designcodeio/threeui three @types/three`; copy `node_modules/@designcodeio/threeui/lib-dist/assets/` to `./public/`.
-  - Shadcn Registry: `npx shadcn@latest add "<url>"`.
+- **Scoping & Baseline APIs:** Run `prompt-enhancer-frontend` on new/complex views for P0-P3 states/flows. Query `modern-web-guidance` (`search`->`retrieve`) before polyfills for `<dialog>`, `popover`, anchors, View Transitions, Scroll-Driven CSS, forms, or CWV (skip trivial/backend; degrade offline).
+- **Library Intake:** Track B motion: [creative-libraries](../resources/creative-libraries/README.md) (GSAP Club Suite, Lenis, `LenisGsapBridge`) + `interaction-catalog.md`; Scrollytelling: `npm i @bsmnt/scrollytelling gsap`; ThreeUI: `npm i @designcodeio/threeui three @types/three` (copy `lib-dist/assets/` to `./public/`); Shadcn: `npx shadcn@latest add "<url>"`.
 - **Tokens:** `DESIGN.md` is authoritative; bind palette colors to `:root` CSS variables and drop hardcoded hex.
 
 ## Stage 2: Visual Direction, Layout & Interactive Feel
@@ -59,11 +41,6 @@ Load only the 1-2 skills matching the active surface (`AGENTS.md` §2/§4 holds 
 - **Telemetry (`1-to-3` / `85%-15%`):** One metric source (no duplicate KPIs); one page-level filter/date bar (no per-card controls, tip banners, 3D globes); `1` focal element/zone (`<=3` data points/card); `85%` primary flows at `0` clicks; tuck `>=5` secondary actions into popovers.
 - **Delegation:** Motion -> `MOTION.md`; layout/states -> `UI_Always.md`; anti-slop/copy -> `anti-ai-slop` + `avoid-ai-writing` (`unslop` for 9-pass redlining of existing screens, live URLs, RTL).
 
-## Stage 3: Bounded Quality Audit & Remediation
-- Run `.agents/skills/impeccable/scripts/impeccable detect <path>` (Windows: `impeccable.cmd`), `node .agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs --phase stop`, `copy-lint.mjs` (when applicable), and `avoid-ai-writing-gate.js`.
-- Run `design-taste-frontend` `gate.mjs` **only** when Track A (`.taste-skill/build.json`) is armed on a static site; never on dashboards or non-tasteskill apps.
-- Fix contrast, token, rhythm, and copy findings in one bounded pass, re-verify, and extract repeated UI blocks.
-
-## Stage 4: Real Browser Verification & Craft Eval
-- Run the Two-Speed 5-viewport (`320`, `375`, `768`, `1280`, `1440px`) Chromium audit per [UI_Always.md](./UI_Always.md#7-browser-verification-policy) (`0` overflow, `0` console/network errors, `>=44x44px` targets, `--a11y`, reduced-motion check; screenshots in `scratch/`, zero scratch `.js`).
-- Score visual craft before delivery via [agent-evaluator](../agents/agent-evaluator.md) ([agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md)).
+## Stage 3: Bounded Quality Audit & Browser Craft Eval
+- Run `impeccable detect <path>`, 24-check `designer-craft-gate.cjs --phase stop`, `copy-lint.mjs` (when applicable), `avoid-ai-writing-gate.js`, and Track A `gate.mjs` **only** when `.taste-skill/build.json` is armed. Remediate findings in one bounded pass and re-verify.
+- Run the Two-Speed 5-viewport (`320/375/768/1280/1440px`) audit per [UI_Always.md](./UI_Always.md#7-browser-verification-policy), then score craft via `agent-evaluator` (`agent-self-evaluation`).

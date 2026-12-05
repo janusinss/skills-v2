@@ -2,9 +2,9 @@
 /**
  * Cross-platform Claude Code Harness hook wrapper (.claude/scripts/harness-hook.cjs).
  *
- * Usage: node .claude/scripts/harness-hook.cjs <sensor|verify>
+ * Usage: node .claude/scripts/harness-hook.cjs <sensor|verify|code-gate-edit|code-gate-stop>
  * Avoids POSIX `[ ! -f ... ]` shell guards that fail under Windows cmd.exe.
- * Fails open (exit 0, silent) when `harness.mjs` is absent (e.g., partial profile).
+ * Fails open (exit 0, silent) when `harness.mjs` or `harness-code-gate.cjs` is absent (e.g., partial profile).
  */
 'use strict';
 
@@ -14,9 +14,11 @@ const { spawnSync } = require('node:child_process');
 
 const STDIN_TIMEOUT_MS = 1500;
 const MAX_STDIN_BYTES = 1024 * 1024;
-const ACTION_ARGS = {
-  sensor: ['sensor', 'check-file'],
-  verify: ['verify', 'status-check', '--hook', 'claude'],
+const ACTION_SPECS = {
+  sensor: { script: 'harness.mjs', args: ['sensor', 'check-file'] },
+  verify: { script: 'harness.mjs', args: ['verify', 'status-check', '--hook', 'claude'] },
+  'code-gate-edit': { script: 'harness-code-gate.cjs', args: ['--hook', 'claude', '--phase', 'post-edit'] },
+  'code-gate-stop': { script: 'harness-code-gate.cjs', args: ['--hook', 'claude', '--phase', 'stop'], stopGate: true },
 };
 
 function readStdin(timeoutMs = STDIN_TIMEOUT_MS) {
@@ -57,23 +59,33 @@ function parseJsonSafe(raw) {
   }
 }
 
+function shouldBypassStop(stdinObj) {
+  return Boolean(
+    stdinObj &&
+      typeof stdinObj === 'object' &&
+      (stdinObj.stop_hook_active === true || stdinObj.continuationActive === true)
+  );
+}
+
 async function main() {
   try {
-    const harnessArgs = ACTION_ARGS[process.argv[2]];
-    if (!harnessArgs) process.exit(0);
+    const spec = ACTION_SPECS[String(process.argv[2] || '').trim().toLowerCase()];
+    if (!spec) process.exit(0);
 
     const rawStdin = await readStdin(STDIN_TIMEOUT_MS);
     const stdinObj = parseJsonSafe(rawStdin);
+    if (spec.stopGate && shouldBypassStop(stdinObj)) process.exit(0);
+
     const claudeDir = path.resolve(__dirname, '..');
     const workspaceRoot =
       typeof stdinObj?.cwd === 'string' && stdinObj.cwd.trim()
         ? path.resolve(stdinObj.cwd.trim())
         : path.resolve(claudeDir, '..');
 
-    const harnessPath = path.join(claudeDir, 'skills', 'continuous-agent-loop', 'scripts', 'harness.mjs');
-    if (!fs.existsSync(harnessPath)) process.exit(0);
+    const scriptPath = path.join(claudeDir, 'skills', 'continuous-agent-loop', 'scripts', spec.script);
+    if (!fs.existsSync(scriptPath)) process.exit(0);
 
-    const res = spawnSync(process.execPath, [harnessPath, ...harnessArgs], {
+    const res = spawnSync(process.execPath, [scriptPath, ...spec.args], {
       cwd: workspaceRoot,
       input: rawStdin,
       encoding: 'utf8',

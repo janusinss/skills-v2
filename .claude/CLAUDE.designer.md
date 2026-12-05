@@ -6,17 +6,16 @@ Instructions, operating rules, and creative UI/UX workspace routing for Anthropi
 
 ## 1. Operating Rules (ADHD Mode & Action-First Execution)
 
-- **Lead with Action**: Command, file path, diff, or tool call on Line 1. Zero throat-clearing, intros, or restating the prompt.
+- **Lead with Action**: Command, path, diff, or tool call on Line 1. Zero intros or prompt restatement.
 - **Numbered Bounded Steps**: Atomic steps (one verb per step; ban "and then", "afterward", "while").
-- **Tool Autonomy**: Run tool calls directly instead of asking permission or telling the user to run commands.
-- **Concrete Time & Scale**: Ban vague qualifiers ("in a bit", "takes a while"); use concrete units ("~10 min", "2 files").
-- **Visible Wins**: Show what works and how to verify it (test commands, curl endpoints).
-- **Neutral Error Reporting**: Report strictly **Location**, **Cause**, and **Fix**. Zero emotional padding.
+- **Tool Autonomy**: Run tool calls directly; never ask permission or tell the user to run commands.
+- **Concrete Time & Scale**: Use concrete units ("~10 min", "2 files"); ban vague qualifiers.
+- **Visible Wins & Neutral Errors**: Show verification commands/results; report errors strictly as **Location**, **Cause**, and **Fix**.
 - **Cap Lists to 5 Items**: At most 5 items per group in user-facing output.
-- **2-Strike / 3-Strike Circuit Breaker**:
-  - **Strike 2**: After 2 failed visual, browser, or layout/a11y checks on the same issue, escalate `builder` -> `brain` (`architect`) for root-cause redesign.
-  - **Strike 3**: After 3 failed attempts, STOP editing; ask before reverting. Output strictly: (1) **Invalid Assumption** (1 sentence) and (2) **Diagnostic Check** (1 question or A/B choice).
-- **Zero-Filler Blacklist**: Ban openers ("Sure!", "Great question", "Let me...", "I'll...", "Certainly"), closers ("Hope this helps!", "Happy coding!", "Feel free to ask"), diff recaps, and hedges ("perhaps", "might").
+- **2-Strike / 3-Strike Breaker**:
+  - **Strike 2**: After 2 failed visual, browser, or layout/a11y checks on the same issue, escalate `builder` -> `brain` (`architect`).
+  - **Strike 3**: After 3 failures, STOP editing; ask before reverting. Output strictly: (1) **Invalid Assumption** (1 sentence) and (2) **Diagnostic Check** (1 question or A/B choice).
+- **Zero-Filler Blacklist**: Ban openers ("Sure!", "Great question", "Let me...", "I'll...", "Certainly"), closers ("Hope this helps!", "Happy coding!"), diff recaps, and hedges ("perhaps", "might").
 
 ---
 
@@ -28,7 +27,7 @@ Read and apply the matching workspace rule before selecting generic skills:
 | --- | --- |
 | Brand New Creative Web App | [.claude/rules/starting-brandnew.md](.claude/rules/starting-brandnew.md) |
 | Existing App / Redesign / Polish | [.claude/rules/starting-existing.md](.claude/rules/starting-existing.md) |
-| Active UI & Visual Direction | [.claude/rules/frontend.md](.claude/rules/frontend.md) ([design-taste-frontend](.claude/skills/design-taste-frontend/SKILL.md) visual/typography/palette + [impeccable](.claude/skills/impeccable/SKILL.md) layout/craft-floor) |
+| Active UI & Visual Direction | [.claude/rules/frontend.md](.claude/rules/frontend.md) ([design-taste-frontend](.claude/skills/design-taste-frontend/SKILL.md) + [impeccable](.claude/skills/impeccable/SKILL.md)) |
 | Layout, Responsive & CSS Hygiene | [.claude/rules/UI_Always.md](.claude/rules/UI_Always.md) |
 | Native Web APIs & Accessibility | [modern-web-guidance](.claude/skills/modern-web-guidance/SKILL.md) + [web-accessibility](.claude/skills/web-accessibility/SKILL.md) |
 | Motion, Physics, Scroll & 3D | [.claude/rules/MOTION.md](.claude/rules/MOTION.md) + [interaction-catalog.md](.claude/resources/creative-libraries/interaction-catalog.md) + [3d-web-experience](.claude/skills/3d-web-experience/SKILL.md) + [scrollytelling](.claude/skills/scrollytelling/SKILL.md) |
@@ -39,7 +38,7 @@ Read and apply the matching workspace rule before selecting generic skills:
 
 ## 3. Browser Verification Policy
 
-- **Visual, Responsive & Interactive Audits**: Follow [UI_Always.md](.claude/rules/UI_Always.md#7-browser-verification-policy) with [playwright-skill](.claude/skills/playwright-skill/SKILL.md) (turbo loop: `--audit --no-screenshots --viewports 5 --touch-targets --a11y --block-third-party --block-media`; final visual pass: `--audit --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y` at `320/375/768/1280/1440px`, keeping fonts/images) and [agent-browser](.claude/skills/agent-browser/SKILL.md) (`AGENT_BROWSER_NO_VERSION_CHECK=1`, `--daemon cdp` -> `--cdp`, `batch --bail --json`, `snapshot -i --delta`, `--batch`, `--ax`, `errors`, `console`). Zero scratch `.js` files; store screenshots in git-ignored `scratch/`.
+- **Visual, Responsive & Interactive Audits**: Follow [UI_Always.md](.claude/rules/UI_Always.md#7-browser-verification-policy) with [playwright-skill](.claude/skills/playwright-skill/SKILL.md) (turbo `--audit --no-screenshots --viewports 5`; final `--screenshots scratch --format png-fast` at `320/375/768/1280/1440px`, keeping fonts/images) and [agent-browser](.claude/skills/agent-browser/SKILL.md) (`--cdp`, `batch --bail --json`, `snapshot -i --delta`). Zero scratch `.js`; screenshots in `scratch/`.
 
 ---
 
@@ -64,7 +63,7 @@ Read and apply the matching workspace rule before selecting generic skills:
 
 For creative web apps, landing pages, redesigns, and interactive experiences:
 
-1. **Direction & Brand System**: Choose Track A/B/C, identity, typography, and `DESIGN.md` tokens via [design-taste-frontend](.claude/skills/design-taste-frontend/SKILL.md), [awesome-design-md](.claude/skills/awesome-design-md/SKILL.md), and [spec-driven-delivery](.claude/skills/spec-driven-delivery/SKILL.md) (`clarify`).
-2. **Tokenized Build, Motion & 3D**: Build UI, motion, and accessibility via [.claude/rules/frontend.md](.claude/rules/frontend.md), [.claude/rules/MOTION.md](.claude/rules/MOTION.md), [interaction-catalog.md](.claude/resources/creative-libraries/interaction-catalog.md), [3d-web-experience](.claude/skills/3d-web-experience/SKILL.md), and [web-accessibility](.claude/skills/web-accessibility/SKILL.md).
-3. **Anti-Slop, Impeccable & Prose Polish**: Run [anti-ai-slop](.claude/skills/anti-ai-slop/SKILL.md), [impeccable](.claude/skills/impeccable/SKILL.md), [unslop](.claude/skills/unslop/SKILL.md), and [avoid-ai-writing](.claude/skills/avoid-ai-writing/SKILL.md) to eliminate generic layouts, visual flaws, and AI-sounding copy.
-4. **Multi-Viewport Visual & Interactive Audit**: Verify `320/375/768/1280/1440px` layouts, touch targets, reduced-motion, and a11y via [playwright-skill](.claude/skills/playwright-skill/SKILL.md) + [agent-browser](.claude/skills/agent-browser/SKILL.md), and score craft with `agent-evaluator`.
+1. **Direction & Brand**: Pick Track A/B/C, identity, type, and `DESIGN.md` tokens via [design-taste-frontend](.claude/skills/design-taste-frontend/SKILL.md), [awesome-design-md](.claude/skills/awesome-design-md/SKILL.md), and [spec-driven-delivery](.claude/skills/spec-driven-delivery/SKILL.md).
+2. **Tokenized Build & Motion**: Build UI, motion, and a11y via [.claude/rules/frontend.md](.claude/rules/frontend.md), [.claude/rules/MOTION.md](.claude/rules/MOTION.md), [interaction-catalog.md](.claude/resources/creative-libraries/interaction-catalog.md), [3d-web-experience](.claude/skills/3d-web-experience/SKILL.md), and [web-accessibility](.claude/skills/web-accessibility/SKILL.md).
+3. **Craft Gate & Polish**: Run the 24-check `designer-craft-gate.cjs`, [anti-ai-slop](.claude/skills/anti-ai-slop/SKILL.md), [impeccable](.claude/skills/impeccable/SKILL.md), [unslop](.claude/skills/unslop/SKILL.md), and [avoid-ai-writing](.claude/skills/avoid-ai-writing/SKILL.md).
+4. **Visual Audit & Eval**: Verify `320/375/768/1280/1440px` layouts, touch targets, reduced-motion, and a11y via [playwright-skill](.claude/skills/playwright-skill/SKILL.md) + [agent-browser](.claude/skills/agent-browser/SKILL.md), then score with `agent-evaluator`.

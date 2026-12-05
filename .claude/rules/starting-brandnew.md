@@ -20,19 +20,11 @@ Build a validated web app from an empty workspace across 7 bounded phases (Phase
    - Hero-First Catalog / Storefront: hero banner, primary search/filter bar, item grid, platform stats bar, directory footer.
 3. **Write `PRODUCT.md` & Plan:** Run [prompt-enhancer-frontend](../skills/prompt-enhancer-frontend/SKILL.md) or [prompt-enhancer](../skills/prompt-enhancer/SKILL.md) (Sections 1-5 -> `./PRODUCT.md`; Section 6 = contract). Scout existing files via [explorer](../agents/explorer.md) and plan with [architect](../agents/architect.md) + [spec-driven-delivery](../skills/spec-driven-delivery/SKILL.md).
 
-## Phase 3: Direction & Visitor-Mode Synthesis
-Follow [frontend.md](frontend.md) Stage 2 to resolve Track (A/B/C), Visitor Mode, Page Type, Audience, Visual World, and Constraints from `PRODUCT.md` + `DESIGN.md` with zero preamble.
+## Phase 3–5: Direction, Token Build & P0 Edit Loop
+1. **Synthesize & Theme:** Follow [frontend.md](frontend.md) Stages 1–2 to resolve Track (A/B/C), Visitor Mode, and tokens with zero preamble. Build primitives via [ui-styling](../skills/ui-styling/SKILL.md) (binding `:root` variables from `DESIGN.md`) and enforce `design-taste-frontend`, [impeccable](../skills/impeccable/SKILL.md), [UI_Always.md](UI_Always.md), [MOTION.md](MOTION.md) + [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md), [web-accessibility](../skills/web-accessibility/SKILL.md), [anti-ai-slop](../skills/anti-ai-slop/SKILL.md), and [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md).
+2. **Ship P0 & Iterate:** Ship only **P0** from `PRODUCT.md` (defer P1–P3), running Rapid Loop structural checks per [UI_Always.md](UI_Always.md#7-browser-verification-policy). Sync final tokens into `./DESIGN.md` via [impeccable/reference/document.md](../skills/impeccable/reference/document.md).
 
-## Phase 4: Component Structure & Token Theming
-1. Build primitives with [ui-styling](../skills/ui-styling/SKILL.md) and [frontend.md](frontend.md) Stage 1 (including `modern-web-guidance` Baseline checks); bind colors, type, radii, and spacing to `:root` variables from `DESIGN.md`.
-2. Enforce [frontend.md](frontend.md) Stage 2 (`design-taste-frontend` + [impeccable](../skills/impeccable/SKILL.md)), [UI_Always.md](UI_Always.md), [MOTION.md](MOTION.md), [web-accessibility](../skills/web-accessibility/SKILL.md), and [anti-ai-slop](../skills/anti-ai-slop/SKILL.md).
-
-## Phase 5: P0 Implementation & Rapid Edit Loop
-1. **Ship P0 Scope:** Build only the **P0 roadmap** from `PRODUCT.md` (defer P1-P3) per [frontend.md](frontend.md) Stages 1-2, [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md), and [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md).
-2. **Rapid Edit Loop:** During iterative edits, run Turbo structural checks (`--audit --no-screenshots --viewports 5 --touch-targets --a11y --block-third-party --block-media`, plus `--batch`/`--ax`) per [UI_Always.md](UI_Always.md#7-browser-verification-policy).
-3. **Sync `DESIGN.md`:** Run [impeccable/reference/document.md](../skills/impeccable/reference/document.md) post-build to sync final tokens/components into `./DESIGN.md`.
-
-## Phase 6: Cleanup, Completion Visual Gate & Craft Eval
-1. **Cleanup & Gates:** Drop dead code/imports; verify via [lint-and-validate](../skills/lint-and-validate/SKILL.md), [code-reviewer](../agents/code-reviewer.md), and [frontend.md](frontend.md) Stage 3 gates (`impeccable detect .`, `designer-craft-gate.cjs`, `avoid-ai-writing-gate.js`, Track A `gate.mjs` only). Remediate in one pass and re-verify.
-2. **Completion Visual Gate & Eval:** Run the full 5-viewport visual pass (`--audit --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y`, keeping fonts/images) per [UI_Always.md](UI_Always.md#7-browser-verification-policy) (`e2e-runner` for persistent CI suites only), then score craft via [agent-evaluator](../agents/agent-evaluator.md) ([agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md)).
-3. **Git Hygiene:** Confirm `.gitignore` ignores `node_modules/`, `scratch/`, `test-results/`, `tests/screenshots/`, `.impeccable/*.png`, `.impeccable/live/`, `.impeccable/config.local.json`. Never run `git commit` unless requested.
+## Phase 6: Cleanup, Craft Gates & Eval
+1. **Gates & Review:** Drop dead code/imports; verify via [lint-and-validate](../skills/lint-and-validate/SKILL.md), [code-reviewer](../agents/code-reviewer.md), and [frontend.md](frontend.md) Stage 3 (24-check `designer-craft-gate.cjs`, `impeccable detect`, `avoid-ai-writing-gate.js`, Track A `gate.mjs` only).
+2. **Visual Gate & Eval:** Run the 5-viewport Completion Visual Pass per [UI_Always.md](UI_Always.md#7-browser-verification-policy) (`e2e-runner` for CI suites only) and score via [agent-evaluator](../agents/agent-evaluator.md) ([agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md)).
+3. **Git Hygiene:** Ensure `.gitignore` excludes `node_modules/`, `scratch/`, `test-results/`, `tests/screenshots/`, `.impeccable/*.png`, `.impeccable/live/`, `.impeccable/config.local.json`. Never commit unless requested.

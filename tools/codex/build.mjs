@@ -126,6 +126,13 @@ function buildCodexHooks({ designer = false } = {}) {
               commandWindows: 'node .codex/scripts/harness-hook.cjs sensor',
               timeout: 5,
               statusMessage: 'Auditing post-edit scope boundary'
+            },
+            {
+              type: 'command',
+              command: 'node .codex/scripts/harness-hook.cjs code-gate-edit',
+              commandWindows: 'node .codex/scripts/harness-hook.cjs code-gate-edit',
+              timeout: 5,
+              statusMessage: 'Checking backend, security, and test quality gates'
             }
           ]
         }
@@ -139,6 +146,13 @@ function buildCodexHooks({ designer = false } = {}) {
               commandWindows: 'node .codex/scripts/harness-hook.cjs verify',
               timeout: 10,
               statusMessage: 'Verifying harness receipt & progress checkpoint'
+            },
+            {
+              type: 'command',
+              command: 'node .codex/scripts/harness-hook.cjs code-gate-stop',
+              commandWindows: 'node .codex/scripts/harness-hook.cjs code-gate-stop',
+              timeout: 15,
+              statusMessage: 'Running deterministic harness code gate'
             }
           ]
         }

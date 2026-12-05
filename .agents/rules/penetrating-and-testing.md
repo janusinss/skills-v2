@@ -52,24 +52,8 @@ Read only the 1-2 needed skills via `read_file`:
 
 ## 3. Area 2: Pre-Release Critical-Journey QA (Main Agent Only)
 
-1. **Bounded Scope**: Test critical journeys (auth/redirects, role/`403` gates, primary mutations, empty/error recovery), not every page link.
-2. **States & Viewport Floor**:
-   - Verify baseline (`Default`, `Hover`, `Focus-Visible`, `Active`, `Disabled`) and async/form (`Loading`, `Error` with `aria-invalid`, `Success`) states with accessible labels and visible `:focus-visible` rings.
-   - Audit `375x667`, `768x1024`, `1280x800` via `playwright-skill`: `--audit --no-screenshots --touch-targets --a11y --block-third-party --block-media` during loops; `--audit --screenshots scratch --format png-fast --touch-targets --a11y` for final evidence (zero overflow, zero console/HTTP>=400 errors, `>=44x44px` mobile targets, clean `--a11y`; screenshots in git-ignored `scratch/` only; zero scratch `.js` files).
-3. **Warm-Browser CDP Handoff & Auth Reuse**:
-   Detect URL (`--detect-url`), share one warm `chrome-headless-shell` (`--daemon cdp`), skip version checks (`AGENT_BROWSER_NO_VERSION_CHECK=1`), batch (`batch --bail --json`), delta-read (`snapshot -i --delta`), reuse auth (`state save` / `--state scratch/auth.json`), and `close`:
-   ```powershell
-   $env:AGENT_BROWSER_NO_VERSION_CHECK = "1"
-   $url = (node .agents/skills/playwright-skill/run.js --detect-url).Trim()
-   $cdp = (node .agents/skills/playwright-skill/run.js --daemon cdp).Trim()
-   agent-browser --cdp $cdp --pin-tab --state scratch/auth.json batch --bail --json "open $url" "snapshot -i"
-   agent-browser --cdp $cdp --pin-tab batch --bail --json "fill @e1 value" "click @e2" "snapshot -i --delta" "errors" "console"
-   node .agents/skills/playwright-skill/run.js --audit --cdp $cdp --screenshots scratch --format png-fast --touch-targets --a11y
-   agent-browser --cdp $cdp close
-   ```
-   For high-frequency DOM checks, run `playwright-skill --batch` against the warm daemon.
-4. **Fast CI E2E Gate (`e2e-runner`)**:
-   Committed Playwright suites (`e2e-testing-patterns`) require `fullyParallel: true`, `workers: process.env.CI ? '50%' : undefined`, `chromium-headless-shell`, worker-scoped API `storageState`, `routeFromHAR`, `animations: 'disabled'`, and PR runs scoped via `--project=chromium --only-changed="$diffBase" --shard=x/y` with `blob` reporting (`< 60 s` target; full matrix nightly).
+1. **Bounded Scope**: Verify critical journeys (auth/redirects, role/`403` gates, primary mutations, empty/error recovery), baseline/async control states, and `375/768/1280px` layouts (`0` overflow, `0` console/HTTP>=400 errors, `>=44x44px` mobile targets, clean `--a11y`).
+2. **Browser & CI Handoff**: Execute ad-hoc warm-browser CDP checks per `AGENTS.md` §3 (`playwright-skill` + `agent-browser`; zero scratch `.js`; screenshots in `scratch/`). Delegate committed CI Playwright suites (`e2e-testing-patterns`: `fullyParallel`, worker `storageState`, `routeFromHAR`, `--only-changed`, `< 60 s` PR gate) to [e2e-runner](../agents/e2e-runner.md).
 
 ## 4. Audit Report Template
 
