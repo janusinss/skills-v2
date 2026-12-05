@@ -27,6 +27,7 @@ jobs:
             install.mjs \
             tools/check-all.mjs \
             tools/hash-cache.mjs \
+            tools/verify-modes.mjs \
             .agents/scripts/agy-hook-runner.cjs \
             .agents/scripts/swarm-stop-guard.cjs \
             .agents/skills/playwright-skill/run.js \
@@ -82,6 +83,8 @@ jobs:
             fs.rmSync(tmp, { recursive: true, force: true });
           }
           EOF
+      - name: Run empirical Harness & Designer mode gate
+        run: node tools/verify-modes.mjs
   verify:
     strategy:
       fail-fast: false

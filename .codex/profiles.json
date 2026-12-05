@@ -1,11 +1,13 @@
 {
   "minimal": [
     "concise-planning", "spec-driven-delivery", "systematic-debugging", "code-review-checklist", "lint-and-validate", "agent-self-evaluation", "learn", "swarm",
+    "move-37", "be-delusional", "be-ambitious",
     "impeccable", "design-taste-frontend", "avoid-ai-writing", "ui-styling", "anti-ai-slop", "web-accessibility", "backend-dev-guidelines", "api-security-best-practices", "playwright-skill", "agent-browser",
     "continuous-agent-loop", "archify", "untangle-codebase", "git-pushing"
   ],
   "frontend": [
     "concise-planning", "spec-driven-delivery", "systematic-debugging", "code-review-checklist", "lint-and-validate", "agent-self-evaluation", "performance-profiling", "learn", "swarm",
+    "move-37", "be-delusional", "be-ambitious",
     "prompt-enhancer", "prompt-enhancer-frontend", "3d-web-experience",
     "frontend-developer", "frontend-security-coder", "impeccable", "ui-ux-pro-max", "ui-styling", "web-accessibility",
     "anti-ai-slop", "unslop", "design", "design-taste-frontend", "design-system", "awesome-design-md", "brandkit", "tailwind-patterns", "react-best-practices",
@@ -15,6 +17,7 @@
   ],
   "backend": [
     "concise-planning", "spec-driven-delivery", "systematic-debugging", "code-review-checklist", "lint-and-validate", "agent-self-evaluation", "performance-profiling", "learn", "swarm",
+    "move-37", "be-delusional", "be-ambitious",
     "continuous-agent-loop", "prompt-enhancer", "prompt-enhancer-backend", "backend-dev-guidelines", "api-patterns", "api-security-best-practices",
     "architecture-patterns", "architecture-decision-records", "database-design",
     "postgres-best-practices", "auth-implementation-patterns", "nodejs-best-practices", "typescript-expert",

@@ -29,12 +29,12 @@ Wait for the answer before running installation. Modes are partitioned cleanly v
 - **HARNESS MODE (`--mode harness`)**: Pure engineering harness:
   - **Hooks**: Harness-only lifecycle hooks from `hooks.example.json` (`SessionStart` Active Memory Brief via `harness.mjs memory brief` on AGY and Claude, `PreToolUse`/`PostToolUse` scope sensor via `harness.mjs sensor check-file`, `Stop` receipt check via `harness.mjs verify status-check`, routed through cross-platform `harness-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` on AGY, plus `swarm-stop-guard.cjs` on AGY and `SubagentStop` `swarm-subagent-guard.cjs` on Claude) and chains `.git/hooks/pre-commit` when `.git` is present. Zero Impeccable, `design-taste-frontend`, `designer-craft-gate.cjs`, or `avoid-ai-writing` hooks.
   - **Agents (`10` lean subagents)**: `6` shared (`explorer`, `architect`, `code-reviewer`, `agent-evaluator`, `build-resolver`, `e2e-runner`) + `4` Harness-only (`security-auditor`, `skeptic`, `tdd-guide`, `penetration-tester`).
-  - **Skills & Rules**: `55` skills (`56` in Codex including `$swarm`; `19` shared + `36` Harness-only including `learn` and `continuous-agent-loop`) and engineering rules (`backend.md`, `security.md`, `penetrating-and-testing.md`, `learned-invariants.md`, plus shared `swarm.md`). Zero `creative-libraries`.
+  - **Skills & Rules**: `58` skills (`59` in Codex including `$swarm`; `22` shared + `36` Harness-only including `learn` and `continuous-agent-loop`) and engineering rules (`backend.md`, `security.md`, `penetrating-and-testing.md`, `learned-invariants.md`, plus shared `swarm.md`). Zero `creative-libraries`.
   - **Policy & Commands**: Full Harness `AGENTS.md`/`CLAUDE.md` (with 6-Stage Self-Improving Harness Lifecycle) and `10` Claude commands (`4` shared + `6` Harness-only). This is the default for non-interactive CI flags when `--mode` is omitted.
 - **DESIGNER MODE (`--mode designer`, alias `--mode normal`)**: Pure creative UI/UX web design:
   - **Hooks**: Designer-only hooks from `hooks.impeccable.example.json` (`impeccable`, `designer-craft-gate.cjs`, `design-taste-frontend` `gate.mjs`, and `avoid-ai-writing` `avoid-ai-writing-gate.js`, routed through cross-platform `designer-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` on AGY, plus `swarm-stop-guard.cjs` on AGY and `SubagentStop` `swarm-subagent-guard.cjs` on Claude). Zero `harness.mjs`, `harness-hook.cjs`, `SessionStart`, `PreToolUse`, or `.git/hooks/pre-commit` hooks.
   - **Agents (`6` lean subagents)**: `explorer`, `architect`, `code-reviewer`, `agent-evaluator`, `build-resolver`, `e2e-runner`.
-  - **Skills, Rules & Resources**: `42` skills (`43` in Codex including `$swarm`; `19` shared + `23` Designer-only), creative rules (`starting-brandnew.md`, `starting-existing.md`, `frontend.md`, `UI_Always.md`, `MOTION.md`, plus shared `swarm.md`), and `resources/creative-libraries/` (`interaction-catalog.md`, Lenis, GSAP). Zero backend, pentest, Harness, or `learned-invariants.md` files.
+  - **Skills, Rules & Resources**: `45` skills (`46` in Codex including `$swarm`; `22` shared + `23` Designer-only), creative rules (`starting-brandnew.md`, `starting-existing.md`, `frontend.md`, `UI_Always.md`, `MOTION.md`, plus shared `swarm.md`), and `resources/creative-libraries/` (`interaction-catalog.md`, Lenis, GSAP). Zero backend, pentest, Harness, or `learned-invariants.md` files.
   - **Policy & Commands**: Designer `AGENTS.md`/`CLAUDE.md` (`.codex/AGENTS.designer.md` / `.claude/CLAUDE.designer.md` with 4-Stage Creative Web Delivery Loop) and `4` shared Claude commands (`/swarm`, `/plan`, `/review`, `/eval`).
 - **No Hooks Opt-Out (`--no-hooks`)**: Skips active `hooks.json` / `.claude/settings.json` hook installation and disables `.git/hooks/pre-commit`.
 
@@ -77,8 +77,8 @@ node tools/codex/install.mjs --target "C:/Projects/my-project" --profile all --m
 
 Running `node tools/codex/install.mjs` directly in an interactive TTY without `--mode` prompts for HARNESS MODE vs DESIGNER MODE (non-TTY/CI invocations default to `harness` without blocking).
 
-The installer verifies and copies the mode-filtered committed bundle (`79` top-level / `85` discoverable manifests across the full Codex catalog under `--profile all`), creating:
-- `.codex/skills/`: `56` skills in Harness mode (`19` shared + `36` Harness-only + `$swarm`) or `43` skills in Designer mode (`19` shared + `23` Designer-only + `$swarm`), intersected with any smaller named `--profile`.
+The installer verifies and copies the mode-filtered committed bundle (`82` top-level / `88` discoverable manifests across the full Codex catalog under `--profile all`), creating:
+- `.codex/skills/`: `59` skills in Harness mode (`22` shared + `36` Harness-only + `$swarm`) or `46` skills in Designer mode (`22` shared + `23` Designer-only + `$swarm`), intersected with any smaller named `--profile`.
 - `.codex/rules/`: Mode-filtered rules (including `.codex/rules/swarm.md`; Designer mode exports `swarm.designer.md` as `swarm.md` without Harness-only agent names).
 - `.codex/agents/`: `.md` plus lean native `.codex/agents/*.toml` role profiles (`10` in Harness mode, `6` in Designer mode).
 - `.codex/resources/`: `creative-libraries/` in Designer mode only (omitted in Harness mode).
@@ -130,7 +130,7 @@ node tools/claude/install.mjs --target "C:/Projects/my-project" --profile all --
 Running `node tools/claude/install.mjs` directly in an interactive TTY without `--mode` prompts for HARNESS MODE vs DESIGNER MODE (non-TTY/CI invocations default to `harness` without blocking).
 
 The installer verifies and copies the mode-filtered committed bundle into the target workspace:
-- `.claude/skills/`: Mode-filtered skills (`55` in Harness mode; `42` in Designer mode), discoverable via `/skill-name` inside Claude Code.
+- `.claude/skills/`: Mode-filtered skills (`58` in Harness mode; `45` in Designer mode), discoverable via `/skill-name` inside Claude Code.
 - `.claude/agents/`: Lean subagents (`10` in Harness mode; `6` in Designer mode) with native Claude tools (`Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob`) and Advisor-First model defaults (`sonnet` for Rungs 1–3, `haiku` for `explorer`, Strike-2 `opus` escalation; compatible with user-global `advisorModel: "opus"`).
 - `.claude/commands/`: `4` shared commands (`/swarm`, `/plan`, `/review`, `/eval`) in both modes, plus `6` Harness-only commands (`/contract`, `/tdd`, `/audit`, `/verify`, `/flywheel`, `/learn`) = `10` total in Harness mode, `4` in Designer mode.
 - `.claude/rules/`: Mode-filtered workspace rules (`5` ongoing in Harness mode; `6` ongoing in Designer mode, with `swarm.designer.md` exported as `swarm.md`).

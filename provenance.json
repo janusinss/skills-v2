@@ -7,7 +7,7 @@
       "commit": "70b2e1062fc6a38fce854226c27097a87732cb5f",
       "license": "Apache-2.0",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "f02e1f8d848b906cae7c63924a34ee103ee6b664c1c56628cd8b51c5b94fba2e"
+      "contentHash": "44884a254103297e31ef0c09060cc088e10a9331f6db7a35b9d2acc8ed0a6cd6"
     },
     "agent-browser": {
       "source": "vercel-labs/agent-browser",
@@ -120,6 +120,22 @@
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
       "contentHash": "5f19ca5a0b4fc7c29cb04734d06177ccde390ac8b600fc85bab0e94378726107"
+    },
+    "be-ambitious": {
+      "source": "DannyMac180/skills",
+      "sourceType": "github",
+      "commit": "6ac2463d48e83bc68310cb305c3c3e7f59d80b0e",
+      "license": "MIT",
+      "modified": null,
+      "contentHash": "1583c0ca1e8c85490f421aab599c71e0d5195316cba726c22321bcd176fb4d07"
+    },
+    "be-delusional": {
+      "source": "DannyMac180/skills",
+      "sourceType": "github",
+      "commit": "6ac2463d48e83bc68310cb305c3c3e7f59d80b0e",
+      "license": "MIT",
+      "modified": null,
+      "contentHash": "c2ac0230e9ebe85581e34ab82480ba9b7ef771c999c170cb7f0bf2fad12099b4"
     },
     "brandkit": {
       "source": "Leonxlnx/imagegen-skills",
@@ -369,6 +385,14 @@
       "modified": "description/references updated in skills-v2",
       "contentHash": "c88292c3940d1b177859f31b3d7b6e7789792a2efdfefd7b9eba18a40674af40"
     },
+    "move-37": {
+      "source": "DannyMac180/skills",
+      "sourceType": "github",
+      "commit": "6ac2463d48e83bc68310cb305c3c3e7f59d80b0e",
+      "license": "MIT",
+      "modified": null,
+      "contentHash": "9a713fb2ccb6c310b4bdf322eb24afcacdf5f021daca44c80f0e087924424213"
+    },
     "nextjs-app-router-patterns": {
       "source": "sickn33/antigravity-awesome-skills",
       "sourceType": "github",
@@ -447,7 +471,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "fe8514d1b709a5c09bd76aca720c87117e5f704424d2d5f1a71d720c688ff69d"
+      "contentHash": "acfe87679db1e24cfd1d5ddb1db72a4df7f4be64c6f1dab16b20e993b47c0252"
     },
     "prompt-enhancer-backend": {
       "source": "original",
@@ -455,7 +479,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "5311be30f90cbf27e08b63ff387447e30de0201b2f3302bcc217159fa847e522"
+      "contentHash": "da6791d189843cb047c888d546a3f0f263ea0e08441b9ddc761c3117e9d10e0f"
     },
     "prompt-enhancer-frontend": {
       "source": "original",
@@ -463,7 +487,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "6301c0aa55c7c3d08a93e99f97f452718d32ac015a86f473364c5f0539afdb5c"
+      "contentHash": "01df1267d05b632b7f5b3700ec1a84c42b0bfa43849797b594713a5fae60efe8"
     },
     "python-patterns": {
       "source": "sickn33/antigravity-awesome-skills",

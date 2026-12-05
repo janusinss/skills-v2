@@ -22,10 +22,12 @@ cd tools/codex && npm ci --ignore-scripts --no-audit --no-fund   # provides the 
    node tools/provenance.mjs --write
    node tools/readme-sync.mjs --write
    ```
-3. Run the unified verification pass (warm cache ~500 ms; set `SKILLS_NO_CACHE=1` for a cold uncached run matching CI):
+3. Run the unified verification pass and post-update empirical mode gate (warm `check-all.mjs` cache ~500 ms; set `SKILLS_NO_CACHE=1` for a cold uncached run matching CI):
    ```bash
    node tools/check-all.mjs
    SKILLS_NO_CACHE=1 node tools/check-all.mjs
+   node tools/verify-modes.mjs                  # empirical Harness + Designer gate (AGY, Claude, Codex)
+   node tools/verify-modes.mjs --with-browser   # include live browser, motion, and UI checks
    ```
    Individual checks (`tools/codex/validate.mjs --source`, `tools/claude/validate.mjs --source`, `tools/provenance.mjs --check`, `tools/readme-sync.mjs --check`, `tools/scan-skills.mjs`, `tools/lint-skills.mjs`) remain available for targeted runs.
 4. Commit the source change **and** the regenerated bundles together. CI rebuilds and fails on any difference.

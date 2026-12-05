@@ -1,0 +1,4 @@
+interface:
+  display_name: "Move 37"
+  short_description: "Step back from a proposed solution to the real problem, ban..."
+  default_prompt: "Use $move-37 for the relevant part of this task."

@@ -1,7 +1,7 @@
 # Agent Skills & Workspace Configurations
 
 <!-- generated:counts -->
-A curated collection of **78 top-level AI agent skills**, 10 specialized subagents, 11 architectural rules and 10 Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.
+A curated collection of **81 top-level AI agent skills**, 10 specialized subagents, 11 architectural rules and 10 Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.
 <!-- /generated:counts -->
 
 ---
@@ -36,8 +36,8 @@ Ask your coding assistant:
 
 The agent reads [INSTALL.md](INSTALL.md), asks **Question 1** (edition: **AGY** / **CODEX** / **CLAUDE**) and **Question 2** (hook mode: **HARNESS MODE** vs **DESIGNER MODE**, or `--no-hooks` opt-out), and installs the matching mode-pure bundle partitioned via [tools/modes.json](tools/modes.json):
 
-- **HARNESS MODE (`--mode harness`)**: Pure engineering harness with `55` skills (`56` in Codex including `$swarm`), `10` lean subagents, engineering rules (`backend`, `security`, `penetrating-and-testing`, `learned-invariants`, `swarm`), Harness-only lifecycle hooks (`SessionStart` Active Memory Brief on AGY/Claude, `PreToolUse`/`PostToolUse` scope sensor, `Stop` receipt check via cross-platform `harness-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` on AGY, plus `.git/hooks/pre-commit`), and `10` Claude commands. Zero Impeccable, `design-taste-frontend`, `designer-craft-gate.cjs`, `avoid-ai-writing`, or `creative-libraries` files.
-- **DESIGNER MODE (`--mode designer`)**: Pure creative UI/UX web design with `42` skills (`43` in Codex including `$swarm`), `6` lean subagents, creative rules (`starting-brandnew`, `starting-existing`, `frontend`, `UI_Always`, `MOTION`, `swarm`), `resources/creative-libraries/`, Designer-only hooks via cross-platform `designer-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` on AGY (`impeccable`, `designer-craft-gate.cjs`, `design-taste-frontend`, `avoid-ai-writing`, plus swarm guards), and `4` shared Claude commands. Zero `SessionStart`/`PreToolUse`, `.git/hooks/pre-commit`, backend, pentest, or Harness files.
+- **HARNESS MODE (`--mode harness`)**: Pure engineering harness with `58` skills (`59` in Codex including `$swarm`), `10` lean subagents, engineering rules (`backend`, `security`, `penetrating-and-testing`, `learned-invariants`, `swarm`), Harness-only lifecycle hooks (`SessionStart` Active Memory Brief on AGY/Claude, `PreToolUse`/`PostToolUse` scope sensor, `Stop` receipt check via cross-platform `harness-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` on AGY, plus `.git/hooks/pre-commit`), and `10` Claude commands. Zero Impeccable, `design-taste-frontend`, `designer-craft-gate.cjs`, `avoid-ai-writing`, or `creative-libraries` files.
+- **DESIGNER MODE (`--mode designer`)**: Pure creative UI/UX web design with `45` skills (`46` in Codex including `$swarm`), `6` lean subagents, creative rules (`starting-brandnew`, `starting-existing`, `frontend`, `UI_Always`, `MOTION`, `swarm`), `resources/creative-libraries/`, Designer-only hooks via cross-platform `designer-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` on AGY (`impeccable`, `designer-craft-gate.cjs`, `design-taste-frontend`, `avoid-ai-writing`, plus swarm guards), and `4` shared Claude commands. Zero `SessionStart`/`PreToolUse`, `.git/hooks/pre-commit`, backend, pentest, or Harness files.
 
 | Edition | Payload | Target Instructions |
 | :--- | :--- | :--- |
@@ -72,12 +72,12 @@ Both the Codex and Claude Code installers accept `--profile <name>` to install t
 <!-- generated:profiles -->
 | Profile | Skills | Contents |
 | :--- | :---: | :--- |
-| **`all`** | 78 | Every skill, rule and subagent. |
-| **`minimal`** | 22 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +17 more |
-| **`frontend`** | 48 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +43 more |
-| **`backend`** | 40 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +35 more |
+| **`all`** | 81 | Every skill, rule and subagent. |
+| **`minimal`** | 25 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +20 more |
+| **`frontend`** | 51 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +46 more |
+| **`backend`** | 43 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +38 more |
 | **`security`** | 21 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +16 more |
-| **`fullstack`** | 72 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +67 more |
+| **`fullstack`** | 75 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +70 more |
 <!-- /generated:profiles -->
 
 ---
@@ -140,7 +140,7 @@ Claude Code exports `4` shared commands in both modes and `6` Harness-only comma
 
 ---
 
-## 🛠️ Included Skill Domains (78 Skills)
+## 🛠️ Included Skill Domains (81 Skills)
 
 | Domain | Count | Key Skills |
 | :--- | :---: | :--- |
@@ -148,7 +148,7 @@ Claude Code exports `4` shared commands in both modes and `6` Harness-only comma
 | **⚙️ Backend, APIs & Persistence** | 13 | `api-patterns`, `architecture-patterns`, `async-python-patterns`, `backend-dev-guidelines`, `database-design`, `django-pro`, `fastapi-templates`, `go-concurrency-patterns`, `golang-pro`, `mcp-builder`, `nodejs-best-practices`, `postgres-best-practices`, `python-patterns` |
 | **🔒 Security & Pentesting** | 10 | `api-security-best-practices`, `application-security-testing`, `auth-implementation-patterns`, `ci-security-scanning-with-strix`, `ethical-hacking-methodology`, `fix-security-vulnerabilities-with-strix`, `frontend-security-coder`, `penetration-testing-with-strix`, `security-audit`, `top-web-vulnerabilities` |
 | **🧪 Testing, Browser & QA** | 8 | `agent-browser`, `e2e-testing-patterns`, `lint-and-validate`, `playwright-skill`, `python-testing-patterns`, `systematic-debugging`, `test-driven-development`, `test-fixing` |
-| **📈 SEO, Content & Product Specs** | 9 | `seo-audit`, `programmatic-seo`, `competitor-alternatives`, `content-creator`, `avoid-ai-writing`, `prompt-enhancer`, `prompt-enhancer-backend`, `prompt-enhancer-frontend`, `spec-driven-delivery` |
+| **📈 SEO, Content & Product Specs** | 12 | `seo-audit`, `programmatic-seo`, `competitor-alternatives`, `content-creator`, `avoid-ai-writing`, `be-ambitious`, `be-delusional`, `move-37`, `prompt-enhancer`, `prompt-enhancer-backend`, `prompt-enhancer-frontend`, `spec-driven-delivery` |
 | **🎮 Creative, Motion, 3D & Diagrams** | 4 | `archify`, `3d-web-experience`, `scroll-experience`, `scrollytelling` |
 | **🛠️ Core Engineering, Ops & Harness** | 11 | `agent-self-evaluation`, `architecture-decision-records`, `code-review-checklist`, `concise-planning`, `continuous-agent-loop`, `docker-expert`, `git-pushing`, `learn`, `observability-engineer`, `performance-profiling`, `untangle-codebase` |
 
@@ -162,6 +162,8 @@ node tools/codex/build.mjs
 node tools/claude/build.mjs
 node tools/check-all.mjs                    # unified 6-check runner (~500 ms warm cache)
 SKILLS_NO_CACHE=1 node tools/check-all.mjs  # cold uncached run (exact CI command)
+node tools/verify-modes.mjs                 # empirical Harness + Designer mode gate (AGY, Claude, Codex)
+node tools/verify-modes.mjs --with-browser  # include live browser, motion, and UI checks
 
 # Update target workspace .gitignore or re-verify installation
 node tools/codex/install.mjs --target "C:/Projects/my-project" --resume

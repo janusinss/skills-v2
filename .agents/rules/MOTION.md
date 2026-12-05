@@ -28,7 +28,7 @@ Select the active track before writing animation code:
 1. **Compositor-Only:** Animate only `transform` (`translate3d`, `scale`, `rotate`), `opacity`, `clip-path`, and composited `filter`.
 2. **Layout & `transition: all` Ban:** Ban `transition: all` and animating `width`, `height`, `top`, `left`, `right`, `bottom`, `margin`, or `padding`. Use FLIP or View Transitions for layout shifts.
 3. **Scroll Listeners:** Never read/write layout geometry in unguarded `scroll` listeners without `requestAnimationFrame` throttling (prefer `IntersectionObserver`, `ScrollTrigger`, or CSS Scroll-Driven Animations).
-4. **Interruption:** Follow `[Rest] -> [Active] -> [Rest]`; mid-flight triggers must blend smoothly without snapping.
+4. **Frequency-Gated, Interruptible & Anchored Motion:** Apply `frequency-gated motion` (skip entrance animations on high-frequency tools/controls), enforce `interruptible animation` (`[Rest] -> [Active] -> [Rest]`, blending mid-flight without snapping), and anchor popovers/menus to trigger `transform-origin` for spatial continuity.
 5. **Bounds & Cleanup:** Cap mobile (`320px`-`430px`) drift at `16px`-`32px`, clamp desktop (`1280px+`) travel in-container, clear `will-change` on settle, pause off-screen RAF/canvas loops via `IntersectionObserver`, and obey [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) scroll fade-up and marquee bans.
 
 ## 4. Surgical Reduced-Motion Protocol

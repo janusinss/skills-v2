@@ -9,15 +9,15 @@ Reproducible before-and-after metrics across remediation phases for `janusinss/s
 | Metric | Baseline (Pre-Remediation) | Target | `v2.0.0` | Current (`v2.3.0`) | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Fresh-clone installs (`2 automated editions x 6 profiles` + modes) | Claude: `0 / 6` (failed on missing GSAP `dist/`); Codex: `minimal` only | `12 / 12` in CI (+ AGY target-copy + `designer` mode) | `12 / 12` verified on Ubuntu + Windows in CI | `12 / 12` in CI + `harness` & `designer` modes (`codex`, `claude`, `agy` target-copy) | **PASS** |
-| Skills with recorded provenance (`provenance.json`) | `24 / 118` (`103` unknown) | `100%` (`0` unknown, `0` orphans) | `118 / 118` (`0` unknown) | `78 / 78` top-level (`84` discoverable; Codex `79` / `85` with `+$swarm`; `0` unknown; `0 / 78` orphans) | **PASS** |
-| Root `LICENSE` + `THIRD_PARTY_NOTICES.md` | Missing | Present & scoped | `LICENSE` (MIT) + `THIRD_PARTY_NOTICES.md` | `LICENSE` (MIT) + `THIRD_PARTY_NOTICES.md` (`78` skills, 21 linked GitHub sources) | **PASS** |
+| Skills with recorded provenance (`provenance.json`) | `24 / 118` (`103` unknown) | `100%` (`0` unknown, `0` orphans) | `118 / 118` (`0` unknown) | `81 / 81` top-level (`87` discoverable; Codex `82` / `88` with `+$swarm`; `0` unknown; `0 / 81` orphans) | **PASS** |
+| Root `LICENSE` + `THIRD_PARTY_NOTICES.md` | Missing | Present & scoped | `LICENSE` (MIT) + `THIRD_PARTY_NOTICES.md` | `LICENSE` (MIT) + `THIRD_PARTY_NOTICES.md` (`81` skills, 22 linked GitHub sources) | **PASS** |
 | Tracked binaries (`impeccable.exe`) | `3` copies (~59 MB total) | `0` | `0` (`**/impeccable/scripts/bin/` gitignored) | `0` (`**/impeccable/scripts/bin/` gitignored) | **PASS** |
 | CI status & speed on `main` | No CI workflows | Green multi-OS CI + unified `check-all.mjs` | Green (`verify` x4, `commits`, `secrets`, `drift`) | Dedicated `source-checks` (`SKILLS_NO_CACHE=1 node tools/check-all.mjs` + `engine-smoke`) + multi-OS `verify` (`harness` + `designer` + AGY) | **PASS** |
 | Unified validator runtime (`node tools/check-all.mjs`) | 6 separate serial processes (~19.5 s cold) | Single-pass cached runner | 6 separate commands | `~500 ms` warm cache / `~11 s` cold (`SKILLS_NO_CACHE=1`), `0` errors across 6 checks | **PASS** |
 | Lean subagent roster | 32 overlapping agent definitions | `<= 10` skills-first agents | 32 agents | `10` Harness / `6` Designer lean agents (`10`/`6` Codex TOMLs + Claude/AGY `.md`) | **PASS** |
 | Cross-edition hook coverage | `.agents/hooks.json` active by default; broken Codex hooks | Mode-isolated cross-platform hooks | Opt-in example templates | `12 / 12` Harness hooks + `20 / 20` Designer hooks (`harness-hook.cjs`, `designer-hook.cjs`, `designer-craft-gate.cjs`, `agy-hook-runner.cjs`) | **PASS** |
-| Descriptions with explicit trigger language | `29 / 118` | `100%` (`noTrigger: 0`) | `118 / 118` (`noTrigger: 0`) | `78 / 78` (`noTrigger: 0`) | **PASS** |
-| Skills over 500 lines (`SKILL.md`) | `18 / 118` (up to 1,401 lines) | `0` | `0 / 118` (`tooLong: 0`; 18 split into `references/`) | `0 / 78` (`tooLong: 0`) | **PASS** |
+| Descriptions with explicit trigger language | `29 / 118` | `100%` (`noTrigger: 0`) | `118 / 118` (`noTrigger: 0`) | `81 / 81` (`noTrigger: 0`) | **PASS** |
+| Skills over 500 lines (`SKILL.md`) | `18 / 118` (up to 1,401 lines) | `0` | `0 / 118` (`tooLong: 0`; 18 split into `references/`) | `0 / 81` (`tooLong: 0`) | **PASS** |
 | Warm Playwright daemon (`v2.3.0` Turbo) | Cold Chromium launch per check (~3-5 s each) | Single warm CDP daemon + fast flags | Cold per-script launch | Warm `--daemon` CDP reuse (`~0.3-0.8 s` per check), `--viewports 5`, `--no-screenshots`, `--format png-fast`, `--batch`, `--ax` | **PASS** |
 
 ---

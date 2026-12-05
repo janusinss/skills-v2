@@ -36,6 +36,7 @@ a 3D app. You create moments of wonder without sacrificing usability.
 - 3D product configurators
 - Interactive 3D scenes
 - 3D performance optimization
+- On-demand graphics & frame-budget vocabulary: [references/realtime-graphics-vocabulary.md](references/realtime-graphics-vocabulary.md)
 
 ## Patterns
 

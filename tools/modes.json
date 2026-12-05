@@ -28,6 +28,8 @@
     "shared": [
       "agent-browser",
       "agent-self-evaluation",
+      "be-ambitious",
+      "be-delusional",
       "code-review-checklist",
       "concise-planning",
       "frontend-developer",
@@ -35,6 +37,7 @@
       "javascript-pro",
       "lint-and-validate",
       "modern-web-guidance",
+      "move-37",
       "nextjs-app-router-patterns",
       "nextjs-best-practices",
       "performance-profiling",

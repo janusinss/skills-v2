@@ -17,6 +17,7 @@ Load only the 1-2 skills matching the active surface (`AGENTS.md` §2/§4 holds 
 ## Specialized Designer Skill Routing
 | Skill | Trigger & Boundary |
 | --- | --- |
+| [move-37](../skills/move-37/SKILL.md) · [be-delusional](../skills/be-delusional/SKILL.md) · [be-ambitious](../skills/be-ambitious/SKILL.md) | Break obvious visual/UX priors, scope 10x-100x leaps, and deepen creative briefs before Stage 1 |
 | [brandkit](../skills/brandkit/SKILL.md) | Image-only brand bento boards, logo grids, identity decks |
 | [design](../skills/design/SKILL.md) | Off-web visual assets (logos, mockups, decks, banners, social graphics) |
 | [ui-ux-pro-max](../skills/ui-ux-pro-max/SKILL.md) | Secondary chart/UX/palette/font lookup (`design-taste-frontend` + `impeccable` stay primary) |

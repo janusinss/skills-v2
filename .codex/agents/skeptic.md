@@ -58,6 +58,7 @@ Reject (`"verdict": "REJECT"`) immediately if any of the following hold:
 2. **Test Gaming & Assertion Weakening**:
    - Tests were deleted, commented out, marked `.skip` / `.todo` / `xit`, or had assertions weakened (`expect(true).toBe(true)`, overly permissive mocks) to turn the suite green.
    - New behavior or bugfixes lack a corresponding negative/regression test proving the invariant.
+   - **Vacuously True Assertions & Distributed Flaws**: Reject `vacuously true` tests/assertions (empty-array loops, mocked-out SUTs, always-true predicates) and any retry or concurrent path missing `liveness`, `idempotency`, or `determinism` proof.
 3. **Silent Failures & Boundary Flaws**:
    - Empty `catch {}` blocks, swallowed promises, fallback dummy values masking real errors, or unvalidated external input.
 4. **Learned Invariant Violation**:

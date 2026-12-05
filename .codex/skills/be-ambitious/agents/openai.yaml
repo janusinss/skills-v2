@@ -1,0 +1,4 @@
+interface:
+  display_name: "Be Ambitious"
+  short_description: "Turn a task or prompt into a deeper version of itself by..."
+  default_prompt: "Use $be-ambitious for the relevant part of this task."

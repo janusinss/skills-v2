@@ -15,6 +15,7 @@ Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sou
 | `original` ([`janusinss/skills-v2`](https://github.com/janusinss/skills-v2)) | 8 | MIT | `anti-ai-slop`, `learn`, `performance-profiling`, `prompt-enhancer`, `prompt-enhancer-backend`, `prompt-enhancer-frontend`, `spec-driven-delivery`, `web-accessibility` |
 | [`usestrix/strix`](https://github.com/usestrix/strix) | 4 | Apache-2.0 | `application-security-testing`, `ci-security-scanning-with-strix`, `fix-security-vulnerabilities-with-strix`, `penetration-testing-with-strix` |
 | [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 4 | MIT | `ui-ux-pro-max`, plus `design`, `design-system`, `ui-styling` (derived from `mrgoonie/claudekit-skills`) |
+| [`DannyMac180/skills`](https://github.com/DannyMac180/skills) | 3 | MIT | `be-ambitious`, `be-delusional`, `move-37` |
 | [`Leonxlnx/imagegen-skills`](https://github.com/Leonxlnx/imagegen-skills) | 3 | MIT | `brandkit`, `image-to-code`, `imagegen-frontend-web` |
 | [`vibeforge1111/vibeship-spawner-skills`](https://github.com/vibeforge1111/vibeship-spawner-skills) | 2 | Apache-2.0 | `3d-web-experience`, `scroll-experience` |
 | [`affaan-m/everything-claude-code`](https://github.com/affaan-m/everything-claude-code) | 2 | MIT | `agent-self-evaluation`, `continuous-agent-loop` |
@@ -49,7 +50,10 @@ Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sou
 | `.agents/skills/avoid-ai-writing/` | `LICENSE` (MIT) |
 | `.agents/skills/avoid-ai-writing/vale/AvoidAIWriting/` | `LICENSE` (MIT) |
 | `.agents/skills/awesome-design-md/` | `LICENSE` (MIT) |
+| `.agents/skills/be-ambitious/` | `LICENSE` (MIT) |
+| `.agents/skills/be-delusional/` | `LICENSE` (MIT) |
 | `.agents/skills/mcp-builder/` | `LICENSE.txt` (Apache-2.0) |
+| `.agents/skills/move-37/` | `LICENSE` (MIT) |
 | `.agents/skills/ui-styling/` | `LICENSE.txt` (MIT) |
 | `.agents/skills/unslop/` | `LICENSE` (CC-BY-4.0) |
 | `.agents/skills/untangle-codebase/` | `LICENSE` (MIT) |

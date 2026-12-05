@@ -74,6 +74,7 @@ npm run test:coverage
 - Testing implementation details (internal state) instead of behavior
 - Tests depending on each other (shared state)
 - Asserting too little (passing tests that don't verify anything)
+- Writing `vacuously true` tests/assertions (empty-array loops, mocked-out SUTs, always-true predicates) or skipping `liveness`, `idempotency`, and `determinism` checks under retries and concurrency
 - Not mocking external dependencies (Supabase, Redis, OpenAI, etc.)
 
 ## Quality Checklist

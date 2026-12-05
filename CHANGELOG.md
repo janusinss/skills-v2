@@ -2,6 +2,16 @@
 
 All notable changes are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.3.1] - 2026-12-05
+
+### Added
+- Imported 3 MIT-licensed shared skills from `DannyMac180/skills` (`6ac2463d`, routed in both Harness `backend.md` and Designer `frontend.md`, bringing the catalog to `81` top-level skills across `.agents/` and `.claude/`, and `82` top-level / `88` discoverable in `.codex/`): `move-37` (orthogonal problem reframing and adversarial kill log), `be-delusional` (10x–100x leap rewriter with hard invariants and proof bars), and `be-ambitious` (prompt deepener).
+- Added 3 on-demand domain vocabulary reference tables (`0` always-on tokens): `prompt-enhancer-frontend/references/product-ux-vocabulary.md` (`65/65` product/UX terms), `prompt-enhancer-backend/references/systems-correctness-vocabulary.md` (`19/19` distributed correctness terms), and `3d-web-experience/references/realtime-graphics-vocabulary.md` (`32/32` WebGL/WebGPU graphics terms).
+- Added `tools/verify-modes.mjs`, a repeatable empirical verification gate for both Harness Mode and Designer Mode across AGY, Claude Code, and Codex (covering source checks, 16-fixture slop and false-positive recall, Windows space-path hooks, `harness.mjs` v2 lifecycle, `start.mjs` safety, strict mode isolation, and optional `--with-browser` checks), wired into `.github/workflows/ci.yml` and maintenance docs.
+
+### Changed
+- Added surgical `frequency-gated motion`, `interruptible animation`, and `transform-origin` spatial continuity rules to `.agents/rules/MOTION.md`, and added an explicit `vacuously true` test/assertion ban plus `liveness`, `idempotency`, and `determinism` checks to `.agents/agents/skeptic.md` and `.agents/agents/tdd-guide.md`.
+
 ## [2.3.0] - 2026-12-03
 
 ### Added

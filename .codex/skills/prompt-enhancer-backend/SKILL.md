@@ -3,22 +3,23 @@ name: "prompt-enhancer-backend"
 description: "Expand backend concepts into exhaustive P0-P3 API contracts, database schemas, state machines, auth/security rules, and backend Master Prompts."
 ---
 
-# PROMPT ENHANCER — BACKEND & DATA
+# PROMPT ENHANCER: BACKEND & DATA
 
-Transforms any product concept into an exhaustive backend architecture specification covering every API endpoint, database entity, service boundary, auth flow, background job, and data pipeline — generating an **AI-feedable Master Prompt** purpose-built for backend coding agents.
+Transforms any product concept into an exhaustive backend architecture specification covering every API endpoint, database entity, service boundary, auth flow, background job, and data pipeline, generating an **AI-feedable Master Prompt** purpose-built for backend coding agents.
 
 ---
 
 ## Core Directives
 
 1. **Zero Roleplay Fluff**: Lead directly with the system specification. No persona prefixes.
-2. **Modern Typed Backend Stack Default**: When starting a new project and the user has not already locked a backend runtime, **always default to a modern, strongly-typed backend stack** — e.g., **Node.js/TypeScript (Next.js App Router Route Handlers / Hono / Fastify + Prisma/Drizzle + Zod)**, **FastAPI (Python 3.12+ + SQLAlchemy 2.0 + Pydantic v2)**, or **Go (1.22+ + sqlc/pgx) + PostgreSQL**. Preserve an existing project's stack when refactoring.
+2. **Modern Typed Backend Stack Default**: When starting a new project and the user has not already locked a backend runtime, **always default to a modern, strongly-typed backend stack**: e.g., **Node.js/TypeScript (Next.js App Router Route Handlers / Hono / Fastify + Prisma/Drizzle + Zod)**, **FastAPI (Python 3.12+ + SQLAlchemy 2.0 + Pydantic v2)**, or **Go (1.22+ + sqlc/pgx) + PostgreSQL**. Preserve an existing project's stack when refactoring.
 3. **Exhaustive API & Data Surface Coverage**: Catalog every endpoint, entity, relationship, migration, queue, cron job, webhook, and middleware. Never abbreviate with "etc." or cap to 3 examples.
 4. **Priority Tiers (P0–P3)**: Organize all backend capabilities into strict execution phases so the backend agent builds the P0 core data layer and APIs first while structuring service/schema boundaries cleanly for P1–P3.
 5. **Pipeline-Aware Disambiguation Gate & Connected Skill Dispatch**:
    - **Skip When Resolved**: When invoked inside [starting-brandnew.md](../../rules/starting-brandnew.md), [starting-existing.md](../../rules/starting-existing.md), or [backend.md](../../rules/backend.md) after the batched discovery gate or codebase audit, or when the user's brief already defines the core backend workflow, proceed directly without asking follow-up questions.
    - **Single-Question Cap**: Only when invoked standalone on an ambiguous prompt that maps to 2+ fundamentally different backend paradigms (e.g., *"notifications system"* → push notifications vs. email drip vs. in-app feed), ask **at most one** targeted question (when the existing user instructions leave a material choice unresolved) with up to 5 concise options before proceeding.
    - **Sibling Enhancer & Companion Skill Routing**: For fullstack systems or non-web surfaces, delegate to [prompt-enhancer](../prompt-enhancer/SKILL.md); for client UI/UX tasks, delegate to [prompt-enhancer-frontend](../prompt-enhancer-frontend/SKILL.md). When moving to backend implementation, inspect only the 1–2 companion skills matching the active surface using the available file-reading tool or shell: [api-patterns](../api-patterns/SKILL.md), [architecture-patterns](../architecture-patterns/SKILL.md), [backend-dev-guidelines](../backend-dev-guidelines/SKILL.md), [database-design](../database-design/SKILL.md), [postgres-best-practices](../postgres-best-practices/SKILL.md), [observability-engineer](../observability-engineer/SKILL.md), [test-driven-development](../test-driven-development/SKILL.md), [auth-implementation-patterns](../auth-implementation-patterns/SKILL.md), [api-security-best-practices](../api-security-best-practices/SKILL.md), and [fix-security-vulnerabilities-with-strix](../fix-security-vulnerabilities-with-strix/SKILL.md).
+   - **Systems Correctness Vocabulary (On-Demand)**: Load [references/systems-correctness-vocabulary.md](references/systems-correctness-vocabulary.md) to specify concurrency, consistency, determinism, verification, and backpressure invariants.
 6. **Clean Unicode Formatting**: Use `→` or `->` for flows. Never use LaTeX.
 7. **Mandatory Backend & Security Rule Alignment ([backend.md](../../rules/backend.md), [security.md](../../rules/security.md), [penetrating-and-testing.md](../../rules/penetrating-and-testing.md))**: Every generated backend specification and Master Prompt must enforce:
    - **Schema & Connection Hygiene ([backend.md](../../rules/backend.md))**: Connection pooling with clean release on function exit (graceful `503 Service Unavailable` on pool exhaustion), sequential versioned migrations, explicit `BEGIN`/`COMMIT`/`ROLLBACK` transactions, row-level locking (`SELECT ... FOR UPDATE`) or optimistic concurrency tokens, and strict foreign-key enforcement (`ON DELETE RESTRICT` or `CASCADE`; zero polymorphic relations that bypass DB foreign keys).
@@ -49,7 +50,7 @@ Catalog every backend capability and assign execution priority:
 - **Migration & Secret Hygiene ([backend.md](../../rules/backend.md) Phase 0)**: Sequential version-controlled migration files, seed data requirements, rollback procedures, `.env` excluded in `.gitignore`, and `.env.example` template maintenance.
 
 ### Phase 4: Auth Architecture, Security Hardening & Connection Infrastructure
-- **Authentication & Anti-Automation ([security.md](../../rules/security.md) Phase 2)**: Session-based, JWT, OAuth2/OIDC, API keys, or MFA — with Argon2id/bcrypt password hashing, constant-time token checks, uniform `"Invalid credentials"` anti-enumeration responses, CSPRNG ≥128-bit session entropy, session regeneration on privilege change, `Secure; HttpOnly; SameSite` cookie flags, cryptographic CSRF protection, and concrete rate limits (`5 failed attempts / 15 min` on auth routes; `60 req/min` on public endpoints).
+- **Authentication & Anti-Automation ([security.md](../../rules/security.md) Phase 2)**: Session-based, JWT, OAuth2/OIDC, API keys, or MFA, with Argon2id/bcrypt password hashing, constant-time token checks, uniform `"Invalid credentials"` anti-enumeration responses, CSPRNG ≥128-bit session entropy, session regeneration on privilege change, `Secure; HttpOnly; SameSite` cookie flags, cryptographic CSRF protection, and concrete rate limits (`5 failed attempts / 15 min` on auth routes; `60 req/min` on public endpoints).
 - **Authorization & BOLA / IDOR Defense ([security.md](../../rules/security.md) Phase 3)**: Function-level RBAC/ABAC plus mandatory object-level tenant ownership filters (`WHERE id = :id AND organization_id = :auth_org_id`) on every read, update, and delete; never trust client-supplied `user_id`, `org_id`, or `role` fields.
 - **Input, Query, Transport, File & SSRF Integrity ([security.md](../../rules/security.md) Phases 0, 1, 4, 5)**:
   - Clean semantic URLs (zero script extensions), stripped server fingerprint headers, and blocked web access to sensitive dotfiles/configs.
@@ -102,7 +103,7 @@ Generate a self-contained prompt formatted for immediate execution by a backend 
   | `Active` | `archive` | `admin_role == true` (`organization_id == auth_org_id`) | `Archived` |
 
 ## 4. Auth Architecture, Security & Non-Functional Requirements
-- **Authentication**: [JWT | Session | OAuth2 | API Key] — Argon2id/bcrypt password hashing, constant-time token checks, uniform `"Invalid credentials"` anti-enumeration responses, `Secure; HttpOnly; SameSite` cookies, CSRF protection, token refresh/revocation
+- **Authentication**: [JWT | Session | OAuth2 | API Key]: Argon2id/bcrypt password hashing, constant-time token checks, uniform `"Invalid credentials"` anti-enumeration responses, `Secure; HttpOnly; SameSite` cookies, CSRF protection, token refresh/revocation
 - **Authorization (RBAC + BOLA/IDOR Matrix)**:
   | Role | Create | Read | Update | Delete | Admin Actions |
   |---|---|---|---|---|---|

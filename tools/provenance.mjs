@@ -12,6 +12,8 @@ const skillsRoot = path.join(sourceRoot, 'skills');
 const KNOWN_UPSTREAMS = {
   'agent-browser': { source: 'vercel-labs/agent-browser', sourceType: 'github', license: 'Apache-2.0' },
   'avoid-ai-writing': { source: 'conorbronsdon/avoid-ai-writing', sourceType: 'github', license: 'MIT' },
+  'be-ambitious': { source: 'DannyMac180/skills', sourceType: 'github', license: 'MIT' },
+  'be-delusional': { source: 'DannyMac180/skills', sourceType: 'github', license: 'MIT' },
   'chrome-extensions': { source: 'GoogleChrome/modern-web-guidance', sourceType: 'github', license: 'Apache-2.0' },
   'design': { source: 'nextlevelbuilder/ui-ux-pro-max-skill', sourceType: 'github', license: 'MIT' },
   'design-system': { source: 'nextlevelbuilder/ui-ux-pro-max-skill', sourceType: 'github', license: 'MIT' },
@@ -19,6 +21,7 @@ const KNOWN_UPSTREAMS = {
   'learn': { source: 'original', sourceType: 'original', license: 'MIT' },
   'mcp-builder': { source: 'anthropics/skills', sourceType: 'github', license: 'Apache-2.0' },
   'modern-web-guidance': { source: 'GoogleChrome/modern-web-guidance', sourceType: 'github', license: 'Apache-2.0' },
+  'move-37': { source: 'DannyMac180/skills', sourceType: 'github', license: 'MIT' },
   'playwright-skill': { source: 'lackeyjb/playwright-skill', sourceType: 'github', license: 'MIT' },
   'postgres-best-practices': { source: 'supabase/agent-skills', sourceType: 'github', license: 'MIT' },
   'react-best-practices': { source: 'vercel-labs/agent-skills', sourceType: 'github', license: 'MIT' },
@@ -37,6 +40,7 @@ const KNOWN_UPSTREAMS = {
 };
 
 const SOURCE_COMMITS = {
+  'DannyMac180/skills': '6ac2463d48e83bc68310cb305c3c3e7f59d80b0e',
   'GoogleChrome/modern-web-guidance': '9eb7c2884b645e85d6da1731fcaa96f5146f01a6',
   'Leonxlnx/imagegen-skills': 'beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e',
   'Leonxlnx/taste-skill': 'f6b76575f949707b4e3c37cd86cb44b0b98643e8',
