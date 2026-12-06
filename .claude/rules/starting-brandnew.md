@@ -11,6 +11,7 @@ Build a validated web app from an empty workspace across 7 bounded phases (Phase
 1. **Visual Path & Track:** Seed `./DESIGN.md` before the first UI edit via one path:
    - **Brand Preset ([awesome-design-md](../skills/awesome-design-md/SKILL.md)):** Match the prompt against the 84 systems in `.claude/skills/awesome-design-md/design-md/`, offer up to 5 fits (e.g., `linear.app`, `stripe`, `apple`, `vercel`, `supabase`), and copy the chosen `DESIGN.md` to `./DESIGN.md`.
    - **Trade-Matched Deal ([design-taste-frontend](../skills/design-taste-frontend/SKILL.md)):** Track A (static editorial HTML) runs `start.mjs deal --arm-gate` (or `gate.mjs --start`) + `css`/`brand`; Track B/C (React/Next.js/Vite/Astro/SvelteKit) runs `start.mjs deal --no-gate` + `css`/`brand` (`.taste-skill/build.json` stays unarmed). Seed tokens into `./DESIGN.md`.
+   - **Reference Extraction ([extract-taste](../skills/extract-taste/SKILL.md)):** Build `taste/<slug>/` specimen -> seed `./DESIGN.md`.
 2. **Batched Discovery (`AskUserQuestion`):** Combine unresolved Phase 1-2 choices (visual path/system, product intent, landing layout, stack) in one prompt.
 
 ## Phase 2: Product Truth & Architecture

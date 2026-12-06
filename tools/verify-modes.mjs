@@ -1406,6 +1406,7 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     const mustBeAbsent = [
       'scripts/designer-hook.cjs',
       'resources/creative-libraries',
+      'skills/extract-taste/SKILL.md',
       'skills/prompt-enhancer-frontend/references/product-ux-vocabulary.md',
       'skills/3d-web-experience/references/realtime-graphics-vocabulary.md',
     ];
@@ -1998,6 +1999,8 @@ async function runGate3(tmpRoot, opts) {
   const checkDesignerPurity = (label, rootDir, dotDir, { expectDesignerHook }) => {
     const mustExist = [
       ...(expectDesignerHook ? ['scripts/designer-hook.cjs'] : []),
+      'skills/extract-taste/SKILL.md',
+      'skills/extract-taste/measure.mjs',
       'skills/prompt-enhancer-frontend/references/product-ux-vocabulary.md',
       'skills/3d-web-experience/references/realtime-graphics-vocabulary.md',
       'skills/move-37/SKILL.md',
@@ -2145,6 +2148,12 @@ async function runGate3(tmpRoot, opts) {
   for (const [fname, content] of Object.entries(BENCHMARK_FIXTURES)) {
     fs.writeFileSync(path.join(fixturesDir, fname), content, 'utf8');
   }
+  fs.mkdirSync(path.join(fixturesDir, 'taste', 'demo'), { recursive: true });
+  fs.writeFileSync(
+    path.join(fixturesDir, 'taste', 'demo', 'index.html'),
+    '<!doctype html><html lang="en"><head><style>body{font-family:Inter,sans-serif;background:#000000;color:#ffffff;}.line{opacity:0;}</style></head><body><h1>Reference Specimen</h1></body></html>\n',
+    'utf8'
+  );
 
   const reactDefaultDir = path.join(startDealRoot, 'react-default');
   const noGateDir = path.join(startDealRoot, 'static-no-gate');
@@ -2194,6 +2203,7 @@ async function runGate3(tmpRoot, opts) {
     missingDesResults,
     craftSlopRes,
     craftCleanRes,
+    craftTasteIgnoreRes,
     proseBenchRes,
     impSlopRes,
     impCleanRes,
@@ -2214,6 +2224,11 @@ async function runGate3(tmpRoot, opts) {
     spawnAsync(
       process.execPath,
       [craftGateScript, '--phase', 'stop', '--json', '--files', 'C01-clean-track-a.html,C02-clean-track-b.tsx,C03-clean-track-c.css,C05-clean-crossfile-readout.tsx'],
+      { cwd: fixturesDir }
+    ),
+    spawnAsync(
+      process.execPath,
+      [craftGateScript, '--phase', 'stop', '--json', '--files', path.join('taste', 'demo', 'index.html')],
       { cwd: fixturesDir }
     ),
     spawnAsync(
@@ -2327,6 +2342,15 @@ async function runGate3(tmpRoot, opts) {
     `${craftOpenStdinRes.durationMs}ms (exit=${craftOpenStdinRes.status})`
   );
 
+  const craftTasteIgnoreJson = parseJsonSafe(craftTasteIgnoreRes.stdout);
+  gate.check(
+    'designer-craft-gate.cjs ignores taste/demo/index.html (0 findings)',
+    craftTasteIgnoreRes.status === 0 &&
+      craftTasteIgnoreJson?.ok === true &&
+      (craftTasteIgnoreJson?.findings?.length ?? -1) === 0,
+    `exit=${craftTasteIgnoreRes.status}, findings=${craftTasteIgnoreJson?.findings?.length ?? 'parse-err'}`
+  );
+
   // 3.5 start.mjs deal Gate-Arming Safety (4/4)
   const hasBuild = dir => fs.existsSync(path.join(dir, '.taste-skill', 'build.json'));
   const dealChecks = [
@@ -2380,13 +2404,18 @@ async function runGate4() {
   <title>Verify Modes Browser Proof</title>
   <script src="/google-analytics.com/analytics.js" defer></script>
   <style>
+    :root {
+      --bg: #f4f5f7;
+      --ink: #17191f;
+      --accent: #1d4ed8;
+    }
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
       min-height: 100dvh;
       overflow-x: clip;
-      background: #f4f5f7;
-      color: #17191f;
+      background: var(--bg);
+      color: var(--ink);
       font-family: system-ui, sans-serif;
     }
     main { max-width: 68ch; margin: 0 auto; padding: 32px 20px; }
@@ -2448,6 +2477,7 @@ async function runGate4() {
 
   let server = null;
   let daemonStarted = false;
+  let tasteOutDir = null;
   let meta = {};
 
   try {
@@ -2551,12 +2581,33 @@ await context.close();
       JSON.stringify(probe || rmRes.stderr.trim().slice(0, 140))
     );
 
+    // Live extract-taste measure.mjs site check against local Gate 4 server
+    tasteOutDir = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-verify-taste-'));
+    const tasteMeasureScript = path.join(repoRoot, '.agents', 'skills', 'extract-taste', 'measure.mjs');
+    const tasteRes = await spawnAsync(process.execPath, [tasteMeasureScript, 'site', url, tasteOutDir], {
+      cwd: repoRoot,
+      timeoutMs: 25000,
+    });
+    const tasteDigestPath = path.join(tasteOutDir, 'digest.json');
+    const tasteDigest = fs.existsSync(tasteDigestPath) ? parseJsonSafe(fs.readFileSync(tasteDigestPath, 'utf8')) : null;
+    const tasteHasH1 = Array.isArray(tasteDigest?.type) && tasteDigest.type.some(t => typeof t?.value === 'string' && /\bh1\b/i.test(t.value));
+    const tasteHasTokens = Array.isArray(tasteDigest?.vars) && tasteDigest.vars.some(v => typeof v === 'string' && v.includes('--bg')) && Array.isArray(tasteDigest?.ink) && tasteDigest.ink.length > 0;
+    gate.check(
+      'extract-taste measure.mjs site (exit 0, h1 + CSS tokens, < 15000 ms)',
+      tasteRes.status === 0 && tasteHasH1 && tasteHasTokens && tasteRes.durationMs < 15000,
+      `${tasteRes.durationMs}ms (exit=${tasteRes.status}, h1=${tasteHasH1}, tokens=${tasteHasTokens}${tasteRes.status !== 0 ? ', err=' + tasteRes.stderr.trim().slice(0, 120) : ''})`
+    );
+
     meta = {
       auditMs: auditRes.durationMs,
       netErrs,
       reducedMotionProbe: probe,
+      tasteMs: tasteRes.durationMs,
     };
   } finally {
+    if (tasteOutDir) {
+      await rmDirRobustAsync(tasteOutDir);
+    }
     if (server) {
       await new Promise(resolve => server.close(() => resolve()));
     }

@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "79027d8c2ad5a5383ac5652429aef73fd660823ba2fe4d7d608af9222ff51fd9",
+    "digest": "8d9dd91745728006c0434e2d7ae4523d1cb8ca06d65cfba0bb76f89c77a35d09",
     "files": {
       ".agents/agents/agent-evaluator.md": "654708c51eac56338892dac284376088b743eb92fac45339dca9341586ddb457",
       ".agents/agents/architect.md": "bb2918e873a2cdc06d2c3bb41db73db22a2b6a903aa933328cdc4f0aa239858b",
@@ -314,13 +314,13 @@
       ".agents/rules/MOTION.md": "178e66f837aa1700a2e81d5a25900575f5acca5dd1c0838a743578da5263098b",
       ".agents/rules/UI_Always.md": "db32fd34bb9a8c1929d8b85aa007d78c0ccb0cacb20fc63500576885c180b133",
       ".agents/rules/backend.md": "6698389c1a72d3431a2609b85d804ee30e911f480f7f758edd20499aaf882892",
-      ".agents/rules/frontend.md": "2d22c08465d2d2f224e4c06c92a66029ea56acbaa9f8c1be60f00ffa5389e1d8",
+      ".agents/rules/frontend.md": "391c8fba031aba980961f6efac785dfab622d4dc335ec9297d77c46ad888fe1d",
       ".agents/rules/install.md": "e3713d6f8d5fac9207b303384faf72e825f51b6cadb609024a179efe732c5203",
       ".agents/rules/learned-invariants.md": "71f900e1747c819f47ced9ffa7c25db4f42761b43be8dcb6499f66cf2bb10174",
       ".agents/rules/penetrating-and-testing.md": "87747036bcced7b1a10d3452bf8319a86e5f0520e2ec22c609a5096a6830f2a7",
       ".agents/rules/security.md": "5adc6c102a3dbb91e836585f95816c23875f94cecea4cf709c4b20fd961a1db1",
-      ".agents/rules/starting-brandnew.md": "487f1b4541c9b14a854e67b9be807eb453e2bb572851a2405dfcf6e8231c7869",
-      ".agents/rules/starting-existing.md": "fd89729bf67440767be3ba6443893a85b9c716da464d47caabd9e348f9ebf1df",
+      ".agents/rules/starting-brandnew.md": "46340e496f400682a46487a001bade0a7dc42c38bbce4b20edb630616e607238",
+      ".agents/rules/starting-existing.md": "72bd4a0394d4cb0f1867bf08f1f577d760d7e2a73537bf8fcf1eed03d366a108",
       ".agents/rules/swarm.md": "0b4f50870144103c2fa3d856bb765c0a036c913079870b6aee02ef4548265df2",
       ".agents/scripts/agy-hook-runner.cjs": "cf7a1a4df96fd148c94dbcd6032c29a1b4bf6879b03f29c30d4e683b2b08dd5b",
       ".agents/scripts/swarm-stop-guard.cjs": "1e09d0220b6fbde83951dfc7931d716cec7c42073601d8dd5b01a578e3080206",
@@ -351,7 +351,7 @@
       ".agents/skills/agent-self-evaluation/scripts/evaluate.py": "8d5db5f2b6eb26824663b3f73a2776c1b876949655a68e5162e3666fa99bb996",
       ".agents/skills/agent-self-evaluation/templates/evaluation-report.md": "5fc8a0820de9bc74e0a1470e55aaa50b3957aa1b0f947c4b458213b8e39fedbe",
       ".agents/skills/anti-ai-slop/SKILL.md": "a9fdddd31d737079bc242aab38baa15c44ad010e84377dc81dd14982d9e621a4",
-      ".agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs": "10bc867da4b509ba760490f09709fc7d4a3a7754a196830fe6a89c34853dc75a",
+      ".agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs": "e0c5428362cbcde690f9d47396f99d356204588b8c1f2df50e0a17714e881bb8",
       ".agents/skills/api-patterns/SKILL.md": "dadc2a1679c4032e0b8db11774216849874c8202cfd45517c3d3fa30901d02e0",
       ".agents/skills/api-patterns/api-style.md": "0396e3a3ae3b4b5c09b0baed6377fb67b04512902a3c6ccdcfc5d7c5f760e32a",
       ".agents/skills/api-patterns/auth.md": "42c631775342d39221ee1a15aa6aa85eaa42cdd88eea308b1cfe4f245d5e21ca",
@@ -3213,6 +3213,10 @@
       ".agents/skills/e2e-testing-patterns/SKILL.md": "21833551c941d625370bb1c7b5db9341bdd65a55a763baf96b095701b60469ab",
       ".agents/skills/e2e-testing-patterns/resources/implementation-playbook.md": "e6b49fb5505faf574cb77b8821bb027f6152b528b4a350236bb540cf46053d9c",
       ".agents/skills/ethical-hacking-methodology/SKILL.md": "bce08df40fc82715ae4f7a1519fbcb19602607837134d8d2edd1900ca4eadbd3",
+      ".agents/skills/extract-taste/SKILL.md": "deee59e6a631805e8807be1b183371224875951b3b4a383216b04231538cb565",
+      ".agents/skills/extract-taste/canvas/canvas.js": "35759c6b900507021b887378082907c8a26b688e304df74776ad770574a80278",
+      ".agents/skills/extract-taste/canvas/index.html": "85113ffd9e9e281ec53b96eb473244199e0762ad9c8772e2c3354a0f6d32aa89",
+      ".agents/skills/extract-taste/measure.mjs": "3b7ee4761d25be54ce0e6d733288a44e323ee57b27dfcd89f8b34dbb58612b51",
       ".agents/skills/fastapi-templates/SKILL.md": "ecec819ccccadce11e6b3cc6bf6796df2684da30647cdf319f4a9266223bfee7",
       ".agents/skills/fastapi-templates/resources/implementation-playbook.md": "e9e0eff78e3de0b8255dfd116a531bb4e4aa75425f0cd885644c54a7fb1a6f77",
       ".agents/skills/fix-security-vulnerabilities-with-strix/SKILL.md": "15fccb5e2e042c19b76fee5fd0bd9c9d411f6ca1ab319a5df833197577cdb1b5",
@@ -3632,16 +3636,16 @@
       ".gitignore": "d3c49db2599c7418e4f5c0edb62d7f994bedc6d39c0307d4b4e1546fc761c006",
       "AGENTS.md": "f2b20b6717fc79ed81cf69a3c691ac7b7e227de76f0094be2877755ae62a8112",
       "skills-lock.json": "2c37719c4e68a0069a6d690ec5a729ad89a521c6c5cf7b02457ca423cf0980d6",
-      "tools/modes.json": "642ec9d08e59c5c378841ab1c08961a1b4686b7ab7a585cec7b7bf63f1c4ceb2"
+      "tools/modes.json": "bcf86b1346259aaf1b205134f1378015f677ece5ed6914432523abb6e8e1efd9"
     }
   },
   "originalPreserved": true,
   "summary": {
-    "topLevelSkills": 82,
-    "discoverableSkills": 88,
+    "topLevelSkills": 83,
+    "discoverableSkills": 89,
     "duplicatesPreservedAsReferences": 2,
     "rules": 11,
-    "generatedFiles": 3275
+    "generatedFiles": 3280
   },
   "duplicateReferences": {
     "skills/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md": "skills/avoid-ai-writing/skills/avoid-ai-writing/REFERENCE.md",
@@ -5360,8 +5364,8 @@
     },
     "skills/anti-ai-slop/scripts/designer-craft-gate.cjs": {
       "source": ".agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs",
-      "sourceHash": "10bc867da4b509ba760490f09709fc7d4a3a7754a196830fe6a89c34853dc75a",
-      "outputHash": "10bc867da4b509ba760490f09709fc7d4a3a7754a196830fe6a89c34853dc75a"
+      "sourceHash": "e0c5428362cbcde690f9d47396f99d356204588b8c1f2df50e0a17714e881bb8",
+      "outputHash": "e0c5428362cbcde690f9d47396f99d356204588b8c1f2df50e0a17714e881bb8"
     },
     "skills/anti-ai-slop/SKILL.md": {
       "source": ".agents/skills/anti-ai-slop/SKILL.md",
@@ -17608,6 +17612,31 @@
       "sourceHash": "bce08df40fc82715ae4f7a1519fbcb19602607837134d8d2edd1900ca4eadbd3",
       "outputHash": "16662e642ee68dbcdd6c9fd0b865af421ec2c714fc6154dc58795cdbb8a6e4a2"
     },
+    "skills/extract-taste/canvas/canvas.js": {
+      "source": ".agents/skills/extract-taste/canvas/canvas.js",
+      "sourceHash": "35759c6b900507021b887378082907c8a26b688e304df74776ad770574a80278",
+      "outputHash": "35759c6b900507021b887378082907c8a26b688e304df74776ad770574a80278"
+    },
+    "skills/extract-taste/canvas/index.html": {
+      "source": ".agents/skills/extract-taste/canvas/index.html",
+      "sourceHash": "85113ffd9e9e281ec53b96eb473244199e0762ad9c8772e2c3354a0f6d32aa89",
+      "outputHash": "85113ffd9e9e281ec53b96eb473244199e0762ad9c8772e2c3354a0f6d32aa89"
+    },
+    "skills/extract-taste/measure.mjs": {
+      "source": ".agents/skills/extract-taste/measure.mjs",
+      "sourceHash": "3b7ee4761d25be54ce0e6d733288a44e323ee57b27dfcd89f8b34dbb58612b51",
+      "outputHash": "3b7ee4761d25be54ce0e6d733288a44e323ee57b27dfcd89f8b34dbb58612b51"
+    },
+    "skills/extract-taste/SKILL.md": {
+      "source": ".agents/skills/extract-taste/SKILL.md",
+      "sourceHash": "deee59e6a631805e8807be1b183371224875951b3b4a383216b04231538cb565",
+      "outputHash": "39cb466be64a5284ddb6b69ff1e00d152b0de3dfd6e6a07ffa3916a080327288"
+    },
+    "skills/extract-taste/agents/openai.yaml": {
+      "source": ".agents/skills/extract-taste/SKILL.md",
+      "sourceHash": "deee59e6a631805e8807be1b183371224875951b3b4a383216b04231538cb565",
+      "outputHash": "d7ba62105cf31bf3a025c31db2620a782002c55707e33bbc043127b2cfe65e20"
+    },
     "skills/fastapi-templates/resources/implementation-playbook.md": {
       "source": ".agents/skills/fastapi-templates/resources/implementation-playbook.md",
       "sourceHash": "e9e0eff78e3de0b8255dfd116a531bb4e4aa75425f0cd885644c54a7fb1a6f77",
@@ -19915,8 +19944,8 @@
     },
     "rules/frontend.md": {
       "source": ".agents/rules/frontend.md",
-      "sourceHash": "2d22c08465d2d2f224e4c06c92a66029ea56acbaa9f8c1be60f00ffa5389e1d8",
-      "outputHash": "91eddfac5c9e2d9630e087db3c1c74d4614f7bec43b4641bfedbdfca7ceedcc6"
+      "sourceHash": "391c8fba031aba980961f6efac785dfab622d4dc335ec9297d77c46ad888fe1d",
+      "outputHash": "b5fd7f2e941b9313e50b3a4053b421b06e9acd020d20e3f6e9592aa525f742bd"
     },
     "rules/install.md": {
       "source": "tools/codex/templates/rules/install.md",
@@ -19945,13 +19974,13 @@
     },
     "rules/starting-brandnew.md": {
       "source": ".agents/rules/starting-brandnew.md",
-      "sourceHash": "487f1b4541c9b14a854e67b9be807eb453e2bb572851a2405dfcf6e8231c7869",
-      "outputHash": "d0907634d2bff46f3c2450128fd5a93114a23962954bfe0e05a2f3de879e2272"
+      "sourceHash": "46340e496f400682a46487a001bade0a7dc42c38bbce4b20edb630616e607238",
+      "outputHash": "88653ec40e878554ac27cfe3af54d4b44353bdda059cbdeb51492dae454034ee"
     },
     "rules/starting-existing.md": {
       "source": ".agents/rules/starting-existing.md",
-      "sourceHash": "fd89729bf67440767be3ba6443893a85b9c716da464d47caabd9e348f9ebf1df",
-      "outputHash": "db00b341ba2ad89c758eb5ab9057369e26de49f5e88b9edbb9f7addfe1b2b07e"
+      "sourceHash": "72bd4a0394d4cb0f1867bf08f1f577d760d7e2a73537bf8fcf1eed03d366a108",
+      "outputHash": "ed06bf70e2ec8499e29c000e563600eabc461677c7019e8426caaa3b2ae2cecd"
     },
     "rules/UI_Always.md": {
       "source": ".agents/rules/UI_Always.md",
@@ -19995,8 +20024,8 @@
     },
     "modes.json": {
       "source": "tools/modes.json",
-      "sourceHash": "642ec9d08e59c5c378841ab1c08961a1b4686b7ab7a585cec7b7bf63f1c4ceb2",
-      "outputHash": "642ec9d08e59c5c378841ab1c08961a1b4686b7ab7a585cec7b7bf63f1c4ceb2"
+      "sourceHash": "bcf86b1346259aaf1b205134f1378015f677ece5ed6914432523abb6e8e1efd9",
+      "outputHash": "bcf86b1346259aaf1b205134f1378015f677ece5ed6914432523abb6e8e1efd9"
     },
     "AGENTS.md": {
       "source": "AGENTS.md",
@@ -20011,7 +20040,7 @@
     "project.gitignore": {
       "source": ".gitignore",
       "sourceHash": "d3c49db2599c7418e4f5c0edb62d7f994bedc6d39c0307d4b4e1546fc761c006",
-      "outputHash": "d323801aaed189e80ea0c7ee83865b80e3063b122de99c357ad6a3210297853d"
+      "outputHash": "6c5a7c011de3964cd7db80055eb8e84d8ea5061106bec67ad5bd77104998b160"
     },
     "hooks.example.json": {
       "source": ".agents/hooks.example.json",

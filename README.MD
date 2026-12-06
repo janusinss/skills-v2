@@ -1,7 +1,7 @@
 # Agent Skills & Workspace Configurations
 
 <!-- generated:counts -->
-A curated collection of **81 top-level AI agent skills**, 10 specialized subagents, 11 architectural rules and 10 Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.
+A curated collection of **82 top-level AI agent skills**, 10 specialized subagents, 11 architectural rules and 10 Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.
 <!-- /generated:counts -->
 
 ---
@@ -72,12 +72,12 @@ Both the Codex and Claude Code installers accept `--profile <name>` to install t
 <!-- generated:profiles -->
 | Profile | Skills | Contents |
 | :--- | :---: | :--- |
-| **`all`** | 81 | Every skill, rule and subagent. |
+| **`all`** | 82 | Every skill, rule and subagent. |
 | **`minimal`** | 25 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +20 more |
-| **`frontend`** | 51 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +46 more |
+| **`frontend`** | 52 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +47 more |
 | **`backend`** | 43 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +38 more |
 | **`security`** | 21 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +16 more |
-| **`fullstack`** | 75 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +70 more |
+| **`fullstack`** | 76 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +71 more |
 <!-- /generated:profiles -->
 
 ---

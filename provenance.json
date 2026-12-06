@@ -31,7 +31,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "6b9926a260314aedc20fef81d5e5e6b191ae127d75d3254cca7983b1f365591c"
+      "contentHash": "dbd89b3a407a54833eec865acf35ed10606b8665c0bedcd9d134e255be9b62ae"
     },
     "api-patterns": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -264,6 +264,14 @@
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
       "contentHash": "fa69b2f66b2fc2b2c85abae12fe6760b5abb7525447a12e8ae49e227cae9e758"
+    },
+    "extract-taste": {
+      "source": "ibelick/skills",
+      "sourceType": "github",
+      "commit": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+      "license": "MIT",
+      "modified": null,
+      "contentHash": "7c1c2a491e34bf6968b8e3ea2fb40ddc625b5a840dc34ac98acb5c29b96e6c87"
     },
     "fastapi-templates": {
       "source": "sickn33/antigravity-awesome-skills",

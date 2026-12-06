@@ -36,6 +36,8 @@ jobs:
             .agents/skills/continuous-agent-loop/scripts/harness.mjs \
             .agents/skills/continuous-agent-loop/scripts/harness-code-gate.cjs \
             .agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs \
+            .agents/skills/extract-taste/measure.mjs \
+            .agents/skills/extract-taste/canvas/canvas.js \
             tools/claude/templates/scripts/harness-hook.cjs \
             tools/claude/templates/scripts/designer-hook.cjs \
             tools/claude/templates/scripts/memory-brief.cjs \

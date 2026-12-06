@@ -8,6 +8,7 @@
 /.impeccable/
 /.harness/
 /.agent_worktrees/
+/taste/*/source.*
 
 # Operating System Files
 .DS_Store

@@ -2,6 +2,19 @@
 
 All notable changes are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.4.1] - 2026-12-06
+
+### Added
+- Imported `extract-taste` from `ibelick/skills` (`MIT`, commit `aa3806d9`, `0` npm deps) strictly into **DESIGNER MODE** (`skills.designerOnly` in `tools/modes.json`, `frontend` profile in `.codex/profiles.json` & `tools/claude/profiles.json`, bringing the catalog to `82` top-level skills across `.agents/` and `.claude/`, and `83` top-level / `89` discoverable in `.codex/`), routed as Path 3 ("Reference Extraction") across `.agents/rules/frontend.md`, `starting-brandnew.md`, and `starting-existing.md` (`taste/<slug>/` specimen canvas -> `./DESIGN.md`).
+- Added live `extract-taste/measure.mjs site` verification (`h1` + CSS vars, `< 15s`) to Gate 4 and strict Harness exclusion / Designer inclusion / `taste/` gate-ignore checks to Gates 2–3 in `tools/verify-modes.mjs`, plus `.github/workflows/ci.yml` syntax checks for `measure.mjs` and `canvas/canvas.js`.
+
+### Changed
+- Upgraded `.agents/skills/extract-taste/measure.mjs` (`0` npm deps): fixed the `25.8s` dangling `timeout()` timer bug, added modern Playwright `chrome-win64` / `chromium_headless_shell` discovery, added `--cdp <url>` / `PW_CDP_URL` warm-daemon reuse and single-session `image()`, added `--wait <ms>` smart-wait (`document.fonts.ready` + 2x rAF), and fixed hero `<h1>`/`<h2>` recall on dense sites (`linear.app`), CSS-spec multi-property transitions, 4-corner radii, and `body` fill accounting — accelerating local `site` `35.9s -> 3.56s` (`10.1x`; `--cdp` `3.30s`), `image` `2.04s -> 0.89s` (`--cdp` `285 ms`), and `check` `36.3s -> 5.90s` (`6.2x`).
+- Pruned `extract-taste/SKILL.md` from `13,839 B` to `7,501 B` (`-45.8%`, `243`-char frontmatter description), removed broken `create-canvas` link and `AGENTS.md` edit prompt, bridged output to `./DESIGN.md`, ignored `taste/` in `designer-craft-gate.cjs`, and added `/taste/*/source.*` to managed `.gitignore` templates across AGY, Claude Code, and Codex.
+
+### Fixed
+- Invoked `.agents/skills/impeccable/scripts/impeccable` via `sh` on POSIX across `agy-hook-runner.cjs`, Claude/Codex `designer-hook.cjs`, and `tools/verify-modes.mjs` with `100755` (`+x`) mode and a single-shot `engine-probe` pre-warm before parallel Gate 3 fan-out (`ci / source-checks` 8/8 green on `ubuntu-latest`).
+
 ## [2.4.0] - 2026-12-05
 
 ### Added

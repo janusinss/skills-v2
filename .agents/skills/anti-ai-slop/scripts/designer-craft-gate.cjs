@@ -55,6 +55,7 @@ const IGNORED_SEGMENTS = new Set([
   '.harness',
   '.agent_worktrees',
   '.impeccable',
+  'taste',
 ]);
 
 const STOP_BYPASS_REASONS = new Set([
@@ -184,7 +185,7 @@ function normalizeCandidate(filePath, baseDir) {
     if (isIgnoredRelativePath(rel)) return null;
   } else {
     const posix = abs.split(path.sep).join('/');
-    if (/(?:^|\/)(?:\.agents|\.claude|\.codex|node_modules|dist|\.next|build|scratch)\//.test(posix)) {
+    if (/(?:^|\/)(?:\.agents|\.claude|\.codex|node_modules|dist|\.next|build|scratch|taste)\//.test(posix)) {
       return null;
     }
   }
