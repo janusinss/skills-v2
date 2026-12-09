@@ -30,12 +30,12 @@ Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sou
 | [`heydamir/unslop`](https://github.com/heydamir/unslop) | 1 | CC-BY-4.0 | `unslop` (Damir Sokolovsky `@heydamir`) |
 | [`ibelick/skills`](https://github.com/ibelick/skills) | 1 | MIT | `extract-taste` |
 | [`lackeyjb/playwright-skill`](https://github.com/lackeyjb/playwright-skill) | 1 | MIT | `playwright-skill` |
+| [`Motionsites-AI/claude-skill`](https://github.com/Motionsites-AI/claude-skill) | 1 | MIT | `motionsites-web-builder` (MIT Clause 1 skill and references only; proprietary `examples/` and `media/` omitted per upstream Clause 2) |
 | [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) | 1 | Apache-2.0 | `impeccable` |
 | [`supabase/agent-skills`](https://github.com/supabase/agent-skills) | 1 | MIT | `postgres-best-practices` |
 | [`tt-a1i/archify`](https://github.com/tt-a1i/archify) | 1 | Apache-2.0 | `archify` |
 | [`vercel-labs/agent-browser`](https://github.com/vercel-labs/agent-browser) | 1 | Apache-2.0 | `agent-browser` |
 | [`vercel-labs/agent-skills`](https://github.com/vercel-labs/agent-skills) | 1 | MIT | `react-best-practices` |
-| [`VoltAgent/awesome-design-md`](https://github.com/VoltAgent/awesome-design-md) | 1 | MIT | `awesome-design-md` |
 
 ## Architectural & Research Pattern Acknowledgements
 
@@ -51,10 +51,10 @@ Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sou
 | `.agents/skills/archify/explainer/vendor/pele/` | `LICENSE` |
 | `.agents/skills/avoid-ai-writing/` | `LICENSE` (MIT) |
 | `.agents/skills/avoid-ai-writing/vale/AvoidAIWriting/` | `LICENSE` (MIT) |
-| `.agents/skills/awesome-design-md/` | `LICENSE` (MIT) |
 | `.agents/skills/be-ambitious/` | `LICENSE` (MIT) |
 | `.agents/skills/be-delusional/` | `LICENSE` (MIT) |
 | `.agents/skills/mcp-builder/` | `LICENSE.txt` (Apache-2.0) |
+| `.agents/skills/motionsites-web-builder/` | `LICENSE` (MIT) |
 | `.agents/skills/move-37/` | `LICENSE` (MIT) |
 | `.agents/skills/ui-styling/` | `LICENSE.txt` (MIT) |
 | `.agents/skills/unslop/` | `LICENSE` (CC-BY-4.0) |

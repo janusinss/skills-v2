@@ -1414,8 +1414,10 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     const mustBeAbsent = [
       'scripts/designer-hook.cjs',
       'resources/creative-libraries',
+      'skills/awesome-design-md/SKILL.md',
       'skills/be-delusional/SKILL.md',
       'skills/extract-taste/SKILL.md',
+      'skills/motionsites-web-builder/SKILL.md',
       'skills/nano-banana-assets/SKILL.md',
       'skills/nano-banana-parallax/SKILL.md',
       'skills/prompt-enhancer-frontend/references/product-ux-vocabulary.md',
@@ -2016,6 +2018,8 @@ async function runGate3(tmpRoot, opts) {
       'skills/nano-banana-parallax/scripts/layer_pipeline.mjs',
       'skills/extract-taste/SKILL.md',
       'skills/extract-taste/measure.mjs',
+      'skills/motionsites-web-builder/SKILL.md',
+      'skills/motionsites-web-builder/references/techniques/INDEX.md',
       'skills/prompt-enhancer-frontend/references/product-ux-vocabulary.md',
       'skills/3d-web-experience/references/realtime-graphics-vocabulary.md',
       'skills/move-37/SKILL.md',
@@ -2028,6 +2032,7 @@ async function runGate3(tmpRoot, opts) {
       'scripts/memory-brief.cjs',
       'skills/continuous-agent-loop/scripts/harness-code-gate.cjs',
       'rules/learned-invariants.md',
+      'skills/awesome-design-md/SKILL.md',
       'skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md',
     ];
     for (const rel of mustExist) {

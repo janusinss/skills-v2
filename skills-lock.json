@@ -22,13 +22,6 @@
       "skillPath": "archify/SKILL.md",
       "computedHash": "db5fd351c8562c8281f4d65efd1016690778fda83cb352c07bfb385e0b4ebc1f"
     },
-    "awesome-design-md": {
-      "source": "VoltAgent/awesome-design-md",
-      "sourceType": "github",
-      "commit": "fcc70284932276d085f01ef9f83edde90b1258cb",
-      "skillPath": "awesome-design-md/SKILL.md",
-      "computedHash": "0220043fe5cb72e1ad9ca5b101f24034e92b3f8e9c3f189aff68e7a6a3b05b7b"
-    },
     "brandkit": {
       "source": "Leonxlnx/imagegen-skills",
       "sourceType": "github",

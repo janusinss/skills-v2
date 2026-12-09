@@ -105,14 +105,6 @@
       "modified": "description rewritten (skills-v2 phase 4)",
       "contentHash": "a49e7865c04567b30fc6dc972d1df6086a29c038f557184c174ebb6f16bfd3cf"
     },
-    "awesome-design-md": {
-      "source": "VoltAgent/awesome-design-md",
-      "sourceType": "github",
-      "commit": "fcc70284932276d085f01ef9f83edde90b1258cb",
-      "license": "MIT",
-      "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "0220043fe5cb72e1ad9ca5b101f24034e92b3f8e9c3f189aff68e7a6a3b05b7b"
-    },
     "backend-dev-guidelines": {
       "source": "sickn33/antigravity-awesome-skills",
       "sourceType": "github",
@@ -393,6 +385,14 @@
       "modified": "description/references updated in skills-v2",
       "contentHash": "c88292c3940d1b177859f31b3d7b6e7789792a2efdfefd7b9eba18a40674af40"
     },
+    "motionsites-web-builder": {
+      "source": "Motionsites-AI/claude-skill",
+      "sourceType": "github",
+      "commit": "a57e6d245ec4982fd804db5ac38711569bdfd094",
+      "license": "MIT",
+      "modified": null,
+      "contentHash": "710904ab6b856a462973ebea794506a4ba8989700949ce1537ab5f1756609618"
+    },
     "move-37": {
       "source": "DannyMac180/skills",
       "sourceType": "github",
@@ -495,7 +495,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "acfe87679db1e24cfd1d5ddb1db72a4df7f4be64c6f1dab16b20e993b47c0252"
+      "contentHash": "ea3f267772ea524881d8a984107cd331fe819a0467e832443a6cf6a4816bcd0a"
     },
     "prompt-enhancer-backend": {
       "source": "original",
@@ -511,7 +511,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "01df1267d05b632b7f5b3700ec1a84c42b0bfa43849797b594713a5fae60efe8"
+      "contentHash": "c38159501d95946dd385216a0d17f09ccb010cf1b8b698871b3b3241c27cfae1"
     },
     "python-patterns": {
       "source": "sickn33/antigravity-awesome-skills",

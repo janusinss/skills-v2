@@ -1,0 +1,4 @@
+interface:
+  display_name: "Motionsites Web Builder"
+  short_description: "Build cinematic landing pages, heroes, and interactive specs..."
+  default_prompt: "Use $motionsites-web-builder for the relevant part of this task."

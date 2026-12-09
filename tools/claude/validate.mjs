@@ -48,6 +48,7 @@ const harnessLeakPatterns = [
   { label: 'starting-brandnew.md', regex: /\bstarting-brandnew\.md\b/ },
   { label: 'starting-existing.md', regex: /\bstarting-existing\.md\b/ },
   { label: 'web-accessibility', regex: /\bweb-accessibility\b/i },
+  { label: 'motionsites-web-builder', regex: /\bmotionsites-web-builder\b/i },
   { label: 'nano-banana-assets', regex: /\bnano-banana-assets\b/i },
   { label: 'nano-banana-parallax', regex: /\bnano-banana-parallax\b/i },
   { label: 'designer-hook.cjs', regex: /\bdesigner-hook\.cjs\b/i }

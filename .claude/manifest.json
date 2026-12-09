@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-12-09",
   "originalSnapshot": {
-    "digest": "67a310c08e49cac64b9cd8dd4f18086d75ab08f07dee97e8dc8c0c8aba95f962",
+    "digest": "cb0428ef3d90e2f75e3dd9f63f721fa44062720bf8fcb308c8d2359aff6ca6e5",
     "files": {
       ".agents/agents/agent-evaluator.md": "654708c51eac56338892dac284376088b743eb92fac45339dca9341586ddb457",
       ".agents/agents/architect.md": "bb2918e873a2cdc06d2c3bb41db73db22a2b6a903aa933328cdc4f0aa239858b",
@@ -311,16 +311,16 @@
       ".agents/resources/creative-libraries/lenis/tsdown.config.ts": "2d3ea315b14f3b3f46577168b12254c3e4a4a37476bdd7ba42e46dbe7389c16d",
       ".agents/resources/creative-libraries/tsconfig.json": "ff331833ca0f95a77afd8b7fd134bd65f2340b8e0e79de7ab8d64910aef7af80",
       ".agents/resources/creative-libraries/types/ambient.d.ts": "b05fa40bf9480db9fb90530b833eaca137c6373313af1440d531b61d9cb48b6a",
-      ".agents/rules/MOTION.md": "5f19397967327015b72ad32d5b1e56c5b7d72301a48dc2caf59783cc71331104",
+      ".agents/rules/MOTION.md": "76c724e9fb77e53a5bdca12bdeb19600730b56dc9fff9039b859f3ef4d3d97c9",
       ".agents/rules/UI_Always.md": "10952a6789801890d36a564505f6e5cd89070fc1d937bd0646ed784cd6bde414",
       ".agents/rules/backend.md": "d51d5940e63087f6aa6edff1ecfd926a6c29c0b179f23839646f2c7d98045433",
-      ".agents/rules/frontend.md": "da941219e18a85885a7e7b60369e13b2e876b23dbb63c29ce220a5a3393d1188",
+      ".agents/rules/frontend.md": "c3165c42005342034e078e7f67741be28b83958bb8aa0fa5f5cc6fec672ff4c0",
       ".agents/rules/install.md": "e3713d6f8d5fac9207b303384faf72e825f51b6cadb609024a179efe732c5203",
       ".agents/rules/learned-invariants.md": "71f900e1747c819f47ced9ffa7c25db4f42761b43be8dcb6499f66cf2bb10174",
       ".agents/rules/penetrating-and-testing.md": "87747036bcced7b1a10d3452bf8319a86e5f0520e2ec22c609a5096a6830f2a7",
       ".agents/rules/security.md": "5adc6c102a3dbb91e836585f95816c23875f94cecea4cf709c4b20fd961a1db1",
-      ".agents/rules/starting-brandnew.md": "05483a622e31889ced76a4c5720f1777e52a3819073f3048108dd1bcfe980b90",
-      ".agents/rules/starting-existing.md": "1a0911f0ef95523790dc49bcfecaabc18e984e54c3d95758cb5f83afd5566fb2",
+      ".agents/rules/starting-brandnew.md": "e620347d83270e6b1428748307374fb367cb51ddcbe6f372664c72e427003901",
+      ".agents/rules/starting-existing.md": "cc26aacfc4a247fcb9b544256ef8bdbed3bd2f62e7a272976f540f98f40b091c",
       ".agents/rules/swarm.md": "0b4f50870144103c2fa3d856bb765c0a036c913079870b6aee02ef4548265df2",
       ".agents/scripts/agy-hook-runner.cjs": "cf7a1a4df96fd148c94dbcd6032c29a1b4bf6879b03f29c30d4e683b2b08dd5b",
       ".agents/scripts/swarm-stop-guard.cjs": "1e09d0220b6fbde83951dfc7931d716cec7c42073601d8dd5b01a578e3080206",
@@ -1265,180 +1265,6 @@
       ".agents/skills/avoid-ai-writing/vale/fixtures/cases.json": "1a68bbcc5c34f19e6c8ad2778b38f047ec2f36dff13a3a7d19553582e4a87e80",
       ".agents/skills/avoid-ai-writing/vale/fixtures/clean.md": "646366cb24d5e657f407ba4743396d4a98fc1b9e179dcb0eadb1fa64d4af92aa",
       ".agents/skills/avoid-ai-writing/vale/fixtures/tells.md": "02cca605ee20f55df44a974092489a9aec58ff1ff39d469471564bb835cc28f8",
-      ".agents/skills/awesome-design-md/.github/FUNDING.yml": "c83e2ddee6671fe8ab439fce89f49e0e5dc4ade984e78186df3f046f1d77094c",
-      ".agents/skills/awesome-design-md/.github/ISSUE_TEMPLATE/design-md-request.yml": "d6def674a6bd32f667f486a566c7ad0b42dcfa618b909af773234d7540eeedc0",
-      ".agents/skills/awesome-design-md/.gitignore": "cf237c7aff44efbe6e502e645c3e06da03a69d7bdeb43392108ef3348143417e",
-      ".agents/skills/awesome-design-md/CONTRIBUTING.md": "240100c7f1b7924066a35e6328d1e19c30d82d859346eeb09186cfef21806e79",
-      ".agents/skills/awesome-design-md/LICENSE": "6d4bdc9a9cf30e7beb593475fdcdbf29f981ea6bd7923f202866145409f87b44",
-      ".agents/skills/awesome-design-md/README.md": "3f60b909bf66f844a0d122b45c3e39eaaffc43bfcf3c8717e9bc6b47c781457b",
-      ".agents/skills/awesome-design-md/SKILL.md": "d35fadac59fbfbb0a2fca9973acfbaed5edfbd5a682863ddc27932c05cc57685",
-      ".agents/skills/awesome-design-md/design-md/1win/DESIGN.md": "64d02d344cb16d68b6882054f35e3bfb7241ad60dc8b7f84f6636a7d1379496a",
-      ".agents/skills/awesome-design-md/design-md/1win/README.md": "1f3fd2cefaa79f6ec35eab43fbe944a05188ce46febce0632662eb8f15694e21",
-      ".agents/skills/awesome-design-md/design-md/airbnb/DESIGN.md": "add34130d67209ad105346d60fe2b290728b9711683969db4b7760e29477a5fe",
-      ".agents/skills/awesome-design-md/design-md/airbnb/README.md": "9ecfc8b2441c9d0e483e82c60cc9948d4c0abefe66beaeb08e674eb5ad11248d",
-      ".agents/skills/awesome-design-md/design-md/airtable/DESIGN.md": "1d225e511213044d3c705bde50265ad010932bfd8a15740a144dd4f480128889",
-      ".agents/skills/awesome-design-md/design-md/airtable/README.md": "46e316cd046138600b93d04aa7f28472af8b2fcece266e90d33dae457c7bd0de",
-      ".agents/skills/awesome-design-md/design-md/aljazeera/DESIGN.md": "37614fc72658ffa30faca01049bd1efa8a9baafa4750501405eeea66f149466a",
-      ".agents/skills/awesome-design-md/design-md/aljazeera/README.md": "a4eb58c12872e110d01dea100b454ed61f0bbe08d503cf9c2a17a4e754f8118b",
-      ".agents/skills/awesome-design-md/design-md/apple/DESIGN.md": "83fbc614443a9b3d7569e9956a43e7b8740f9d0f939f58b8154f7a7cec3002b2",
-      ".agents/skills/awesome-design-md/design-md/apple/README.md": "6fa6a25abaaac3ae676312342524e11ed9c612a80a1c9dcea5387173147da174",
-      ".agents/skills/awesome-design-md/design-md/binance/DESIGN.md": "378ff97d568ccbc316519b9d45a29d6649ed8961c9c486c3ed4cea7501d72371",
-      ".agents/skills/awesome-design-md/design-md/binance/README.md": "b0ae7e965dd13aa5d03a0b14667e38389f8be6da04166173171b79eb43276668",
-      ".agents/skills/awesome-design-md/design-md/bmw-m/DESIGN.md": "824a1707c0a8d1609d72477d0fa211b9ebe4bdeb3e1fd701790af7b7bb669a4a",
-      ".agents/skills/awesome-design-md/design-md/bmw-m/README.md": "47f448fc683a36f9b6ac69a52e57b32cc5a4eee4c26699d1473363a8221f3137",
-      ".agents/skills/awesome-design-md/design-md/bmw/DESIGN.md": "b7268279e7c98e85fb80890e06765f4ee8340ba1ea1ccb5a8a5b134de43dac3e",
-      ".agents/skills/awesome-design-md/design-md/bmw/README.md": "efeebbadb42e9d508b5c3290fde0334a40c5efb5c2b8ded245bf0c2f6a744caa",
-      ".agents/skills/awesome-design-md/design-md/bugatti/DESIGN.md": "375f0a20ada88cdee5e995ca7edcfbd584ddf5f887024deebd1bc75bfd55b1bc",
-      ".agents/skills/awesome-design-md/design-md/bugatti/README.md": "77787b2c529521ebc2d1097eb1190e67b83824177598f9db5b3ff1194057629f",
-      ".agents/skills/awesome-design-md/design-md/cal/DESIGN.md": "8cd21b7d67e94c899843d517f4b426e4fee33d47354a433d6a63ebcf79d5a654",
-      ".agents/skills/awesome-design-md/design-md/cal/README.md": "93eee4273208ac6e7fd03ec9a571f6316c11991ae9cb5ecb53d835f1ada4c059",
-      ".agents/skills/awesome-design-md/design-md/claude/DESIGN.md": "3d972f34f8d4f33b442fa28220cf3b7ca2f13c0a97c468e3988148f82521f9df",
-      ".agents/skills/awesome-design-md/design-md/claude/README.md": "74852544fa965def13746f5dc958c4842decbad028ec46baa52e6a9986f2ac8f",
-      ".agents/skills/awesome-design-md/design-md/clay/DESIGN.md": "1abd803a207fbe950a06e155adcd6013c2e149b13e7b88844f5069f9d3d99eb3",
-      ".agents/skills/awesome-design-md/design-md/clay/README.md": "f6e6af4bfb91bc92c4d99afeb193dd099fef2a6d83e9722db22eb5220be0b4dc",
-      ".agents/skills/awesome-design-md/design-md/clickhouse/DESIGN.md": "50987e29b603cc7503ebe724af810fcf43845e96fdd4083e0fbe5fe00d2cdd2e",
-      ".agents/skills/awesome-design-md/design-md/clickhouse/README.md": "7867e20def387ee9454463967175598803e735687aeb5c4bfd0ddb2ee10d4204",
-      ".agents/skills/awesome-design-md/design-md/cohere/DESIGN.md": "1c49a5a5f88d43841d4f4afa33831328d47a5715048700a3b75086a822575883",
-      ".agents/skills/awesome-design-md/design-md/cohere/README.md": "94c3761864f3a52a8fa0ae8746b0a6429847a5b6a6b29d662d7fae91bde5c314",
-      ".agents/skills/awesome-design-md/design-md/coinbase/DESIGN.md": "c8c67800dd7f58fcc87ed7d267a3bba862e3419e499e8a66d67731a69d2de1d6",
-      ".agents/skills/awesome-design-md/design-md/coinbase/README.md": "1128abcfa578c532a3063f072f39b11f527219679036165a110dc04ab0a2c851",
-      ".agents/skills/awesome-design-md/design-md/composio/DESIGN.md": "e7db886dabecca61f29b83e8f46d7a1e8a43889d30b81bc6e48162ccaafcbb2f",
-      ".agents/skills/awesome-design-md/design-md/composio/README.md": "9094d534cca5b9dc91dbf0c193ce9392d24511e6bf88a1303aacb601271a2572",
-      ".agents/skills/awesome-design-md/design-md/cursor/DESIGN.md": "a3db9b3019dc2f514fdee7cd0ca0a5232c0bd0119e23178e8eebaf6916258d9d",
-      ".agents/skills/awesome-design-md/design-md/cursor/README.md": "0072af696dbfa90e287def6d3cc0bf0cf8331a7d7b06698d7105fecbb88afbbf",
-      ".agents/skills/awesome-design-md/design-md/dell-1996/DESIGN.md": "e186c614b1223fe7015670472ac6bc84b5b3fdd5de5325b3ce5bfb7fbe9c8d6e",
-      ".agents/skills/awesome-design-md/design-md/dell-1996/README.md": "ac1d0377c827b71b00f02f9f5ad4b3085e70dcda5e68ece1921876b3ac1f5966",
-      ".agents/skills/awesome-design-md/design-md/dji/DESIGN.md": "c8a57520b87286869a88cdd2c07f21080ebda9fb3eee315b11d95c752582c1a9",
-      ".agents/skills/awesome-design-md/design-md/dji/README.md": "f4b74e4414acd420755c2ba7b24f5c2b6522058d785c93b860a2f70ce8c64ebd",
-      ".agents/skills/awesome-design-md/design-md/elevenlabs/DESIGN.md": "3b359acfaafadbb499c7ed3eebe813a76e0be497a7157b77de207fe275068a66",
-      ".agents/skills/awesome-design-md/design-md/elevenlabs/README.md": "644b6072116877f7a792f0253cc2d1127dae8a5a275e1bb015d2fb85070f05f6",
-      ".agents/skills/awesome-design-md/design-md/expo/DESIGN.md": "1be7e129b6f75afaa12318a7c51ab22f6f74a214dec22c4827cecc519f112363",
-      ".agents/skills/awesome-design-md/design-md/expo/README.md": "0858578221d4e8c680bc89888f750bdd8e9ab2e1e98a3540adda4285d036eb8c",
-      ".agents/skills/awesome-design-md/design-md/ferrari/DESIGN.md": "1199e2832641cac7e384aaf3b1f3db87f992240cea5d3d1eee04d9dc00acb17c",
-      ".agents/skills/awesome-design-md/design-md/ferrari/README.md": "c810f3335aa5c550a1a34575e83ea806c9978173abfb486f8f6d56a36b40503f",
-      ".agents/skills/awesome-design-md/design-md/figma/DESIGN.md": "716ce8431f47eb8b8135552710e3c4d538bccccf1202e4ceac5428c9aada9972",
-      ".agents/skills/awesome-design-md/design-md/figma/README.md": "77274b0af64b64674ce0995433aaf7aa68dee6dcb65b616acebf039f1e90b4a8",
-      ".agents/skills/awesome-design-md/design-md/framer/DESIGN.md": "a5d47dddacf5a04577cec0be6fe0fc53b7402254c7686874af3e59bcc7588cb4",
-      ".agents/skills/awesome-design-md/design-md/framer/README.md": "830726692635b292ac04d93c94c0fb0777498dd8532d1be356a55af12b06a8ae",
-      ".agents/skills/awesome-design-md/design-md/hashicorp/DESIGN.md": "d2df9be72d867e48d318fd18db04e60a78357c27e392ab921fc2ba7f46951442",
-      ".agents/skills/awesome-design-md/design-md/hashicorp/README.md": "877d3ceb30ab3384c4db8785dd82dc10bbf88f46a07052f3e2123c660171404d",
-      ".agents/skills/awesome-design-md/design-md/hp/DESIGN.md": "4c9a248046684bdde5311a0c9881814f50e2381c2b0f3c75b02a35fc64bc8bb8",
-      ".agents/skills/awesome-design-md/design-md/hp/README.md": "c91120418c348e6c674a22c95ca87b8ed99a8258d3e0acf411915b6b5177e02d",
-      ".agents/skills/awesome-design-md/design-md/ibm/DESIGN.md": "46f6fd65b5e7524fed1133b9b3c0dd619f9a0f145fbb2b87f3675c701a88f3bd",
-      ".agents/skills/awesome-design-md/design-md/ibm/README.md": "bca71d91d58dd37c1f9a041bf688921b8c7b8a0ce333bbce6d83db6b5c3a7ae6",
-      ".agents/skills/awesome-design-md/design-md/intercom/DESIGN.md": "962be23cd947e87a86b2ffbc0440e9d0808243a6ef3af2aa04e8e7cc04d48ba3",
-      ".agents/skills/awesome-design-md/design-md/intercom/README.md": "b056a73ebe5fd27f291a5560ab7d24d4ceab461e87c7473831c6410711a319b9",
-      ".agents/skills/awesome-design-md/design-md/jobright/DESIGN.md": "9e682194e3f846915164189538741133ab1e2779730677e92d28f873f782999b",
-      ".agents/skills/awesome-design-md/design-md/jobright/README.md": "e1678721f8d62e1ea3ec13f82ea5cd48d5abe157df6083d3b2cf107c261176ee",
-      ".agents/skills/awesome-design-md/design-md/kraken/DESIGN.md": "41bcbd5642c926a549f0d50f1151484c5776b4536233240c8415cfb79bcf1f38",
-      ".agents/skills/awesome-design-md/design-md/kraken/README.md": "f36008177d1997d318fc7193ffd45f88642c9882b9f8caed0befcab50cc98e5e",
-      ".agents/skills/awesome-design-md/design-md/lamborghini/DESIGN.md": "9aa68c53b481a0befdf72859db5625f85454122294509989aa58414aaee04b34",
-      ".agents/skills/awesome-design-md/design-md/lamborghini/README.md": "ef3303c6992ca649edbefdb645e56227e24996b0c1ef1da4d34d38ba1fedd442",
-      ".agents/skills/awesome-design-md/design-md/linear.app/DESIGN.md": "30bd30e72c48a16e4bdbd010f2d1c85fab657c6fae3cc85389399aab10f9cb5f",
-      ".agents/skills/awesome-design-md/design-md/linear.app/README.md": "43fe138442be43a95951d28b5dcbda887057849963931feff6049c6f303e0680",
-      ".agents/skills/awesome-design-md/design-md/lovable/DESIGN.md": "92790895c833104072643929ba56ebbf42c8f88ffb7bff1926462545d0ace6c7",
-      ".agents/skills/awesome-design-md/design-md/lovable/README.md": "621ddb5b3fe42f538aeffcf1d9463bf365511097542e1a68cbb501761fc077fc",
-      ".agents/skills/awesome-design-md/design-md/mastercard/DESIGN.md": "e76ceaa187f43bd24b8338d2b2314e71e9225b36492e40f32a55782281a10437",
-      ".agents/skills/awesome-design-md/design-md/mastercard/README.md": "2492927f56410b83629183fca8c3e837a8c3732125d56fa7f1ad65d3b8561ab3",
-      ".agents/skills/awesome-design-md/design-md/mercury/DESIGN.md": "dabb3683422a9841369b0db53ff13ed375b0b6f019157a5c90e9fca165cc111f",
-      ".agents/skills/awesome-design-md/design-md/mercury/README.md": "d7ed405f7685b6894a1e940940d8cb585f326587298a91ef83660b8b8842b307",
-      ".agents/skills/awesome-design-md/design-md/meta/DESIGN.md": "306dfad97c006d47b134fb0dbd55ff68d3baa526844d6eb37346373c9ef35339",
-      ".agents/skills/awesome-design-md/design-md/meta/README.md": "2767f68fcae1e4d8025ed99a397931e770b5084bfb7c8448b8cb7e88d3deef21",
-      ".agents/skills/awesome-design-md/design-md/minimax/DESIGN.md": "2658b96488bb629749259b152c5ba2912a0e8feb6a03477e265879abd9264c50",
-      ".agents/skills/awesome-design-md/design-md/minimax/README.md": "9a79fe6c74659152a0dbe4a390c160eebd4feb423b386edb3055342a1d133df2",
-      ".agents/skills/awesome-design-md/design-md/mintlify/DESIGN.md": "754ffcf35dcd39ef8aef450085ce936aaca5b872ff92caa66be99e91a5c3d5ec",
-      ".agents/skills/awesome-design-md/design-md/mintlify/README.md": "c63066c714bc7debc1668571ff756a52766efbe69e32e44d6cf889c44190501d",
-      ".agents/skills/awesome-design-md/design-md/miro/DESIGN.md": "87c71f76297277d64f9679e015a50da88e72d86d7b41badf8733eae1e4cde335",
-      ".agents/skills/awesome-design-md/design-md/miro/README.md": "dac0fbe8d79c11332df5d51ab04012f7cc3986cfa72aab09173939f8605844f0",
-      ".agents/skills/awesome-design-md/design-md/mistral.ai/DESIGN.md": "40e2c692d72c54bae1e43446e2d059b71d773668d39d71ccb7ededa9fa07d145",
-      ".agents/skills/awesome-design-md/design-md/mistral.ai/README.md": "fc64804451217a6b9225a09747f38f6c12203e939d334337d3ddb2496b3d57b4",
-      ".agents/skills/awesome-design-md/design-md/mongodb/DESIGN.md": "4523f10efd5ccd46f9aeac3b98626e24bcf907bc0c1e46500cb0e3920f932e71",
-      ".agents/skills/awesome-design-md/design-md/mongodb/README.md": "a8e5c19e78d4501b382b9c107a5a522abc02827e652306e4ae78ea1f8097a311",
-      ".agents/skills/awesome-design-md/design-md/mydealz/DESIGN.md": "598698a1bd0824260d57eb21f728b79cd702916f918de2b6f39b3720ba727872",
-      ".agents/skills/awesome-design-md/design-md/mydealz/README.md": "d2b782798ef4cc7845202c61752bc8104de048dd60f8ab0a0eeb61667ca34d2e",
-      ".agents/skills/awesome-design-md/design-md/nerdwallet/DESIGN.md": "478475273beb642f0661fb1aef7107bac5cde69250794bc148b28ee2c61960c7",
-      ".agents/skills/awesome-design-md/design-md/nerdwallet/README.md": "c1ce5518565997204634e044707d0a30aa8cca54bf2989d3621e6804ef614cc4",
-      ".agents/skills/awesome-design-md/design-md/nike/DESIGN.md": "d2a3d363665839e2ddc15c91b8a9f3e92b1962ff55a7ca5d964ab3bb88b8186c",
-      ".agents/skills/awesome-design-md/design-md/nike/README.md": "2c82c4c9c8826f3e5f100f355e392c0b46506b3cb448838f13ddfc74bcdaa874",
-      ".agents/skills/awesome-design-md/design-md/nintendo-2001/DESIGN.md": "9630af17090d5c39ba9d8b5915a597a96c7552efe1422b3b8c3f31fb3e636716",
-      ".agents/skills/awesome-design-md/design-md/nintendo-2001/README.md": "3b084834b5996b94a2678c04856698c02095b54110b28f9c28b0a60fa7c42de0",
-      ".agents/skills/awesome-design-md/design-md/notion/DESIGN.md": "fa9d6e78216d8f3e5d3990709ca2de6bc2e268e945bb94f255fd1bfb15455266",
-      ".agents/skills/awesome-design-md/design-md/notion/README.md": "e01d55b42e5273272ab79e8fee4a446fed0e89d021a05081e04413523d505568",
-      ".agents/skills/awesome-design-md/design-md/nvidia/DESIGN.md": "d649be85daf075c98a17071e707e3901c6e19150044a81716acd01ef1169cc83",
-      ".agents/skills/awesome-design-md/design-md/nvidia/README.md": "df7b390a846fee31f858c3d42566160244da74d97435795f7f38124216bd0709",
-      ".agents/skills/awesome-design-md/design-md/ollama/DESIGN.md": "3f36f897e5aad870344dd97e282c8f125ad208dc99449bb08dd38b9259d2f451",
-      ".agents/skills/awesome-design-md/design-md/ollama/README.md": "5bb21fbede750dc128403993c9f27d1d8977b5ab4368cac8e2573fd668290e90",
-      ".agents/skills/awesome-design-md/design-md/opencode.ai/DESIGN.md": "d1a8893c4b8ac90b1e86230eee2effa8bd15add3582853477920e32432336dda",
-      ".agents/skills/awesome-design-md/design-md/opencode.ai/README.md": "5f594221749829b61845834bf2b14d25d194b227b766cccccd480dedf0d40f16",
-      ".agents/skills/awesome-design-md/design-md/oracle/DESIGN.md": "23f03014c1654ff72e9a2185f1c3d1f3b51eabc8124c14f6ddd51b17a36a85a6",
-      ".agents/skills/awesome-design-md/design-md/oracle/README.md": "f801871384d4715611b14b4fbdf22c28da2949e8dede0fabbcdfa89fd0d21431",
-      ".agents/skills/awesome-design-md/design-md/oura/DESIGN.md": "8674dbeb48bf7e3ff5271e79a6222084118ba1630db4a2199d1492568850fa08",
-      ".agents/skills/awesome-design-md/design-md/oura/README.md": "ef9271337d424c4e7158db6578fb027f6314f0dc1f8240ab3b874d196d7c66c7",
-      ".agents/skills/awesome-design-md/design-md/pinterest/DESIGN.md": "26a202fd244e9213d5e2475d81581828da1dd97e089e44639d9783d04f96e4a8",
-      ".agents/skills/awesome-design-md/design-md/pinterest/README.md": "c992bf9db3153edb8c80285cf0284462d0dcce0145c62f719ed05f2173a1151a",
-      ".agents/skills/awesome-design-md/design-md/playstation/DESIGN.md": "2a56c109af6cb847fa091b768f719b498ac56b582d010860e73ea5fb72a1590d",
-      ".agents/skills/awesome-design-md/design-md/playstation/README.md": "c70c2adbfdeaf04459851132bc5c4968ef6c1216900e0b575b4e175c9976aaba",
-      ".agents/skills/awesome-design-md/design-md/posthog/DESIGN.md": "01f497f751d56296bfcd5eb8806325a4bb4786d364941ec6e65c65fa9ee6d362",
-      ".agents/skills/awesome-design-md/design-md/posthog/README.md": "4f9e83198dd71e15ba471110a472f979026bb44a05aeb7d244338548a815f97d",
-      ".agents/skills/awesome-design-md/design-md/raycast/DESIGN.md": "6e2c5137e4d914b70996d589688374a801b6f29a35c9c019c22abb5e0170bda3",
-      ".agents/skills/awesome-design-md/design-md/raycast/README.md": "b1bb03b73837617837d9aff7bae6993c519805db90245358acd876e23d1fb84e",
-      ".agents/skills/awesome-design-md/design-md/renault/DESIGN.md": "b343df9a67e57f248e9eee704f52b17dff9cf6a46d1dc9f8d7ab36741940db59",
-      ".agents/skills/awesome-design-md/design-md/renault/README.md": "1ccc523d63f6813495b6d4890c65fb48501a02fc14e99656ac9aa77dd3aa01b3",
-      ".agents/skills/awesome-design-md/design-md/replicate/DESIGN.md": "c22062d7b4174bf9ced7bc61c48389086cf6eed96a958e098ee70389893b0a15",
-      ".agents/skills/awesome-design-md/design-md/replicate/README.md": "aa1ac1f145ae0ab46bfd979fd203cee03bb7b168300730979603ec71dd014dad",
-      ".agents/skills/awesome-design-md/design-md/resend/DESIGN.md": "99536f1b2380511a539f7f3466d46d351e4bf35a5af0c0df395bdc20af05c9be",
-      ".agents/skills/awesome-design-md/design-md/resend/README.md": "d0879d5652fe2fb801f9dc07e3526adb2caf7dad9fb2d87e1b23755afd076cb1",
-      ".agents/skills/awesome-design-md/design-md/revolut/DESIGN.md": "b7fa8473315541f5d7e7d76f68a77105d255e6dae00d31d5eb34621d1d52de59",
-      ".agents/skills/awesome-design-md/design-md/revolut/README.md": "637421087e2cde5d692bdb0974aa4fc1f6f19e5cc66a0d43ceac3649b58589e7",
-      ".agents/skills/awesome-design-md/design-md/runwayml/DESIGN.md": "b0e69bf643f89bb57ac0b82a3bf025e59ff1478c244cb0528ad1e38b3f80dac9",
-      ".agents/skills/awesome-design-md/design-md/runwayml/README.md": "75d308f08c00cb48117a6e7ecabb715c446689ff59270988614ff1e7b1caab06",
-      ".agents/skills/awesome-design-md/design-md/sanity/DESIGN.md": "ea1c442de2b23443f79af46524a81f33951606c8ff043ea9c25ba886264fbdd8",
-      ".agents/skills/awesome-design-md/design-md/sanity/README.md": "f4ebce407039d77c84fe71baa917146bfd1a35ba0882cc7469bfd371805e1367",
-      ".agents/skills/awesome-design-md/design-md/sap/DESIGN.md": "f14c951d6112efce488f56d189b9bcdf58f5b9f87ae1e2ee68f062e6a6967d97",
-      ".agents/skills/awesome-design-md/design-md/sap/README.md": "67517baff04b9204b7181c4a326c0658819b4fb34fe48277024c63ee636ce408",
-      ".agents/skills/awesome-design-md/design-md/sentry/DESIGN.md": "655c91d7d23b5e869a966b7f1b63ae650567ad5d69003cfc64b0ee62c8e02c1f",
-      ".agents/skills/awesome-design-md/design-md/sentry/README.md": "67139b87279a26be5fd3323c86c6568f26469050363f966c561e55aa38300dd2",
-      ".agents/skills/awesome-design-md/design-md/shopify/DESIGN.md": "495e89b8d0a1848ded013c040f7a2ae62077e9d87fc4385350e25dee02ccdb38",
-      ".agents/skills/awesome-design-md/design-md/shopify/README.md": "3fbb0382b19c051fc5b0f2f925c29062b512201d7957c81efd02d129a31a3cc0",
-      ".agents/skills/awesome-design-md/design-md/slack/DESIGN.md": "03cb243015a2e11d0faf05caba7f3d0c7fda6839b1f5ce707a23e8d46d1a11bd",
-      ".agents/skills/awesome-design-md/design-md/spacex/DESIGN.md": "495450c79faab54d12d677649ca0a2c30a60f64f536a802e945ad54185c5baad",
-      ".agents/skills/awesome-design-md/design-md/spacex/README.md": "f0331465e7fd7fb6cece87eae133b01f272267cdbe023c5e05a634b7c2a4e855",
-      ".agents/skills/awesome-design-md/design-md/spotify/DESIGN.md": "72e964a6cf551d0603f9854f2f42ee08e97ad4d9e17e037f50f6233508288295",
-      ".agents/skills/awesome-design-md/design-md/spotify/README.md": "f979ce594d38626ffdd88f9b632acb24f648599b755b720bc3fd33c8df50a1a9",
-      ".agents/skills/awesome-design-md/design-md/starbucks/DESIGN.md": "e20338ee10226c63cf2588207288c08e12d60754a53f681657adaf364dfe8fa7",
-      ".agents/skills/awesome-design-md/design-md/starbucks/README.md": "286bd1fcccdf82a55b8a76830abff3799412ab3a02062531a2eb3932ef044925",
-      ".agents/skills/awesome-design-md/design-md/stripe/DESIGN.md": "5c8806b7dd3e0c2554ccba9d1e2a7c78e7c6e50e44fcf6ff5daea6026f8a9ed9",
-      ".agents/skills/awesome-design-md/design-md/stripe/README.md": "7fa90a535f826982af92fa36314ee0d651d65b0686beeb496979ba17d20b58fa",
-      ".agents/skills/awesome-design-md/design-md/supabase/DESIGN.md": "f57287d7f44d59e8169dc4b4304ff03c1a2efb37f5433b9c04460caae7710880",
-      ".agents/skills/awesome-design-md/design-md/supabase/README.md": "9eb9324b23ab739d3ed4da19f2c06c479f24dd3864e5da2914d3e348b7a2ca6a",
-      ".agents/skills/awesome-design-md/design-md/superhuman/DESIGN.md": "3640298bd2957aee80ce88eb465a7541ba835ec105cba364a6a621d885c7f34f",
-      ".agents/skills/awesome-design-md/design-md/superhuman/README.md": "61c1deedea1d8429e5a41b59330e013e77ba365e8d4c4cb844511c7a22f9ee4d",
-      ".agents/skills/awesome-design-md/design-md/tesla/DESIGN.md": "19f2f7e6073d708f46d2512e6bab3c7c417cf2b4d9f57ff6ec6f2e056ea942b0",
-      ".agents/skills/awesome-design-md/design-md/tesla/README.md": "837c51fd893ddab020ec06c19e6cc8cd4fd0e10aea593a4d9df3df26db10d71d",
-      ".agents/skills/awesome-design-md/design-md/theverge/DESIGN.md": "5da2c3116e6845826b043ac115a80896a399efda2cebc0188981fba2ef9bb526",
-      ".agents/skills/awesome-design-md/design-md/theverge/README.md": "907a5e98fc02ff64ff1f63135701b7062d2a13092a61a6bfffc6f41bf5244dcd",
-      ".agents/skills/awesome-design-md/design-md/together.ai/DESIGN.md": "aee472c583f55a2f2c7ee1c403a96dddadb3ff6dc518335451f431e313bf43cf",
-      ".agents/skills/awesome-design-md/design-md/together.ai/README.md": "e00791bdd281eeb391a37e9b76bf01f0409ee89cc48393550fbd8f1ac4396ae5",
-      ".agents/skills/awesome-design-md/design-md/uber/DESIGN.md": "f30d2257d2d090790332d00ccb16cd2516c3c6008be61ad2ce83c4e991bcc803",
-      ".agents/skills/awesome-design-md/design-md/uber/README.md": "bfd1905623561797fa86660bff27af259f5e81e3243dd230c7ec123e39c4f99b",
-      ".agents/skills/awesome-design-md/design-md/vercel/DESIGN.md": "d0951b93c2b4ce9840c715c9f9b3e58a386c6c58ae5cc0f804dec3b116b95bd8",
-      ".agents/skills/awesome-design-md/design-md/vercel/README.md": "c192b23d127809b7bca14ed90840fa4c7f306aa6440a67d0751c87d5df6b5cae",
-      ".agents/skills/awesome-design-md/design-md/vodafone/DESIGN.md": "293a40951e654283978fa744b24177a159d8f2a60f402bc735bf081618af0ef6",
-      ".agents/skills/awesome-design-md/design-md/vodafone/README.md": "e2e2750295b7a1698fe070275c004311334dfe99c5f44a63041675113819ca9c",
-      ".agents/skills/awesome-design-md/design-md/voltagent/DESIGN.md": "4457887741ae5e965e205282b03c4bff83e47dd7a03cd7f38c64623a17569fcd",
-      ".agents/skills/awesome-design-md/design-md/voltagent/README.md": "dcf5c68855854ca189007f41713ab6312fca0665015220a6c6cee76efed9c3d0",
-      ".agents/skills/awesome-design-md/design-md/warp/DESIGN.md": "5b1201f7b1b4e72570d148d1f980fd1cb35e6e4122d48dd271787aa3538a25ad",
-      ".agents/skills/awesome-design-md/design-md/warp/README.md": "0ef2929a70c45bd04e8998158bfe62b37becf0072d2a8d6c656d8580f086e8b7",
-      ".agents/skills/awesome-design-md/design-md/webflow/DESIGN.md": "9230c7b3951371fc2edc04958962e32bb7ec9a9b703aa6b72eaf5c7991b7c984",
-      ".agents/skills/awesome-design-md/design-md/webflow/README.md": "d308ae50f5e4bb824090f0f2fbe77f5a70c1bcbff57f9e32a308cfd346df913f",
-      ".agents/skills/awesome-design-md/design-md/wired/DESIGN.md": "eb439dcc573401dc30583f40e7eef8a60b769232da59e524de6dce56d5c3593e",
-      ".agents/skills/awesome-design-md/design-md/wired/README.md": "8652da786876950547c6dd9508903381228c7cacc6588a492dc7b544d680d09d",
-      ".agents/skills/awesome-design-md/design-md/wise/DESIGN.md": "442df0ad7380efd8712f5574bdca34a73cfb41a2a43454ff459863a6258af547",
-      ".agents/skills/awesome-design-md/design-md/wise/README.md": "59157b28e31e7c13ffaee071170cf2008ac2aabb0b751459a08680a578264df5",
-      ".agents/skills/awesome-design-md/design-md/x.ai/DESIGN.md": "9c9ef45d8c0c3b9a7622833cdff8bd125ed6bf296a82cc7274215276706e52eb",
-      ".agents/skills/awesome-design-md/design-md/x.ai/README.md": "8560245632010049402a9aaab516e47b1876c660e9fabe2220c7a2be52470e40",
-      ".agents/skills/awesome-design-md/design-md/zapier/DESIGN.md": "9aee43ba8ece1b4fd0753b4cad0a29f3497331882fa376f0dd4fea8a018c32fc",
-      ".agents/skills/awesome-design-md/design-md/zapier/README.md": "7f1498c4d8a282d798b3046949040487f432f2f65b988c8028e3100898006465",
       ".agents/skills/backend-dev-guidelines/SKILL.md": "127e7394bfa1a693dfefa39a63b24a84cb41990747cf8360b6f7a09c12ff4c27",
       ".agents/skills/backend-dev-guidelines/resources/architecture-overview.md": "e5cf7405d3f081e9a0120ca9795390e2ed64b4155587aceb2915083916b06ee5",
       ".agents/skills/backend-dev-guidelines/resources/async-and-errors.md": "f936a60b0ec25cefdfe9473690d19f77172af6176ef95830b089c9d6497679d2",
@@ -3321,6 +3147,21 @@
       ".agents/skills/mcp-builder/scripts/example_evaluation.xml": "9272b348ddcc4b06ba562367ccd0770e018158c0068ac5116d5e34aaeff8777a",
       ".agents/skills/mcp-builder/scripts/requirements.txt": "d5d7558b2368ecea9dfeed7d1fbc71ee9e0750bebd1282faa527d528a344c3c7",
       ".agents/skills/modern-web-guidance/SKILL.md": "60af41639efd896b00035de06f33d48ccbbe4c19256bd0f30e57fade20736eb4",
+      ".agents/skills/motionsites-web-builder/LICENSE": "6cd724256c3089086ad084e840fc9de970e59a9f1a72acf776ef937cec53a806",
+      ".agents/skills/motionsites-web-builder/SKILL.md": "33939cfdafcdc44fb4186286a4094376d4379852112554298f46ebabc7c11a76",
+      ".agents/skills/motionsites-web-builder/references/assets.md": "a291292a1d20afd31c014525ec3b44f52e303123e25a4546ab60208c984658c3",
+      ".agents/skills/motionsites-web-builder/references/builders.md": "126b623f9f2ab8dc255629a159b442b202881fb06e27fe0776b605b77b67cd8a",
+      ".agents/skills/motionsites-web-builder/references/craft.md": "30650c2c7e922a77204b8ee36720a790d665be65bbbbbb3e8374e6f5d5b900c7",
+      ".agents/skills/motionsites-web-builder/references/review.md": "8d9bafd8b446cecae84c74de4643bc08037083abfa44f1190b889d3cb621c618",
+      ".agents/skills/motionsites-web-builder/references/spec-template.md": "a97a3c4b58c79a64b24fdae09af200fad6dae7dd838d09b15120fa0d27028e3c",
+      ".agents/skills/motionsites-web-builder/references/techniques/3d-and-webgl.md": "ce8fdd7f79d2a2793393589305c5f00200a23427767f232aadd3c7c6d374af5e",
+      ".agents/skills/motionsites-web-builder/references/techniques/INDEX.md": "5bb76f0e2abcf27178f7356ec0f67a2038efd0d88b050f7d2186d14cf54d6c86",
+      ".agents/skills/motionsites-web-builder/references/techniques/depth-and-interaction.md": "76af94cdc8b6491e54f47c3690df93f6ae31321fb4c6606670c573a73e44c2eb",
+      ".agents/skills/motionsites-web-builder/references/techniques/layout-and-ui.md": "31f976e7c11f41a27f5692838fd246b33307ebd806783b9581aae5abe3dd9738",
+      ".agents/skills/motionsites-web-builder/references/techniques/scroll.md": "5e0c8ee2da9decd8f0014259ce86384b64642d0e0b7a56a54d13675a2fac5423",
+      ".agents/skills/motionsites-web-builder/references/techniques/surfaces-and-buttons.md": "2923de3d50f4971a8c7a7c5abe8e57813831efe2baa9194061dcefd8b83e8936",
+      ".agents/skills/motionsites-web-builder/references/techniques/type-and-text-motion.md": "c1c8fedfe88ba0a85a1612ef3ae6f18909aac040e78dbd77451d548fd687bff7",
+      ".agents/skills/motionsites-web-builder/references/techniques/video-and-media.md": "7f1ab104b64539de041018f7d915ecb8e3a4d9c8a18b3181592814bff3af05cf",
       ".agents/skills/move-37/LICENSE": "d9f4854c51a32298db4da8b686983d004e8542bfabbb2e434b23bb1f5a5e2e21",
       ".agents/skills/move-37/SKILL.md": "2c691af4d4a94117e3870011d81b11005f9811ff538d4ad5cceab7ec3792a0eb",
       ".agents/skills/nano-banana-assets/SKILL.md": "33aa8abaf12ae0dfa4e53463314913e2c628fb8ff50356e6b9e8ac8f0bd36d87",
@@ -3388,9 +3229,9 @@
       ".agents/skills/programmatic-seo/SKILL.md": "e71b9b32ebadb98e91880d889404df0e6b224d070a824057542b151c9758092c",
       ".agents/skills/prompt-enhancer-backend/SKILL.md": "4003c109e751af44486219f134d1f0c6a75d3c58c431471132199e8263f7dd96",
       ".agents/skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md": "67d60f59f9211242595685bf20929dbe5c11ef498dd9f929055cf046e9de450f",
-      ".agents/skills/prompt-enhancer-frontend/SKILL.md": "4f6405a4592c16bd9bd7025eb381daca60cab29b5b6106e591536471f702f949",
+      ".agents/skills/prompt-enhancer-frontend/SKILL.md": "b6ff70a6bfd0ce462f9835588cefaf29b0034f7d1b7e40738e1d09776847afe0",
       ".agents/skills/prompt-enhancer-frontend/references/product-ux-vocabulary.md": "50a44586b791e929c26c0fda663cac05d65d24450202e5679a8931e28cce7858",
-      ".agents/skills/prompt-enhancer/SKILL.md": "9de9d23235d0ee8c9ea85763a6320daf05ca722c3b384af10b9c20fcd2ed67a8",
+      ".agents/skills/prompt-enhancer/SKILL.md": "e2a7fc3640d2ef4255b13661d9615c0d34c1598ab2f3c2023a1f85cee8726bb1",
       ".agents/skills/python-patterns/SKILL.md": "18a4a05420761d372e2b72cd0e9825fa6db47c9c79ba241e85189c8bc82661ca",
       ".agents/skills/python-testing-patterns/SKILL.md": "e72a165c97ec4b790628af8625e4acf1b81980efdb1d936fdc180aaa94b4942c",
       ".agents/skills/python-testing-patterns/resources/implementation-playbook.md": "ec4805c2eee91adb3a75fe20c5e15528e5dff6d844055a738ea23f221ce2eb59",
@@ -3643,9 +3484,9 @@
       ".agents/skills/untangle-codebase/SKILL.md": "eace3de7a56a4acb964a132917d52a78719f74ddd2e2cb19f6701f8ca8832569",
       ".agents/skills/web-accessibility/SKILL.md": "20e4034ba6aca158092ff5053409e8bc468d4fae095edebb60fce78229bf09d0",
       ".gitignore": "d3c49db2599c7418e4f5c0edb62d7f994bedc6d39c0307d4b4e1546fc761c006",
-      "AGENTS.md": "6d5f334d0378cb1a610bbbb2cf50f535478a6f63c114960b670fb387ad469a3a",
-      "skills-lock.json": "2c37719c4e68a0069a6d690ec5a729ad89a521c6c5cf7b02457ca423cf0980d6",
-      "tools/modes.json": "0f2e3165b0c929a6e29f0319216d401e086faa006ecbe29faf113e5ffaed4160"
+      "AGENTS.md": "51a2a2630500653cbffc5b4282fb8868745f25747a0a64c70fa7edc1361346d4",
+      "skills-lock.json": "1ed10d7babf83e5052758e1b9e94843fd53360d0cf2c2b6d31168a5e088e01b9",
+      "tools/modes.json": "65ea3cf124e7efecb5c676702bca6340c5d41724c5ae07ac9ae7c4ba8eee3cf2"
     }
   },
   "originalPreserved": true,
@@ -3656,7 +3497,7 @@
     "discoverableAgents": 10,
     "rules": 11,
     "customCommands": 10,
-    "generatedFiles": 3210
+    "generatedFiles": 3051
   },
   "duplicateReferences": {
     "skills/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md": "skills/avoid-ai-writing/skills/avoid-ai-writing/REFERENCE.md",
@@ -5185,8 +5026,8 @@
     },
     "rules/frontend.md": {
       "source": ".agents/rules/frontend.md",
-      "sourceHash": "da941219e18a85885a7e7b60369e13b2e876b23dbb63c29ce220a5a3393d1188",
-      "outputHash": "2507ecbbe13ef28d05e41e30a880e61b735258d7b3b5803b3225403914b8da7f"
+      "sourceHash": "c3165c42005342034e078e7f67741be28b83958bb8aa0fa5f5cc6fec672ff4c0",
+      "outputHash": "2795083b251c3decab4cb152691aa50e9ccfcd1579053b251721c831933b0bcb"
     },
     "rules/install.md": {
       "source": "tools/claude/templates/rules/install.md",
@@ -5200,8 +5041,8 @@
     },
     "rules/MOTION.md": {
       "source": ".agents/rules/MOTION.md",
-      "sourceHash": "5f19397967327015b72ad32d5b1e56c5b7d72301a48dc2caf59783cc71331104",
-      "outputHash": "0b5f8e1ed7ee219e136fbd4d4744bb9695cdac067f4c355f2f0c89696867dae9"
+      "sourceHash": "76c724e9fb77e53a5bdca12bdeb19600730b56dc9fff9039b859f3ef4d3d97c9",
+      "outputHash": "298cf308d45b1fcd2e00b6a148b9b5f9de19692ef7dc6baef9c5db9e735ab665"
     },
     "rules/penetrating-and-testing.md": {
       "source": ".agents/rules/penetrating-and-testing.md",
@@ -5215,13 +5056,13 @@
     },
     "rules/starting-brandnew.md": {
       "source": ".agents/rules/starting-brandnew.md",
-      "sourceHash": "05483a622e31889ced76a4c5720f1777e52a3819073f3048108dd1bcfe980b90",
-      "outputHash": "605d081d7be3b33a122f22c417f2b07f9310980cdbe082da4a510b2ca81337d9"
+      "sourceHash": "e620347d83270e6b1428748307374fb367cb51ddcbe6f372664c72e427003901",
+      "outputHash": "ccf12705caa58bb408e3342372cfc31abaad320b7147fce43ffb996a38b42d3e"
     },
     "rules/starting-existing.md": {
       "source": ".agents/rules/starting-existing.md",
-      "sourceHash": "1a0911f0ef95523790dc49bcfecaabc18e984e54c3d95758cb5f83afd5566fb2",
-      "outputHash": "0edbd2cf46a4203c66b4e2e33f72b9ea7193219b11e99d46e505355e0c731a69"
+      "sourceHash": "cc26aacfc4a247fcb9b544256ef8bdbed3bd2f62e7a272976f540f98f40b091c",
+      "outputHash": "80130974ca44556907ef2a5e44dbecc1d9a5a1b35359e7126f67d6990da0989a"
     },
     "rules/UI_Always.md": {
       "source": ".agents/rules/UI_Always.md",
@@ -7722,876 +7563,6 @@
       "source": ".agents/skills/avoid-ai-writing/vale/README.md",
       "sourceHash": "26aaf7f4f42e36796bb58e0712fc7c724d3e5f18d01fa3488efa1fe4e1e76480",
       "outputHash": "26aaf7f4f42e36796bb58e0712fc7c724d3e5f18d01fa3488efa1fe4e1e76480"
-    },
-    "skills/awesome-design-md/.github/FUNDING.yml": {
-      "source": ".agents/skills/awesome-design-md/.github/FUNDING.yml",
-      "sourceHash": "c83e2ddee6671fe8ab439fce89f49e0e5dc4ade984e78186df3f046f1d77094c",
-      "outputHash": "c83e2ddee6671fe8ab439fce89f49e0e5dc4ade984e78186df3f046f1d77094c"
-    },
-    "skills/awesome-design-md/.github/ISSUE_TEMPLATE/design-md-request.yml": {
-      "source": ".agents/skills/awesome-design-md/.github/ISSUE_TEMPLATE/design-md-request.yml",
-      "sourceHash": "d6def674a6bd32f667f486a566c7ad0b42dcfa618b909af773234d7540eeedc0",
-      "outputHash": "d6def674a6bd32f667f486a566c7ad0b42dcfa618b909af773234d7540eeedc0"
-    },
-    "skills/awesome-design-md/.gitignore": {
-      "source": ".agents/skills/awesome-design-md/.gitignore",
-      "sourceHash": "cf237c7aff44efbe6e502e645c3e06da03a69d7bdeb43392108ef3348143417e",
-      "outputHash": "cf237c7aff44efbe6e502e645c3e06da03a69d7bdeb43392108ef3348143417e"
-    },
-    "skills/awesome-design-md/CONTRIBUTING.md": {
-      "source": ".agents/skills/awesome-design-md/CONTRIBUTING.md",
-      "sourceHash": "240100c7f1b7924066a35e6328d1e19c30d82d859346eeb09186cfef21806e79",
-      "outputHash": "240100c7f1b7924066a35e6328d1e19c30d82d859346eeb09186cfef21806e79"
-    },
-    "skills/awesome-design-md/design-md/1win/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/1win/DESIGN.md",
-      "sourceHash": "64d02d344cb16d68b6882054f35e3bfb7241ad60dc8b7f84f6636a7d1379496a",
-      "outputHash": "64d02d344cb16d68b6882054f35e3bfb7241ad60dc8b7f84f6636a7d1379496a"
-    },
-    "skills/awesome-design-md/design-md/1win/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/1win/README.md",
-      "sourceHash": "1f3fd2cefaa79f6ec35eab43fbe944a05188ce46febce0632662eb8f15694e21",
-      "outputHash": "1f3fd2cefaa79f6ec35eab43fbe944a05188ce46febce0632662eb8f15694e21"
-    },
-    "skills/awesome-design-md/design-md/airbnb/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/airbnb/DESIGN.md",
-      "sourceHash": "add34130d67209ad105346d60fe2b290728b9711683969db4b7760e29477a5fe",
-      "outputHash": "add34130d67209ad105346d60fe2b290728b9711683969db4b7760e29477a5fe"
-    },
-    "skills/awesome-design-md/design-md/airbnb/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/airbnb/README.md",
-      "sourceHash": "9ecfc8b2441c9d0e483e82c60cc9948d4c0abefe66beaeb08e674eb5ad11248d",
-      "outputHash": "9ecfc8b2441c9d0e483e82c60cc9948d4c0abefe66beaeb08e674eb5ad11248d"
-    },
-    "skills/awesome-design-md/design-md/airtable/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/airtable/DESIGN.md",
-      "sourceHash": "1d225e511213044d3c705bde50265ad010932bfd8a15740a144dd4f480128889",
-      "outputHash": "1d225e511213044d3c705bde50265ad010932bfd8a15740a144dd4f480128889"
-    },
-    "skills/awesome-design-md/design-md/airtable/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/airtable/README.md",
-      "sourceHash": "46e316cd046138600b93d04aa7f28472af8b2fcece266e90d33dae457c7bd0de",
-      "outputHash": "46e316cd046138600b93d04aa7f28472af8b2fcece266e90d33dae457c7bd0de"
-    },
-    "skills/awesome-design-md/design-md/aljazeera/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/aljazeera/DESIGN.md",
-      "sourceHash": "37614fc72658ffa30faca01049bd1efa8a9baafa4750501405eeea66f149466a",
-      "outputHash": "37614fc72658ffa30faca01049bd1efa8a9baafa4750501405eeea66f149466a"
-    },
-    "skills/awesome-design-md/design-md/aljazeera/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/aljazeera/README.md",
-      "sourceHash": "a4eb58c12872e110d01dea100b454ed61f0bbe08d503cf9c2a17a4e754f8118b",
-      "outputHash": "a4eb58c12872e110d01dea100b454ed61f0bbe08d503cf9c2a17a4e754f8118b"
-    },
-    "skills/awesome-design-md/design-md/apple/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/apple/DESIGN.md",
-      "sourceHash": "83fbc614443a9b3d7569e9956a43e7b8740f9d0f939f58b8154f7a7cec3002b2",
-      "outputHash": "83fbc614443a9b3d7569e9956a43e7b8740f9d0f939f58b8154f7a7cec3002b2"
-    },
-    "skills/awesome-design-md/design-md/apple/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/apple/README.md",
-      "sourceHash": "6fa6a25abaaac3ae676312342524e11ed9c612a80a1c9dcea5387173147da174",
-      "outputHash": "6fa6a25abaaac3ae676312342524e11ed9c612a80a1c9dcea5387173147da174"
-    },
-    "skills/awesome-design-md/design-md/binance/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/binance/DESIGN.md",
-      "sourceHash": "378ff97d568ccbc316519b9d45a29d6649ed8961c9c486c3ed4cea7501d72371",
-      "outputHash": "378ff97d568ccbc316519b9d45a29d6649ed8961c9c486c3ed4cea7501d72371"
-    },
-    "skills/awesome-design-md/design-md/binance/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/binance/README.md",
-      "sourceHash": "b0ae7e965dd13aa5d03a0b14667e38389f8be6da04166173171b79eb43276668",
-      "outputHash": "b0ae7e965dd13aa5d03a0b14667e38389f8be6da04166173171b79eb43276668"
-    },
-    "skills/awesome-design-md/design-md/bmw/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/bmw/DESIGN.md",
-      "sourceHash": "b7268279e7c98e85fb80890e06765f4ee8340ba1ea1ccb5a8a5b134de43dac3e",
-      "outputHash": "b7268279e7c98e85fb80890e06765f4ee8340ba1ea1ccb5a8a5b134de43dac3e"
-    },
-    "skills/awesome-design-md/design-md/bmw/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/bmw/README.md",
-      "sourceHash": "efeebbadb42e9d508b5c3290fde0334a40c5efb5c2b8ded245bf0c2f6a744caa",
-      "outputHash": "efeebbadb42e9d508b5c3290fde0334a40c5efb5c2b8ded245bf0c2f6a744caa"
-    },
-    "skills/awesome-design-md/design-md/bmw-m/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/bmw-m/DESIGN.md",
-      "sourceHash": "824a1707c0a8d1609d72477d0fa211b9ebe4bdeb3e1fd701790af7b7bb669a4a",
-      "outputHash": "824a1707c0a8d1609d72477d0fa211b9ebe4bdeb3e1fd701790af7b7bb669a4a"
-    },
-    "skills/awesome-design-md/design-md/bmw-m/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/bmw-m/README.md",
-      "sourceHash": "47f448fc683a36f9b6ac69a52e57b32cc5a4eee4c26699d1473363a8221f3137",
-      "outputHash": "47f448fc683a36f9b6ac69a52e57b32cc5a4eee4c26699d1473363a8221f3137"
-    },
-    "skills/awesome-design-md/design-md/bugatti/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/bugatti/DESIGN.md",
-      "sourceHash": "375f0a20ada88cdee5e995ca7edcfbd584ddf5f887024deebd1bc75bfd55b1bc",
-      "outputHash": "375f0a20ada88cdee5e995ca7edcfbd584ddf5f887024deebd1bc75bfd55b1bc"
-    },
-    "skills/awesome-design-md/design-md/bugatti/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/bugatti/README.md",
-      "sourceHash": "77787b2c529521ebc2d1097eb1190e67b83824177598f9db5b3ff1194057629f",
-      "outputHash": "77787b2c529521ebc2d1097eb1190e67b83824177598f9db5b3ff1194057629f"
-    },
-    "skills/awesome-design-md/design-md/cal/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/cal/DESIGN.md",
-      "sourceHash": "8cd21b7d67e94c899843d517f4b426e4fee33d47354a433d6a63ebcf79d5a654",
-      "outputHash": "8cd21b7d67e94c899843d517f4b426e4fee33d47354a433d6a63ebcf79d5a654"
-    },
-    "skills/awesome-design-md/design-md/cal/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/cal/README.md",
-      "sourceHash": "93eee4273208ac6e7fd03ec9a571f6316c11991ae9cb5ecb53d835f1ada4c059",
-      "outputHash": "93eee4273208ac6e7fd03ec9a571f6316c11991ae9cb5ecb53d835f1ada4c059"
-    },
-    "skills/awesome-design-md/design-md/claude/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/claude/DESIGN.md",
-      "sourceHash": "3d972f34f8d4f33b442fa28220cf3b7ca2f13c0a97c468e3988148f82521f9df",
-      "outputHash": "3d972f34f8d4f33b442fa28220cf3b7ca2f13c0a97c468e3988148f82521f9df"
-    },
-    "skills/awesome-design-md/design-md/claude/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/claude/README.md",
-      "sourceHash": "74852544fa965def13746f5dc958c4842decbad028ec46baa52e6a9986f2ac8f",
-      "outputHash": "74852544fa965def13746f5dc958c4842decbad028ec46baa52e6a9986f2ac8f"
-    },
-    "skills/awesome-design-md/design-md/clay/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/clay/DESIGN.md",
-      "sourceHash": "1abd803a207fbe950a06e155adcd6013c2e149b13e7b88844f5069f9d3d99eb3",
-      "outputHash": "1abd803a207fbe950a06e155adcd6013c2e149b13e7b88844f5069f9d3d99eb3"
-    },
-    "skills/awesome-design-md/design-md/clay/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/clay/README.md",
-      "sourceHash": "f6e6af4bfb91bc92c4d99afeb193dd099fef2a6d83e9722db22eb5220be0b4dc",
-      "outputHash": "f6e6af4bfb91bc92c4d99afeb193dd099fef2a6d83e9722db22eb5220be0b4dc"
-    },
-    "skills/awesome-design-md/design-md/clickhouse/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/clickhouse/DESIGN.md",
-      "sourceHash": "50987e29b603cc7503ebe724af810fcf43845e96fdd4083e0fbe5fe00d2cdd2e",
-      "outputHash": "50987e29b603cc7503ebe724af810fcf43845e96fdd4083e0fbe5fe00d2cdd2e"
-    },
-    "skills/awesome-design-md/design-md/clickhouse/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/clickhouse/README.md",
-      "sourceHash": "7867e20def387ee9454463967175598803e735687aeb5c4bfd0ddb2ee10d4204",
-      "outputHash": "7867e20def387ee9454463967175598803e735687aeb5c4bfd0ddb2ee10d4204"
-    },
-    "skills/awesome-design-md/design-md/cohere/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/cohere/DESIGN.md",
-      "sourceHash": "1c49a5a5f88d43841d4f4afa33831328d47a5715048700a3b75086a822575883",
-      "outputHash": "1c49a5a5f88d43841d4f4afa33831328d47a5715048700a3b75086a822575883"
-    },
-    "skills/awesome-design-md/design-md/cohere/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/cohere/README.md",
-      "sourceHash": "94c3761864f3a52a8fa0ae8746b0a6429847a5b6a6b29d662d7fae91bde5c314",
-      "outputHash": "94c3761864f3a52a8fa0ae8746b0a6429847a5b6a6b29d662d7fae91bde5c314"
-    },
-    "skills/awesome-design-md/design-md/coinbase/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/coinbase/DESIGN.md",
-      "sourceHash": "c8c67800dd7f58fcc87ed7d267a3bba862e3419e499e8a66d67731a69d2de1d6",
-      "outputHash": "c8c67800dd7f58fcc87ed7d267a3bba862e3419e499e8a66d67731a69d2de1d6"
-    },
-    "skills/awesome-design-md/design-md/coinbase/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/coinbase/README.md",
-      "sourceHash": "1128abcfa578c532a3063f072f39b11f527219679036165a110dc04ab0a2c851",
-      "outputHash": "1128abcfa578c532a3063f072f39b11f527219679036165a110dc04ab0a2c851"
-    },
-    "skills/awesome-design-md/design-md/composio/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/composio/DESIGN.md",
-      "sourceHash": "e7db886dabecca61f29b83e8f46d7a1e8a43889d30b81bc6e48162ccaafcbb2f",
-      "outputHash": "e7db886dabecca61f29b83e8f46d7a1e8a43889d30b81bc6e48162ccaafcbb2f"
-    },
-    "skills/awesome-design-md/design-md/composio/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/composio/README.md",
-      "sourceHash": "9094d534cca5b9dc91dbf0c193ce9392d24511e6bf88a1303aacb601271a2572",
-      "outputHash": "9094d534cca5b9dc91dbf0c193ce9392d24511e6bf88a1303aacb601271a2572"
-    },
-    "skills/awesome-design-md/design-md/cursor/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/cursor/DESIGN.md",
-      "sourceHash": "a3db9b3019dc2f514fdee7cd0ca0a5232c0bd0119e23178e8eebaf6916258d9d",
-      "outputHash": "a3db9b3019dc2f514fdee7cd0ca0a5232c0bd0119e23178e8eebaf6916258d9d"
-    },
-    "skills/awesome-design-md/design-md/cursor/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/cursor/README.md",
-      "sourceHash": "0072af696dbfa90e287def6d3cc0bf0cf8331a7d7b06698d7105fecbb88afbbf",
-      "outputHash": "0072af696dbfa90e287def6d3cc0bf0cf8331a7d7b06698d7105fecbb88afbbf"
-    },
-    "skills/awesome-design-md/design-md/dell-1996/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/dell-1996/DESIGN.md",
-      "sourceHash": "e186c614b1223fe7015670472ac6bc84b5b3fdd5de5325b3ce5bfb7fbe9c8d6e",
-      "outputHash": "e186c614b1223fe7015670472ac6bc84b5b3fdd5de5325b3ce5bfb7fbe9c8d6e"
-    },
-    "skills/awesome-design-md/design-md/dell-1996/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/dell-1996/README.md",
-      "sourceHash": "ac1d0377c827b71b00f02f9f5ad4b3085e70dcda5e68ece1921876b3ac1f5966",
-      "outputHash": "ac1d0377c827b71b00f02f9f5ad4b3085e70dcda5e68ece1921876b3ac1f5966"
-    },
-    "skills/awesome-design-md/design-md/dji/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/dji/DESIGN.md",
-      "sourceHash": "c8a57520b87286869a88cdd2c07f21080ebda9fb3eee315b11d95c752582c1a9",
-      "outputHash": "c8a57520b87286869a88cdd2c07f21080ebda9fb3eee315b11d95c752582c1a9"
-    },
-    "skills/awesome-design-md/design-md/dji/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/dji/README.md",
-      "sourceHash": "f4b74e4414acd420755c2ba7b24f5c2b6522058d785c93b860a2f70ce8c64ebd",
-      "outputHash": "f4b74e4414acd420755c2ba7b24f5c2b6522058d785c93b860a2f70ce8c64ebd"
-    },
-    "skills/awesome-design-md/design-md/elevenlabs/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/elevenlabs/DESIGN.md",
-      "sourceHash": "3b359acfaafadbb499c7ed3eebe813a76e0be497a7157b77de207fe275068a66",
-      "outputHash": "3b359acfaafadbb499c7ed3eebe813a76e0be497a7157b77de207fe275068a66"
-    },
-    "skills/awesome-design-md/design-md/elevenlabs/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/elevenlabs/README.md",
-      "sourceHash": "644b6072116877f7a792f0253cc2d1127dae8a5a275e1bb015d2fb85070f05f6",
-      "outputHash": "644b6072116877f7a792f0253cc2d1127dae8a5a275e1bb015d2fb85070f05f6"
-    },
-    "skills/awesome-design-md/design-md/expo/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/expo/DESIGN.md",
-      "sourceHash": "1be7e129b6f75afaa12318a7c51ab22f6f74a214dec22c4827cecc519f112363",
-      "outputHash": "1be7e129b6f75afaa12318a7c51ab22f6f74a214dec22c4827cecc519f112363"
-    },
-    "skills/awesome-design-md/design-md/expo/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/expo/README.md",
-      "sourceHash": "0858578221d4e8c680bc89888f750bdd8e9ab2e1e98a3540adda4285d036eb8c",
-      "outputHash": "0858578221d4e8c680bc89888f750bdd8e9ab2e1e98a3540adda4285d036eb8c"
-    },
-    "skills/awesome-design-md/design-md/ferrari/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/ferrari/DESIGN.md",
-      "sourceHash": "1199e2832641cac7e384aaf3b1f3db87f992240cea5d3d1eee04d9dc00acb17c",
-      "outputHash": "1199e2832641cac7e384aaf3b1f3db87f992240cea5d3d1eee04d9dc00acb17c"
-    },
-    "skills/awesome-design-md/design-md/ferrari/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/ferrari/README.md",
-      "sourceHash": "c810f3335aa5c550a1a34575e83ea806c9978173abfb486f8f6d56a36b40503f",
-      "outputHash": "c810f3335aa5c550a1a34575e83ea806c9978173abfb486f8f6d56a36b40503f"
-    },
-    "skills/awesome-design-md/design-md/figma/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/figma/DESIGN.md",
-      "sourceHash": "716ce8431f47eb8b8135552710e3c4d538bccccf1202e4ceac5428c9aada9972",
-      "outputHash": "716ce8431f47eb8b8135552710e3c4d538bccccf1202e4ceac5428c9aada9972"
-    },
-    "skills/awesome-design-md/design-md/figma/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/figma/README.md",
-      "sourceHash": "77274b0af64b64674ce0995433aaf7aa68dee6dcb65b616acebf039f1e90b4a8",
-      "outputHash": "77274b0af64b64674ce0995433aaf7aa68dee6dcb65b616acebf039f1e90b4a8"
-    },
-    "skills/awesome-design-md/design-md/framer/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/framer/DESIGN.md",
-      "sourceHash": "a5d47dddacf5a04577cec0be6fe0fc53b7402254c7686874af3e59bcc7588cb4",
-      "outputHash": "a5d47dddacf5a04577cec0be6fe0fc53b7402254c7686874af3e59bcc7588cb4"
-    },
-    "skills/awesome-design-md/design-md/framer/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/framer/README.md",
-      "sourceHash": "830726692635b292ac04d93c94c0fb0777498dd8532d1be356a55af12b06a8ae",
-      "outputHash": "830726692635b292ac04d93c94c0fb0777498dd8532d1be356a55af12b06a8ae"
-    },
-    "skills/awesome-design-md/design-md/hashicorp/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/hashicorp/DESIGN.md",
-      "sourceHash": "d2df9be72d867e48d318fd18db04e60a78357c27e392ab921fc2ba7f46951442",
-      "outputHash": "d2df9be72d867e48d318fd18db04e60a78357c27e392ab921fc2ba7f46951442"
-    },
-    "skills/awesome-design-md/design-md/hashicorp/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/hashicorp/README.md",
-      "sourceHash": "877d3ceb30ab3384c4db8785dd82dc10bbf88f46a07052f3e2123c660171404d",
-      "outputHash": "877d3ceb30ab3384c4db8785dd82dc10bbf88f46a07052f3e2123c660171404d"
-    },
-    "skills/awesome-design-md/design-md/hp/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/hp/DESIGN.md",
-      "sourceHash": "4c9a248046684bdde5311a0c9881814f50e2381c2b0f3c75b02a35fc64bc8bb8",
-      "outputHash": "4c9a248046684bdde5311a0c9881814f50e2381c2b0f3c75b02a35fc64bc8bb8"
-    },
-    "skills/awesome-design-md/design-md/hp/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/hp/README.md",
-      "sourceHash": "c91120418c348e6c674a22c95ca87b8ed99a8258d3e0acf411915b6b5177e02d",
-      "outputHash": "c91120418c348e6c674a22c95ca87b8ed99a8258d3e0acf411915b6b5177e02d"
-    },
-    "skills/awesome-design-md/design-md/ibm/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/ibm/DESIGN.md",
-      "sourceHash": "46f6fd65b5e7524fed1133b9b3c0dd619f9a0f145fbb2b87f3675c701a88f3bd",
-      "outputHash": "46f6fd65b5e7524fed1133b9b3c0dd619f9a0f145fbb2b87f3675c701a88f3bd"
-    },
-    "skills/awesome-design-md/design-md/ibm/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/ibm/README.md",
-      "sourceHash": "bca71d91d58dd37c1f9a041bf688921b8c7b8a0ce333bbce6d83db6b5c3a7ae6",
-      "outputHash": "bca71d91d58dd37c1f9a041bf688921b8c7b8a0ce333bbce6d83db6b5c3a7ae6"
-    },
-    "skills/awesome-design-md/design-md/intercom/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/intercom/DESIGN.md",
-      "sourceHash": "962be23cd947e87a86b2ffbc0440e9d0808243a6ef3af2aa04e8e7cc04d48ba3",
-      "outputHash": "962be23cd947e87a86b2ffbc0440e9d0808243a6ef3af2aa04e8e7cc04d48ba3"
-    },
-    "skills/awesome-design-md/design-md/intercom/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/intercom/README.md",
-      "sourceHash": "b056a73ebe5fd27f291a5560ab7d24d4ceab461e87c7473831c6410711a319b9",
-      "outputHash": "b056a73ebe5fd27f291a5560ab7d24d4ceab461e87c7473831c6410711a319b9"
-    },
-    "skills/awesome-design-md/design-md/jobright/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/jobright/DESIGN.md",
-      "sourceHash": "9e682194e3f846915164189538741133ab1e2779730677e92d28f873f782999b",
-      "outputHash": "9e682194e3f846915164189538741133ab1e2779730677e92d28f873f782999b"
-    },
-    "skills/awesome-design-md/design-md/jobright/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/jobright/README.md",
-      "sourceHash": "e1678721f8d62e1ea3ec13f82ea5cd48d5abe157df6083d3b2cf107c261176ee",
-      "outputHash": "e1678721f8d62e1ea3ec13f82ea5cd48d5abe157df6083d3b2cf107c261176ee"
-    },
-    "skills/awesome-design-md/design-md/kraken/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/kraken/DESIGN.md",
-      "sourceHash": "41bcbd5642c926a549f0d50f1151484c5776b4536233240c8415cfb79bcf1f38",
-      "outputHash": "41bcbd5642c926a549f0d50f1151484c5776b4536233240c8415cfb79bcf1f38"
-    },
-    "skills/awesome-design-md/design-md/kraken/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/kraken/README.md",
-      "sourceHash": "f36008177d1997d318fc7193ffd45f88642c9882b9f8caed0befcab50cc98e5e",
-      "outputHash": "f36008177d1997d318fc7193ffd45f88642c9882b9f8caed0befcab50cc98e5e"
-    },
-    "skills/awesome-design-md/design-md/lamborghini/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/lamborghini/DESIGN.md",
-      "sourceHash": "9aa68c53b481a0befdf72859db5625f85454122294509989aa58414aaee04b34",
-      "outputHash": "9aa68c53b481a0befdf72859db5625f85454122294509989aa58414aaee04b34"
-    },
-    "skills/awesome-design-md/design-md/lamborghini/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/lamborghini/README.md",
-      "sourceHash": "ef3303c6992ca649edbefdb645e56227e24996b0c1ef1da4d34d38ba1fedd442",
-      "outputHash": "ef3303c6992ca649edbefdb645e56227e24996b0c1ef1da4d34d38ba1fedd442"
-    },
-    "skills/awesome-design-md/design-md/linear.app/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/linear.app/DESIGN.md",
-      "sourceHash": "30bd30e72c48a16e4bdbd010f2d1c85fab657c6fae3cc85389399aab10f9cb5f",
-      "outputHash": "30bd30e72c48a16e4bdbd010f2d1c85fab657c6fae3cc85389399aab10f9cb5f"
-    },
-    "skills/awesome-design-md/design-md/linear.app/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/linear.app/README.md",
-      "sourceHash": "43fe138442be43a95951d28b5dcbda887057849963931feff6049c6f303e0680",
-      "outputHash": "43fe138442be43a95951d28b5dcbda887057849963931feff6049c6f303e0680"
-    },
-    "skills/awesome-design-md/design-md/lovable/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/lovable/DESIGN.md",
-      "sourceHash": "92790895c833104072643929ba56ebbf42c8f88ffb7bff1926462545d0ace6c7",
-      "outputHash": "92790895c833104072643929ba56ebbf42c8f88ffb7bff1926462545d0ace6c7"
-    },
-    "skills/awesome-design-md/design-md/lovable/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/lovable/README.md",
-      "sourceHash": "621ddb5b3fe42f538aeffcf1d9463bf365511097542e1a68cbb501761fc077fc",
-      "outputHash": "621ddb5b3fe42f538aeffcf1d9463bf365511097542e1a68cbb501761fc077fc"
-    },
-    "skills/awesome-design-md/design-md/mastercard/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/mastercard/DESIGN.md",
-      "sourceHash": "e76ceaa187f43bd24b8338d2b2314e71e9225b36492e40f32a55782281a10437",
-      "outputHash": "e76ceaa187f43bd24b8338d2b2314e71e9225b36492e40f32a55782281a10437"
-    },
-    "skills/awesome-design-md/design-md/mastercard/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/mastercard/README.md",
-      "sourceHash": "2492927f56410b83629183fca8c3e837a8c3732125d56fa7f1ad65d3b8561ab3",
-      "outputHash": "2492927f56410b83629183fca8c3e837a8c3732125d56fa7f1ad65d3b8561ab3"
-    },
-    "skills/awesome-design-md/design-md/mercury/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/mercury/DESIGN.md",
-      "sourceHash": "dabb3683422a9841369b0db53ff13ed375b0b6f019157a5c90e9fca165cc111f",
-      "outputHash": "dabb3683422a9841369b0db53ff13ed375b0b6f019157a5c90e9fca165cc111f"
-    },
-    "skills/awesome-design-md/design-md/mercury/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/mercury/README.md",
-      "sourceHash": "d7ed405f7685b6894a1e940940d8cb585f326587298a91ef83660b8b8842b307",
-      "outputHash": "d7ed405f7685b6894a1e940940d8cb585f326587298a91ef83660b8b8842b307"
-    },
-    "skills/awesome-design-md/design-md/meta/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/meta/DESIGN.md",
-      "sourceHash": "306dfad97c006d47b134fb0dbd55ff68d3baa526844d6eb37346373c9ef35339",
-      "outputHash": "306dfad97c006d47b134fb0dbd55ff68d3baa526844d6eb37346373c9ef35339"
-    },
-    "skills/awesome-design-md/design-md/meta/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/meta/README.md",
-      "sourceHash": "2767f68fcae1e4d8025ed99a397931e770b5084bfb7c8448b8cb7e88d3deef21",
-      "outputHash": "2767f68fcae1e4d8025ed99a397931e770b5084bfb7c8448b8cb7e88d3deef21"
-    },
-    "skills/awesome-design-md/design-md/minimax/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/minimax/DESIGN.md",
-      "sourceHash": "2658b96488bb629749259b152c5ba2912a0e8feb6a03477e265879abd9264c50",
-      "outputHash": "2658b96488bb629749259b152c5ba2912a0e8feb6a03477e265879abd9264c50"
-    },
-    "skills/awesome-design-md/design-md/minimax/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/minimax/README.md",
-      "sourceHash": "9a79fe6c74659152a0dbe4a390c160eebd4feb423b386edb3055342a1d133df2",
-      "outputHash": "9a79fe6c74659152a0dbe4a390c160eebd4feb423b386edb3055342a1d133df2"
-    },
-    "skills/awesome-design-md/design-md/mintlify/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/mintlify/DESIGN.md",
-      "sourceHash": "754ffcf35dcd39ef8aef450085ce936aaca5b872ff92caa66be99e91a5c3d5ec",
-      "outputHash": "754ffcf35dcd39ef8aef450085ce936aaca5b872ff92caa66be99e91a5c3d5ec"
-    },
-    "skills/awesome-design-md/design-md/mintlify/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/mintlify/README.md",
-      "sourceHash": "c63066c714bc7debc1668571ff756a52766efbe69e32e44d6cf889c44190501d",
-      "outputHash": "c63066c714bc7debc1668571ff756a52766efbe69e32e44d6cf889c44190501d"
-    },
-    "skills/awesome-design-md/design-md/miro/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/miro/DESIGN.md",
-      "sourceHash": "87c71f76297277d64f9679e015a50da88e72d86d7b41badf8733eae1e4cde335",
-      "outputHash": "87c71f76297277d64f9679e015a50da88e72d86d7b41badf8733eae1e4cde335"
-    },
-    "skills/awesome-design-md/design-md/miro/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/miro/README.md",
-      "sourceHash": "dac0fbe8d79c11332df5d51ab04012f7cc3986cfa72aab09173939f8605844f0",
-      "outputHash": "dac0fbe8d79c11332df5d51ab04012f7cc3986cfa72aab09173939f8605844f0"
-    },
-    "skills/awesome-design-md/design-md/mistral.ai/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/mistral.ai/DESIGN.md",
-      "sourceHash": "40e2c692d72c54bae1e43446e2d059b71d773668d39d71ccb7ededa9fa07d145",
-      "outputHash": "40e2c692d72c54bae1e43446e2d059b71d773668d39d71ccb7ededa9fa07d145"
-    },
-    "skills/awesome-design-md/design-md/mistral.ai/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/mistral.ai/README.md",
-      "sourceHash": "fc64804451217a6b9225a09747f38f6c12203e939d334337d3ddb2496b3d57b4",
-      "outputHash": "fc64804451217a6b9225a09747f38f6c12203e939d334337d3ddb2496b3d57b4"
-    },
-    "skills/awesome-design-md/design-md/mongodb/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/mongodb/DESIGN.md",
-      "sourceHash": "4523f10efd5ccd46f9aeac3b98626e24bcf907bc0c1e46500cb0e3920f932e71",
-      "outputHash": "4523f10efd5ccd46f9aeac3b98626e24bcf907bc0c1e46500cb0e3920f932e71"
-    },
-    "skills/awesome-design-md/design-md/mongodb/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/mongodb/README.md",
-      "sourceHash": "a8e5c19e78d4501b382b9c107a5a522abc02827e652306e4ae78ea1f8097a311",
-      "outputHash": "a8e5c19e78d4501b382b9c107a5a522abc02827e652306e4ae78ea1f8097a311"
-    },
-    "skills/awesome-design-md/design-md/mydealz/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/mydealz/DESIGN.md",
-      "sourceHash": "598698a1bd0824260d57eb21f728b79cd702916f918de2b6f39b3720ba727872",
-      "outputHash": "598698a1bd0824260d57eb21f728b79cd702916f918de2b6f39b3720ba727872"
-    },
-    "skills/awesome-design-md/design-md/mydealz/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/mydealz/README.md",
-      "sourceHash": "d2b782798ef4cc7845202c61752bc8104de048dd60f8ab0a0eeb61667ca34d2e",
-      "outputHash": "d2b782798ef4cc7845202c61752bc8104de048dd60f8ab0a0eeb61667ca34d2e"
-    },
-    "skills/awesome-design-md/design-md/nerdwallet/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/nerdwallet/DESIGN.md",
-      "sourceHash": "478475273beb642f0661fb1aef7107bac5cde69250794bc148b28ee2c61960c7",
-      "outputHash": "478475273beb642f0661fb1aef7107bac5cde69250794bc148b28ee2c61960c7"
-    },
-    "skills/awesome-design-md/design-md/nerdwallet/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/nerdwallet/README.md",
-      "sourceHash": "c1ce5518565997204634e044707d0a30aa8cca54bf2989d3621e6804ef614cc4",
-      "outputHash": "c1ce5518565997204634e044707d0a30aa8cca54bf2989d3621e6804ef614cc4"
-    },
-    "skills/awesome-design-md/design-md/nike/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/nike/DESIGN.md",
-      "sourceHash": "d2a3d363665839e2ddc15c91b8a9f3e92b1962ff55a7ca5d964ab3bb88b8186c",
-      "outputHash": "d2a3d363665839e2ddc15c91b8a9f3e92b1962ff55a7ca5d964ab3bb88b8186c"
-    },
-    "skills/awesome-design-md/design-md/nike/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/nike/README.md",
-      "sourceHash": "2c82c4c9c8826f3e5f100f355e392c0b46506b3cb448838f13ddfc74bcdaa874",
-      "outputHash": "2c82c4c9c8826f3e5f100f355e392c0b46506b3cb448838f13ddfc74bcdaa874"
-    },
-    "skills/awesome-design-md/design-md/nintendo-2001/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/nintendo-2001/DESIGN.md",
-      "sourceHash": "9630af17090d5c39ba9d8b5915a597a96c7552efe1422b3b8c3f31fb3e636716",
-      "outputHash": "9630af17090d5c39ba9d8b5915a597a96c7552efe1422b3b8c3f31fb3e636716"
-    },
-    "skills/awesome-design-md/design-md/nintendo-2001/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/nintendo-2001/README.md",
-      "sourceHash": "3b084834b5996b94a2678c04856698c02095b54110b28f9c28b0a60fa7c42de0",
-      "outputHash": "3b084834b5996b94a2678c04856698c02095b54110b28f9c28b0a60fa7c42de0"
-    },
-    "skills/awesome-design-md/design-md/notion/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/notion/DESIGN.md",
-      "sourceHash": "fa9d6e78216d8f3e5d3990709ca2de6bc2e268e945bb94f255fd1bfb15455266",
-      "outputHash": "fa9d6e78216d8f3e5d3990709ca2de6bc2e268e945bb94f255fd1bfb15455266"
-    },
-    "skills/awesome-design-md/design-md/notion/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/notion/README.md",
-      "sourceHash": "e01d55b42e5273272ab79e8fee4a446fed0e89d021a05081e04413523d505568",
-      "outputHash": "e01d55b42e5273272ab79e8fee4a446fed0e89d021a05081e04413523d505568"
-    },
-    "skills/awesome-design-md/design-md/nvidia/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/nvidia/DESIGN.md",
-      "sourceHash": "d649be85daf075c98a17071e707e3901c6e19150044a81716acd01ef1169cc83",
-      "outputHash": "d649be85daf075c98a17071e707e3901c6e19150044a81716acd01ef1169cc83"
-    },
-    "skills/awesome-design-md/design-md/nvidia/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/nvidia/README.md",
-      "sourceHash": "df7b390a846fee31f858c3d42566160244da74d97435795f7f38124216bd0709",
-      "outputHash": "df7b390a846fee31f858c3d42566160244da74d97435795f7f38124216bd0709"
-    },
-    "skills/awesome-design-md/design-md/ollama/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/ollama/DESIGN.md",
-      "sourceHash": "3f36f897e5aad870344dd97e282c8f125ad208dc99449bb08dd38b9259d2f451",
-      "outputHash": "3f36f897e5aad870344dd97e282c8f125ad208dc99449bb08dd38b9259d2f451"
-    },
-    "skills/awesome-design-md/design-md/ollama/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/ollama/README.md",
-      "sourceHash": "5bb21fbede750dc128403993c9f27d1d8977b5ab4368cac8e2573fd668290e90",
-      "outputHash": "5bb21fbede750dc128403993c9f27d1d8977b5ab4368cac8e2573fd668290e90"
-    },
-    "skills/awesome-design-md/design-md/opencode.ai/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/opencode.ai/DESIGN.md",
-      "sourceHash": "d1a8893c4b8ac90b1e86230eee2effa8bd15add3582853477920e32432336dda",
-      "outputHash": "d1a8893c4b8ac90b1e86230eee2effa8bd15add3582853477920e32432336dda"
-    },
-    "skills/awesome-design-md/design-md/opencode.ai/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/opencode.ai/README.md",
-      "sourceHash": "5f594221749829b61845834bf2b14d25d194b227b766cccccd480dedf0d40f16",
-      "outputHash": "5f594221749829b61845834bf2b14d25d194b227b766cccccd480dedf0d40f16"
-    },
-    "skills/awesome-design-md/design-md/oracle/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/oracle/DESIGN.md",
-      "sourceHash": "23f03014c1654ff72e9a2185f1c3d1f3b51eabc8124c14f6ddd51b17a36a85a6",
-      "outputHash": "23f03014c1654ff72e9a2185f1c3d1f3b51eabc8124c14f6ddd51b17a36a85a6"
-    },
-    "skills/awesome-design-md/design-md/oracle/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/oracle/README.md",
-      "sourceHash": "f801871384d4715611b14b4fbdf22c28da2949e8dede0fabbcdfa89fd0d21431",
-      "outputHash": "f801871384d4715611b14b4fbdf22c28da2949e8dede0fabbcdfa89fd0d21431"
-    },
-    "skills/awesome-design-md/design-md/oura/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/oura/DESIGN.md",
-      "sourceHash": "8674dbeb48bf7e3ff5271e79a6222084118ba1630db4a2199d1492568850fa08",
-      "outputHash": "8674dbeb48bf7e3ff5271e79a6222084118ba1630db4a2199d1492568850fa08"
-    },
-    "skills/awesome-design-md/design-md/oura/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/oura/README.md",
-      "sourceHash": "ef9271337d424c4e7158db6578fb027f6314f0dc1f8240ab3b874d196d7c66c7",
-      "outputHash": "ef9271337d424c4e7158db6578fb027f6314f0dc1f8240ab3b874d196d7c66c7"
-    },
-    "skills/awesome-design-md/design-md/pinterest/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/pinterest/DESIGN.md",
-      "sourceHash": "26a202fd244e9213d5e2475d81581828da1dd97e089e44639d9783d04f96e4a8",
-      "outputHash": "26a202fd244e9213d5e2475d81581828da1dd97e089e44639d9783d04f96e4a8"
-    },
-    "skills/awesome-design-md/design-md/pinterest/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/pinterest/README.md",
-      "sourceHash": "c992bf9db3153edb8c80285cf0284462d0dcce0145c62f719ed05f2173a1151a",
-      "outputHash": "c992bf9db3153edb8c80285cf0284462d0dcce0145c62f719ed05f2173a1151a"
-    },
-    "skills/awesome-design-md/design-md/playstation/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/playstation/DESIGN.md",
-      "sourceHash": "2a56c109af6cb847fa091b768f719b498ac56b582d010860e73ea5fb72a1590d",
-      "outputHash": "2a56c109af6cb847fa091b768f719b498ac56b582d010860e73ea5fb72a1590d"
-    },
-    "skills/awesome-design-md/design-md/playstation/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/playstation/README.md",
-      "sourceHash": "c70c2adbfdeaf04459851132bc5c4968ef6c1216900e0b575b4e175c9976aaba",
-      "outputHash": "c70c2adbfdeaf04459851132bc5c4968ef6c1216900e0b575b4e175c9976aaba"
-    },
-    "skills/awesome-design-md/design-md/posthog/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/posthog/DESIGN.md",
-      "sourceHash": "01f497f751d56296bfcd5eb8806325a4bb4786d364941ec6e65c65fa9ee6d362",
-      "outputHash": "01f497f751d56296bfcd5eb8806325a4bb4786d364941ec6e65c65fa9ee6d362"
-    },
-    "skills/awesome-design-md/design-md/posthog/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/posthog/README.md",
-      "sourceHash": "4f9e83198dd71e15ba471110a472f979026bb44a05aeb7d244338548a815f97d",
-      "outputHash": "4f9e83198dd71e15ba471110a472f979026bb44a05aeb7d244338548a815f97d"
-    },
-    "skills/awesome-design-md/design-md/raycast/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/raycast/DESIGN.md",
-      "sourceHash": "6e2c5137e4d914b70996d589688374a801b6f29a35c9c019c22abb5e0170bda3",
-      "outputHash": "6e2c5137e4d914b70996d589688374a801b6f29a35c9c019c22abb5e0170bda3"
-    },
-    "skills/awesome-design-md/design-md/raycast/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/raycast/README.md",
-      "sourceHash": "b1bb03b73837617837d9aff7bae6993c519805db90245358acd876e23d1fb84e",
-      "outputHash": "b1bb03b73837617837d9aff7bae6993c519805db90245358acd876e23d1fb84e"
-    },
-    "skills/awesome-design-md/design-md/renault/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/renault/DESIGN.md",
-      "sourceHash": "b343df9a67e57f248e9eee704f52b17dff9cf6a46d1dc9f8d7ab36741940db59",
-      "outputHash": "b343df9a67e57f248e9eee704f52b17dff9cf6a46d1dc9f8d7ab36741940db59"
-    },
-    "skills/awesome-design-md/design-md/renault/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/renault/README.md",
-      "sourceHash": "1ccc523d63f6813495b6d4890c65fb48501a02fc14e99656ac9aa77dd3aa01b3",
-      "outputHash": "1ccc523d63f6813495b6d4890c65fb48501a02fc14e99656ac9aa77dd3aa01b3"
-    },
-    "skills/awesome-design-md/design-md/replicate/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/replicate/DESIGN.md",
-      "sourceHash": "c22062d7b4174bf9ced7bc61c48389086cf6eed96a958e098ee70389893b0a15",
-      "outputHash": "c22062d7b4174bf9ced7bc61c48389086cf6eed96a958e098ee70389893b0a15"
-    },
-    "skills/awesome-design-md/design-md/replicate/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/replicate/README.md",
-      "sourceHash": "aa1ac1f145ae0ab46bfd979fd203cee03bb7b168300730979603ec71dd014dad",
-      "outputHash": "aa1ac1f145ae0ab46bfd979fd203cee03bb7b168300730979603ec71dd014dad"
-    },
-    "skills/awesome-design-md/design-md/resend/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/resend/DESIGN.md",
-      "sourceHash": "99536f1b2380511a539f7f3466d46d351e4bf35a5af0c0df395bdc20af05c9be",
-      "outputHash": "99536f1b2380511a539f7f3466d46d351e4bf35a5af0c0df395bdc20af05c9be"
-    },
-    "skills/awesome-design-md/design-md/resend/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/resend/README.md",
-      "sourceHash": "d0879d5652fe2fb801f9dc07e3526adb2caf7dad9fb2d87e1b23755afd076cb1",
-      "outputHash": "d0879d5652fe2fb801f9dc07e3526adb2caf7dad9fb2d87e1b23755afd076cb1"
-    },
-    "skills/awesome-design-md/design-md/revolut/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/revolut/DESIGN.md",
-      "sourceHash": "b7fa8473315541f5d7e7d76f68a77105d255e6dae00d31d5eb34621d1d52de59",
-      "outputHash": "b7fa8473315541f5d7e7d76f68a77105d255e6dae00d31d5eb34621d1d52de59"
-    },
-    "skills/awesome-design-md/design-md/revolut/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/revolut/README.md",
-      "sourceHash": "637421087e2cde5d692bdb0974aa4fc1f6f19e5cc66a0d43ceac3649b58589e7",
-      "outputHash": "637421087e2cde5d692bdb0974aa4fc1f6f19e5cc66a0d43ceac3649b58589e7"
-    },
-    "skills/awesome-design-md/design-md/runwayml/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/runwayml/DESIGN.md",
-      "sourceHash": "b0e69bf643f89bb57ac0b82a3bf025e59ff1478c244cb0528ad1e38b3f80dac9",
-      "outputHash": "b0e69bf643f89bb57ac0b82a3bf025e59ff1478c244cb0528ad1e38b3f80dac9"
-    },
-    "skills/awesome-design-md/design-md/runwayml/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/runwayml/README.md",
-      "sourceHash": "75d308f08c00cb48117a6e7ecabb715c446689ff59270988614ff1e7b1caab06",
-      "outputHash": "75d308f08c00cb48117a6e7ecabb715c446689ff59270988614ff1e7b1caab06"
-    },
-    "skills/awesome-design-md/design-md/sanity/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/sanity/DESIGN.md",
-      "sourceHash": "ea1c442de2b23443f79af46524a81f33951606c8ff043ea9c25ba886264fbdd8",
-      "outputHash": "ea1c442de2b23443f79af46524a81f33951606c8ff043ea9c25ba886264fbdd8"
-    },
-    "skills/awesome-design-md/design-md/sanity/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/sanity/README.md",
-      "sourceHash": "f4ebce407039d77c84fe71baa917146bfd1a35ba0882cc7469bfd371805e1367",
-      "outputHash": "f4ebce407039d77c84fe71baa917146bfd1a35ba0882cc7469bfd371805e1367"
-    },
-    "skills/awesome-design-md/design-md/sap/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/sap/DESIGN.md",
-      "sourceHash": "f14c951d6112efce488f56d189b9bcdf58f5b9f87ae1e2ee68f062e6a6967d97",
-      "outputHash": "f14c951d6112efce488f56d189b9bcdf58f5b9f87ae1e2ee68f062e6a6967d97"
-    },
-    "skills/awesome-design-md/design-md/sap/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/sap/README.md",
-      "sourceHash": "67517baff04b9204b7181c4a326c0658819b4fb34fe48277024c63ee636ce408",
-      "outputHash": "67517baff04b9204b7181c4a326c0658819b4fb34fe48277024c63ee636ce408"
-    },
-    "skills/awesome-design-md/design-md/sentry/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/sentry/DESIGN.md",
-      "sourceHash": "655c91d7d23b5e869a966b7f1b63ae650567ad5d69003cfc64b0ee62c8e02c1f",
-      "outputHash": "655c91d7d23b5e869a966b7f1b63ae650567ad5d69003cfc64b0ee62c8e02c1f"
-    },
-    "skills/awesome-design-md/design-md/sentry/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/sentry/README.md",
-      "sourceHash": "67139b87279a26be5fd3323c86c6568f26469050363f966c561e55aa38300dd2",
-      "outputHash": "67139b87279a26be5fd3323c86c6568f26469050363f966c561e55aa38300dd2"
-    },
-    "skills/awesome-design-md/design-md/shopify/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/shopify/DESIGN.md",
-      "sourceHash": "495e89b8d0a1848ded013c040f7a2ae62077e9d87fc4385350e25dee02ccdb38",
-      "outputHash": "495e89b8d0a1848ded013c040f7a2ae62077e9d87fc4385350e25dee02ccdb38"
-    },
-    "skills/awesome-design-md/design-md/shopify/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/shopify/README.md",
-      "sourceHash": "3fbb0382b19c051fc5b0f2f925c29062b512201d7957c81efd02d129a31a3cc0",
-      "outputHash": "3fbb0382b19c051fc5b0f2f925c29062b512201d7957c81efd02d129a31a3cc0"
-    },
-    "skills/awesome-design-md/design-md/slack/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/slack/DESIGN.md",
-      "sourceHash": "03cb243015a2e11d0faf05caba7f3d0c7fda6839b1f5ce707a23e8d46d1a11bd",
-      "outputHash": "03cb243015a2e11d0faf05caba7f3d0c7fda6839b1f5ce707a23e8d46d1a11bd"
-    },
-    "skills/awesome-design-md/design-md/spacex/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/spacex/DESIGN.md",
-      "sourceHash": "495450c79faab54d12d677649ca0a2c30a60f64f536a802e945ad54185c5baad",
-      "outputHash": "495450c79faab54d12d677649ca0a2c30a60f64f536a802e945ad54185c5baad"
-    },
-    "skills/awesome-design-md/design-md/spacex/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/spacex/README.md",
-      "sourceHash": "f0331465e7fd7fb6cece87eae133b01f272267cdbe023c5e05a634b7c2a4e855",
-      "outputHash": "f0331465e7fd7fb6cece87eae133b01f272267cdbe023c5e05a634b7c2a4e855"
-    },
-    "skills/awesome-design-md/design-md/spotify/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/spotify/DESIGN.md",
-      "sourceHash": "72e964a6cf551d0603f9854f2f42ee08e97ad4d9e17e037f50f6233508288295",
-      "outputHash": "72e964a6cf551d0603f9854f2f42ee08e97ad4d9e17e037f50f6233508288295"
-    },
-    "skills/awesome-design-md/design-md/spotify/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/spotify/README.md",
-      "sourceHash": "f979ce594d38626ffdd88f9b632acb24f648599b755b720bc3fd33c8df50a1a9",
-      "outputHash": "f979ce594d38626ffdd88f9b632acb24f648599b755b720bc3fd33c8df50a1a9"
-    },
-    "skills/awesome-design-md/design-md/starbucks/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/starbucks/DESIGN.md",
-      "sourceHash": "e20338ee10226c63cf2588207288c08e12d60754a53f681657adaf364dfe8fa7",
-      "outputHash": "e20338ee10226c63cf2588207288c08e12d60754a53f681657adaf364dfe8fa7"
-    },
-    "skills/awesome-design-md/design-md/starbucks/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/starbucks/README.md",
-      "sourceHash": "286bd1fcccdf82a55b8a76830abff3799412ab3a02062531a2eb3932ef044925",
-      "outputHash": "286bd1fcccdf82a55b8a76830abff3799412ab3a02062531a2eb3932ef044925"
-    },
-    "skills/awesome-design-md/design-md/stripe/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/stripe/DESIGN.md",
-      "sourceHash": "5c8806b7dd3e0c2554ccba9d1e2a7c78e7c6e50e44fcf6ff5daea6026f8a9ed9",
-      "outputHash": "5c8806b7dd3e0c2554ccba9d1e2a7c78e7c6e50e44fcf6ff5daea6026f8a9ed9"
-    },
-    "skills/awesome-design-md/design-md/stripe/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/stripe/README.md",
-      "sourceHash": "7fa90a535f826982af92fa36314ee0d651d65b0686beeb496979ba17d20b58fa",
-      "outputHash": "7fa90a535f826982af92fa36314ee0d651d65b0686beeb496979ba17d20b58fa"
-    },
-    "skills/awesome-design-md/design-md/supabase/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/supabase/DESIGN.md",
-      "sourceHash": "f57287d7f44d59e8169dc4b4304ff03c1a2efb37f5433b9c04460caae7710880",
-      "outputHash": "f57287d7f44d59e8169dc4b4304ff03c1a2efb37f5433b9c04460caae7710880"
-    },
-    "skills/awesome-design-md/design-md/supabase/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/supabase/README.md",
-      "sourceHash": "9eb9324b23ab739d3ed4da19f2c06c479f24dd3864e5da2914d3e348b7a2ca6a",
-      "outputHash": "9eb9324b23ab739d3ed4da19f2c06c479f24dd3864e5da2914d3e348b7a2ca6a"
-    },
-    "skills/awesome-design-md/design-md/superhuman/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/superhuman/DESIGN.md",
-      "sourceHash": "3640298bd2957aee80ce88eb465a7541ba835ec105cba364a6a621d885c7f34f",
-      "outputHash": "3640298bd2957aee80ce88eb465a7541ba835ec105cba364a6a621d885c7f34f"
-    },
-    "skills/awesome-design-md/design-md/superhuman/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/superhuman/README.md",
-      "sourceHash": "61c1deedea1d8429e5a41b59330e013e77ba365e8d4c4cb844511c7a22f9ee4d",
-      "outputHash": "61c1deedea1d8429e5a41b59330e013e77ba365e8d4c4cb844511c7a22f9ee4d"
-    },
-    "skills/awesome-design-md/design-md/tesla/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/tesla/DESIGN.md",
-      "sourceHash": "19f2f7e6073d708f46d2512e6bab3c7c417cf2b4d9f57ff6ec6f2e056ea942b0",
-      "outputHash": "19f2f7e6073d708f46d2512e6bab3c7c417cf2b4d9f57ff6ec6f2e056ea942b0"
-    },
-    "skills/awesome-design-md/design-md/tesla/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/tesla/README.md",
-      "sourceHash": "837c51fd893ddab020ec06c19e6cc8cd4fd0e10aea593a4d9df3df26db10d71d",
-      "outputHash": "837c51fd893ddab020ec06c19e6cc8cd4fd0e10aea593a4d9df3df26db10d71d"
-    },
-    "skills/awesome-design-md/design-md/theverge/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/theverge/DESIGN.md",
-      "sourceHash": "5da2c3116e6845826b043ac115a80896a399efda2cebc0188981fba2ef9bb526",
-      "outputHash": "5da2c3116e6845826b043ac115a80896a399efda2cebc0188981fba2ef9bb526"
-    },
-    "skills/awesome-design-md/design-md/theverge/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/theverge/README.md",
-      "sourceHash": "907a5e98fc02ff64ff1f63135701b7062d2a13092a61a6bfffc6f41bf5244dcd",
-      "outputHash": "907a5e98fc02ff64ff1f63135701b7062d2a13092a61a6bfffc6f41bf5244dcd"
-    },
-    "skills/awesome-design-md/design-md/together.ai/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/together.ai/DESIGN.md",
-      "sourceHash": "aee472c583f55a2f2c7ee1c403a96dddadb3ff6dc518335451f431e313bf43cf",
-      "outputHash": "aee472c583f55a2f2c7ee1c403a96dddadb3ff6dc518335451f431e313bf43cf"
-    },
-    "skills/awesome-design-md/design-md/together.ai/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/together.ai/README.md",
-      "sourceHash": "e00791bdd281eeb391a37e9b76bf01f0409ee89cc48393550fbd8f1ac4396ae5",
-      "outputHash": "e00791bdd281eeb391a37e9b76bf01f0409ee89cc48393550fbd8f1ac4396ae5"
-    },
-    "skills/awesome-design-md/design-md/uber/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/uber/DESIGN.md",
-      "sourceHash": "f30d2257d2d090790332d00ccb16cd2516c3c6008be61ad2ce83c4e991bcc803",
-      "outputHash": "f30d2257d2d090790332d00ccb16cd2516c3c6008be61ad2ce83c4e991bcc803"
-    },
-    "skills/awesome-design-md/design-md/uber/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/uber/README.md",
-      "sourceHash": "bfd1905623561797fa86660bff27af259f5e81e3243dd230c7ec123e39c4f99b",
-      "outputHash": "bfd1905623561797fa86660bff27af259f5e81e3243dd230c7ec123e39c4f99b"
-    },
-    "skills/awesome-design-md/design-md/vercel/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/vercel/DESIGN.md",
-      "sourceHash": "d0951b93c2b4ce9840c715c9f9b3e58a386c6c58ae5cc0f804dec3b116b95bd8",
-      "outputHash": "d0951b93c2b4ce9840c715c9f9b3e58a386c6c58ae5cc0f804dec3b116b95bd8"
-    },
-    "skills/awesome-design-md/design-md/vercel/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/vercel/README.md",
-      "sourceHash": "c192b23d127809b7bca14ed90840fa4c7f306aa6440a67d0751c87d5df6b5cae",
-      "outputHash": "c192b23d127809b7bca14ed90840fa4c7f306aa6440a67d0751c87d5df6b5cae"
-    },
-    "skills/awesome-design-md/design-md/vodafone/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/vodafone/DESIGN.md",
-      "sourceHash": "293a40951e654283978fa744b24177a159d8f2a60f402bc735bf081618af0ef6",
-      "outputHash": "293a40951e654283978fa744b24177a159d8f2a60f402bc735bf081618af0ef6"
-    },
-    "skills/awesome-design-md/design-md/vodafone/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/vodafone/README.md",
-      "sourceHash": "e2e2750295b7a1698fe070275c004311334dfe99c5f44a63041675113819ca9c",
-      "outputHash": "e2e2750295b7a1698fe070275c004311334dfe99c5f44a63041675113819ca9c"
-    },
-    "skills/awesome-design-md/design-md/voltagent/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/voltagent/DESIGN.md",
-      "sourceHash": "4457887741ae5e965e205282b03c4bff83e47dd7a03cd7f38c64623a17569fcd",
-      "outputHash": "4457887741ae5e965e205282b03c4bff83e47dd7a03cd7f38c64623a17569fcd"
-    },
-    "skills/awesome-design-md/design-md/voltagent/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/voltagent/README.md",
-      "sourceHash": "dcf5c68855854ca189007f41713ab6312fca0665015220a6c6cee76efed9c3d0",
-      "outputHash": "dcf5c68855854ca189007f41713ab6312fca0665015220a6c6cee76efed9c3d0"
-    },
-    "skills/awesome-design-md/design-md/warp/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/warp/DESIGN.md",
-      "sourceHash": "5b1201f7b1b4e72570d148d1f980fd1cb35e6e4122d48dd271787aa3538a25ad",
-      "outputHash": "5b1201f7b1b4e72570d148d1f980fd1cb35e6e4122d48dd271787aa3538a25ad"
-    },
-    "skills/awesome-design-md/design-md/warp/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/warp/README.md",
-      "sourceHash": "0ef2929a70c45bd04e8998158bfe62b37becf0072d2a8d6c656d8580f086e8b7",
-      "outputHash": "0ef2929a70c45bd04e8998158bfe62b37becf0072d2a8d6c656d8580f086e8b7"
-    },
-    "skills/awesome-design-md/design-md/webflow/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/webflow/DESIGN.md",
-      "sourceHash": "9230c7b3951371fc2edc04958962e32bb7ec9a9b703aa6b72eaf5c7991b7c984",
-      "outputHash": "9230c7b3951371fc2edc04958962e32bb7ec9a9b703aa6b72eaf5c7991b7c984"
-    },
-    "skills/awesome-design-md/design-md/webflow/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/webflow/README.md",
-      "sourceHash": "d308ae50f5e4bb824090f0f2fbe77f5a70c1bcbff57f9e32a308cfd346df913f",
-      "outputHash": "d308ae50f5e4bb824090f0f2fbe77f5a70c1bcbff57f9e32a308cfd346df913f"
-    },
-    "skills/awesome-design-md/design-md/wired/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/wired/DESIGN.md",
-      "sourceHash": "eb439dcc573401dc30583f40e7eef8a60b769232da59e524de6dce56d5c3593e",
-      "outputHash": "eb439dcc573401dc30583f40e7eef8a60b769232da59e524de6dce56d5c3593e"
-    },
-    "skills/awesome-design-md/design-md/wired/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/wired/README.md",
-      "sourceHash": "8652da786876950547c6dd9508903381228c7cacc6588a492dc7b544d680d09d",
-      "outputHash": "8652da786876950547c6dd9508903381228c7cacc6588a492dc7b544d680d09d"
-    },
-    "skills/awesome-design-md/design-md/wise/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/wise/DESIGN.md",
-      "sourceHash": "442df0ad7380efd8712f5574bdca34a73cfb41a2a43454ff459863a6258af547",
-      "outputHash": "442df0ad7380efd8712f5574bdca34a73cfb41a2a43454ff459863a6258af547"
-    },
-    "skills/awesome-design-md/design-md/wise/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/wise/README.md",
-      "sourceHash": "59157b28e31e7c13ffaee071170cf2008ac2aabb0b751459a08680a578264df5",
-      "outputHash": "59157b28e31e7c13ffaee071170cf2008ac2aabb0b751459a08680a578264df5"
-    },
-    "skills/awesome-design-md/design-md/x.ai/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/x.ai/DESIGN.md",
-      "sourceHash": "9c9ef45d8c0c3b9a7622833cdff8bd125ed6bf296a82cc7274215276706e52eb",
-      "outputHash": "9c9ef45d8c0c3b9a7622833cdff8bd125ed6bf296a82cc7274215276706e52eb"
-    },
-    "skills/awesome-design-md/design-md/x.ai/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/x.ai/README.md",
-      "sourceHash": "8560245632010049402a9aaab516e47b1876c660e9fabe2220c7a2be52470e40",
-      "outputHash": "8560245632010049402a9aaab516e47b1876c660e9fabe2220c7a2be52470e40"
-    },
-    "skills/awesome-design-md/design-md/zapier/DESIGN.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/zapier/DESIGN.md",
-      "sourceHash": "9aee43ba8ece1b4fd0753b4cad0a29f3497331882fa376f0dd4fea8a018c32fc",
-      "outputHash": "9aee43ba8ece1b4fd0753b4cad0a29f3497331882fa376f0dd4fea8a018c32fc"
-    },
-    "skills/awesome-design-md/design-md/zapier/README.md": {
-      "source": ".agents/skills/awesome-design-md/design-md/zapier/README.md",
-      "sourceHash": "7f1498c4d8a282d798b3046949040487f432f2f65b988c8028e3100898006465",
-      "outputHash": "7f1498c4d8a282d798b3046949040487f432f2f65b988c8028e3100898006465"
-    },
-    "skills/awesome-design-md/LICENSE": {
-      "source": ".agents/skills/awesome-design-md/LICENSE",
-      "sourceHash": "6d4bdc9a9cf30e7beb593475fdcdbf29f981ea6bd7923f202866145409f87b44",
-      "outputHash": "6d4bdc9a9cf30e7beb593475fdcdbf29f981ea6bd7923f202866145409f87b44"
-    },
-    "skills/awesome-design-md/README.md": {
-      "source": ".agents/skills/awesome-design-md/README.md",
-      "sourceHash": "3f60b909bf66f844a0d122b45c3e39eaaffc43bfcf3c8717e9bc6b47c781457b",
-      "outputHash": "3f60b909bf66f844a0d122b45c3e39eaaffc43bfcf3c8717e9bc6b47c781457b"
-    },
-    "skills/awesome-design-md/SKILL.md": {
-      "source": ".agents/skills/awesome-design-md/SKILL.md",
-      "sourceHash": "d35fadac59fbfbb0a2fca9973acfbaed5edfbd5a682863ddc27932c05cc57685",
-      "outputHash": "ddaf5854dfa37b9f7331050c35da88144fe8c7dd99d3fa264d12773dd72edb1b"
     },
     "skills/backend-dev-guidelines/resources/architecture-overview.md": {
       "source": ".agents/skills/backend-dev-guidelines/resources/architecture-overview.md",
@@ -18003,6 +16974,81 @@
       "sourceHash": "60af41639efd896b00035de06f33d48ccbbe4c19256bd0f30e57fade20736eb4",
       "outputHash": "d13a09735c37bd6dc7ce9f091233cc0b0fb91accb08dad244301ae28c2153ab8"
     },
+    "skills/motionsites-web-builder/LICENSE": {
+      "source": ".agents/skills/motionsites-web-builder/LICENSE",
+      "sourceHash": "6cd724256c3089086ad084e840fc9de970e59a9f1a72acf776ef937cec53a806",
+      "outputHash": "6cd724256c3089086ad084e840fc9de970e59a9f1a72acf776ef937cec53a806"
+    },
+    "skills/motionsites-web-builder/references/assets.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/assets.md",
+      "sourceHash": "a291292a1d20afd31c014525ec3b44f52e303123e25a4546ab60208c984658c3",
+      "outputHash": "a291292a1d20afd31c014525ec3b44f52e303123e25a4546ab60208c984658c3"
+    },
+    "skills/motionsites-web-builder/references/builders.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/builders.md",
+      "sourceHash": "126b623f9f2ab8dc255629a159b442b202881fb06e27fe0776b605b77b67cd8a",
+      "outputHash": "126b623f9f2ab8dc255629a159b442b202881fb06e27fe0776b605b77b67cd8a"
+    },
+    "skills/motionsites-web-builder/references/craft.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/craft.md",
+      "sourceHash": "30650c2c7e922a77204b8ee36720a790d665be65bbbbbb3e8374e6f5d5b900c7",
+      "outputHash": "30650c2c7e922a77204b8ee36720a790d665be65bbbbbb3e8374e6f5d5b900c7"
+    },
+    "skills/motionsites-web-builder/references/review.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/review.md",
+      "sourceHash": "8d9bafd8b446cecae84c74de4643bc08037083abfa44f1190b889d3cb621c618",
+      "outputHash": "8d9bafd8b446cecae84c74de4643bc08037083abfa44f1190b889d3cb621c618"
+    },
+    "skills/motionsites-web-builder/references/spec-template.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/spec-template.md",
+      "sourceHash": "a97a3c4b58c79a64b24fdae09af200fad6dae7dd838d09b15120fa0d27028e3c",
+      "outputHash": "a97a3c4b58c79a64b24fdae09af200fad6dae7dd838d09b15120fa0d27028e3c"
+    },
+    "skills/motionsites-web-builder/references/techniques/3d-and-webgl.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/techniques/3d-and-webgl.md",
+      "sourceHash": "ce8fdd7f79d2a2793393589305c5f00200a23427767f232aadd3c7c6d374af5e",
+      "outputHash": "ce8fdd7f79d2a2793393589305c5f00200a23427767f232aadd3c7c6d374af5e"
+    },
+    "skills/motionsites-web-builder/references/techniques/depth-and-interaction.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/techniques/depth-and-interaction.md",
+      "sourceHash": "76af94cdc8b6491e54f47c3690df93f6ae31321fb4c6606670c573a73e44c2eb",
+      "outputHash": "76af94cdc8b6491e54f47c3690df93f6ae31321fb4c6606670c573a73e44c2eb"
+    },
+    "skills/motionsites-web-builder/references/techniques/INDEX.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/techniques/INDEX.md",
+      "sourceHash": "5bb76f0e2abcf27178f7356ec0f67a2038efd0d88b050f7d2186d14cf54d6c86",
+      "outputHash": "5bb76f0e2abcf27178f7356ec0f67a2038efd0d88b050f7d2186d14cf54d6c86"
+    },
+    "skills/motionsites-web-builder/references/techniques/layout-and-ui.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/techniques/layout-and-ui.md",
+      "sourceHash": "31f976e7c11f41a27f5692838fd246b33307ebd806783b9581aae5abe3dd9738",
+      "outputHash": "31f976e7c11f41a27f5692838fd246b33307ebd806783b9581aae5abe3dd9738"
+    },
+    "skills/motionsites-web-builder/references/techniques/scroll.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/techniques/scroll.md",
+      "sourceHash": "5e0c8ee2da9decd8f0014259ce86384b64642d0e0b7a56a54d13675a2fac5423",
+      "outputHash": "5e0c8ee2da9decd8f0014259ce86384b64642d0e0b7a56a54d13675a2fac5423"
+    },
+    "skills/motionsites-web-builder/references/techniques/surfaces-and-buttons.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/techniques/surfaces-and-buttons.md",
+      "sourceHash": "2923de3d50f4971a8c7a7c5abe8e57813831efe2baa9194061dcefd8b83e8936",
+      "outputHash": "2923de3d50f4971a8c7a7c5abe8e57813831efe2baa9194061dcefd8b83e8936"
+    },
+    "skills/motionsites-web-builder/references/techniques/type-and-text-motion.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/techniques/type-and-text-motion.md",
+      "sourceHash": "c1c8fedfe88ba0a85a1612ef3ae6f18909aac040e78dbd77451d548fd687bff7",
+      "outputHash": "c1c8fedfe88ba0a85a1612ef3ae6f18909aac040e78dbd77451d548fd687bff7"
+    },
+    "skills/motionsites-web-builder/references/techniques/video-and-media.md": {
+      "source": ".agents/skills/motionsites-web-builder/references/techniques/video-and-media.md",
+      "sourceHash": "7f1ab104b64539de041018f7d915ecb8e3a4d9c8a18b3181592814bff3af05cf",
+      "outputHash": "7f1ab104b64539de041018f7d915ecb8e3a4d9c8a18b3181592814bff3af05cf"
+    },
+    "skills/motionsites-web-builder/SKILL.md": {
+      "source": ".agents/skills/motionsites-web-builder/SKILL.md",
+      "sourceHash": "33939cfdafcdc44fb4186286a4094376d4379852112554298f46ebabc7c11a76",
+      "outputHash": "a1e08db1b465aa91557826d5eda83ca628ac168dd3e272f440b89ffe2f5c6c76"
+    },
     "skills/move-37/LICENSE": {
       "source": ".agents/skills/move-37/LICENSE",
       "sourceHash": "d9f4854c51a32298db4da8b686983d004e8542bfabbb2e434b23bb1f5a5e2e21",
@@ -18330,8 +17376,8 @@
     },
     "skills/prompt-enhancer/SKILL.md": {
       "source": ".agents/skills/prompt-enhancer/SKILL.md",
-      "sourceHash": "9de9d23235d0ee8c9ea85763a6320daf05ca722c3b384af10b9c20fcd2ed67a8",
-      "outputHash": "100622fa0dd7a83c681ca88ea48aa307d5219c3fdc02e606b4cd1611e769cd11"
+      "sourceHash": "e2a7fc3640d2ef4255b13661d9615c0d34c1598ab2f3c2023a1f85cee8726bb1",
+      "outputHash": "cbf4bc34b4341d447358cc571833c7302e3319fa1684409cef7513aa5ab4695e"
     },
     "skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md": {
       "source": ".agents/skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md",
@@ -18350,8 +17396,8 @@
     },
     "skills/prompt-enhancer-frontend/SKILL.md": {
       "source": ".agents/skills/prompt-enhancer-frontend/SKILL.md",
-      "sourceHash": "4f6405a4592c16bd9bd7025eb381daca60cab29b5b6106e591536471f702f949",
-      "outputHash": "89f09d27322b37638b416babbdeee7c42bb1af8460d4f1b26fe43ca256895f08"
+      "sourceHash": "b6ff70a6bfd0ce462f9835588cefaf29b0034f7d1b7e40738e1d09776847afe0",
+      "outputHash": "9874291aaab09a5edba30ada82824aa5c6d94f352c688a27f3ae113a089e2c81"
     },
     "skills/python-patterns/SKILL.md": {
       "source": ".agents/skills/python-patterns/SKILL.md",
@@ -19680,13 +18726,13 @@
     },
     "modes.json": {
       "source": "tools/modes.json",
-      "sourceHash": "0f2e3165b0c929a6e29f0319216d401e086faa006ecbe29faf113e5ffaed4160",
-      "outputHash": "0f2e3165b0c929a6e29f0319216d401e086faa006ecbe29faf113e5ffaed4160"
+      "sourceHash": "65ea3cf124e7efecb5c676702bca6340c5d41724c5ae07ac9ae7c4ba8eee3cf2",
+      "outputHash": "65ea3cf124e7efecb5c676702bca6340c5d41724c5ae07ac9ae7c4ba8eee3cf2"
     },
     "profiles.json": {
       "source": "tools/claude/profiles.json",
-      "sourceHash": "4880a7f51147a19789333185cd30403372f9ec4c1d3491df163793ed54928d9f",
-      "outputHash": "4880a7f51147a19789333185cd30403372f9ec4c1d3491df163793ed54928d9f"
+      "sourceHash": "42ad9d2cc0561fe7044a24b8d1b27295e4f2b0830e236f887992258e69a70282",
+      "outputHash": "42ad9d2cc0561fe7044a24b8d1b27295e4f2b0830e236f887992258e69a70282"
     },
     "project.gitignore": {
       "source": "tools/claude/project.gitignore",
@@ -19705,13 +18751,13 @@
     },
     "CLAUDE.md": {
       "source": "AGENTS.md",
-      "sourceHash": "6d5f334d0378cb1a610bbbb2cf50f535478a6f63c114960b670fb387ad469a3a",
+      "sourceHash": "51a2a2630500653cbffc5b4282fb8868745f25747a0a64c70fa7edc1361346d4",
       "outputHash": "c0d5845d137912af4ddcf68aa5593346565a3df37f5125d1e359ee23355e64ea"
     },
     "CLAUDE.designer.md": {
       "source": "AGENTS.md",
-      "sourceHash": "6d5f334d0378cb1a610bbbb2cf50f535478a6f63c114960b670fb387ad469a3a",
-      "outputHash": "9a7fc7f7db38f87eb24ff6b9a3bbd3a2f24f8873cbf0ff65ad071a157c6dc4ed"
+      "sourceHash": "51a2a2630500653cbffc5b4282fb8868745f25747a0a64c70fa7edc1361346d4",
+      "outputHash": "e679e406c9c39aa0b29bbbc0d36d36e1253eecb45a10d00fe97a0ec767f6db14"
     }
   }
 }
