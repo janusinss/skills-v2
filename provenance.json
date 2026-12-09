@@ -31,7 +31,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "5fbf124daa498474667211cd71655d716f3e5b6a68f210e3bee47639e212530b"
+      "contentHash": "fd8888df7336dc8659aebe2622966356fc4d1bfc0cf40316d9a1fd185e59be87"
     },
     "api-patterns": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -127,7 +127,7 @@
       "commit": "6ac2463d48e83bc68310cb305c3c3e7f59d80b0e",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "22db8d8e8eb2fd2f4a2b3b624ad05cac3d0d6c4a8928dc2934828b220ca6159e"
+      "contentHash": "3dde19e1984a889617834dd63fb760c00e5ba669eb2196e6d3c6411224af966a"
     },
     "brandkit": {
       "source": "Leonxlnx/imagegen-skills",
@@ -191,7 +191,7 @@
       "commit": "d2ef2680594f9a17526a6e1a2e18b3d242c5d17b",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "8d7bdf609076343f27095a079ef0eec7642ece1a2d30a945c0472df90d625df6"
+      "contentHash": "bc88297fd88488b9b52569f97fc2568e76c1c84abd92b11c8408cd160362fa74"
     },
     "database-design": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -223,7 +223,7 @@
       "commit": "f6b76575f949707b4e3c37cd86cb44b0b98643e8",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "fe3d83dfa73ef7d6c012a4e2527829a4c4f6ffb1d6cfef49db5814c3ea2f2391"
+      "contentHash": "69d332ab89e6d2275d116e6c326c38fe5792bf56da3472117be85f5cdcef5e51"
     },
     "django-pro": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -327,7 +327,7 @@
       "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4); SKILL.md split into references/ (verbatim, skills-v2 phase 4)",
-      "contentHash": "75edeaf77966ca6c0027c76b52766968e2e50058ba9fb0f0df8cc1d0796a5451"
+      "contentHash": "1f4b7aa4df014416558b502b11da57c1735deda3e2cb78a425cb38f98649e921"
     },
     "imagegen-frontend-web": {
       "source": "Leonxlnx/imagegen-skills",
@@ -335,7 +335,7 @@
       "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "947a1d38dd92634540ea2a5d61cbd117294218463f14d331031948861e831c78"
+      "contentHash": "34b863ccaeee53fb773ffcb3216192489368af55f66885fb894d68c728797330"
     },
     "impeccable": {
       "source": "pbakaus/impeccable",

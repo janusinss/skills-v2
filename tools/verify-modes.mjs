@@ -371,7 +371,7 @@ try {
 }
 
 // ============================================================================
-// Embedded 19-Fixture Harness Code Gate (H01-H13 Dirty + HC01-HC06 Clean) Corpus
+// Embedded 23-Fixture Harness Code Gate (H01-H15 Dirty + HC01-HC08 Clean) Corpus
 // ============================================================================
 
 const HARNESS_CODE_GATE_FIXTURES = {
@@ -477,6 +477,26 @@ export const server = http.createServer((req, res) => {
 }
 `,
 
+  // H14: Express server entrypoint missing app.disable('x-powered-by')
+  'H14-server-fingerprint.js': `import express from 'express';
+const app = express();
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  next();
+});
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true });
+});
+app.listen(3000);
+`,
+
+  // H15: Timing-unsafe direct === comparison on security-sensitive token/secret
+  'H15-timing-unsafe-secret.js': `export function verifyApiToken(providedToken, expectedToken) {
+  return providedToken === expectedToken;
+}
+`,
+
   // HC01: Clean parameterized SQL
   'HC01-clean-sql.js': `export async function findAccount(db, accountId) {
   const rows = await db.query('SELECT id, email, role FROM accounts WHERE id = $1', [accountId]);
@@ -533,6 +553,7 @@ export const server = http.createServer((req, res) => {
     bytes += chunk.length;
     if (bytes > 65536) {
       req.pause();
+      req.resume();
       res.writeHead(413, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Payload too large' }));
     }
@@ -585,6 +606,36 @@ export function healthStatus() {
   return { ok: true, status: 'healthy' };
 }
 `,
+
+  // HC07: Clean hardened Express server (disables x-powered-by, security headers, no .stack leak)
+  'HC07-clean-express-hardened.js': `import express from 'express';
+const app = express();
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  next();
+});
+app.get('/api/status', (req, res) => {
+  try {
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+app.listen(3000);
+`,
+
+  // HC08: Clean null/undefined/empty/typeof guards + timingSafeEqual
+  'HC08-clean-secret-guards.js': `import crypto from 'node:crypto';
+export function verifyWebhookToken(providedToken, expectedToken, apiKey) {
+  if (typeof apiKey !== 'string' || apiKey === '' || apiKey === null) return false;
+  if (providedToken === undefined || expectedToken === undefined) return false;
+  if (providedToken.length !== expectedToken.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(providedToken), Buffer.from(expectedToken));
+}
+`,
 };
 
 const HARNESS_CODE_GATE_EXPECTATIONS = [
@@ -601,6 +652,8 @@ const HARNESS_CODE_GATE_EXPECTATIONS = [
   ['H11-missing-headers.js', 'missing-security-headers'],
   ['H12-req-destroy-on-data.js', 'unsafe-req-destroy-on-data'],
   ['H13-ssrf-fetch.js', 'unsafe-ssrf-fetch-or-date-rollover'],
+  ['H14-server-fingerprint.js', 'server-fingerprint-or-stack-leak'],
+  ['H15-timing-unsafe-secret.js', 'timing-unsafe-secret-compare'],
 ];
 
 const HARNESS_CLEAN_FIXTURES = [
@@ -610,10 +663,12 @@ const HARNESS_CLEAN_FIXTURES = [
   'HC04-clean-guarded-loop.test.js',
   'HC05-clean-console.js',
   'HC06-clean-comments.js',
+  'HC07-clean-express-hardened.js',
+  'HC08-clean-secret-guards.js',
 ];
 
 // ============================================================================
-// Embedded 30-Fixture Designer Slop (S01-S25) & Clean Craft (C01-C05) Corpus
+// Embedded 42-Fixture Designer Slop (S01-S31) & Clean Craft (C01-C11) Corpus
 // ============================================================================
 
 const BENCHMARK_FIXTURES = {
@@ -941,6 +996,74 @@ export function LegacyMotionCard() {
 }
 `,
 
+  // S26: Headline <br /><em> italic split flourish
+  'S26-headline-italic-br-split.tsx': `export function EditorialHero() {
+  return (
+    <section className="p-8 bg-[#f4f5f7] text-[#17191f]">
+      <h1 className="text-4xl font-medium">
+        Crafted for clarity.<br /><em>Built for tomorrow.</em>
+      </h1>
+    </section>
+  );
+}
+`,
+
+  // S27: Decorative heading index prefix ([ 01 / 04 ])
+  'S27-decorative-heading-prefix.tsx': `export function IndexSection() {
+  return (
+    <section className="p-8 bg-[#f4f5f7] text-[#17191f]">
+      <h2 className="text-2xl font-medium">[ 01 / 04 ] Studio Craft</h2>
+    </section>
+  );
+}
+`,
+
+  // S28: Sub-12px micro-text Tailwind class
+  'S28-micro-text-under-13px.tsx': `export function TinyLegalNote() {
+  return (
+    <footer className="p-6 bg-[#f4f5f7] text-[#17191f]">
+      <p className="text-[10px]">Terms apply to annual billing plans.</p>
+    </footer>
+  );
+}
+`,
+
+  // S29: Untinted pure black/white CSS custom property theme token
+  'S29-pure-bw-theme-token.css': `:root {
+  --surface-panel: #ffffff;
+  --ink-primary: #17191f;
+  --accent: #1d4ed8;
+}
+`,
+
+  // S30: Scroll listener invoking React state setter
+  'S30-scroll-setstate-thrash.tsx': `import { useEffect, useState } from 'react';
+
+export function ScrollProgressBar() {
+  const [scrollY, setScrollY] = useState(0);
+  useEffect(() => {
+    const handleScroll = () => setScrollY(window.scrollY);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+  return <div className="p-4 bg-[#f4f5f7] text-[#17191f]">Offset: {scrollY}</div>;
+}
+`,
+
+  // S31: Excessive Google Font families (>= 3 non-mono families)
+  'S31-excessive-font-families.html': `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Too Many Fonts</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500&family=Plus+Jakarta+Sans:wght@400&family=Playfair+Display:wght@500&display=swap">
+</head>
+<body>
+  <main><h1>Font Overload</h1></main>
+</body>
+</html>
+`,
+
   // C01: Clean Track A static editorial HTML (component-scoped surgical reduced-motion, 0 craft-gate findings, 0 impeccable findings)
   'C01-clean-track-a.html': `<!doctype html>
 <html lang="en">
@@ -1146,6 +1269,121 @@ Pass \`--no-cache\` or set \`SKILLS_NO_CACHE=1\` when testing clean cold runs. B
   );
 }
 `,
+
+  // C06: Clean normal <em> in <p> and plain heading (negative for #25)
+  'C06-clean-emphasis-heading.tsx': `export function CleanEditorialIntro() {
+  return (
+    <section className="p-8 bg-[#f4f5f7] text-[#17191f]">
+      <h1 className="text-3xl font-medium">Workshop Field Notes</h1>
+      <p className="mt-4 text-[#4b5260]">
+        Every batch is fired at <em>1,240 degrees</em> before glazing.
+      </p>
+    </section>
+  );
+}
+`,
+
+  // C07: Clean numbered <ol> steps and non-badge prose mentioning live (negative for #26)
+  'C07-clean-ordered-steps.tsx': `export function FiringSteps() {
+  return (
+    <section className="p-8 bg-[#f4f5f7] text-[#17191f]">
+      <ol>
+        <li><h3>01 — Load bisque ware</h3></li>
+        <li><h3>02 — Ramp kiln slowly</h3></li>
+      </ol>
+      <p className="mt-4">Join the live studio tour every Friday afternoon.</p>
+    </section>
+  );
+}
+`,
+
+  // C08: Clean micro-text exemptions (@media print, @page, svg text, code/kbd) (negative for #27)
+  'C08-clean-micro-exemptions.html': `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Chart &amp; Print Notes</title>
+  <style>
+    @media print { p { font-size: 10px; } }
+    @page { font-size: 9px; }
+    svg text { font-size: 10px; }
+    code, kbd { font-size: 11px; }
+    body { background: #f4f5f7; color: #17191f; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="text-[13px]">Press <kbd class="text-[10px]">Esc</kbd> to close.</p>
+    <svg viewBox="0 0 120 40" aria-hidden="true">
+      <text class="text-[10px]" x="4" y="20">Axis</text>
+    </svg>
+  </main>
+</body>
+</html>
+`,
+
+  // C09: Clean tinted theme tokens + utility color + rgba shadow (negative for #28)
+  'C09-clean-tinted-tokens.css': `:root {
+  --bg-canvas: #f6f4f0;
+  --surface-card: #efece6;
+  --ink-primary: #181a1f;
+  --shadow-soft: rgba(0, 0, 0, 0.08);
+}
+.badge-light {
+  color: #ffffff;
+  background: #1d4ed8;
+}
+`,
+
+  // C10: Clean ref-driven RAF scroll listener + unrelated upload setProgress (negative for #29)
+  'C10-clean-raf-scroll.tsx': `import { useEffect, useRef, useState } from 'react';
+
+export function RafScrollHeader() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef(0);
+  const [uploadPct, setProgress] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      if (rafRef.current) return;
+      rafRef.current = requestAnimationFrame(() => {
+        rootRef.current?.style.setProperty('--scroll-y', String(window.scrollY));
+        rafRef.current = 0;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  return (
+    <div ref={rootRef} className="p-6 bg-[#f4f5f7] text-[#17191f]">
+      <button type="button" onClick={() => setProgress(100)} className="min-h-[44px] px-4 py-2">
+        Upload ({uploadPct}%)
+      </button>
+    </div>
+  );
+}
+`,
+
+  // C11: Clean 3-font docs page where 3rd family is JetBrains Mono in a code/docs context (negative for #30)
+  'C11-clean-docs-fonts.html': `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>API Documentation</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500&family=Plus+Jakarta+Sans:wght@400&family=JetBrains+Mono:wght@400&display=swap">
+</head>
+<body>
+  <main>
+    <h1>CLI Reference</h1>
+    <pre><code>npm run verify</code></pre>
+  </main>
+</body>
+</html>
+`,
 };
 
 const CRAFT_GATE_EXPECTATIONS = [
@@ -1173,6 +1411,25 @@ const CRAFT_GATE_EXPECTATIONS = [
   ['S23-unguarded-smooth-scroll.css', 'unguarded-smooth-scroll'],
   ['S24-example-email-svg.html', 'example-email-or-svg-stretch'],
   ['S25-missing-tabular-nums.tsx', 'missing-tabular-nums-readout'],
+  ['S26-headline-italic-br-split.tsx', 'headline-italic-br-split'],
+  ['S27-decorative-heading-prefix.tsx', 'decorative-heading-prefix'],
+  ['S28-micro-text-under-13px.tsx', 'micro-text-under-13px'],
+  ['S29-pure-bw-theme-token.css', 'pure-bw-theme-token'],
+  ['S30-scroll-setstate-thrash.tsx', 'scroll-setstate-thrash'],
+  ['S31-excessive-font-families.html', 'excessive-font-families'],
+];
+
+const CRAFT_CLEAN_UI_FIXTURES = [
+  'C01-clean-track-a.html',
+  'C02-clean-track-b.tsx',
+  'C03-clean-track-c.css',
+  'C05-clean-crossfile-readout.tsx',
+  'C06-clean-emphasis-heading.tsx',
+  'C07-clean-ordered-steps.tsx',
+  'C08-clean-micro-exemptions.html',
+  'C09-clean-tinted-tokens.css',
+  'C10-clean-raf-scroll.tsx',
+  'C11-clean-docs-fonts.html',
 ];
 
 // ============================================================================
@@ -1798,7 +2055,7 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     `exit=${surfaceRes.status}, errors=${JSON.stringify(surfaceJson?.errors || [])}`
   );
 
-  // 2.5 Empirical harness-code-gate.cjs 13/13 positive recall & 0/6 clean FP (in-process scanFileContent + CLI)
+  // 2.5 Empirical harness-code-gate.cjs 15/15 positive recall & 0/8 clean FP (in-process scanFileContent + CLI)
   const harnessCodeGate = require(harnessCodeGateScript);
   const inProcMissed = [];
   let inProcHits = 0;
@@ -1818,6 +2075,164 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
   if (!dateRolloverRules.includes('unsafe-ssrf-fetch-or-date-rollover')) {
     inProcMissed.push(`date-rollover sub-check expected unsafe-ssrf-fetch-or-date-rollover (got [${dateRolloverRules.join(',')}])`);
   }
+  const stackEndRules = harnessCodeGate
+    .scanFileContent('export function onErr(err, res) { res.end(err.stack); }\n', '.js', 'err-handler.js')
+    .map(r => r.rule);
+  if (!stackEndRules.includes('server-fingerprint-or-stack-leak')) {
+    inProcMissed.push(`res.end(err.stack) sub-check expected server-fingerprint-or-stack-leak (got [${stackEndRules.join(',')}])`);
+  }
+  const expressHelperRules = harnessCodeGate
+    .scanFileContent("import express from 'express';\nexport function createApp() { const app = express(); return app; }\n", '.js', 'app-factory.js')
+    .map(r => r.rule);
+  if (expressHelperRules.length > 0) {
+    inProcMissed.push(`express helper without listen/createServer should pass (got [${expressHelperRules.join(',')}])`);
+  }
+  const testSecretRules = harnessCodeGate
+    .scanFileContent('expect(apiKey === expectedToken).toBe(true);\n', '.js', 'auth.test.js')
+    .map(r => r.rule);
+  if (testSecretRules.length > 0) {
+    inProcMissed.push(`test file secret comparison should pass (got [${testSecretRules.join(',')}])`);
+  }
+
+  // Regression checks for hardened #11 (unconditional plain-HTTP HSTS) and #12 (req.pause + removeListener('error') / 413 without req.resume)
+  const harnessRegressionCases = [
+    [
+      'req.pause() + removeListener("error") + 413 without req.resume()',
+      `export function readRawBody(req, maxBytes) {
+        return new Promise((resolve, reject) => {
+          let total = 0;
+          const onData = chunk => {
+            total += chunk.length;
+            if (total > maxBytes) {
+              req.removeListener('data', onData);
+              req.removeListener('error', onError);
+              req.pause();
+              reject(Object.assign(new Error('Too large'), { statusCode: 413 }));
+            }
+          };
+          const onError = err => reject(err);
+          req.on('data', onData);
+          req.on('error', onError);
+        });
+      }\n`,
+      '.mjs',
+      'body-reader-bad.mjs',
+      'unsafe-req-destroy-on-data',
+    ],
+    [
+      'req.pause() + 413 without req.resume() draining',
+      `export function readBody(req, res) {
+        let bytes = 0;
+        req.on('data', chunk => {
+          bytes += chunk.length;
+          if (bytes > 4096) {
+            req.pause();
+            res.writeHead(413);
+            res.end('Too Large');
+          }
+        });
+      }\n`,
+      '.js',
+      'body-pause-413.js',
+      'unsafe-req-destroy-on-data',
+    ],
+    [
+      'req.pause() + req.resume() draining on 413 passes',
+      `export function readRawBody(req, maxBytes) {
+        return new Promise((resolve, reject) => {
+          let total = 0;
+          let exceeded = false;
+          const cleanup = () => {
+            req.removeListener('data', onData);
+            req.removeListener('end', onEnd);
+            req.removeListener('error', onError);
+          };
+          const onData = chunk => {
+            if (exceeded) return;
+            total += chunk.length;
+            if (total > maxBytes) {
+              exceeded = true;
+              req.pause();
+              req.resume();
+            }
+          };
+          const onEnd = () => {
+            cleanup();
+            if (exceeded) reject(Object.assign(new Error('Too large'), { statusCode: 413 }));
+            else resolve(total);
+          };
+          const onError = err => { cleanup(); reject(err); };
+          req.on('data', onData);
+          req.on('end', onEnd);
+          req.on('error', onError);
+        });
+      }\n`,
+      '.mjs',
+      'body-reader-clean.mjs',
+      null,
+    ],
+    [
+      'unconditional HSTS on plain node:http createServer',
+      `import { createServer } from 'node:http';
+      const SECURITY_HEADERS = {
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
+      };
+      export const srv = createServer((req, res) => {
+        res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true }));
+      });\n`,
+      '.mjs',
+      'plain-http-hsts.mjs',
+      'missing-security-headers',
+    ],
+    [
+      'TLS-guarded HSTS (req.socket?.encrypted) on plain node:http passes',
+      `import { createServer } from 'node:http';
+      export const srv = createServer((req, res) => {
+        const headers = {
+          'X-Content-Type-Options': 'nosniff',
+          'X-Frame-Options': 'DENY',
+          'Content-Type': 'application/json',
+        };
+        if (req.socket?.encrypted) {
+          headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+        }
+        res.writeHead(200, headers);
+        res.end(JSON.stringify({ ok: true }));
+      });\n`,
+      '.mjs',
+      'guarded-http-hsts.mjs',
+      null,
+    ],
+    [
+      'unconditional HSTS inside test file is skipped',
+      `import { createServer } from 'node:http';
+      export const srv = createServer((req, res) => {
+        res.writeHead(200, {
+          'X-Content-Type-Options': 'nosniff',
+          'X-Frame-Options': 'DENY',
+          'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
+          'Content-Type': 'application/json',
+        });
+        res.end(JSON.stringify({ ok: true }));
+      });\n`,
+      '.mjs',
+      'plain-http-hsts.test.mjs',
+      null,
+    ],
+  ];
+  for (const [label, src, ext, fname, expectedRule] of harnessRegressionCases) {
+    const rules = harnessCodeGate.scanFileContent(src, ext, fname).map(r => r.rule);
+    if (expectedRule === null) {
+      if (rules.length > 0) {
+        inProcMissed.push(`${label} should pass (got [${rules.join(',')}])`);
+      }
+    } else if (!rules.includes(expectedRule)) {
+      inProcMissed.push(`${label} expected ${expectedRule} (got [${rules.join(',')}])`);
+    }
+  }
 
   const inProcCleanFps = [];
   for (const fname of HARNESS_CLEAN_FIXTURES) {
@@ -1829,12 +2244,14 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     }
   }
 
+  const expectedHarnessCount = HARNESS_CODE_GATE_EXPECTATIONS.length;
+  const expectedHarnessCleanCount = HARNESS_CLEAN_FIXTURES.length;
   gate.check(
-    'harness-code-gate.cjs in-process scanFileContent (13/13 recall + date-rollover, 0/6 clean FP)',
-    inProcHits === HARNESS_CODE_GATE_EXPECTATIONS.length && inProcMissed.length === 0 && inProcCleanFps.length === 0,
+    `harness-code-gate.cjs in-process scanFileContent (${expectedHarnessCount}/${expectedHarnessCount} recall + sub-checks, 0/${expectedHarnessCleanCount} clean FP)`,
+    inProcHits === expectedHarnessCount && inProcMissed.length === 0 && inProcCleanFps.length === 0,
     inProcMissed.length === 0 && inProcCleanFps.length === 0
-      ? '13/13 rules + date-rollover sub-check recalled, 0/6 clean FP'
-      : `hits=${inProcHits}/13 missed=[${inProcMissed.join('; ')}] cleanFP=[${inProcCleanFps.join('; ')}]`
+      ? `${expectedHarnessCount}/${expectedHarnessCount} rules + date-rollover/stack-leak/helper/test sub-checks recalled, 0/${expectedHarnessCleanCount} clean FP`
+      : `hits=${inProcHits}/${expectedHarnessCount} missed=[${inProcMissed.join('; ')}] cleanFP=[${inProcCleanFps.join('; ')}]`
   );
 
   const harnessFixturesDir = path.join(tmpRoot, 'harness-code-gate-fixtures');
@@ -1883,16 +2300,16 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
   );
 
   gate.check(
-    'harness-code-gate.cjs CLI benchmark (13/13 positive recall & 0/6 clean FP)',
+    `harness-code-gate.cjs CLI benchmark (${expectedHarnessCount}/${expectedHarnessCount} positive recall & 0/${expectedHarnessCleanCount} clean FP)`,
     codeGateDirtyRes.status === 1 &&
       codeGateDirtyJson?.ok === false &&
-      cliHits === HARNESS_CODE_GATE_EXPECTATIONS.length &&
+      cliHits === expectedHarnessCount &&
       codeGateCleanRes.status === 0 &&
       codeGateCleanJson?.ok === true &&
       cliCleanFps.length === 0,
     cliMissed.length === 0 && cliCleanFps.length === 0 && codeGateDirtyRes.status === 1 && codeGateCleanRes.status === 0
-      ? `13/13 CLI recall (exit=1), 0/6 clean FP (exit=0)`
-      : `dirtyExit=${codeGateDirtyRes.status} cleanExit=${codeGateCleanRes.status} hits=${cliHits}/13 missed=[${cliMissed.join('; ')}] cleanFP=[${cliCleanFps.join('; ')}]`
+      ? `${expectedHarnessCount}/${expectedHarnessCount} CLI recall (exit=1), 0/${expectedHarnessCleanCount} clean FP (exit=0)`
+      : `dirtyExit=${codeGateDirtyRes.status} cleanExit=${codeGateCleanRes.status} hits=${cliHits}/${expectedHarnessCount} missed=[${cliMissed.join('; ')}] cleanFP=[${cliCleanFps.join('; ')}]`
   );
 
   gate.check(
@@ -2259,7 +2676,7 @@ async function runGate3(tmpRoot, opts) {
     ),
     spawnAsync(
       process.execPath,
-      [craftGateScript, '--phase', 'stop', '--json', '--files', 'C01-clean-track-a.html,C02-clean-track-b.tsx,C03-clean-track-c.css,C05-clean-crossfile-readout.tsx'],
+      [craftGateScript, '--phase', 'stop', '--json', '--files', CRAFT_CLEAN_UI_FIXTURES.join(',')],
       { cwd: fixturesDir }
     ),
     spawnAsync(
@@ -2301,7 +2718,7 @@ async function runGate3(tmpRoot, opts) {
   checkHookBatch('Codex Designer hooks on space path (5/5)', codexHookResults);
   checkHookBatch('Designer missing-skill fail-open (Claude + Codex: 10/10)', missingDesResults);
 
-  // 3.4 Evaluate 30-Fixture Slop Recall (24/24 craft-gate + S11 prose = 25/25) & Clean Craft FP (0/5) Benchmark
+  // 3.4 Evaluate 42-Fixture Slop Recall (30/30 craft-gate + S11 prose = 31/31) & Clean Craft FP (0/11) Benchmark
   const craftSlopJson = parseJsonSafe(craftSlopRes.stdout);
   const craftCleanJson = parseJsonSafe(craftCleanRes.stdout);
   const proseBenchJson = parseJsonSafe(proseBenchRes.stdout);
@@ -2328,19 +2745,83 @@ async function runGate3(tmpRoot, opts) {
     missedSlop.push(`S11-ai-prose.md expected avoid-ai-writing fail (got ${JSON.stringify(s11Entry)})`);
   }
 
-  // In-process craft-gate sub-checks: plain universal * nuclear-reduced-motion AND C05 single-file readout firing without cross-file tabular-nums
+  // In-process craft-gate sub-checks for variant branches across rules #20-#30
   const craftGateMod = require(craftGateScript);
-  const plainNuclearRules = craftGateMod
-    .scanFileContent('@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }\n', '.css')
-    .map(r => r.rule);
-  if (!plainNuclearRules.includes('nuclear-reduced-motion')) {
-    missedSlop.push(`plain universal * reduced-motion expected nuclear-reduced-motion (got [${plainNuclearRules.join(',')}])`);
+  const craftSubChecks = [
+    ['plain universal * reduced-motion', '@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }\n', '.css', 'nuclear-reduced-motion'],
+    [
+      'nested html {} + *, *::before, *::after nuclear reduced-motion',
+      `@media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }\n`,
+      '.css',
+      'nuclear-reduced-motion',
+    ],
+    [
+      'compound media query + nested @supports universal reduced-motion',
+      `@media screen and (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        @supports (display: grid) {
+          *:not([data-m-loop]) { animation: none !important; }
+        }
+      }\n`,
+      '.css',
+      'nuclear-reduced-motion',
+    ],
+    ['C05 isolated readout', BENCHMARK_FIXTURES['C05-clean-crossfile-readout.tsx'], '.tsx', 'missing-tabular-nums-readout'],
+    ['heading gradient span (#25)', '<h2>Build <span className="bg-gradient-to-r from-amber-500 to-rose-500">faster</span></h2>', '.tsx', 'headline-italic-br-split'],
+    ['fake LIVE dot span (#26)', '<span><span className="w-2 h-2 rounded-full bg-red-500" /><span>LIVE</span></span>', '.tsx', 'decorative-heading-prefix'],
+    ['micro-text px CSS (#27)', '.caption { font-size: 11px; }\n', '.css', 'micro-text-under-13px'],
+    ['micro-text rem CSS 0.75rem (#27)', '.eyebrow { font-size: 0.75rem; }\n', '.css', 'micro-text-under-13px'],
+    ['micro-text rem CSS 0.72rem (#27)', '.meta-note { font-size: 0.72rem; }\n', '.css', 'micro-text-under-13px'],
+    ['pure black token (#28)', ':root { --bg-canvas: #000; }\n', '.css', 'pure-bw-theme-token'],
+    ['JSX onScroll setState (#29)', 'export function Box() { return <div onScroll={e => setProgress(e.currentTarget.scrollTop)} />; }', '.tsx', 'scroll-setstate-thrash'],
+  ];
+  for (const [label, src, ext, expectedRule] of craftSubChecks) {
+    const rules = craftGateMod.scanFileContent(src, ext).map(r => r.rule);
+    if (!rules.includes(expectedRule)) {
+      missedSlop.push(`${label} expected ${expectedRule} (got [${rules.join(',')}])`);
+    }
   }
-  const c05IsolatedRules = craftGateMod
-    .scanFileContent(BENCHMARK_FIXTURES['C05-clean-crossfile-readout.tsx'], '.tsx')
-    .map(r => r.rule);
-  if (!c05IsolatedRules.includes('missing-tabular-nums-readout')) {
-    missedSlop.push(`C05 isolated readout expected missing-tabular-nums-readout before cross-file tabular-nums (got [${c05IsolatedRules.join(',')}])`);
+
+  // Negative regression sub-checks for hardened nuclear-reduced-motion & micro-text-under-13px rules (0 FP)
+  const craftNegativeSubChecks = [
+    [
+      'surgical reduced-motion (html + [data-m-loop] * + .m-enter)',
+      `@media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        [data-m-loop], [data-m-loop] * {
+          animation-iteration-count: infinite !important;
+          animation-play-state: paused !important;
+        }
+        .m-enter, [data-reveal] {
+          animation: none;
+          transition-property: color, background-color, opacity;
+          transition-duration: 120ms;
+        }
+      }\n`,
+      '.css',
+    ],
+    [
+      'readable rem >= 0.8125rem + exempt print/page/svg/code/kbd sub-13px rem',
+      `.meta { font-size: 0.8125rem; }
+      .caption { font-size: 0.875rem; }
+      @media print { p { font-size: 0.65rem; } }
+      @page { font-size: 0.6rem; }
+      svg text, code, kbd { font-size: 0.72rem; }\n`,
+      '.css',
+    ],
+  ];
+  for (const [label, src, ext] of craftNegativeSubChecks) {
+    const rules = craftGateMod.scanFileContent(src, ext).map(r => r.rule);
+    if (rules.length > 0) {
+      cleanFps.push(`craft-subcheck:${label}[${rules.join(',')}]`);
+    }
   }
 
   // Impeccable S01 detection (exit 2 = primary findings)
@@ -2349,7 +2830,7 @@ async function runGate3(tmpRoot, opts) {
     missedSlop.push(`impeccable S01-neon-slop.html expected exit 2 (got ${impSlopRes.status}: ${impSlopRes.stderr.trim().slice(0, 120)})`);
   }
 
-  // Clean Craft FP count (must be 0/5 across designer-craft-gate, avoid-ai-writing, and impeccable)
+  // Clean Craft FP count (must be 0/11 across designer-craft-gate, avoid-ai-writing, and impeccable)
   const cleanFps = [];
   for (const item of craftCleanJson?.findings || []) {
     cleanFps.push(`craft-gate:${path.basename(item.file)}[${(item.rules || []).map(r => r.rule).join(',')}]`);
@@ -2362,12 +2843,15 @@ async function runGate3(tmpRoot, opts) {
     cleanFps.push(`impeccable:C01-C05(exit=${impCleanRes.status},out=${impCleanRes.stdout.trim().slice(0, 160)})`);
   }
 
-  const expectedTotalSlop = CRAFT_GATE_EXPECTATIONS.length + 1; // 24 craft-gate + 1 avoid-ai-writing
+  const expectedCraftCount = CRAFT_GATE_EXPECTATIONS.length;
+  const expectedTotalSlop = expectedCraftCount + 1; // 30 craft-gate + 1 avoid-ai-writing
+  const expectedTotalClean = CRAFT_CLEAN_UI_FIXTURES.length + 1; // 10 UI + 1 prose
+  const totalBenchFixtures = expectedTotalSlop + expectedTotalClean;
   gate.check(
-    `30-fixture benchmark: ${expectedTotalSlop}/${expectedTotalSlop} slop recall (24/24 craft-gate + prose) & 0/5 clean craft FP`,
+    `${totalBenchFixtures}-fixture benchmark: ${expectedTotalSlop}/${expectedTotalSlop} slop recall (${expectedCraftCount}/${expectedCraftCount} craft-gate + prose) & 0/${expectedTotalClean} clean craft FP`,
     slopHits === expectedTotalSlop && missedSlop.length === 0 && impSlopOk && cleanFps.length === 0,
     slopHits === expectedTotalSlop && missedSlop.length === 0 && impSlopOk && cleanFps.length === 0
-      ? `${expectedTotalSlop}/${expectedTotalSlop} slop recall (24/24 craft-gate + avoid-ai-writing + impeccable S01 + plain * & cross-file tabular-nums), 0/5 clean FP`
+      ? `${expectedTotalSlop}/${expectedTotalSlop} slop recall (${expectedCraftCount}/${expectedCraftCount} craft-gate + avoid-ai-writing + impeccable S01 + sub-checks), 0/${expectedTotalClean} clean FP`
       : `recall=${slopHits}/${expectedTotalSlop} impS01=${impSlopOk} missed=[${missedSlop.join('; ')}] cleanFP=[${cleanFps.join('; ')}]`
   );
 
@@ -2404,7 +2888,7 @@ async function runGate3(tmpRoot, opts) {
 
   return gate.finish({
     slopRecall: `${slopHits}/${expectedTotalSlop}`,
-    cleanFp: `${cleanFps.length}/5`,
+    cleanFp: `${cleanFps.length}/${expectedTotalClean}`,
     craftOpenStdinMs: craftOpenStdinRes.durationMs,
     timings: {
       ...timings,

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cross-edition deterministic Harness Code Gate
+ * Cross-edition deterministic Harness Code Gate (15 checks)
  * (.agents/skills/continuous-agent-loop/scripts/harness-code-gate.cjs).
  *
  * Zero external dependencies. Fast (<60ms) static analysis across backend,
@@ -73,11 +73,13 @@ function parseCliArgs(argv) {
     } else if (arg === '--phase' && argv[i + 1]) {
       opts.phase = String(argv[++i]).trim().toLowerCase();
     } else if (arg === '--files' && argv[i + 1]) {
-      const parts = String(argv[++i])
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean);
-      opts.files.push(...parts);
+      while (i + 1 < argv.length && !String(argv[i + 1]).startsWith('--')) {
+        const parts = String(argv[++i])
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean);
+        opts.files.push(...parts);
+      }
     } else if (arg === '--json') {
       opts.json = true;
     }
@@ -580,7 +582,7 @@ function isPureLiteralArgs(argContent) {
 }
 
 // ============================================================================
-// 13 Deterministic 0%-FP Rules
+// 15 Deterministic 0%-FP Rules
 // ============================================================================
 
 const SQL_CLAUSE_RE =
@@ -1053,7 +1055,28 @@ function checkMissingSecurityHeaders(code, ext, filePath, isTest) {
     !hasFrameworkRoute;
   if (isStaticOnly) return null;
 
-  if (!hasApiOrAuthRoutes && !hasJsonResponse && !hasFrameworkRoute) return null;
+  const checkUnconditionalPlainHttpHsts = () => {
+    const usesPlainNodeHttp =
+      (/\bhttp\.createServer\s*\(/.test(code) ||
+        (/['"](?:node:)?http['"]/.test(code) && /\bcreateServer\s*\(/.test(code))) &&
+      !/['"](?:node:)?https['"]/.test(code) &&
+      !/\bhttps\.createServer\s*\(/.test(code);
+    if (!usesPlainNodeHttp) return null;
+    if (!/['"`]strict-transport-security['"`]/i.test(code)) return null;
+    const hasTlsGuard =
+      /\b(?:encrypted|isHttps|useHttps|enableHsts|tls)\b/i.test(code) ||
+      /x-forwarded-proto/i.test(code) ||
+      /\bhttps\b(?!:\/\/)/i.test(code) ||
+      /\bNODE_ENV\s*===?\s*['"`]production['"`]/.test(code);
+    if (!hasTlsGuard) {
+      return 'unconditional Strict-Transport-Security (HSTS) header on plain node:http server without TLS/HTTPS guard';
+    }
+    return null;
+  };
+
+  if (!hasApiOrAuthRoutes && !hasJsonResponse && !hasFrameworkRoute) {
+    return checkUnconditionalPlainHttpHsts();
+  }
 
   const hasHelmet = /\bhelmet\s*\(/.test(code) || /@fastify\/helmet/i.test(code);
   if (hasHelmet) return null;
@@ -1068,7 +1091,7 @@ function checkMissingSecurityHeaders(code, ext, filePath, isTest) {
     return 'HTTP server missing security headers (require helmet or X-Content-Type-Options: nosniff + X-Frame-Options/Content-Security-Policy)';
   }
 
-  return null;
+  return checkUnconditionalPlainHttpHsts();
 }
 
 function checkUnsafeReqDestroyOnData(code, ext, isTest) {
@@ -1085,6 +1108,29 @@ function checkUnsafeReqDestroyOnData(code, ext, isTest) {
     const destroyRe = new RegExp(`\\b(?:${m[1]}|req|request)\\.destroy\\s*\\(`);
     if (destroyRe.test(call.content)) {
       return 'req.destroy() inside req.on("data") tears down socket before 413 response flushes (use req.pause()/req.resume() draining)';
+    }
+  }
+
+  const hasBodyReadContext =
+    /\b(?:req|request)\.(?:on|addListener)\s*\(\s*['"]data['"]/.test(code) ||
+    (/content-length/i.test(code) && /\b413\b/.test(code));
+  if (hasBodyReadContext) {
+    const pauseRe = /\b(req|request)\.pause\s*\(/g;
+    while ((m = pauseRe.exec(code)) !== null) {
+      const varName = m[1];
+      const win = code.slice(Math.max(0, m.index - 280), Math.min(code.length, m.index + 280));
+      const hasDrainResume = new RegExp(`\\b(?:${varName}|req|request)\\.resume\\s*\\(`).test(win);
+      if (hasDrainResume) continue;
+      const hasRemoveErrorListener = new RegExp(
+        `\\b(?:${varName}|req|request)\\.(?:removeListener|off)\\s*\\(\\s*['"]error['"]`
+      ).test(win);
+      const has413 = /\b413\b/.test(win);
+      if (hasRemoveErrorListener) {
+        return 'req.pause() paired with req.removeListener("error") without req.resume() draining causes unhandled stream errors/TCP RST';
+      }
+      if (has413) {
+        return 'req.pause() on 413 payload limit without req.resume() draining leaves unread bytes in TCP buffer (use req.resume() to drain)';
+      }
     }
   }
 
@@ -1138,6 +1184,76 @@ function checkUnsafeSsrfFetchOrDateRollover(code, ext, isTest) {
   return null;
 }
 
+function checkServerFingerprintOrStackLeak(code, ext, isTest) {
+  if (isTest) return null;
+
+  // 1. Production HTTP responses leaking raw .stack (err.stack / error.stack / e.stack / stack: x.stack)
+  const resLeakRe = /\bres\.(?:status\s*\([^)]*\)\s*\.)?(?:json|send|end)\s*\(/g;
+  let m;
+  while ((m = resLeakRe.exec(code)) !== null) {
+    const openIdx = m.index + m[0].length - 1;
+    const call = extractBalanced(code, openIdx, '(', ')');
+    if (
+      call &&
+      (/\b(?:[a-zA-Z_$][\w$]*(?:err|error|ex|exc|exception)|e|err|error)\.stack\b/i.test(call.content) ||
+        /\bstack\s*:\s*[a-zA-Z_$][\w$]*\.stack\b/i.test(call.content))
+    ) {
+      return 'HTTP response leaks stack trace (.stack) in production response';
+    }
+  }
+
+  // 2. Express server entrypoints calling express() without disabling x-powered-by
+  const lowerExt = String(ext || '').toLowerCase();
+  if (JS_TS_EXTENSIONS.has(lowerExt) && /\bexpress\s*\(\s*\)/.test(code)) {
+    const bindsServer =
+      /\b[a-zA-Z_$][\w$]*\.listen\s*\(/.test(code) ||
+      /\bcreateServer\s*\(\s*(?:[^,)]+,\s*)?[a-zA-Z_$][\w$]*\s*\)/.test(code);
+    if (bindsServer) {
+      const disablesPoweredBy =
+        /\.disable\s*\(\s*['"]x-powered-by['"]\s*\)/i.test(code) ||
+        /\.set\s*\(\s*['"]x-powered-by['"]\s*,\s*false\s*\)/i.test(code) ||
+        /\bhelmet\s*\(/.test(code);
+      if (!disablesPoweredBy) {
+        return "Express server calls express() without app.disable('x-powered-by') or helmet()";
+      }
+    }
+  }
+
+  return null;
+}
+
+const SECRET_COMPARE_NAME =
+  '(?:signature|expected[_]?sig|computed[_]?sig|hmac|digest|webhook[_]?secret|api[_]?key|expected[_]?token|provided[_]?token)';
+
+function checkTimingUnsafeSecretCompare(code, isTest) {
+  if (isTest) return null;
+
+  const lhsRe = new RegExp(
+    `(?<!\\btypeof\\s)(?<![\\w$.])(?:[a-zA-Z0-9_$.]*?(?:${SECRET_COMPARE_NAME}))\\b\\s*(?:===|!==|==(?!=)|!=(?!=))(?!\\s*(?:null\\b|undefined\\b|None\\b|true\\b|false\\b|''|""|\`\`))\\s*([^\\s;,\\)\\]}]+)`,
+    'gi'
+  );
+  let m;
+  while ((m = lhsRe.exec(code)) !== null) {
+    const prefix = code.slice(Math.max(0, m.index - 12), m.index);
+    if (/\btypeof\s*$/.test(prefix)) continue;
+    return 'timing-unsafe secret/token comparison using ==/=== (use timingSafeEqual / compare_digest / hash_equals)';
+  }
+
+  const rhsRe = new RegExp(
+    `\\b(?!null\\b|undefined\\b|None\\b|true\\b|false\\b|typeof\\b)(?:[a-zA-Z0-9_$.[\\]'"\`]+)\\s*(?:===|!==|==(?!=)|!=(?!=))\\s*(?:[a-zA-Z0-9_$.]*?(?:${SECRET_COMPARE_NAME}))\\b(?!\\s*\\.)`,
+    'gi'
+  );
+  while ((m = rhsRe.exec(code)) !== null) {
+    const raw = m[0].trim();
+    if (/^(?:''|""|``)\s*(?:===|!==|==|!=)/.test(raw)) continue;
+    const prefix = code.slice(Math.max(0, m.index - 12), m.index);
+    if (/\btypeof\s*$/.test(prefix)) continue;
+    return 'timing-unsafe secret/token comparison using ==/=== (use timingSafeEqual / compare_digest / hash_equals)';
+  }
+
+  return null;
+}
+
 function scanFileContent(content, ext, filePath = '') {
   const isTest = isTestFile(filePath);
   const { code, comments } = stripCommentsAndExtract(content, ext);
@@ -1155,6 +1271,8 @@ function scanFileContent(content, ext, filePath = '') {
     ['missing-security-headers', checkMissingSecurityHeaders(code, ext, filePath, isTest)],
     ['unsafe-req-destroy-on-data', checkUnsafeReqDestroyOnData(code, ext, isTest)],
     ['unsafe-ssrf-fetch-or-date-rollover', checkUnsafeSsrfFetchOrDateRollover(code, ext, isTest)],
+    ['server-fingerprint-or-stack-leak', checkServerFingerprintOrStackLeak(code, ext, isTest)],
+    ['timing-unsafe-secret-compare', checkTimingUnsafeSecretCompare(code, isTest)],
   ];
   const findings = [];
   for (const [rule, detail] of checks) {

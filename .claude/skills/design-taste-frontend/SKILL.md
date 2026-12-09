@@ -38,7 +38,7 @@ These nine win over everything else in this skill.
    technical subject (tech, AI, developer tools, gaming, fintech, hardware), never on a local cafe,
    bakery, guesthouse or shop: those get photographs.
 9. **Addresses:** street and district only (no street given: the district), no house number, postcode or coordinates; no register
-   or VAT numbers; no phone in a real format; contacts on `.example`.
+   or VAT numbers; no phone in a real format; never print visible `.example` emails or domains in UI copy/placeholders (use action buttons or real provided contact details).
 
 ## 1. The kind of business decides everything
 

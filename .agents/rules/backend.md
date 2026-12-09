@@ -5,35 +5,29 @@ description: Backend architecture, data layer, and persistence standards. Activa
 
 # Backend Architecture & Data Layer Standards
 
-Apply to server architecture, data access, DB connections, APIs, and full-stack Harness builds. Defer to [security.md](./security.md) for `.env`/secrets, input validation, auth/authz, and stack-trace suppression. Mechanical SQL/error-swallowing/mass-assignment/test-gaming checks are enforced automatically by the 13-check `harness-code-gate.cjs`.
+Apply to server architecture, data access, APIs, and Harness builds. Security/auth: [security.md](./security.md). Mechanical checks (SQLi, error-swallowing, mass-assignment, stack-leak/`x-powered-by`, `timingSafeEqual`, test-gaming) run via **15-check `harness-code-gate.cjs`**. Agents: `AGENTS.md` §4.
 
-**Skills & Agents** (read only 1-2 matching via `read_file`):
-- **Reframing & Architecture**: [move-37](../skills/move-37/SKILL.md) · [be-ambitious](../skills/be-ambitious/SKILL.md) · [prompt-enhancer](../skills/prompt-enhancer/SKILL.md) · [prompt-enhancer-backend](../skills/prompt-enhancer-backend/SKILL.md) · [api-patterns](../skills/api-patterns/SKILL.md) · [backend-dev-guidelines](../skills/backend-dev-guidelines/SKILL.md) · [architecture-patterns](../skills/architecture-patterns/SKILL.md) · [untangle-codebase](../skills/untangle-codebase/SKILL.md) · [archify](../skills/archify/SKILL.md) · [architecture-decision-records](../skills/architecture-decision-records/SKILL.md)
-- **Data & Runtimes**: [database-design](../skills/database-design/SKILL.md) · [postgres-best-practices](../skills/postgres-best-practices/SKILL.md) · [nodejs-best-practices](../skills/nodejs-best-practices/SKILL.md) · [typescript-expert](../skills/typescript-expert/SKILL.md) · [javascript-pro](../skills/javascript-pro/SKILL.md) · [fastapi-templates](../skills/fastapi-templates/SKILL.md) · [django-pro](../skills/django-pro/SKILL.md) · [python-patterns](../skills/python-patterns/SKILL.md) · [async-python-patterns](../skills/async-python-patterns/SKILL.md) · [golang-pro](../skills/golang-pro/SKILL.md) · [go-concurrency-patterns](../skills/go-concurrency-patterns/SKILL.md)
-- **Web, Infra & QA**: [frontend-developer](../skills/frontend-developer/SKILL.md) · [react-best-practices](../skills/react-best-practices/SKILL.md) · [react-patterns](../skills/react-patterns/SKILL.md) · [nextjs-best-practices](../skills/nextjs-best-practices/SKILL.md) · [nextjs-app-router-patterns](../skills/nextjs-app-router-patterns/SKILL.md) · [chrome-extensions](../skills/chrome-extensions/SKILL.md) · [mcp-builder](../skills/mcp-builder/SKILL.md) · [docker-expert](../skills/docker-expert/SKILL.md) · [observability-engineer](../skills/observability-engineer/SKILL.md) · [performance-profiling](../skills/performance-profiling/SKILL.md) · [test-driven-development](../skills/test-driven-development/SKILL.md) · [python-testing-patterns](../skills/python-testing-patterns/SKILL.md) · [test-fixing](../skills/test-fixing/SKILL.md) · [systematic-debugging](../skills/systematic-debugging/SKILL.md) · [lint-and-validate](../skills/lint-and-validate/SKILL.md) · [code-review-checklist](../skills/code-review-checklist/SKILL.md) · [git-pushing](../skills/git-pushing/SKILL.md)
-- **Subagents (`AGENTS.md` §4)**: [architect](../agents/architect.md) · [tdd-guide](../agents/tdd-guide.md) · [build-resolver](../agents/build-resolver.md) · [code-reviewer](../agents/code-reviewer.md) · [security-auditor](../agents/security-auditor.md) · [skeptic](../agents/skeptic.md)
+**Skills — Lazy-On-Demand Rule** (default to active domain rules alone on routine builds; open `0–1` specialist skill **only** when its specific capability is explicitly required):
+- **Arch**: [move-37](../skills/move-37/SKILL.md) · [be-ambitious](../skills/be-ambitious/SKILL.md) · [prompt-enhancer](../skills/prompt-enhancer/SKILL.md) · [prompt-enhancer-backend](../skills/prompt-enhancer-backend/SKILL.md) · [api-patterns](../skills/api-patterns/SKILL.md) · [backend-dev-guidelines](../skills/backend-dev-guidelines/SKILL.md) · [architecture-patterns](../skills/architecture-patterns/SKILL.md) · [untangle-codebase](../skills/untangle-codebase/SKILL.md) · [archify](../skills/archify/SKILL.md) · [ADRs](../skills/architecture-decision-records/SKILL.md)
+- **Data**: [database-design](../skills/database-design/SKILL.md) · [postgres](../skills/postgres-best-practices/SKILL.md) · [node](../skills/nodejs-best-practices/SKILL.md) · [ts](../skills/typescript-expert/SKILL.md) · [js](../skills/javascript-pro/SKILL.md) · [fastapi](../skills/fastapi-templates/SKILL.md) · [django](../skills/django-pro/SKILL.md) · [py](../skills/python-patterns/SKILL.md) · [async-py](../skills/async-python-patterns/SKILL.md) · [go](../skills/golang-pro/SKILL.md) · [go-conc](../skills/go-concurrency-patterns/SKILL.md)
+- **Web/Infra/QA**: [fe](../skills/frontend-developer/SKILL.md) · [react-perf](../skills/react-best-practices/SKILL.md) · [react](../skills/react-patterns/SKILL.md) · [next](../skills/nextjs-best-practices/SKILL.md) · [next-app](../skills/nextjs-app-router-patterns/SKILL.md) · [chrome-ext](../skills/chrome-extensions/SKILL.md) · [mcp](../skills/mcp-builder/SKILL.md) · [docker](../skills/docker-expert/SKILL.md) · [obs](../skills/observability-engineer/SKILL.md) · [perf](../skills/performance-profiling/SKILL.md) · [tdd](../skills/test-driven-development/SKILL.md) · [pytest](../skills/python-testing-patterns/SKILL.md) · [test-fix](../skills/test-fixing/SKILL.md) · [debug](../skills/systematic-debugging/SKILL.md) · [lint](../skills/lint-and-validate/SKILL.md) · [review](../skills/code-review-checklist/SKILL.md) · [git](../skills/git-pushing/SKILL.md)
 
-## Phase 0: Scope, Config & Migrations
-1. **Scoping**: Define API contracts, schemas, and service boundaries before non-trivial builds. Render `archify` HTML diagrams only on explicit request.
-2. **Config & Migrations**: Keep non-sensitive keys in `.env.example`. Version schema changes in sequential migrations, never ad-hoc DDL.
+## Stage 0: Scope, Config & Migrations
+- Define API contracts, schemas, and boundaries before non-trivial builds (`archify` HTML only when asked). Keep non-sensitive keys in `.env.example`; version schemas via sequential migrations, never ad-hoc DDL.
 
-## Pipeline Stages
+## Stage 1: Boundaries, Pooling & Caching
+- **Layering:** Separate transport handlers, domain services, and persistence repositories.
+- **Pooling (Networked SQL/TCP Only):** Shared pool with acquire/idle timeouts and scope-exit release (Postgres, MySQL, MSSQL, Redis); zero per-request TCP connections. Exempt: SQLite and HTTP/serverless SDK stores (Neon/Turso HTTP, DynamoDB, Firestore).
+- **Caching:** Cache read-heavy routes (Redis, LRU, `Cache-Control`/`ETag`) with strict tenant/user key isolation.
 
-### Stage 1: Boundaries, Connections & Caching
-1. **Layering**: Separate transport handlers, domain services, and persistence repositories.
-2. **Pooling (Relational/TCP Only)**: Use a shared pool with acquire/idle timeouts and scope-exit release for networked SQL/TCP stores (PostgreSQL, MySQL, MSSQL, Redis); never open per-request TCP connections. **Exempt**: SQLite, serverless HTTP DBs (Neon/Turso HTTP), and HTTP-API stores (DynamoDB, Firestore) reuse SDK/HTTP clients.
-3. **Caching**: Cache read-heavy routes (Redis, LRU, `Cache-Control`/`ETag`) with tenant/user key isolation.
+## Stage 2: Schema Integrity & Indexing
+- Declare nullability, unique keys, and FKs with explicit `ON DELETE` (`RESTRICT`/`CASCADE`; no untyped polymorphic FKs); validate non-relational schemas at service boundaries. Index frequent `WHERE`/`JOIN`/`ORDER BY` predicates without over-indexing writes.
 
-### Stage 2: Schema Integrity & Indexing
-1. **Relational SQL**: Declare nullability, unique keys, and FKs with explicit `ON DELETE` (`RESTRICT`/`CASCADE`); avoid untyped polymorphic FKs. Validate non-relational schemas at the service boundary.
-2. **Indexes**: Index frequent `WHERE`, `JOIN`, and `ORDER BY` predicates (or NoSQL access keys); avoid over-indexing write-heavy tables.
+## Stage 3: Transactions & Concurrency
+- Wrap multi-step writes in explicit transactions (`BEGIN`/`COMMIT`/`ROLLBACK`) or atomic batches.
+- Prevent lost updates via `SELECT ... FOR UPDATE`, per-entity mutexes across all mutating handlers (including `PATCH`/state transitions), or optimistic version/ETag checks; re-read state after `await` before mutating.
 
-### Stage 3: Transactions & Concurrency
-1. **Transactions**: Wrap multi-step writes in explicit transactions (`BEGIN`/`COMMIT`/`ROLLBACK`) or atomic store batches.
-2. **Concurrency**: Prevent lost updates via row locks (`SELECT ... FOR UPDATE`), per-entity mutexes across all mutating handlers (including `PATCH`/state transitions), or optimistic concurrency (version columns/ETags); always re-read current state after `await` before mutating.
-
-### Stage 4: Observability & Runnable Assertions
-1. **Telemetry**: Emit structured JSON logs with request IDs and query latencies; flag slow queries and suppress production stack traces.
-2. **Assertions**:
-   - **Rollback**: Force a mid-transaction error and assert zero partial writes persist.
-   - **Health Probe**: Assert `/health` returns `200 OK` on passing store probe (`SELECT 1` or ping/metadata) and `503 Service Unavailable` when unreachable/timed out.
+## Stage 4: Observability & Runnable Assertions
+- Emit structured JSON logs with request IDs and query latencies; flag slow queries.
+- **Rollback:** Force a mid-transaction error and assert zero partial writes persist.
+- **Health Probe:** Assert `/health` returns `200` on passing store probe (`SELECT 1`/ping) and `503` on failure/timeout.

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cross-edition deterministic Designer Craft & Slop Gate
+ * Cross-edition deterministic Designer Craft & Slop Gate (30 checks)
  * (.agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs).
  *
  * Zero external dependencies. Fast (<60ms) static analysis across UI files
@@ -91,11 +91,13 @@ function parseCliArgs(argv) {
     } else if (arg === '--phase' && argv[i + 1]) {
       opts.phase = String(argv[++i]).trim().toLowerCase();
     } else if (arg === '--files' && argv[i + 1]) {
-      const parts = String(argv[++i])
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean);
-      opts.files.push(...parts);
+      while (i + 1 < argv.length && !String(argv[i + 1]).startsWith('--')) {
+        const parts = String(argv[++i])
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean);
+        opts.files.push(...parts);
+      }
     } else if (arg === '--json') {
       opts.json = true;
     }
@@ -444,6 +446,10 @@ const LAYOUT_JS_PROP_RE =
 
 const LAYOUT_TRANSITION_PROP_RE =
   /\btransition(?:-property)?\s*:\s*[^;}\n]*(?<![a-zA-Z0-9_-])(?:width|height|top|left|right|bottom|margin(?:-(?:top|right|bottom|left))?|padding(?:-(?:top|right|bottom|left))?)(?![a-zA-Z0-9_-])/i;
+
+// ============================================================================
+// 30 Deterministic 0%-FP Rules
+// ============================================================================
 
 function checkAiNeonSlop(code) {
   const neonColorRe =
@@ -977,50 +983,127 @@ function checkFormButtonMissingType(code, isMarkup) {
   return null;
 }
 
-function checkNuclearReducedMotion(code) {
-  const mediaRe = /@media\s*\([^)]*prefers-reduced-motion[^)]*\)\s*\{/gi;
-  const animZeroRe = /\banimation-duration\s*:\s*0?\.01ms\b/i;
-  const iterOneRe = /\banimation-iteration-count\s*:\s*1\s*!important\b/i;
-  const transZeroRe = /\btransition-duration\s*:\s*0?\.01ms\b/i;
-  const surgicalTransRe = /\btransition-duration\s*:\s*(?:[5-9]\d|1\d\d|2[0-4]\d)ms\b/i;
-
+function extractReducedMotionMediaBlocks(code) {
+  const blocks = [];
+  const mediaRe = /@media\b[^{]*\(\s*prefers-reduced-motion(?:\s*:\s*reduce)?\s*\)[^{]*\{/gi;
   let m;
   while ((m = mediaRe.exec(code)) !== null) {
     const braceIdx = m.index + m[0].length - 1;
-    const mediaBlock = extractBalanced(code, braceIdx, '{', '}');
-    if (!mediaBlock) break;
-    const inner = mediaBlock.content;
-    const ruleRe = /([^{}]+)\{/g;
-    let rm;
-    while ((rm = ruleRe.exec(inner)) !== null) {
-      const ruleBraceIdx = rm.index + rm[0].length - 1;
-      const ruleBlock = extractBalanced(inner, ruleBraceIdx, '{', '}');
-      if (!ruleBlock) break;
-      const decls = ruleBlock.content;
-      const hasAnimZero = animZeroRe.test(decls);
-      const hasIterOne = iterOneRe.test(decls);
-      const hasTransZero = transZeroRe.test(decls);
-      if (hasAnimZero || hasIterOne || hasTransZero) {
-        const hasSurgicalTrans = surgicalTransRe.test(decls);
-        const selectors = rm[1].split(',').map(s => s.trim()).filter(Boolean);
-        for (const sel of selectors) {
-          const isUniversalSel = /^(?:(?:html|body)\s+)?\*(?![a-zA-Z0-9_-])/i.test(sel);
-          if (!isUniversalSel) continue;
-          if (!/data-m-loop/i.test(sel)) {
-            return 'nuclear universal * reduced-motion reset without surgical scoping';
-          }
-          if (hasTransZero) {
-            return 'disguised universal * reduced-motion wipe zeroes transition-duration (scope to motion classes)';
-          }
-          const hasDescendantGuard = /:\s*not\s*\(\s*\[data-m-loop\]\s+\*\s*\)/i.test(sel);
-          if (!hasDescendantGuard || !hasSurgicalTrans) {
-            return 'disguised universal *:not([data-m-loop]) reduced-motion wipe (scope to motion classes like .m-enter/[data-reveal])';
-          }
+    const block = extractBalanced(code, braceIdx, '{', '}');
+    if (!block) break;
+    blocks.push(block.content);
+    mediaRe.lastIndex = block.end + 1;
+  }
+  return blocks;
+}
+
+function collectRulesInsideMediaBlock(css, out = []) {
+  let i = 0;
+  const len = css.length;
+  while (i < len) {
+    while (i < len && /[\s;}]/.test(css[i])) i++;
+    if (i >= len) break;
+
+    let braceIdx = -1;
+    let semiIdx = -1;
+    let quote = null;
+    for (let j = i; j < len; j++) {
+      const ch = css[j];
+      if (quote) {
+        if (ch === '\\') {
+          j++;
+          continue;
         }
+        if (ch === quote) quote = null;
+        continue;
       }
-      ruleRe.lastIndex = ruleBlock.end + 1;
+      if (ch === '"' || ch === "'" || ch === '`') {
+        quote = ch;
+        continue;
+      }
+      if (ch === '{') {
+        braceIdx = j;
+        break;
+      }
+      if (ch === ';') {
+        semiIdx = j;
+        break;
+      }
     }
-    mediaRe.lastIndex = mediaBlock.end + 1;
+
+    if (semiIdx !== -1 && (braceIdx === -1 || semiIdx < braceIdx)) {
+      i = semiIdx + 1;
+      continue;
+    }
+    if (braceIdx === -1) break;
+
+    const prelude = css.slice(i, braceIdx).trim();
+    const block = extractBalanced(css, braceIdx, '{', '}');
+    if (!block) break;
+
+    if (prelude.startsWith('@')) {
+      if (!/^@(?:-webkit-)?keyframes\b/i.test(prelude)) {
+        collectRulesInsideMediaBlock(block.content, out);
+      }
+    } else if (prelude) {
+      out.push({ selector: prelude, decls: block.content });
+    }
+
+    i = block.end + 1;
+  }
+  return out;
+}
+
+function splitTopLevelSelectors(selectorText) {
+  const selectors = [];
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  let quote = null;
+  let start = 0;
+  for (let i = 0; i < selectorText.length; i++) {
+    const ch = selectorText[i];
+    if (quote) {
+      if (ch === '\\') {
+        i++;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(') parenDepth++;
+    else if (ch === ')' && parenDepth > 0) parenDepth--;
+    else if (ch === '[') bracketDepth++;
+    else if (ch === ']' && bracketDepth > 0) bracketDepth--;
+    else if (ch === ',' && parenDepth === 0 && bracketDepth === 0) {
+      const part = selectorText.slice(start, i).trim();
+      if (part) selectors.push(part);
+      start = i + 1;
+    }
+  }
+  const tail = selectorText.slice(start).trim();
+  if (tail) selectors.push(tail);
+  return selectors;
+}
+
+function checkNuclearReducedMotion(code) {
+  const mediaBlocks = extractReducedMotionMediaBlocks(code);
+  for (const inner of mediaBlocks) {
+    const rules = collectRulesInsideMediaBlock(inner);
+    for (const rule of rules) {
+      const selectors = splitTopLevelSelectors(rule.selector);
+      for (const sel of selectors) {
+        const isUniversalSel = /^(?:(?:html|body|:root)\s*(?:[>\s]+))?\*(?![a-zA-Z0-9_-])/i.test(sel);
+        if (!isUniversalSel) continue;
+        if (/:\s*not\s*\(/i.test(sel)) {
+          return 'disguised universal *:not(...) reduced-motion wipe (scope to motion classes like .m-enter/[data-reveal])';
+        }
+        return 'nuclear universal * reduced-motion reset without surgical scoping';
+      }
+    }
   }
   return null;
 }
@@ -1254,6 +1337,338 @@ function checkMissingTabularNumsReadout(code, context = {}) {
   return 'calculator/pricing/metric readout missing font-variant-numeric: tabular-nums (or tabular-nums class)';
 }
 
+function checkHeadlineItalicBrSplit(code, isMarkup) {
+  if (!isMarkup) return null;
+
+  const headings = extractOpenTags(code, new Set(['h1', 'h2', 'h3']));
+  for (const tag of headings) {
+    if (tag.selfClosing) continue;
+    const closeRe = new RegExp(`</${tag.name}\\s*>`, 'i');
+    const rest = code.slice(tag.end);
+    const closeMatch = closeRe.exec(rest);
+    if (!closeMatch) continue;
+    const inner = rest.slice(0, closeMatch.index);
+
+    if (/<br\s*\/?>\s*<(?:em|i)\b/i.test(inner)) {
+      return `<${tag.name}> uses <br> + <em>/<i> italic split flourish`;
+    }
+
+    const spans = extractOpenTags(inner, new Set(['span']));
+    for (const span of spans) {
+      if (span.selfClosing) continue;
+      if (!/\bbg-gradient-to-/.test(span.attrs)) continue;
+      if (/\baria-hidden\s*=\s*["']true["']/i.test(span.attrs)) continue;
+      const spanClose = /<\/span\s*>/i.exec(inner.slice(span.end));
+      const spanInner = spanClose ? inner.slice(span.end, span.end + spanClose.index) : '';
+      const spanText = spanInner.replace(/<[^>]+>/g, '').trim();
+      if (spanText && /\w/.test(spanText)) {
+        return `<${tag.name}> contains isolated gradient text <span> (bg-gradient-to-*)`;
+      }
+    }
+  }
+  return null;
+}
+
+function isInsideOrderedList(code, index) {
+  const before = code.slice(0, index);
+  let lastOpen = -1;
+  let lastClose = -1;
+  const openRe = /<ol(?=[\s>])/gi;
+  const closeRe = /<\/ol\s*>/gi;
+  let m;
+  while ((m = openRe.exec(before)) !== null) lastOpen = m.index;
+  while ((m = closeRe.exec(before)) !== null) lastClose = m.index;
+  return lastOpen !== -1 && lastOpen > lastClose;
+}
+
+function checkDecorativeHeadingPrefix(code, isMarkup) {
+  if (!isMarkup) return null;
+
+  const headings = extractOpenTags(code, new Set(['h1', 'h2', 'h3']));
+  const prefixRe = /^(?:\[\s*\d{1,2}(?:\s*\/\s*\d{1,2})?\s*\]|0\d\s*(?:—|–|·|•|\||\/\/|\/(?=\s|$)))/;
+  for (const tag of headings) {
+    if (tag.selfClosing) continue;
+    if (isInsideOrderedList(code, tag.start)) continue;
+    const closeRe = new RegExp(`</${tag.name}\\s*>`, 'i');
+    const rest = code.slice(tag.end);
+    const closeMatch = closeRe.exec(rest);
+    if (!closeMatch) continue;
+    const inner = rest.slice(0, closeMatch.index);
+    const visible = inner
+      .replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ')
+      .replace(/<\/?[A-Za-z][A-Za-z0-9-]*\b(?:"[^"]*"|'[^']*'|`[^`]*`|\{[^}]*\}|[^>])*>/g, ' ')
+      .trim();
+    const hit = prefixRe.exec(visible);
+    if (hit) {
+      return `<${tag.name}> opens with decorative index prefix ("${hit[0].trim()}")`;
+    }
+  }
+
+  const liveRe = />\s*LIVE\s*</g;
+  let m;
+  while ((m = liveRe.exec(code)) !== null) {
+    const winStart = Math.max(0, m.index - 140);
+    const winEnd = Math.min(code.length, m.index + m[0].length + 140);
+    const win = code.slice(winStart, winEnd);
+    const hasPingOrPulse = /\banimate-(?:ping|pulse)\b/.test(win);
+    const hasTwDot =
+      /\brounded-full\b/.test(win) &&
+      /\b(?:w-[1-3]|h-[1-3]|size-[1-3]|w-\[[4-9]px\]|h-\[[4-9]px\]|w-\[1[0-2]px\]|h-\[1[0-2]px\])\b/.test(win);
+    const hasCssDot =
+      /\b(?:status-dot|live-dot|pulse-dot|indicator-dot)\b/i.test(win) ||
+      (/border-radius\s*:\s*(?:50%|9999px)/i.test(win) && /(?:width|height)\s*:\s*(?:[4-9]|1[0-2])px/i.test(win));
+    if (hasPingOrPulse || hasTwDot || hasCssDot) {
+      return 'fake non-interactive LIVE status-dot badge (>LIVE< near pulsing/status dot)';
+    }
+  }
+
+  return null;
+}
+
+function stripPrintAndPageBlocks(css) {
+  const re = /(?:@media[^{]*\bprint\b[^{]*|@page[^{]*)\{/gi;
+  let result = '';
+  let lastIdx = 0;
+  let m;
+  while ((m = re.exec(css)) !== null) {
+    const block = extractBalanced(css, m.index + m[0].length - 1, '{', '}');
+    if (!block) break;
+    result += css.slice(lastIdx, m.index);
+    lastIdx = block.end + 1;
+    re.lastIndex = lastIdx;
+  }
+  result += css.slice(lastIdx);
+  return result;
+}
+
+function stripElementsByTag(code, tagNameSet) {
+  const tags = extractOpenTags(code, tagNameSet);
+  if (tags.length === 0) return code;
+  let out = '';
+  let cursor = 0;
+  for (const tag of tags) {
+    if (tag.start < cursor) continue;
+    out += code.slice(cursor, tag.start);
+    let endIdx = tag.end;
+    if (!tag.selfClosing) {
+      const closeRe = new RegExp(`</${tag.name}\\s*>`, 'i');
+      const closeMatch = closeRe.exec(code.slice(tag.end));
+      if (closeMatch) {
+        endIdx = tag.end + closeMatch.index + closeMatch[0].length;
+      }
+    }
+    out += ' '.repeat(endIdx - tag.start);
+    cursor = endIdx;
+  }
+  out += code.slice(cursor);
+  return out;
+}
+
+const MICRO_TEXT_TW_RE = /(?<!print:)\btext-\[(?:(?:[6-9]|1[01])px|0\.[4-7]\d*rem)\]/;
+const MICRO_TEXT_CSS_RE = /\bfont-size\s*:\s*(?:(?:[6-9]|1[01])px|0\.[4-7]\d*rem)\b/i;
+const MICRO_TEXT_EXEMPT_SEL_RE =
+  /(?:^|[\s,>+~])(?:svg(?:\s+(?:text|tspan))?|text|tspan|code|kbd)(?=$|[\s,>+~.#:\[])/i;
+
+function checkMicroTextUnder13px(code, isMarkup) {
+  const cssSources = extractCssSources(code, isMarkup);
+  for (const css of cssSources) {
+    const noPrint = stripPrintAndPageBlocks(css);
+    const rules = collectCssStyleRules(noPrint);
+    for (const rule of rules) {
+      const selectors = rule.selector.split(',').map(s => s.trim()).filter(Boolean);
+      const allExempt = selectors.length > 0 && selectors.every(sel => MICRO_TEXT_EXEMPT_SEL_RE.test(sel));
+      if (allExempt) continue;
+      if (MICRO_TEXT_CSS_RE.test(rule.decls)) {
+        return `sub-13px micro-text CSS font-size in "${rule.selector}" (minimum 13px / 0.8125rem for readable UI)`;
+      }
+      if (MICRO_TEXT_TW_RE.test(rule.decls)) {
+        return `sub-13px micro-text Tailwind class in "${rule.selector}"`;
+      }
+    }
+  }
+
+  if (isMarkup) {
+    const noStyle = code.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ');
+    const scrubbed = stripElementsByTag(noStyle, new Set(['svg', 'code', 'kbd']));
+    const twHit = MICRO_TEXT_TW_RE.exec(scrubbed);
+    if (twHit) {
+      return `sub-13px micro-text class (${twHit[0]}) in UI markup`;
+    }
+    const cssHit = MICRO_TEXT_CSS_RE.exec(scrubbed);
+    if (cssHit) {
+      return `sub-13px micro-text inline CSS (${cssHit[0]}) in UI markup`;
+    }
+  }
+
+  return null;
+}
+
+function checkPureBwThemeToken(code) {
+  const m =
+    /--(?:bg|background|canvas|surface|ink|fg|text)[\w-]*\s*:\s*#(?:000(?:000)?|fff(?:fff)?)(?![0-9a-fA-F])/i.exec(
+      code
+    );
+  if (m) {
+    return `untinted pure black/white theme token (${m[0].trim()}) — tint toward brand hue`;
+  }
+  return null;
+}
+
+const SCROLL_SETTER_RE = /\b(?:setScroll\w*|setProgress|setScrollY|setOffset)\s*\(/;
+
+function findNamedFunctionBody(code, fnName) {
+  const escaped = fnName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const declRe = new RegExp(`\\bfunction\\s+${escaped}\\s*\\(`, 'g');
+  let m;
+  while ((m = declRe.exec(code)) !== null) {
+    const params = extractBalanced(code, m.index + m[0].length - 1, '(', ')');
+    if (!params) continue;
+    let braceIdx = params.end + 1;
+    while (braceIdx < code.length && /[\s:<>a-zA-Z0-9_[\]|,&?]/.test(code[braceIdx])) braceIdx++;
+    if (code[braceIdx] === '{') {
+      const body = extractBalanced(code, braceIdx, '{', '}');
+      if (body) return body.content;
+    }
+  }
+  const arrowRe = new RegExp(
+    `\\b(?:const|let|var)\\s+${escaped}\\s*=\\s*(?:useCallback\\s*\\(\\s*)?(?:async\\s*)?(?:\\([^)]*\\)|[A-Za-z_$][\\w$]*)\\s*=>\\s*`,
+    'g'
+  );
+  while ((m = arrowRe.exec(code)) !== null) {
+    const startIdx = m.index + m[0].length;
+    if (code[startIdx] === '{') {
+      const body = extractBalanced(code, startIdx, '{', '}');
+      if (body) return body.content;
+    } else {
+      const endSemi = code.indexOf(';', startIdx);
+      const endNl = code.indexOf('\n', startIdx);
+      const endIdx = endSemi !== -1 && (endNl === -1 || endSemi < endNl) ? endSemi : endNl === -1 ? code.length : endNl;
+      return code.slice(startIdx, endIdx);
+    }
+  }
+  const exprRe = new RegExp(`\\b(?:const|let|var)\\s+${escaped}\\s*=\\s*(?:async\\s*)?function\\b[^(]*\\(`, 'g');
+  while ((m = exprRe.exec(code)) !== null) {
+    const params = extractBalanced(code, m.index + m[0].length - 1, '(', ')');
+    if (!params) continue;
+    let braceIdx = params.end + 1;
+    while (braceIdx < code.length && /\s/.test(code[braceIdx])) braceIdx++;
+    if (code[braceIdx] === '{') {
+      const body = extractBalanced(code, braceIdx, '{', '}');
+      if (body) return body.content;
+    }
+  }
+  return null;
+}
+
+function splitTopLevelArgs(argStr) {
+  const args = [];
+  let depth = 0;
+  let quote = null;
+  let start = 0;
+  for (let i = 0; i < argStr.length; i++) {
+    const ch = argStr[i];
+    if (quote) {
+      if (ch === '\\') {
+        i++;
+        continue;
+      }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      quote = ch;
+      continue;
+    }
+    if (ch === '(' || ch === '{' || ch === '[') depth++;
+    else if (ch === ')' || ch === '}' || ch === ']') depth--;
+    else if (ch === ',' && depth === 0) {
+      args.push(argStr.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  const last = argStr.slice(start).trim();
+  if (last) args.push(last);
+  return args;
+}
+
+function checkScrollSetStateThrash(code) {
+  const inspectHandler = expr => {
+    if (!expr) return false;
+    if (SCROLL_SETTER_RE.test(expr)) return true;
+    const trimmed = expr.trim();
+    if (/^[A-Za-z_$][\w$]*$/.test(trimmed)) {
+      const body = findNamedFunctionBody(code, trimmed);
+      if (body && SCROLL_SETTER_RE.test(body)) return true;
+    }
+    return false;
+  };
+
+  const addListenerRe = /\baddEventListener\s*\(\s*['"]scroll['"]/g;
+  let m;
+  while ((m = addListenerRe.exec(code)) !== null) {
+    const openIdx = code.indexOf('(', m.index);
+    if (openIdx === -1) continue;
+    const call = extractBalanced(code, openIdx, '(', ')');
+    if (!call) continue;
+    const args = splitTopLevelArgs(call.content);
+    if (inspectHandler(args[1])) {
+      return 'addEventListener("scroll") invokes React state setter (use ref + requestAnimationFrame or CSS custom properties)';
+    }
+  }
+
+  const onScrollRe = /\bonScroll\s*=\s*\{/g;
+  while ((m = onScrollRe.exec(code)) !== null) {
+    const braceIdx = m.index + m[0].length - 1;
+    const block = extractBalanced(code, braceIdx, '{', '}');
+    if (!block) continue;
+    if (inspectHandler(block.content)) {
+      return 'onScroll={...} callback invokes React state setter (use ref + requestAnimationFrame or CSS custom properties)';
+    }
+  }
+
+  return null;
+}
+
+function checkExcessiveFontFamilies(code) {
+  const urlRe = /fonts\.googleapis\.com\/css2?\?([^"'`\s)>]+)/gi;
+  const families = new Set();
+  let m;
+  while ((m = urlRe.exec(code)) !== null) {
+    const query = m[1].replace(/&amp;/gi, '&');
+    for (const part of query.split('&')) {
+      if (!/^family=/i.test(part)) continue;
+      const rawVal = part.slice('family='.length);
+      for (const seg of rawVal.split('|')) {
+        const rawName = seg.split(':')[0].replace(/\+/g, ' ');
+        let decoded = rawName;
+        try {
+          decoded = decodeURIComponent(rawName);
+        } catch {
+          // keep rawName if malformed percent-encoding
+        }
+        const name = decoded.trim();
+        if (name) families.add(name.toLowerCase());
+      }
+    }
+  }
+
+  if (families.size < 3) return null;
+
+  const list = [...families];
+  if (families.size === 3) {
+    const monoCount = list.filter(f => /(?:mono|code|jetbrains|fira)/i.test(f)).length;
+    const hasCodeDocsContext =
+      /<(?:code|pre|kbd|samp)\b|\b(?:font-mono|monospace|--font-mono|--code-font|docs|documentation|api\s+reference|developer|sdk|cli|terminal|snippet)\b/i.test(
+        code
+      );
+    if (monoCount === 1 && hasCodeDocsContext) {
+      return null;
+    }
+  }
+
+  return `${families.size} Google Font families loaded (${list.slice(0, 4).join(', ')}) — enforce <= 2 font families`;
+}
+
 function scanFileContent(content, ext, context = {}) {
   const isMarkup = MARKUP_EXTENSIONS.has(ext);
   const code = typeof context.strippedCode === 'string' ? context.strippedCode : stripComments(content, isMarkup);
@@ -1282,6 +1697,12 @@ function scanFileContent(content, ext, context = {}) {
     ['unguarded-smooth-scroll', checkUnguardedSmoothScroll(code)],
     ['example-email-or-svg-stretch', checkExampleEmailOrSvgStretch(code, isMarkup)],
     ['missing-tabular-nums-readout', checkMissingTabularNumsReadout(code, context)],
+    ['headline-italic-br-split', checkHeadlineItalicBrSplit(code, isMarkup)],
+    ['decorative-heading-prefix', checkDecorativeHeadingPrefix(code, isMarkup)],
+    ['micro-text-under-13px', checkMicroTextUnder13px(code, isMarkup)],
+    ['pure-bw-theme-token', checkPureBwThemeToken(code)],
+    ['scroll-setstate-thrash', checkScrollSetStateThrash(code)],
+    ['excessive-font-families', checkExcessiveFontFamilies(code)],
   ];
   const findings = [];
   for (const [rule, detail] of checks) {

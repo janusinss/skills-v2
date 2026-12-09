@@ -12,98 +12,39 @@ Inspired by [Lauren Tan (@poteto)](https://x.com/poteto/status/21267542248434733
 >
 > - make this 100x faster / 100x better
 
-Incremental frontend prompts produce safe templates. Ask to "polish this page"
-and you get minor padding tweaks and another boxed hero; ask to make the visual
-craft and perceived speed 100x better and the target forces real art direction,
-viewport-commanding composition, tactile depth, and GPU-smooth motion. Even
-landing a third of the way to a 100x frontend target beats a 20% polish pass by
-an order of magnitude—as long as the push is locked to unbreakable layout and
-accessibility invariants and verified in a real browser.
+Incremental frontend prompts produce safe templates. Asking to make visual craft and perceived speed 100x better forces real art direction, viewport-commanding composition, tactile depth, and GPU-smooth motion. Even landing a third of the way to a 100x target beats a 20% polish pass by an order of magnitude—as long as the push is locked to unbreakable layout and accessibility invariants and verified in a real browser.
 
-This skill is strictly for **frontend design and UI/UX craft** (visual,
-spatial, typographic, motion, and perceptual speed). Never reframe a request
-into backend work, codebase deletion, or application-logic refactoring.
+Strictly for **frontend design and UI/UX craft** (visual, spatial, typographic, motion, perceptual speed). Never reframe a request into backend work, codebase deletion, or application-logic refactoring.
 
 ## Input
 
-The task is whatever follows the skill invocation (`/be-delusional` or
-`$be-delusional`). If nothing follows, use the user's most recent UI/design
-request in this conversation. If there is none, ask for the screen or visual
-goal in one line and stop.
-
-Inside an existing project, inspect the active components, styles, tokens, and
-rendered screen briefly first so the upgraded brief targets real DOM surfaces
-and existing visual assets.
+The task is whatever follows `/be-delusional` or `$be-delusional` (else the most recent UI/design request; if none, ask in one line and stop). Inside an existing project, briefly inspect active components, styles, tokens, and the rendered screen first so the brief targets real DOM surfaces and assets.
 
 ## Delusional, not reckless (or bloated)
 
-- **Push the same screen to its craft ceiling; don't add scope.** Escalate
-  composition, typography, art direction, motion, and perceived speed—never
-  invent unasked extra pages or unrelated product features.
-- **Extreme visual ambition, ironclad frontend invariants.** Pair the bold
-  design target with non-negotiable guardrails: `0` horizontal overflow or
-  clipping at desktop (`1440x900`, `1366x768`) and mobile (`390x844`), WCAG AA
-  contrast (`>= 4.5:1` body, `>= 3.0:1` display), `prefers-reduced-motion`
-  parity, and `0` functional regressions on existing interactive controls.
-- **Concrete and falsifiable, never vague.** Ban fluff like "make it
-  world-class" or "clean modern UI." Name exact visual transformations,
-  viewport targets, frame budgets, and DOM/pixel checks.
+- **Push craft ceiling, not scope:** Escalate composition, typography, art direction, motion, and perceived speed—never invent unasked pages or unrelated features.
+- **Extreme ambition, ironclad invariants:** Lock `0` overflow/clipping at desktop (`1440x900`, `1366x768`) and mobile (`390x844`), WCAG AA contrast (`>= 4.5:1` body, `>= 3.0:1` display), `prefers-reduced-motion` parity, and `0` functional regressions on existing controls.
+- **Concrete and falsifiable:** Ban fluff ("world-class", "clean modern UI"). Name exact visual transformations, viewport targets, frame budgets, and DOM/pixel checks.
 
 ## Steps
 
 Before writing the brief, answer four questions concisely:
 
-1. **The tame ceiling.** What safe template, flat card grid, or timid tweak is
-   the current request implicitly settling for?
-2. **The frontend delusional lever.** Pick the sharpest lever (or combine two
-   that reinforce each other) and state the specific target:
-   - **100x faster & better perceived craft** — Push visual polish, motion
-     fluidity (`60-120fps` GPU-composited `transform`/`opacity`/`clip-path`,
-     `< 100ms` interaction response, `CLS = 0`), and perceptual quality far
-     past incremental tweaks.
-   - **Spatial & Z-depth breakthrough** — Abandon flat boxed templates and
-     50/50 split clichés for viewport-commanding full-bleed stages, 2.5D
-     multi-plane Z-depth occlusion (foreground cutouts sandwiching monumental
-     display type), scroll choreography, or live interactive canvases — in Designer Mode, actively reach for the `nano-banana-parallax` pipeline (Z-sandwiched `z-scene < h1 < z-near` occlusion and one-way spine-locked `clip-path` wipes built from `#FF00FF` `chroma-to-rgba` foreground plates or `GEMINI_API_KEY` native `4K` RGBA).
-   - **Bespoke art direction & visual imagination** — Replace generic cards,
-     stock placeholders, and AI-slop gradients with subject-authentic color
-     worlds, custom art-directed visuals (using native transparent cutouts,
-     layer decomposition, or layered editable SVGs when available; in Designer Mode (AGY, Codex, and Claude Code), default to `0`-credit Google Flow (`https://flow.google.com`, `🍌 Nano Banana 3`, `2K / High / x2` `2720x1530` — cap at `x2` outputs, never `x3`/`x4` to stay within Flow rate limits, pick the best 1 of 2 on every scene & `+ Add ingredients` pass; via AGY `/browser` subagent, or Playwright / Chrome DevTools MCP / `agent-browser --cdp` attached to a signed-in Chrome profile in Codex & Claude Code, or user-exported `2K` JPGs) + clean-inpaint & `#FF00FF` `chroma-to-rgba` -> `nano-banana-parallax`, or `GEMINI_API_KEY` native `4K` RGBA when available, to ship real art-directed `2.7K/4K` photography instead of CSS gradients or stock placeholders),
-     architectural type contrast, and tactile material depth.
-   - **Visual zero-chrome subtraction** — Strip decorative eyebrows, fake
-     badges/pills, nested card cages, button walls, and template filler (visual
-     clutter only—not refactoring application logic) so typography, imagery,
-     negative space, and one unmistakable primary action carry the screen.
-   - **Full-Bleed Modern-React 2.5D/3D vs Zero-Refactor Asset Upgrade** —
-     For greenfield or full-rebuild creative brand, launch, story, or portfolio
-     escalations in Designer Mode, default to full-bleed **Vite + React 19 +
-     TypeScript + Tailwind CSS v4** (or Next.js App Router)
-     `nano-banana-parallax` multi-plane worlds (`16:9`/`21:9` `%`-zone RGBA
-     layers + optional pixel-aligned depth/normal WebGL2 `<RelightCanvas>`
-     relighting), refusing flat boxed-photo fallback bands and plain vanilla
-     HTML scaffolds. When escalating an **existing** app whose design system and
-     layout must stay intact, route to `nano-banana-assets` (`audit_slots.mjs`
-     -> palette-locked NB3 cutouts, sightline plates, layered SVGs, or isolated
-     hero `<RelightCanvas>` without refactoring structure).
-3. **The hard invariants.** Lock the screen scope, `0` overflow/clipping at
-   `1440x900`, `1366x768`, and `390x844`, WCAG AA contrast (`>= 4.5:1` body,
-   `>= 3.0:1` display), `prefers-reduced-motion` parity, and `0` broken
-   interactive controls.
-4. **The proof bar.** Require rendered browser screenshots plus DOM/pixel
-   verification (`playwright-skill` or `agent-browser`, plus `layer_pipeline.mjs chroma-to-rgba` (`edge_spill <= 0.10%`), `inspect-alpha`, and `qa_capture.mjs` / `check-contrast` pixel contrast audit). Name the **honest floor**: if an asset, font, or browser
-   ceiling blocks part of the target, report the measured limit honestly with
-   evidence instead of faking compliance.
+1. **The tame ceiling.** What safe template, flat card grid, or timid tweak is the request implicitly settling for?
+2. **The frontend delusional lever.** Pick 1–2 reinforcing levers and state the concrete target:
+   - **100x faster & better perceived craft** — GPU-composited `transform`/`opacity`/`clip-path` at `60-120fps`, `< 100ms` interaction response, `CLS = 0`.
+   - **Spatial & Z-depth breakthrough** — Replace boxed templates and 50/50 splits with viewport-commanding full-bleed stages, 2.5D multi-plane Z-depth occlusion (foreground cutouts sandwiching monumental display type), scroll choreography, or live interactive canvases.
+   - **Bespoke art direction & visual imagination** — Replace generic cards, stock placeholders, and AI-slop gradients with subject-authentic color worlds, custom art-directed photography/cutouts/layered SVGs, architectural type contrast, and tactile material depth.
+   - **Visual zero-chrome subtraction** — Strip decorative eyebrows, fake badges/pills, nested card cages, button walls, and template filler (visual clutter only) so typography, imagery, negative space, and one primary action carry the screen.
+   - **NB3 2.5D/3D vs Zero-Refactor Upgrade Router** — For greenfield or full-rebuild creative brand, launch, story, or portfolio escalations in Designer Mode, route to [nano-banana-parallax](../nano-banana-parallax/SKILL.md) (React 19 + TS + Tailwind v4 full-bleed multi-plane worlds + optional WebGL2 `<RelightCanvas>`; refuse flat boxed-photo bands). For **existing** apps whose design system and layout stay intact, route to [nano-banana-assets](../nano-banana-assets/SKILL.md) (zero-refactor slot-audited NB3 cutouts, plates, SVGs, or isolated hero `<RelightCanvas>`).
+3. **The hard invariants.** Lock screen scope, `0` overflow/clipping at `1440x900`, `1366x768`, and `390x844`, WCAG AA contrast (`>= 4.5:1` body, `>= 3.0:1` display), `prefers-reduced-motion` parity, and `0` broken controls.
+4. **The proof bar.** Require rendered browser screenshots plus DOM/pixel checks (`playwright-skill` or `agent-browser`, plus NB3 alpha and `check-contrast` pixel verification for multi-plane/photo overlays). Name the **honest floor**: if an asset, font, or browser ceiling blocks part of the target, report the measured limit honestly with evidence instead of faking compliance.
 
 ## Brief & Immediate Execution
 
-Output the upgraded delusional frontend brief in a single concise fenced block,
-then execute it immediately — do NOT stop, ask permission, or wait for the user
-to recheck. Pause only if a required external credential/API key is missing or
-an irreversible destructive action requires confirmation.
+Output the upgraded delusional frontend brief in a single concise fenced block, then execute immediately—do NOT stop or wait for reconfirmation unless a required credential/API key is missing or an irreversible destructive action needs approval. Ground the brief in:
 
-Keep the brief punchy, direct, and grounded in:
-
-- The chosen frontend delusional lever(s) and concrete visual/motion target
-- The existing screen, route, or component baseline
-- The ironclad layout, contrast, reduced-motion, and control invariants
-- The browser screenshot + DOM/pixel proof bar (and honest-floor rule)
+- Chosen frontend delusional lever(s) and concrete visual/motion target
+- Existing screen, route, or component baseline
+- Ironclad layout, contrast, reduced-motion, and control invariants
+- Browser screenshot + DOM/pixel proof bar (and honest-floor rule)
