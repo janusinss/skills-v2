@@ -3,7 +3,7 @@
 
 # Active Frontend Development Pipeline (`frontend.md`)
 
-Enforce [UI_Always.md](UI_Always.md), [MOTION.md](MOTION.md), and [anti-ai-slop](../skills/anti-ai-slop/SKILL.md). Mechanical checks (banned fonts, `>2` families, `<13px` text, pure B/W, `<br><em>`, decorative prefixes, scroll-`setState`, reduced-motion, a11y/input-zoom) run via **30-check `designer-craft-gate.cjs`**.
+Enforce [UI_Always.md](UI_Always.md), [MOTION.md](MOTION.md), and [anti-ai-slop](../skills/anti-ai-slop/SKILL.md). Mechanical checks (banned fonts, `>2` families, `<13px` text, pure B/W, `<br><em>`, decorative prefixes, scroll-`setState`, reduced-motion, a11y/input-zoom) run via **31-check `designer-craft-gate.cjs`**.
 
 ## Specialized Skill Routing
 **Lazy-On-Demand Rule:** Default to active domain rules alone on routine builds; open a specialist skill (`0–1` max) **only** when that skill's specific capability is explicitly required (`AGENTS.md` §2 routes core direction, motion, a11y, browser, and NB3 skills):
@@ -18,7 +18,7 @@ Enforce [UI_Always.md](UI_Always.md), [MOTION.md](MOTION.md), and [anti-ai-slop]
 | 2 | **Scrims & Media** | Track A static blocks without text stay un-scrimmed; Track B/C text over photos needs `>=4.5:1` scrim. Prefer real photos (`photos.mjs`/Unsplash/Pexels); custom visuals via `imagegen-frontend-web`. |
 | 3 | **Type Defaults** | Use `start.mjs deal` bespoke pairings; never repeat `impeccable` defaults across projects. |
 | 4 | **Track A vs B/C** | Track A (`.taste-skill/build.json` armed): `motion.md`, `100svh`, `90ms` `translateY(1px) scale(.985)`. Track B/C: `MOTION.md`/`UI_Always.md`, `100dvh`, `60ms` `scale(0.97)`. Nesting `<=1` (`<=2` data grids); one radius system. |
-| 5 | **Craft Gates** | Always run `impeccable detect`, **30-check `designer-craft-gate.cjs`**, `avoid-ai-writing-gate.js`; run Track A `gate.mjs` **only** when armed. |
+| 5 | **Craft Gates** | Always run `impeccable detect`, **31-check `designer-craft-gate.cjs`**, `avoid-ai-writing-gate.js`; run Track A `gate.mjs` **only** when armed. |
 | 6 | **NB3 Worlds vs Brownfield & Contrast** | `Operate`/`Read` stay on functional UI; Track A uses real photos. Greenfield/rebuild Track B `Experience`/brand/launch/portfolio sites promote full-bleed React 19 + TS + Tailwind v4 2.5D/3D worlds via [nano-banana-parallax](../skills/nano-banana-parallax/SKILL.md) (ban flat solid sections with boxed `<img>` cards); zero-refactor brownfield upgrades route to [nano-banana-assets](../skills/nano-banana-assets/SKILL.md). Verify text-over-media via `qa_capture.mjs`/`check-contrast` (`bg_std <= 0.20`), falling back to a feathered radial veil or `>=4.5:1` scrim only on failing pixels. |
 
 ## Stage 1: Stack, Scoping & Tokens
@@ -38,5 +38,5 @@ Enforce [UI_Always.md](UI_Always.md), [MOTION.md](MOTION.md), and [anti-ai-slop]
 - **Max-1 Primary CTA & Non-Button Controls:** Cap each section at 1 primary CTA; use segmented toggles, tabs, radios, switches, or `<select>` for mode, filter, billing, or size choices.
 
 ## Stage 3: Bounded Audit & Browser Eval
-- Run `impeccable detect <path>`, **30-check `designer-craft-gate.cjs --phase stop`**, `copy-lint.mjs`, `avoid-ai-writing-gate.js`, and Track A `gate.mjs` **only** when armed. Remediate in one pass and re-verify.
+- Run `impeccable detect <path>`, **31-check `designer-craft-gate.cjs --phase stop`**, `copy-lint.mjs`, `avoid-ai-writing-gate.js`, and Track A `gate.mjs` **only** when armed. Remediate in one pass and re-verify.
 - Run the Two-Speed 5-viewport (`320/375/768/1280/1440px`) audit per [UI_Always.md](UI_Always.md#7-browser-verification-policy), then score via `agent-evaluator`.

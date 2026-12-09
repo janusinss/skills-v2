@@ -13,7 +13,7 @@ Loaded before planning, edits, or verification gates. Full workflows: [learn](..
 | **Tier 2** | This file (§3 invariants, §4 exemplars, §5 staged) | Soft caps: `<= 20` invariants, `<= 8` exemplars, `12 KB` (`12,288 B`). Hard cap: `24 KB` (`24,000 B`) fail-closed. Promotion requires `cue >= 12` chars, `rule >= 20` chars, non-confounded attribution, `harmful <= helpful`, and `flywheel test` PASS (or `--force-manual --evidence`). |
 | **Tier 3** | `.codex/skills/project-<domain>/SKILL.md` | Graduate at `>= 3` verified hits or near `12 KB`, then prune superseded bullets. Keep project items local to target repos; commit only universal invariants in `Skills`. |
 
-CLI subcommands (`flywheel record|test|promote|feedback|digest|prune`, `memory brief --max-bytes 600`, `verify run --parallel`, `ab prepare|resolve`, `surface check`) live in [continuous-agent-loop](../skills/continuous-agent-loop/SKILL.md). Scope guards, receipt gates, and mechanical code/test checks are enforced automatically by `harness.mjs` and the 13-check `harness-code-gate.cjs`.
+CLI subcommands (`flywheel record|test|promote|feedback|digest|prune`, `memory brief --max-bytes 600`, `verify run --parallel`, `ab prepare|resolve`, `surface check`) live in [continuous-agent-loop](../skills/continuous-agent-loop/SKILL.md). Scope guards, receipt gates, and mechanical code/test checks are enforced automatically by `harness.mjs` and the 16-check `harness-code-gate.cjs`.
 
 ## 2. Core Baseline Invariants
 

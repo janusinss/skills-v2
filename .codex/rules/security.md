@@ -3,7 +3,7 @@
 
 # Application Security & Exploit Defense Standards
 
-Apply to routing, auth, APIs, uploads, headers, and server configs. Dynamic pentesting/Strix: [penetrating-and-testing.md](penetrating-and-testing.md). Mechanical checks (SQLi/XSS/SSRF redirects, date rollover, cookies, headers, stack-leak/`x-powered-by`, `timingSafeEqual`, test-gaming) run via **15-check `harness-code-gate.cjs`**. Agents: `AGENTS.md` §4.
+Apply to routing, auth, APIs, uploads, headers, and server configs. Dynamic pentesting/Strix: [penetrating-and-testing.md](penetrating-and-testing.md). Mechanical checks (SQLi/XSS/SSRF redirects, date rollover, cookies, headers, stack-leak/`x-powered-by`, `timingSafeEqual`, test-gaming) run via **16-check `harness-code-gate.cjs`**. Agents: `AGENTS.md` §4.
 
 **Skills — Lazy-On-Demand Rule** (default to active domain rules alone on routine builds; open `0–1` specialist skill **only** when its specific capability is explicitly required): [security-audit](../skills/security-audit/SKILL.md) · [appsec-testing](../skills/application-security-testing/SKILL.md) · [ethical-hacking](../skills/ethical-hacking-methodology/SKILL.md) · [api-security](../skills/api-security-best-practices/SKILL.md) · [top-web-vulns](../skills/top-web-vulnerabilities/SKILL.md) · [auth-patterns](../skills/auth-implementation-patterns/SKILL.md) · [frontend-sec](../skills/frontend-security-coder/SKILL.md) · [modern-web](../skills/modern-web-guidance/SKILL.md)
 

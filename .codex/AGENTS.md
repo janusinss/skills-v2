@@ -58,7 +58,7 @@ Run [continuous-agent-loop](.codex/skills/continuous-agent-loop/SKILL.md) via `n
 
 1. **Spec & Contract**: Scope via [spec-driven-delivery](.codex/skills/spec-driven-delivery/SKILL.md), scout (`explorer`), `contract init` (+ `worktree spawn`).
 2. **TDD & Scoped Edit**: Delegate tests + minimal code to `tdd-guide` in `allowed_paths` (`sensor check-file`); repair via `build-resolver`.
-3. **Receipt & Code Gate**: Run `verify run` + **15-check `harness-code-gate.cjs`** (scope, acceptance, security/backend/test invariants, `diff_sha256`).
+3. **Receipt & Code Gate**: Run `verify run` + **16-check `harness-code-gate.cjs`** (scope, acceptance, security/backend/test invariants, `diff_sha256`).
 4. **Cold-Context Skeptic**: Build `skeptic-packet` (`EVIDENCE_BOUNDARY`), run `skeptic` (+ `code-reviewer`/`security-auditor`) cold, `stamp-skeptic`.
 5. **Browser / E2E & Eval**: Run §3 browser checks and score via `agent-evaluator` ([agent-self-evaluation](.codex/skills/agent-self-evaluation/SKILL.md)).
 6. **Flywheel & Checkpoint**: Stage `regression`/`exemplar` via `$learn` or `flywheel record` (`flywheel test` -> `flywheel promote` into [.codex/rules/learned-invariants.md](.codex/rules/learned-invariants.md)), `memory brief` (`<=600 B`), `flywheel digest --graduate` (`>=3` hits), prune, `checkpoint`.

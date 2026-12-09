@@ -1,6 +1,6 @@
 # Backend Architecture & Data Layer Standards
 
-Apply to server architecture, data access, APIs, and Harness builds. Security/auth: [security.md](security.md). Mechanical checks (SQLi, error-swallowing, mass-assignment, stack-leak/`x-powered-by`, `timingSafeEqual`, test-gaming) run via **15-check `harness-code-gate.cjs`**. Agents: `CLAUDE.md` §4.
+Apply to server architecture, data access, APIs, and Harness builds. Security/auth: [security.md](security.md). Mechanical checks (SQLi, error-swallowing, mass-assignment, stack-leak/`x-powered-by`, `timingSafeEqual`, test-gaming) run via **16-check `harness-code-gate.cjs`**. Agents: `CLAUDE.md` §4.
 
 **Skills — Lazy-On-Demand Rule** (default to active domain rules alone on routine builds; open `0–1` specialist skill **only** when its specific capability is explicitly required):
 - **Arch**: [move-37](../skills/move-37/SKILL.md) · [be-ambitious](../skills/be-ambitious/SKILL.md) · [prompt-enhancer](../skills/prompt-enhancer/SKILL.md) · [prompt-enhancer-backend](../skills/prompt-enhancer-backend/SKILL.md) · [api-patterns](../skills/api-patterns/SKILL.md) · [backend-dev-guidelines](../skills/backend-dev-guidelines/SKILL.md) · [architecture-patterns](../skills/architecture-patterns/SKILL.md) · [untangle-codebase](../skills/untangle-codebase/SKILL.md) · [archify](../skills/archify/SKILL.md) · [ADRs](../skills/architecture-decision-records/SKILL.md)

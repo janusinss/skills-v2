@@ -29,5 +29,5 @@ Choose one path with the user (`ask_question` when unspecified):
 3. **Cleanup & Sync:** Remove dead CSS/code, sync tokens to `./DESIGN.md` (`impeccable/reference/document.md`), and review via [code-reviewer](../agents/code-reviewer.md).
 
 ## Phase 6: Craft Gates, Visual Verification & Eval
-1. **Static, Visual & Eval Gates:** Run [frontend.md](./frontend.md) Stage 3 (24-check `designer-craft-gate.cjs`, `impeccable detect`, `avoid-ai-writing-gate.js`, Track A `gate.mjs` only) and the 5-viewport Completion Visual Pass per [UI_Always.md](./UI_Always.md#7-browser-verification-policy) (`e2e-runner` for CI suites only), then score via [agent-evaluator](../agents/agent-evaluator.md) ([agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md)).
+1. **Static, Visual & Eval Gates:** Run [frontend.md](./frontend.md) Stage 3 (31-check `designer-craft-gate.cjs`, `impeccable detect`, `avoid-ai-writing-gate.js`, Track A `gate.mjs` only) and the 5-viewport Completion Visual Pass per [UI_Always.md](./UI_Always.md#7-browser-verification-policy) (`e2e-runner` for CI suites only), then score via [agent-evaluator](../agents/agent-evaluator.md) ([agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md)).
 2. **Git Hygiene:** Confirm `.gitignore` still matches Phase 0. Never commit unless requested.

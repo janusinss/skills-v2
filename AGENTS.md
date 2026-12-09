@@ -96,7 +96,7 @@ Run [continuous-agent-loop](.agents/skills/continuous-agent-loop/SKILL.md) via `
 
 1. **Spec & Contract**: Scope via [spec-driven-delivery](.agents/skills/spec-driven-delivery/SKILL.md), scout (`explorer`), `contract init` (+ `worktree spawn`).
 2. **TDD & Scoped Edit**: Delegate tests + minimal code to `tdd-guide` in `allowed_paths` (`sensor check-file`); repair via `build-resolver`.
-3. **Receipt & Code Gate**: Run `verify run` + **15-check `harness-code-gate.cjs`** (scope, acceptance, security/backend/test invariants, `diff_sha256`).
+3. **Receipt & Code Gate**: Run `verify run` + **16-check `harness-code-gate.cjs`** (scope, acceptance, security/backend/test invariants, `diff_sha256`).
 4. **Cold-Context Skeptic**: Build `skeptic-packet` (`EVIDENCE_BOUNDARY`), run `skeptic` (+ `code-reviewer`/`security-auditor`) cold, `stamp-skeptic`.
 5. **Browser / E2E & Eval**: Run §3 browser checks and score via `agent-evaluator` ([agent-self-evaluation](.agents/skills/agent-self-evaluation/SKILL.md)).
 6. **Flywheel & Checkpoint**: Stage `regression`/`exemplar` via `/learn` or `flywheel record` (`flywheel test` -> `flywheel promote` into [.agents/rules/learned-invariants.md](.agents/rules/learned-invariants.md)), `memory brief` (`<=600 B`), `flywheel digest --graduate` (`>=3` hits), prune, `checkpoint`.
@@ -106,7 +106,7 @@ Run [continuous-agent-loop](.agents/skills/continuous-agent-loop/SKILL.md) via `
 
 1. **Direction & Brand**: Pick Track A/B/C, identity, type, and `DESIGN.md` tokens via [design-taste-frontend](.agents/skills/design-taste-frontend/SKILL.md), [extract-taste](.agents/skills/extract-taste/SKILL.md), and [spec-driven-delivery](.agents/skills/spec-driven-delivery/SKILL.md).
 2. **Build & Motion**: Build UI, motion, and a11y via [.agents/rules/frontend.md](.agents/rules/frontend.md), [.agents/rules/MOTION.md](.agents/rules/MOTION.md), [interaction-catalog.md](.agents/resources/creative-libraries/interaction-catalog.md), [motionsites-web-builder](.agents/skills/motionsites-web-builder/SKILL.md), [3d-web-experience](.agents/skills/3d-web-experience/SKILL.md), [nano-banana-parallax](.agents/skills/nano-banana-parallax/SKILL.md), [nano-banana-assets](.agents/skills/nano-banana-assets/SKILL.md), and [web-accessibility](.agents/skills/web-accessibility/SKILL.md).
-3. **Craft Gate & Polish**: Run **30-check `designer-craft-gate.cjs`**, [anti-ai-slop](.agents/skills/anti-ai-slop/SKILL.md), [impeccable](.agents/skills/impeccable/SKILL.md), [unslop](.agents/skills/unslop/SKILL.md), and [avoid-ai-writing](.agents/skills/avoid-ai-writing/SKILL.md).
+3. **Craft Gate & Polish**: Run **31-check `designer-craft-gate.cjs`**, [anti-ai-slop](.agents/skills/anti-ai-slop/SKILL.md), [impeccable](.agents/skills/impeccable/SKILL.md), [unslop](.agents/skills/unslop/SKILL.md), and [avoid-ai-writing](.agents/skills/avoid-ai-writing/SKILL.md).
 4. **Visual Audit & Eval**: Verify `320/375/768/1280/1440px` layouts, targets, reduced-motion, and a11y via [playwright-skill](.agents/skills/playwright-skill/SKILL.md) + [agent-browser](.agents/skills/agent-browser/SKILL.md), then score via `agent-evaluator` ([agent-self-evaluation](.agents/skills/agent-self-evaluation/SKILL.md)).
 <!-- mode-designer-end -->
 

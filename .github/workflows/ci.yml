@@ -38,6 +38,9 @@ jobs:
             .agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs \
             .agents/skills/extract-taste/measure.mjs \
             .agents/skills/extract-taste/canvas/canvas.js \
+            .agents/skills/nano-banana-assets/scripts/audit_slots.mjs \
+            .agents/skills/nano-banana-parallax/scripts/layer_pipeline.mjs \
+            .agents/skills/nano-banana-parallax/scripts/qa_capture.mjs \
             tools/claude/templates/scripts/harness-hook.cjs \
             tools/claude/templates/scripts/designer-hook.cjs \
             tools/claude/templates/scripts/memory-brief.cjs \

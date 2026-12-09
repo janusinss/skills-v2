@@ -371,7 +371,7 @@ try {
 }
 
 // ============================================================================
-// Embedded 23-Fixture Harness Code Gate (H01-H15 Dirty + HC01-HC08 Clean) Corpus
+// Embedded 25-Fixture Harness Code Gate (H01-H16 Dirty + HC01-HC09 Clean) Corpus
 // ============================================================================
 
 const HARNESS_CODE_GATE_FIXTURES = {
@@ -495,6 +495,17 @@ app.listen(3000);
   'H15-timing-unsafe-secret.js': `export function verifyApiToken(providedToken, expectedToken) {
   return providedToken === expectedToken;
 }
+`,
+
+  // H16: Raw node:http server calling new URL(req.url, ...) outside try/catch
+  'H16-uncaught-url-parse.js': `import http from 'node:http';
+export const server = http.createServer((req, res) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  const parsed = new URL(req.url, 'http://localhost');
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ path: parsed.pathname }));
+});
 `,
 
   // HC01: Clean parameterized SQL
@@ -636,6 +647,40 @@ export function verifyWebhookToken(providedToken, expectedToken, apiKey) {
   return crypto.timingSafeEqual(Buffer.from(providedToken), Buffer.from(expectedToken));
 }
 `,
+
+  // HC09: Clean raw node:http server with try/catch URL parse + incoming Content-Type guard before JSON.parse
+  'HC09-clean-raw-http-guarded.js': `import http from 'node:http';
+export const server = http.createServer((req, res) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  let parsed;
+  try {
+    parsed = new URL(req.url, 'http://localhost');
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Malformed URL' }));
+    return;
+  }
+  if (req.method === 'POST' && parsed.pathname === '/api/items') {
+    const contentType = String(req.headers['content-type'] || '').toLowerCase();
+    if (!contentType.startsWith('application/json')) {
+      res.writeHead(415, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Unsupported Media Type' }));
+      return;
+    }
+    let raw = '';
+    req.on('data', chunk => { raw += chunk; });
+    req.on('end', () => {
+      const payload = JSON.parse(raw);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ received: Boolean(payload) }));
+    });
+    return;
+  }
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ ok: true }));
+});
+`,
 };
 
 const HARNESS_CODE_GATE_EXPECTATIONS = [
@@ -654,6 +699,7 @@ const HARNESS_CODE_GATE_EXPECTATIONS = [
   ['H13-ssrf-fetch.js', 'unsafe-ssrf-fetch-or-date-rollover'],
   ['H14-server-fingerprint.js', 'server-fingerprint-or-stack-leak'],
   ['H15-timing-unsafe-secret.js', 'timing-unsafe-secret-compare'],
+  ['H16-uncaught-url-parse.js', 'uncaught-url-parse-or-missing-ct'],
 ];
 
 const HARNESS_CLEAN_FIXTURES = [
@@ -665,10 +711,11 @@ const HARNESS_CLEAN_FIXTURES = [
   'HC06-clean-comments.js',
   'HC07-clean-express-hardened.js',
   'HC08-clean-secret-guards.js',
+  'HC09-clean-raw-http-guarded.js',
 ];
 
 // ============================================================================
-// Embedded 42-Fixture Designer Slop (S01-S31) & Clean Craft (C01-C11) Corpus
+// Embedded 44-Fixture Designer Slop (S01-S32) & Clean Craft (C01-C12) Corpus
 // ============================================================================
 
 const BENCHMARK_FIXTURES = {
@@ -1384,6 +1431,15 @@ export function RafScrollHeader() {
 </body>
 </html>
 `,
+
+  // C12: Clean CSS declaring bespoke web font with explicit @import url() loader (negative for #31)
+  'C12-clean-loaded-font.css': `@import url('https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600&display=swap');
+body {
+  background: #f4f5f7;
+  color: #17191f;
+  font-family: "Newsreader", Georgia, serif;
+}
+`,
 };
 
 const CRAFT_GATE_EXPECTATIONS = [
@@ -1430,6 +1486,7 @@ const CRAFT_CLEAN_UI_FIXTURES = [
   'C09-clean-tinted-tokens.css',
   'C10-clean-raf-scroll.tsx',
   'C11-clean-docs-fonts.html',
+  'C12-clean-loaded-font.css',
 ];
 
 // ============================================================================
@@ -2055,7 +2112,7 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     `exit=${surfaceRes.status}, errors=${JSON.stringify(surfaceJson?.errors || [])}`
   );
 
-  // 2.5 Empirical harness-code-gate.cjs 15/15 positive recall & 0/8 clean FP (in-process scanFileContent + CLI)
+  // 2.5 Empirical harness-code-gate.cjs 16/16 positive recall & 0/9 clean FP (in-process scanFileContent + CLI)
   const harnessCodeGate = require(harnessCodeGateScript);
   const inProcMissed = [];
   let inProcHits = 0;
@@ -2220,6 +2277,99 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
       });\n`,
       '.mjs',
       'plain-http-hsts.test.mjs',
+      null,
+    ],
+    [
+      'raw node:http POST JSON.parse without incoming Content-Type check (outgoing res header only)',
+      `import { createServer } from 'node:http';
+      export const srv = createServer((req, res) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('X-Frame-Options', 'DENY');
+        if (req.method === 'POST') {
+          let body = '';
+          req.on('data', c => { body += c; });
+          req.on('end', () => {
+            const parsed = JSON.parse(body);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: Boolean(parsed) }));
+          });
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true }));
+      });\n`,
+      '.mjs',
+      'raw-http-missing-ct.mjs',
+      'uncaught-url-parse-or-missing-ct',
+    ],
+    [
+      'raw node:http new URL(req.url) after separate try/catch block still flagged',
+      `import http from 'node:http';
+      export const srv = http.createServer((req, res) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('X-Frame-Options', 'DENY');
+        try {
+          req.headers['x-trace'];
+        } catch (err) {
+          console.error(err);
+        }
+        const u = new URL(req.url, 'http://localhost');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ path: u.pathname }));
+      });\n`,
+      '.js',
+      'raw-http-after-try.js',
+      'uncaught-url-parse-or-missing-ct',
+    ],
+    [
+      'raw node:http guarded try { new URL(req.url) } + destructured req.headers content-type passes',
+      `import http from 'node:http';
+      export const srv = http.createServer((req, res) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('X-Frame-Options', 'DENY');
+        let u;
+        try {
+          u = new URL(req.url, 'http://localhost');
+        } catch {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Bad URL' }));
+          return;
+        }
+        if (req.method === 'PATCH') {
+          const { 'content-type': ct } = req.headers;
+          if (!String(ct || '').includes('application/json')) {
+            res.writeHead(415, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'JSON required' }));
+            return;
+          }
+          let body = '';
+          req.on('data', c => { body += c; });
+          req.on('end', () => {
+            const data = JSON.parse(body);
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ path: u.pathname, ok: Boolean(data) }));
+          });
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ path: u.pathname }));
+      });\n`,
+      '.js',
+      'raw-http-guarded-clean.js',
+      null,
+    ],
+    [
+      'raw node:http uncaught URL parse + missing Content-Type skipped in test file',
+      `import http from 'node:http';
+      export const srv = http.createServer((req, res) => {
+        const u = new URL(req.url, 'http://localhost');
+        if (req.method === 'POST') {
+          const parsed = JSON.parse('{}');
+          res.end(JSON.stringify({ u: u.pathname, parsed }));
+        }
+      });\n`,
+      '.js',
+      'raw-http-helper.test.js',
       null,
     ],
   ];
@@ -2596,7 +2746,7 @@ async function runGate3(tmpRoot, opts) {
     missingDesJobs.push([`codex-missing:${action}`, `node .codex/scripts/designer-hook.cjs ${action}`, mockMissingDesDir, '{"cwd":"' + mockMissingDesDir.replace(/\\/g, '\\\\') + '"}']);
   }
 
-  // Write 16 benchmark fixtures and start.mjs deal dirs upfront so we can run hooks + benchmark + start.mjs in parallel!
+  // Write benchmark fixtures, isolated Check #31 font fixtures, and start.mjs deal dirs upfront so we can run hooks + benchmark + start.mjs in parallel!
   fs.mkdirSync(fixturesDir, { recursive: true });
   for (const [fname, content] of Object.entries(BENCHMARK_FIXTURES)) {
     fs.writeFileSync(path.join(fixturesDir, fname), content, 'utf8');
@@ -2605,6 +2755,27 @@ async function runGate3(tmpRoot, opts) {
   fs.writeFileSync(
     path.join(fixturesDir, 'taste', 'demo', 'index.html'),
     '<!doctype html><html lang="en"><head><style>body{font-family:Inter,sans-serif;background:#000000;color:#ffffff;}.line{opacity:0;}</style></head><body><h1>Reference Specimen</h1></body></html>\n',
+    'utf8'
+  );
+
+  // Isolated dirs for Check #31 (unloaded-custom-web-font): standalone CSS must fail, CSS + sibling index.html (batch & disk) must pass
+  const fontIsolatedDir = path.join(tmpRoot, 'font-check-isolated');
+  const fontWithLoaderDir = path.join(tmpRoot, 'font-check-with-loader');
+  fs.mkdirSync(fontIsolatedDir, { recursive: true });
+  fs.mkdirSync(fontWithLoaderDir, { recursive: true });
+  fs.writeFileSync(
+    path.join(fontIsolatedDir, 'S32-unloaded-web-font.css'),
+    'body {\n  background: #f4f5f7;\n  color: #17191f;\n  font-family: "Newsreader", Georgia, serif;\n}\n',
+    'utf8'
+  );
+  fs.writeFileSync(
+    path.join(fontWithLoaderDir, 'styles.css'),
+    'body {\n  background: #f4f5f7;\n  color: #17191f;\n  font-family: "Newsreader", Georgia, serif;\n}\n',
+    'utf8'
+  );
+  fs.writeFileSync(
+    path.join(fontWithLoaderDir, 'index.html'),
+    '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>Loaded Web Font</title>\n  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;600&display=swap">\n  <link rel="stylesheet" href="./styles.css">\n</head>\n<body>\n  <main><h1>Editorial Essay</h1></main>\n</body>\n</html>\n',
     'utf8'
   );
 
@@ -2657,6 +2828,9 @@ async function runGate3(tmpRoot, opts) {
     craftSlopRes,
     craftCleanRes,
     craftTasteIgnoreRes,
+    craftUnloadedFontFailRes,
+    craftLoadedFontBatchRes,
+    craftLoadedFontDiskRes,
     proseBenchRes,
     impSlopRes,
     impCleanRes,
@@ -2683,6 +2857,21 @@ async function runGate3(tmpRoot, opts) {
       process.execPath,
       [craftGateScript, '--phase', 'stop', '--json', '--files', path.join('taste', 'demo', 'index.html')],
       { cwd: fixturesDir }
+    ),
+    spawnAsync(
+      process.execPath,
+      [craftGateScript, '--phase', 'stop', '--json', '--files', 'S32-unloaded-web-font.css'],
+      { cwd: fontIsolatedDir }
+    ),
+    spawnAsync(
+      process.execPath,
+      [craftGateScript, '--phase', 'stop', '--json', '--files', 'styles.css,index.html'],
+      { cwd: fontWithLoaderDir }
+    ),
+    spawnAsync(
+      process.execPath,
+      [craftGateScript, '--phase', 'stop', '--json', '--files', 'styles.css'],
+      { cwd: fontWithLoaderDir }
     ),
     spawnAsync(
       process.execPath,
@@ -2718,9 +2907,12 @@ async function runGate3(tmpRoot, opts) {
   checkHookBatch('Codex Designer hooks on space path (5/5)', codexHookResults);
   checkHookBatch('Designer missing-skill fail-open (Claude + Codex: 10/10)', missingDesResults);
 
-  // 3.4 Evaluate 42-Fixture Slop Recall (30/30 craft-gate + S11 prose = 31/31) & Clean Craft FP (0/11) Benchmark
+  // 3.4 Evaluate 44-Fixture Slop Recall (31/31 craft-gate + S11 prose = 32/32) & Clean Craft FP (0/12) Benchmark
   const craftSlopJson = parseJsonSafe(craftSlopRes.stdout);
   const craftCleanJson = parseJsonSafe(craftCleanRes.stdout);
+  const craftUnloadedFontFailJson = parseJsonSafe(craftUnloadedFontFailRes.stdout);
+  const craftLoadedFontBatchJson = parseJsonSafe(craftLoadedFontBatchRes.stdout);
+  const craftLoadedFontDiskJson = parseJsonSafe(craftLoadedFontDiskRes.stdout);
   const proseBenchJson = parseJsonSafe(proseBenchRes.stdout);
 
   const slopFindingsByFile = new Map();
@@ -2730,6 +2922,7 @@ async function runGate3(tmpRoot, opts) {
 
   let slopHits = 0;
   const missedSlop = [];
+  const cleanFps = [];
   for (const [fname, expectedRule] of CRAFT_GATE_EXPECTATIONS) {
     const rules = slopFindingsByFile.get(fname) || [];
     if (rules.includes(expectedRule)) {
@@ -2738,6 +2931,12 @@ async function runGate3(tmpRoot, opts) {
       missedSlop.push(`${fname} expected ${expectedRule} (got [${rules.join(',')}])`);
     }
   }
+  const s32Rules = (craftUnloadedFontFailJson?.findings?.[0]?.rules || []).map(r => r.rule);
+  if (craftUnloadedFontFailRes.status === 1 && s32Rules.includes('unloaded-custom-web-font')) {
+    slopHits++;
+  } else {
+    missedSlop.push(`S32-unloaded-web-font.css expected unloaded-custom-web-font (exit=${craftUnloadedFontFailRes.status}, got [${s32Rules.join(',')}])`);
+  }
   const s11Entry = proseBenchJson?.files?.find(f => path.basename(f.path) === 'S11-ai-prose.md');
   if (s11Entry && s11Entry.pass === false) {
     slopHits++;
@@ -2745,7 +2944,14 @@ async function runGate3(tmpRoot, opts) {
     missedSlop.push(`S11-ai-prose.md expected avoid-ai-writing fail (got ${JSON.stringify(s11Entry)})`);
   }
 
-  // In-process craft-gate sub-checks for variant branches across rules #20-#30
+  if (craftLoadedFontBatchRes.status !== 0 || craftLoadedFontBatchJson?.ok !== true) {
+    cleanFps.push(`craft-gate:styles.css+index.html(exit=${craftLoadedFontBatchRes.status},findings=${JSON.stringify(craftLoadedFontBatchJson?.findings || [])})`);
+  }
+  if (craftLoadedFontDiskRes.status !== 0 || craftLoadedFontDiskJson?.ok !== true) {
+    cleanFps.push(`craft-gate:styles.css-disk-loader(exit=${craftLoadedFontDiskRes.status},findings=${JSON.stringify(craftLoadedFontDiskJson?.findings || [])})`);
+  }
+
+  // In-process craft-gate sub-checks for variant branches across rules #20-#31
   const craftGateMod = require(craftGateScript);
   const craftSubChecks = [
     ['plain universal * reduced-motion', '@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }\n', '.css', 'nuclear-reduced-motion'],
@@ -2781,6 +2987,7 @@ async function runGate3(tmpRoot, opts) {
     ['micro-text rem CSS 0.72rem (#27)', '.meta-note { font-size: 0.72rem; }\n', '.css', 'micro-text-under-13px'],
     ['pure black token (#28)', ':root { --bg-canvas: #000; }\n', '.css', 'pure-bw-theme-token'],
     ['JSX onScroll setState (#29)', 'export function Box() { return <div onScroll={e => setProgress(e.currentTarget.scrollTop)} />; }', '.tsx', 'scroll-setstate-thrash'],
+    ['HTML <style> unloaded bespoke font (#31)', '<!doctype html><html lang="en"><head><style>h1 { font-family: "Fraunces", Georgia, serif; }</style></head><body><h1>Studio</h1></body></html>\n', '.html', 'unloaded-custom-web-font'],
   ];
   for (const [label, src, ext, expectedRule] of craftSubChecks) {
     const rules = craftGateMod.scanFileContent(src, ext).map(r => r.rule);
@@ -2789,7 +2996,7 @@ async function runGate3(tmpRoot, opts) {
     }
   }
 
-  // Negative regression sub-checks for hardened nuclear-reduced-motion & micro-text-under-13px rules (0 FP)
+  // Negative regression sub-checks for hardened nuclear-reduced-motion, micro-text-under-13px, and unloaded-custom-web-font rules (0 FP)
   const craftNegativeSubChecks = [
     [
       'surgical reduced-motion (html + [data-m-loop] * + .m-enter)',
@@ -2816,6 +3023,26 @@ async function runGate3(tmpRoot, opts) {
       svg text, code, kbd { font-size: 0.72rem; }\n`,
       '.css',
     ],
+    [
+      'CSS with @font-face loader passes Check #31',
+      `@font-face {
+        font-family: "Satoshi";
+        src: url("/fonts/satoshi.woff2") format("woff2");
+        font-display: swap;
+      }
+      body { font-family: "Satoshi", system-ui, sans-serif; }\n`,
+      '.css',
+    ],
+    [
+      'HTML with fonts.bunny.net <link> + <style> bespoke font passes Check #31',
+      `<!doctype html><html lang="en"><head><link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-serif:400"><style>h1 { font-family: "Instrument Serif", Georgia, serif; }</style></head><body><h1>Journal</h1></body></html>\n`,
+      '.html',
+    ],
+    [
+      'CSS with pure system font stack passes Check #31',
+      `body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }\n`,
+      '.css',
+    ],
   ];
   for (const [label, src, ext] of craftNegativeSubChecks) {
     const rules = craftGateMod.scanFileContent(src, ext).map(r => r.rule);
@@ -2830,8 +3057,7 @@ async function runGate3(tmpRoot, opts) {
     missedSlop.push(`impeccable S01-neon-slop.html expected exit 2 (got ${impSlopRes.status}: ${impSlopRes.stderr.trim().slice(0, 120)})`);
   }
 
-  // Clean Craft FP count (must be 0/11 across designer-craft-gate, avoid-ai-writing, and impeccable)
-  const cleanFps = [];
+  // Clean Craft FP count (must be 0/12 across designer-craft-gate, avoid-ai-writing, and impeccable)
   for (const item of craftCleanJson?.findings || []) {
     cleanFps.push(`craft-gate:${path.basename(item.file)}[${(item.rules || []).map(r => r.rule).join(',')}]`);
   }
@@ -2843,9 +3069,9 @@ async function runGate3(tmpRoot, opts) {
     cleanFps.push(`impeccable:C01-C05(exit=${impCleanRes.status},out=${impCleanRes.stdout.trim().slice(0, 160)})`);
   }
 
-  const expectedCraftCount = CRAFT_GATE_EXPECTATIONS.length;
-  const expectedTotalSlop = expectedCraftCount + 1; // 30 craft-gate + 1 avoid-ai-writing
-  const expectedTotalClean = CRAFT_CLEAN_UI_FIXTURES.length + 1; // 10 UI + 1 prose
+  const expectedCraftCount = CRAFT_GATE_EXPECTATIONS.length + 1; // 30 batched + 1 isolated S32 (unloaded-custom-web-font)
+  const expectedTotalSlop = expectedCraftCount + 1; // 31 craft-gate + 1 avoid-ai-writing
+  const expectedTotalClean = CRAFT_CLEAN_UI_FIXTURES.length + 1; // 11 UI + 1 prose
   const totalBenchFixtures = expectedTotalSlop + expectedTotalClean;
   gate.check(
     `${totalBenchFixtures}-fixture benchmark: ${expectedTotalSlop}/${expectedTotalSlop} slop recall (${expectedCraftCount}/${expectedCraftCount} craft-gate + prose) & 0/${expectedTotalClean} clean craft FP`,

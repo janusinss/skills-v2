@@ -36,7 +36,7 @@ Read [agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md) for the d
 - **Scope**: Score agent output on **Accuracy**, **Completeness**, **Clarity**, **Actionability**, and **Conciseness** (1–5 each). Cite concrete file/line/log evidence for every score (especially `< 5` and never assign `5` without proof).
 - **Mode Checks**:
   - **Harness Mode**: Verify claimed receipts against `.harness/receipts/<task_id>.json` and check `learned-invariants.md`.
-  - **Designer Mode**: Verify 24-check `designer-craft-gate.cjs` results and 5-viewport `UI_Always.md` visual audit evidence (`320/375/768/1280/1440px`).
+  - **Designer Mode**: Verify 31-check `designer-craft-gate.cjs` results and 5-viewport `UI_Always.md` visual audit evidence (`320/375/768/1280/1440px`).
 - **Boundaries**: Never re-perform the original task, penalize unrequested features, or suggest alternatives unless the current approach is factually wrong.
 - **Output**: Emit a compact scorecard matching `scripts/evaluate.py` (5 axis scores with `+` evidence and `->` improvement when `< 5`, `OVERALL X.X/5`, `CRITICAL ISSUES (axes <= 2)`, 1-line `Self-check`, `TOP IMPROVEMENTS` max 2, and `VERDICT`: `Deliver as-is` | `Fix N issues then deliver` | `Redo from scratch` | `Keep unmodified baseline (A/B)`).
 

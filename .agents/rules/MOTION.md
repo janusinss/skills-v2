@@ -5,7 +5,7 @@ description: 3-Track Motion Authority Router, React 19/Next.js and GSAP lifecycl
 
 # Motion & Interactive Animation Standards (`MOTION.md`)
 
-Pick 1 track, 1 easing grammar, and 1 reveal idiom per page. Mechanical checks (layout-thrash, `transition: all`, legacy `framer-motion`, GSAP leaks, scroll listeners/scroll-`setState`, reduced-motion, `opacity: 0` traps, smooth scroll) run via **30-check `designer-craft-gate.cjs`**.
+Pick 1 track, 1 easing grammar, and 1 reveal idiom per page. Mechanical checks (layout-thrash, `transition: all`, legacy `framer-motion`, GSAP leaks, scroll listeners/scroll-`setState`, reduced-motion, `opacity: 0` traps, smooth scroll) run via **31-check `designer-craft-gate.cjs`**.
 
 ## 1. 3-Track Motion Authority Router
 | Track | Scope & Trigger | Authority | Press & Easing | Allowed Engines |

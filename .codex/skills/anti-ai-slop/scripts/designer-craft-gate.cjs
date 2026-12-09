@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cross-edition deterministic Designer Craft & Slop Gate (30 checks)
+ * Cross-edition deterministic Designer Craft & Slop Gate (31 checks)
  * (.agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs).
  *
  * Zero external dependencies. Fast (<60ms) static analysis across UI files
@@ -448,7 +448,7 @@ const LAYOUT_TRANSITION_PROP_RE =
   /\btransition(?:-property)?\s*:\s*[^;}\n]*(?<![a-zA-Z0-9_-])(?:width|height|top|left|right|bottom|margin(?:-(?:top|right|bottom|left))?|padding(?:-(?:top|right|bottom|left))?)(?![a-zA-Z0-9_-])/i;
 
 // ============================================================================
-// 30 Deterministic 0%-FP Rules
+// 31 Deterministic 0%-FP Rules
 // ============================================================================
 
 function checkAiNeonSlop(code) {
@@ -1669,6 +1669,134 @@ function checkExcessiveFontFamilies(code) {
   return `${families.size} Google Font families loaded (${list.slice(0, 4).join(', ')}) — enforce <= 2 font families`;
 }
 
+const CSS_ONLY_EXTENSIONS = new Set(['.css', '.scss']);
+const HTML_EXTENSIONS = new Set(['.html', '.htm']);
+
+const CURATED_WEB_FONTS = [
+  'Newsreader',
+  'IBM Plex Sans',
+  'Source Sans 3',
+  'Plus Jakarta Sans',
+  'Cormorant Garamond',
+  'Syne',
+  'Fraunces',
+  'Instrument Serif',
+  'Space Grotesk',
+  'DM Sans',
+  'Sora',
+  'Outfit',
+  'Bricolage Grotesque',
+  'Public Sans',
+  'Manrope',
+  'Playfair Display',
+  'Cabinet Grotesk',
+  'Satoshi',
+  'Geist',
+  'Shippori Mincho',
+  'Lora',
+  'Merriweather',
+  'JetBrains Mono',
+  'Clash Display',
+  'General Sans',
+];
+const CURATED_WEB_FONT_MAP = new Map(CURATED_WEB_FONTS.map(f => [f.toLowerCase(), f]));
+
+const SELF_FONT_LOADER_RE =
+  /@import\s+url\s*\(|@font-face\b|<link\b[^>]*?(?:fonts\.googleapis\.com|fonts\.bunny\.net|api\.fontshare\.com)/i;
+
+const CROSS_FILE_FONT_LOADER_RE =
+  /@import\s+url\s*\(|@font-face\b|fonts\.googleapis\.com|fonts\.bunny\.net|api\.fontshare\.com|next\/font|@fontsource|google-fonts/i;
+
+const PROJECT_FONT_LOADER_PATHS = [
+  'index.html',
+  'app/layout.tsx',
+  'src/app/layout.tsx',
+  'pages/_document.tsx',
+  'src/main.tsx',
+  'src/main.ts',
+];
+
+const PROJECT_FONT_LOADER_RE =
+  /fonts\.googleapis\.com|fonts\.bunny\.net|api\.fontshare\.com|@font-face\b|next\/font|@fontsource|google-fonts/i;
+
+function hasProjectFontLoaderOnDisk(filePath, cache) {
+  if (!filePath || typeof filePath !== 'string') return false;
+  const resolved = path.resolve(filePath);
+  const dir = path.dirname(resolved);
+  const parent = path.dirname(dir);
+  const dirs = parent && parent !== dir ? [dir, parent] : [dir];
+
+  for (const baseDir of dirs) {
+    for (const rel of PROJECT_FONT_LOADER_PATHS) {
+      const candidate = path.join(baseDir, rel);
+      if (candidate === resolved) continue;
+      if (cache && cache.has(candidate)) {
+        if (cache.get(candidate)) return true;
+        continue;
+      }
+      let matched = false;
+      try {
+        const stat = fs.statSync(candidate);
+        if (stat.isFile() && stat.size <= MAX_FILE_BYTES) {
+          const raw = fs.readFileSync(candidate, 'utf8');
+          const stripped = stripComments(raw, MARKUP_EXTENSIONS.has(path.extname(candidate).toLowerCase()));
+          matched = PROJECT_FONT_LOADER_RE.test(stripped);
+        }
+      } catch {
+        matched = false;
+      }
+      if (cache) cache.set(candidate, matched);
+      if (matched) return true;
+    }
+  }
+  return false;
+}
+
+function findBespokeWebFontInCss(css) {
+  const fontFamilyRe = /\bfont-family\s*:\s*([^;}\n]+)/gi;
+  let m;
+  while ((m = fontFamilyRe.exec(css)) !== null) {
+    const value = m[1].replace(/!important\b/gi, '');
+    for (const part of value.split(',')) {
+      const cleaned = part.trim().replace(/^['"]+|['"]+$/g, '').trim();
+      if (!cleaned) continue;
+      const hit = CURATED_WEB_FONT_MAP.get(cleaned.toLowerCase());
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
+
+function checkUnloadedCustomWebFont(code, ext, context = {}) {
+  const lowerExt = String(ext || '').toLowerCase();
+  const isCss = CSS_ONLY_EXTENSIONS.has(lowerExt);
+  const isHtml = HTML_EXTENSIONS.has(lowerExt);
+  if (!isCss && !isHtml) return null;
+
+  const cssSources = isCss ? [code] : extractCssSources(code, true);
+  if (cssSources.length === 0) return null;
+
+  let detectedFont = null;
+  for (const css of cssSources) {
+    detectedFont = findBespokeWebFontInCss(css);
+    if (detectedFont) break;
+  }
+  if (!detectedFont) return null;
+
+  // (a) File itself loads web fonts
+  if (SELF_FONT_LOADER_RE.test(code)) return null;
+
+  // (b) Sibling file in the same --files / scan batch loads web fonts
+  if (context.hasCrossFileFontLoader) return null;
+
+  // (c) Real project loader file on disk in scanned file's dir or parent dir loads web fonts
+  if (context.filePath && hasProjectFontLoaderOnDisk(context.filePath, context.projectFontLoaderCache)) {
+    return null;
+  }
+
+  return `bespoke web font "${detectedFont}" declared in CSS without @import/@font-face/<link>/next/font loader`;
+}
+
 function scanFileContent(content, ext, context = {}) {
   const isMarkup = MARKUP_EXTENSIONS.has(ext);
   const code = typeof context.strippedCode === 'string' ? context.strippedCode : stripComments(content, isMarkup);
@@ -1703,6 +1831,7 @@ function scanFileContent(content, ext, context = {}) {
     ['pure-bw-theme-token', checkPureBwThemeToken(code)],
     ['scroll-setstate-thrash', checkScrollSetStateThrash(code)],
     ['excessive-font-families', checkExcessiveFontFamilies(code)],
+    ['unloaded-custom-web-font', checkUnloadedCustomWebFont(code, ext, context)],
   ];
   const findings = [];
   for (const [rule, detail] of checks) {
@@ -1763,11 +1892,20 @@ async function main() {
       loadedTargets.length > 1 &&
       loadedTargets.some(item => /\btabular-nums\b/i.test(item.strippedCode));
 
+    const hasCrossFileFontLoader =
+      loadedTargets.length > 1 &&
+      loadedTargets.some(item => CROSS_FILE_FONT_LOADER_RE.test(item.strippedCode));
+
+    const projectFontLoaderCache = new Map();
+
     const fileFindings = [];
     for (const item of loadedTargets) {
       const rules = scanFileContent(item.content, item.ext, {
         strippedCode: item.strippedCode,
         hasCrossFileTabularNums,
+        hasCrossFileFontLoader,
+        filePath: item.target.abs,
+        projectFontLoaderCache,
       });
       if (rules.length > 0) {
         fileFindings.push({ file: item.target.display, rules });

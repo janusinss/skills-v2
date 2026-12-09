@@ -27,6 +27,6 @@ Build a validated web app from an empty workspace across 7 bounded phases (Phase
 2. **Ship P0 & Iterate:** Ship only **P0** from `PRODUCT.md` (defer P1–P3), running Rapid Loop structural checks per [UI_Always.md](UI_Always.md#7-browser-verification-policy). Sync final tokens into `./DESIGN.md` via [impeccable/reference/document.md](../skills/impeccable/reference/document.md).
 
 ## Phase 6: Cleanup, Craft Gates & Eval
-1. **Gates & Review:** Drop dead code/imports; verify via [lint-and-validate](../skills/lint-and-validate/SKILL.md), [code-reviewer](../agents/code-reviewer.md), and [frontend.md](frontend.md) Stage 3 (24-check `designer-craft-gate.cjs`, `impeccable detect`, `avoid-ai-writing-gate.js`, Track A `gate.mjs` only).
+1. **Gates & Review:** Drop dead code/imports; verify via [lint-and-validate](../skills/lint-and-validate/SKILL.md), [code-reviewer](../agents/code-reviewer.md), and [frontend.md](frontend.md) Stage 3 (31-check `designer-craft-gate.cjs`, `impeccable detect`, `avoid-ai-writing-gate.js`, Track A `gate.mjs` only).
 2. **Visual Gate & Eval:** Run the 5-viewport Completion Visual Pass per [UI_Always.md](UI_Always.md#7-browser-verification-policy) (`e2e-runner` for CI suites only) and score via [agent-evaluator](../agents/agent-evaluator.md) ([agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md)).
 3. **Git Hygiene:** Ensure `.gitignore` excludes `node_modules/`, `scratch/`, `test-results/`, `tests/screenshots/`, `.impeccable/*.png`, `.impeccable/live/`, `.impeccable/config.local.json`. Never commit unless requested.

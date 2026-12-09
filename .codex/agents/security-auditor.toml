@@ -16,7 +16,7 @@ You have **strictly read-only** tools (`read_file`, `grep_search`, `find_by_name
 
 ## Authoritative Audit Scope
 
-Audit strictly against **[security.md](../rules/security.md)** (Phases 0–7: recon/fingerprinting, schema/date/injection/parsing boundaries, auth/rate-limits/constant-time/CSRF, tenant BOLA/RBAC/`404` anti-enumeration, upload magic-bytes/isolation, DNS+redirect SSRF/TLS/CORS, CSP/HSTS/XSS headers, negative tests) plus the 13-check `harness-code-gate.cjs` and [learned-invariants.md](../rules/learned-invariants.md). Focus deep judgment on logic/design flaws static regexes cannot catch (broken tenant scoping, detached-object concurrency races, opt-in-only DNS SSRF checks, missing CSRF/rate limits, HSTS misuse).
+Audit strictly against **[security.md](../rules/security.md)** (Phases 0–7: recon/fingerprinting, schema/date/injection/parsing boundaries, auth/rate-limits/constant-time/CSRF, tenant BOLA/RBAC/`404` anti-enumeration, upload magic-bytes/isolation, DNS+redirect SSRF/TLS/CORS, CSP/HSTS/XSS headers, negative tests) plus the 16-check `harness-code-gate.cjs` and [learned-invariants.md](../rules/learned-invariants.md). Focus deep judgment on logic/design flaws static regexes cannot catch (broken tenant scoping, detached-object concurrency races, opt-in-only DNS SSRF checks, missing CSRF/rate limits, HSTS misuse).
 
 ---
 

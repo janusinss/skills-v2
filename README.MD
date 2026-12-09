@@ -140,16 +140,16 @@ Claude Code exports `4` shared commands in both modes and `6` Harness-only comma
 
 ---
 
-## 🛠️ Included Skill Domains (81 Skills)
+## 🛠️ Included Skill Domains (84 Skills)
 
 | Domain | Count | Key Skills |
 | :--- | :---: | :--- |
-| **🎨 Frontend & UI/UX** | 23 | `anti-ai-slop`, `brandkit`, `chrome-extensions`, `design`, `design-system`, `design-taste-frontend`, `frontend-developer`, `image-to-code`, `imagegen-frontend-web`, `impeccable`, `javascript-pro`, `modern-web-guidance`, `motionsites-web-builder`, `nextjs-app-router-patterns`, `nextjs-best-practices`, `react-best-practices`, `react-patterns`, `tailwind-patterns`, `typescript-expert`, `ui-styling`, `ui-ux-pro-max`, `unslop`, `web-accessibility` |
+| **🎨 Frontend & UI/UX** | 24 | `anti-ai-slop`, `brandkit`, `chrome-extensions`, `design`, `design-system`, `design-taste-frontend`, `extract-taste`, `frontend-developer`, `image-to-code`, `imagegen-frontend-web`, `impeccable`, `javascript-pro`, `modern-web-guidance`, `motionsites-web-builder`, `nextjs-app-router-patterns`, `nextjs-best-practices`, `react-best-practices`, `react-patterns`, `tailwind-patterns`, `typescript-expert`, `ui-styling`, `ui-ux-pro-max`, `unslop`, `web-accessibility` |
 | **⚙️ Backend, APIs & Persistence** | 13 | `api-patterns`, `architecture-patterns`, `async-python-patterns`, `backend-dev-guidelines`, `database-design`, `django-pro`, `fastapi-templates`, `go-concurrency-patterns`, `golang-pro`, `mcp-builder`, `nodejs-best-practices`, `postgres-best-practices`, `python-patterns` |
 | **🔒 Security & Pentesting** | 10 | `api-security-best-practices`, `application-security-testing`, `auth-implementation-patterns`, `ci-security-scanning-with-strix`, `ethical-hacking-methodology`, `fix-security-vulnerabilities-with-strix`, `frontend-security-coder`, `penetration-testing-with-strix`, `security-audit`, `top-web-vulnerabilities` |
 | **🧪 Testing, Browser & QA** | 8 | `agent-browser`, `e2e-testing-patterns`, `lint-and-validate`, `playwright-skill`, `python-testing-patterns`, `systematic-debugging`, `test-driven-development`, `test-fixing` |
 | **📈 SEO, Content & Product Specs** | 12 | `seo-audit`, `programmatic-seo`, `competitor-alternatives`, `content-creator`, `avoid-ai-writing`, `be-ambitious`, `be-delusional`, `move-37`, `prompt-enhancer`, `prompt-enhancer-backend`, `prompt-enhancer-frontend`, `spec-driven-delivery` |
-| **🎮 Creative, Motion, 3D & Diagrams** | 4 | `archify`, `3d-web-experience`, `scroll-experience`, `scrollytelling` |
+| **🎮 Creative, Motion, 3D & Diagrams** | 6 | `3d-web-experience`, `archify`, `nano-banana-assets`, `nano-banana-parallax`, `scroll-experience`, `scrollytelling` |
 | **🛠️ Core Engineering, Ops & Harness** | 11 | `agent-self-evaluation`, `architecture-decision-records`, `code-review-checklist`, `concise-planning`, `continuous-agent-loop`, `docker-expert`, `git-pushing`, `learn`, `observability-engineer`, `performance-profiling`, `untangle-codebase` |
 
 ---

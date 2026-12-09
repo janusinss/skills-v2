@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cross-edition deterministic Harness Code Gate (15 checks)
+ * Cross-edition deterministic Harness Code Gate (16 checks)
  * (.agents/skills/continuous-agent-loop/scripts/harness-code-gate.cjs).
  *
  * Zero external dependencies. Fast (<60ms) static analysis across backend,
@@ -582,7 +582,7 @@ function isPureLiteralArgs(argContent) {
 }
 
 // ============================================================================
-// 15 Deterministic 0%-FP Rules
+// 16 Deterministic 0%-FP Rules
 // ============================================================================
 
 const SQL_CLAUSE_RE =
@@ -1254,6 +1254,67 @@ function checkTimingUnsafeSecretCompare(code, isTest) {
   return null;
 }
 
+function isInsideTryBlock(code, targetIndex) {
+  const tryRe = /\btry\s*\{/g;
+  let m;
+  while ((m = tryRe.exec(code)) !== null) {
+    if (m.index > targetIndex) break;
+    const openBrace = m.index + m[0].length - 1;
+    const block = extractBalanced(code, openBrace, '{', '}');
+    if (block && targetIndex > block.start && targetIndex < block.end) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function checkUncaughtUrlParseOrMissingCt(code, ext, isTest) {
+  const lowerExt = String(ext || '').toLowerCase();
+  if (isTest || !JS_TS_EXTENSIONS.has(lowerExt)) return null;
+
+  // Applies ONLY to raw node:http / http.createServer files (not Express/Fastify/Koa/Hono)
+  if (!/\bcreateServer\s*\(/.test(code)) return null;
+  const usesHttpFramework =
+    /['"](?:express|fastify|koa|@koa\/router|hono)(?:\/[^'"]*)?['"]/i.test(code) ||
+    /\b(?:express|fastify)\s*\(|\bnew\s+(?:Koa|Hono)\s*\(/.test(code);
+  if (usesHttpFramework) return null;
+  if (
+    /\b(?:net|tls)\.createServer\s*\(/.test(code) &&
+    !/\bhttps?\.createServer\s*\(|['"](?:node:)?https?['"]/.test(code)
+  ) {
+    return null;
+  }
+
+  // Sub-check A: Uncaught new URL(req.url, ...) outside try { ... }
+  const newUrlRe = /\bnew\s+URL\s*\(\s*(?:req|request)\.url\b/g;
+  let m;
+  while ((m = newUrlRe.exec(code)) !== null) {
+    if (!isInsideTryBlock(code, m.index)) {
+      return 'raw node:http new URL(req.url, ...) outside try/catch throws uncaught TypeError (500 instead of 400)';
+    }
+  }
+
+  // Sub-check B: Missing Content-Type check before JSON.parse on mutating raw HTTP body (POST/PATCH/PUT)
+  const handlesMutatingMethod = /['"`](?:POST|PATCH|PUT)['"`]/.test(code);
+  const callsJsonParse = /\bJSON\.parse\s*\(/.test(code);
+  if (handlesMutatingMethod && callsJsonParse) {
+    const checksIncomingContentType =
+      /\b(?:req|request)\.headers\??\.?\[\s*['"`]content-type['"`]\s*\]/i.test(code) ||
+      /['"`]content-type['"`]\s*:\s*[a-zA-Z_$][\w$]*[^;}\n]*\}\s*=\s*(?:req|request)\.headers\b/i.test(code) ||
+      /\bheaders\??\.?\[\s*['"`]content-type['"`]\s*\](?!\s*=(?!=))/i.test(code) ||
+      /(?:includes|startsWith|match|test|indexOf)\s*\(\s*['"`\/][^)\n]*application\/json/i.test(code) ||
+      /\/[^/\n]*application\\\/json[^/\n]*\/[a-z]*\s*\.(?:test|exec)\s*\(/i.test(code) ||
+      /(?:===|!==|==|!=)\s*['"`]application\/json['"`]/i.test(code) ||
+      /['"`]application\/json['"`]\s*(?:===|!==|==|!=)/i.test(code) ||
+      /\b(?:check|assert|require|validate|verify|is|has|parse)[\w]*ContentType\s*\(/i.test(code);
+    if (!checksIncomingContentType) {
+      return 'raw node:http mutating handler (POST/PATCH/PUT) calls JSON.parse() without checking incoming Content-Type header';
+    }
+  }
+
+  return null;
+}
+
 function scanFileContent(content, ext, filePath = '') {
   const isTest = isTestFile(filePath);
   const { code, comments } = stripCommentsAndExtract(content, ext);
@@ -1273,6 +1334,7 @@ function scanFileContent(content, ext, filePath = '') {
     ['unsafe-ssrf-fetch-or-date-rollover', checkUnsafeSsrfFetchOrDateRollover(code, ext, isTest)],
     ['server-fingerprint-or-stack-leak', checkServerFingerprintOrStackLeak(code, ext, isTest)],
     ['timing-unsafe-secret-compare', checkTimingUnsafeSecretCompare(code, isTest)],
+    ['uncaught-url-parse-or-missing-ct', checkUncaughtUrlParseOrMissingCt(code, ext, isTest)],
   ];
   const findings = [];
   for (const [rule, detail] of checks) {
