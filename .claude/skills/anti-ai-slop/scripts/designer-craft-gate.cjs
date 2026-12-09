@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Cross-edition deterministic Designer Craft & Slop Gate (31 checks)
+ * Cross-edition deterministic Designer Craft & Slop Gate (32 checks)
  * (.agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs).
  *
  * Zero external dependencies. Fast (<60ms) static analysis across UI files
@@ -448,7 +448,7 @@ const LAYOUT_TRANSITION_PROP_RE =
   /\btransition(?:-property)?\s*:\s*[^;}\n]*(?<![a-zA-Z0-9_-])(?:width|height|top|left|right|bottom|margin(?:-(?:top|right|bottom|left))?|padding(?:-(?:top|right|bottom|left))?)(?![a-zA-Z0-9_-])/i;
 
 // ============================================================================
-// 31 Deterministic 0%-FP Rules
+// 32 Deterministic 0%-FP Rules
 // ============================================================================
 
 function checkAiNeonSlop(code) {
@@ -1797,6 +1797,175 @@ function checkUnloadedCustomWebFont(code, ext, context = {}) {
   return `bespoke web font "${detectedFont}" declared in CSS without @import/@font-face/<link>/next/font loader`;
 }
 
+const HEADING_SELECTOR_RE = /(?:^|[\s>+~(,])h[12](?=$|[\s>+~.#:\[),])/i;
+const HEADING_PSEUDO_EL_RE = /::(?:before|after|first-line|first-letter|marker|selection|placeholder|backdrop)\b/i;
+const CSS_HEADING_BALANCE_RE = /\btext-wrap\s*:\s*(?:balance|pretty)\b/i;
+const CSS_HEADING_BALANCE_OR_NOWRAP_RE = /\b(?:text-wrap\s*:\s*(?:balance|pretty)|white-space\s*:\s*nowrap)\b/i;
+const MARKUP_HEADING_BALANCE_RE =
+  /(?<![a-zA-Z0-9_-])(?:text-balance|text-pretty|whitespace-nowrap)(?![a-zA-Z0-9_-])|\btextWrap\s*:\s*['"`](?:balance|pretty)['"`]|\btext-wrap\s*:\s*(?:balance|pretty)\b|\bwhite-space\s*:\s*nowrap\b|\bwhiteSpace\s*:\s*['"`]nowrap['"`]/i;
+
+function selectorTargetsHeading(selectorText) {
+  const selectors = splitTopLevelSelectors(selectorText);
+  return selectors.some(sel => HEADING_SELECTOR_RE.test(sel) && !HEADING_PSEUDO_EL_RE.test(sel));
+}
+
+function hasHeadingBalanceInCss(css, allowNowrap = false) {
+  const re = allowNowrap ? CSS_HEADING_BALANCE_OR_NOWRAP_RE : CSS_HEADING_BALANCE_RE;
+  const rules = collectCssStyleRules(css);
+  return rules.some(rule => selectorTargetsHeading(rule.selector) && re.test(rule.decls));
+}
+
+function fileHasHeadingBalanceRule(strippedCode, ext) {
+  const lowerExt = String(ext || '').toLowerCase();
+  if (!CSS_ONLY_EXTENSIONS.has(lowerExt) && !HTML_EXTENSIONS.has(lowerExt)) return false;
+  const cssSources = CSS_ONLY_EXTENSIONS.has(lowerExt) ? [strippedCode] : extractCssSources(strippedCode, true);
+  return cssSources.some(css => hasHeadingBalanceInCss(css, false));
+}
+
+function isLargeDisplaySizeValue(rawVal, pxThreshold, remThreshold, requireClampBound) {
+  const val = String(rawVal || '')
+    .replace(/!important\b/gi, '')
+    .replace(/^(?:length|size)\s*:\s*/i, '')
+    .trim();
+  if (!val) return false;
+  if (/\bclamp\s*\(/i.test(val)) {
+    if (!requireClampBound) return true;
+    const pxRe = /(\d+(?:\.\d+)?)\s*px\b/gi;
+    let m;
+    while ((m = pxRe.exec(val)) !== null) {
+      if (parseFloat(m[1]) >= 40) return true;
+    }
+    const remRe = /(\d+(?:\.\d+)?)\s*rem\b/gi;
+    while ((m = remRe.exec(val)) !== null) {
+      if (parseFloat(m[1]) >= 2.5) return true;
+    }
+    return false;
+  }
+  const pxMatch = /^(\d+(?:\.\d+)?)\s*px\b/i.exec(val);
+  if (pxMatch) return parseFloat(pxMatch[1]) >= pxThreshold;
+  const remMatch = /^(\d+(?:\.\d+)?)\s*rem\b/i.exec(val);
+  if (remMatch) return parseFloat(remMatch[1]) >= remThreshold;
+  return false;
+}
+
+function hasMarkupDisplayHeadingSize(attrs) {
+  if (/(?<![a-zA-Z0-9_-])text-[4-9]xl(?![a-zA-Z0-9_-])/.test(attrs)) {
+    return true;
+  }
+
+  const arbRe = /(?<![a-zA-Z0-9_-])text-\[([^\]]+)\]/g;
+  let m;
+  while ((m = arbRe.exec(attrs)) !== null) {
+    if (isLargeDisplaySizeValue(m[1], 40, 2.5, false)) {
+      return true;
+    }
+  }
+
+  const inlineCssRe = /\bfont-size\s*:\s*([^;}"'`]+)/gi;
+  while ((m = inlineCssRe.exec(attrs)) !== null) {
+    if (isLargeDisplaySizeValue(m[1], 40, 2.5, false)) {
+      return true;
+    }
+  }
+
+  const inlineJsRe = /\bfontSize\s*:\s*(?:['"`]([^'"`]+)['"`]|(\d+(?:\.\d+)?)(?=\s*[,}\s]))/g;
+  while ((m = inlineJsRe.exec(attrs)) !== null) {
+    if (m[1]) {
+      if (isLargeDisplaySizeValue(m[1], 40, 2.5, false)) return true;
+    } else if (m[2] && parseFloat(m[2]) >= 40) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function countHeadingWords(inner) {
+  const text = inner
+    .replace(/<svg\b[\s\S]*?<\/svg>/gi, ' ')
+    .replace(/<\/?[A-Za-z][A-Za-z0-9-]*\b(?:"[^"]*"|'[^']*'|`[^`]*`|\{[^}]*\}|[^>])*>/g, ' ');
+
+  let normalized = '';
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '{') {
+      const block = extractBalanced(text, i, '{', '}');
+      if (block) {
+        const expr = block.content.trim();
+        const strLit = /^(['"`])([\s\S]*)\1$/.exec(expr);
+        if (!expr) {
+          normalized += ' ';
+        } else if (strLit) {
+          normalized += ` ${strLit[2]} `;
+        } else {
+          normalized += ' expr ';
+        }
+        i = block.end;
+        continue;
+      }
+    }
+    normalized += text[i];
+  }
+
+  const visible = normalized
+    .replace(/&(?:apos|rsquo|#0*39|#x0*27);/gi, "'")
+    .replace(/&(?:#x[0-9a-f]+|#\d+|[a-z][a-z0-9]+);/gi, ' ')
+    .trim();
+
+  if (!visible) return 0;
+  return visible.split(/\s+/).filter(tok => /[\p{L}\p{N}]/u.test(tok)).length;
+}
+
+function checkUnbalancedDisplayHeading(code, ext, context = {}) {
+  const lowerExt = String(ext || '').toLowerCase();
+
+  if (MARKUP_EXTENSIONS.has(lowerExt)) {
+    if (context.hasCrossFileHeadingBalance) return null;
+    const inlineStyleSources = extractCssSources(code, true);
+    if (inlineStyleSources.some(css => hasHeadingBalanceInCss(css, false))) {
+      return null;
+    }
+
+    const headings = extractOpenTags(code, new Set(['h1', 'h2']));
+    for (const tag of headings) {
+      if (tag.selfClosing) continue;
+      if (!hasMarkupDisplayHeadingSize(tag.attrs)) continue;
+      if (MARKUP_HEADING_BALANCE_RE.test(tag.attrs)) continue;
+
+      const closeRe = new RegExp(`</${tag.name}\\s*>`, 'i');
+      const rest = code.slice(tag.end);
+      const closeMatch = closeRe.exec(rest);
+      if (!closeMatch) continue;
+      const inner = rest.slice(0, closeMatch.index);
+
+      if (countHeadingWords(inner) >= 4) {
+        return `multi-word display <${tag.name}> missing text-wrap: balance (text-balance) to prevent orphan line wraps`;
+      }
+    }
+    return null;
+  }
+
+  if (CSS_ONLY_EXTENSIONS.has(lowerExt)) {
+    if (context.hasCrossFileHeadingBalance) return null;
+    const rules = collectCssStyleRules(code);
+    if (rules.some(rule => selectorTargetsHeading(rule.selector) && CSS_HEADING_BALANCE_OR_NOWRAP_RE.test(rule.decls))) {
+      return null;
+    }
+    for (const rule of rules) {
+      if (!selectorTargetsHeading(rule.selector)) continue;
+      const fontSizeRe = /\bfont-size\s*:\s*([^;}\n]+)/gi;
+      let m;
+      while ((m = fontSizeRe.exec(rule.decls)) !== null) {
+        if (isLargeDisplaySizeValue(m[1], 48, 3, true)) {
+          return `large display heading rule "${rule.selector}" missing text-wrap: balance to prevent orphan line wraps`;
+        }
+      }
+    }
+    return null;
+  }
+
+  return null;
+}
+
 function scanFileContent(content, ext, context = {}) {
   const isMarkup = MARKUP_EXTENSIONS.has(ext);
   const code = typeof context.strippedCode === 'string' ? context.strippedCode : stripComments(content, isMarkup);
@@ -1832,6 +2001,7 @@ function scanFileContent(content, ext, context = {}) {
     ['scroll-setstate-thrash', checkScrollSetStateThrash(code)],
     ['excessive-font-families', checkExcessiveFontFamilies(code)],
     ['unloaded-custom-web-font', checkUnloadedCustomWebFont(code, ext, context)],
+    ['unbalanced-display-heading', checkUnbalancedDisplayHeading(code, ext, context)],
   ];
   const findings = [];
   for (const [rule, detail] of checks) {
@@ -1896,6 +2066,10 @@ async function main() {
       loadedTargets.length > 1 &&
       loadedTargets.some(item => CROSS_FILE_FONT_LOADER_RE.test(item.strippedCode));
 
+    const hasCrossFileHeadingBalance =
+      loadedTargets.length > 1 &&
+      loadedTargets.some(item => fileHasHeadingBalanceRule(item.strippedCode, item.ext));
+
     const projectFontLoaderCache = new Map();
 
     const fileFindings = [];
@@ -1904,6 +2078,7 @@ async function main() {
         strippedCode: item.strippedCode,
         hasCrossFileTabularNums,
         hasCrossFileFontLoader,
+        hasCrossFileHeadingBalance,
         filePath: item.target.abs,
         projectFontLoaderCache,
       });

@@ -1,6 +1,6 @@
 ---
 name: be-delusional
-description: "Escalate frontend design and UI/UX craft to its 100x spatial, typographic, visual, and motion ceiling with hard invariants and browser proof, then execute immediately. Use when pushing a screen, landing page, or interface past safe templates."
+description: "Escalate frontend UI/UX craft to its 100x spatial, typographic, visual, and motion ceiling with hard invariants and browser proof, then execute immediately. Use when pushing a screen or landing page past safe templates."
 license: MIT
 ---
 
@@ -36,7 +36,8 @@ Before writing the brief, answer four questions concisely:
    - **Spatial & Z-depth breakthrough** — Replace boxed templates and 50/50 splits with viewport-commanding full-bleed stages, 2.5D multi-plane Z-depth occlusion (foreground cutouts sandwiching monumental display type), scroll choreography, or live interactive canvases.
    - **Bespoke art direction & visual imagination** — Replace generic cards, stock placeholders, and AI-slop gradients with subject-authentic color worlds, custom art-directed photography/cutouts/layered SVGs, architectural type contrast, and tactile material depth.
    - **Visual zero-chrome subtraction** — Strip decorative eyebrows, fake badges/pills, nested card cages, button walls, and template filler (visual clutter only) so typography, imagery, negative space, and one primary action carry the screen.
-   - **NB3 2.5D/3D vs Zero-Refactor Upgrade Router** — For greenfield or full-rebuild creative brand, launch, story, or portfolio escalations in Designer Mode, route to [nano-banana-parallax](../nano-banana-parallax/SKILL.md) (React 19 + TS + Tailwind v4 full-bleed multi-plane worlds + optional WebGL2 `<RelightCanvas>`; refuse flat boxed-photo bands). For **existing** apps whose design system and layout stay intact, route to [nano-banana-assets](../nano-banana-assets/SKILL.md) (zero-refactor slot-audited NB3 cutouts, plates, SVGs, or isolated hero `<RelightCanvas>`).
+   - **3–5 Variant Lab & Cross-Ref Remix** — Prototype 3–5 structurally distinct working mechanics side-by-side (`scratch/variant-lab.html`) or synthesize Ref A layout + Ref B transition instead of settling for the first safe motion draft; consider an interactive full-bleed scene switcher for tactile first-second engagement.
+   - **NB3 2.5D/3D vs Zero-Refactor Upgrade Router** — For greenfield or full-rebuild creative brand, launch, story, or portfolio escalations in Designer Mode, route to [nano-banana-parallax](../nano-banana-parallax/SKILL.md) (React 19 + TS + Tailwind v4 full-bleed multi-plane worlds + optional WebGL2 `<RelightCanvas>` or single-section `<MorphCanvas>` hold; refuse flat boxed-photo bands). For **existing** apps whose design system and layout stay intact, route to [nano-banana-assets](../nano-banana-assets/SKILL.md) (zero-refactor slot-audited NB3 cutouts, plates, SVGs, or isolated hero `<RelightCanvas>`).
 3. **The hard invariants.** Lock screen scope, `0` overflow/clipping at `1440x900`, `1366x768`, and `390x844`, WCAG AA contrast (`>= 4.5:1` body, `>= 3.0:1` display), `prefers-reduced-motion` parity, and `0` broken controls.
 4. **The proof bar.** Require rendered browser screenshots plus DOM/pixel checks (`playwright-skill` or `agent-browser`, plus NB3 alpha and `check-contrast` pixel verification for multi-plane/photo overlays). Name the **honest floor**: if an asset, font, or browser ceiling blocks part of the target, report the measured limit honestly with evidence instead of faking compliance.
 

@@ -715,7 +715,7 @@ const HARNESS_CLEAN_FIXTURES = [
 ];
 
 // ============================================================================
-// Embedded 44-Fixture Designer Slop (S01-S32) & Clean Craft (C01-C12) Corpus
+// Embedded 46-Fixture Designer Slop (S01-S33) & Clean Craft (C01-C13) Corpus
 // ============================================================================
 
 const BENCHMARK_FIXTURES = {
@@ -1111,6 +1111,18 @@ export function ScrollProgressBar() {
 </html>
 `,
 
+  // S33: Multi-word display <h1> missing text-wrap: balance (text-balance)
+  'S33-unbalanced-display-heading.tsx': `export function StudioHero() {
+  return (
+    <section className="p-8 bg-[#f4f5f7] text-[#17191f]">
+      <h1 className="text-5xl font-medium tracking-tight">
+        Precision ceramic vessels shaped by woodfire
+      </h1>
+    </section>
+  );
+}
+`,
+
   // C01: Clean Track A static editorial HTML (component-scoped surgical reduced-motion, 0 craft-gate findings, 0 impeccable findings)
   'C01-clean-track-a.html': `<!doctype html>
 <html lang="en">
@@ -1440,6 +1452,19 @@ body {
   font-family: "Newsreader", Georgia, serif;
 }
 `,
+
+  // C13: Clean balanced multi-word display <h1> + short 2-word display <h2> (negative for #32)
+  'C13-clean-balanced-heading.tsx': `export function BalancedStudioHero() {
+  return (
+    <section className="p-8 bg-[#f4f5f7] text-[#17191f]">
+      <h1 className="text-5xl font-medium tracking-tight text-balance">
+        Precision ceramic vessels shaped by woodfire
+      </h1>
+      <h2 className="mt-4 text-5xl font-medium">Atelier Nord</h2>
+    </section>
+  );
+}
+`,
 };
 
 const CRAFT_GATE_EXPECTATIONS = [
@@ -1473,6 +1498,7 @@ const CRAFT_GATE_EXPECTATIONS = [
   ['S29-pure-bw-theme-token.css', 'pure-bw-theme-token'],
   ['S30-scroll-setstate-thrash.tsx', 'scroll-setstate-thrash'],
   ['S31-excessive-font-families.html', 'excessive-font-families'],
+  ['S33-unbalanced-display-heading.tsx', 'unbalanced-display-heading'],
 ];
 
 const CRAFT_CLEAN_UI_FIXTURES = [
@@ -1487,6 +1513,7 @@ const CRAFT_CLEAN_UI_FIXTURES = [
   'C10-clean-raf-scroll.tsx',
   'C11-clean-docs-fonts.html',
   'C12-clean-loaded-font.css',
+  'C13-clean-balanced-heading.tsx',
 ];
 
 // ============================================================================
@@ -2583,6 +2610,7 @@ async function runGate3(tmpRoot, opts) {
       'skills/nano-banana-assets/scripts/audit_slots.mjs',
       'skills/nano-banana-parallax/SKILL.md',
       'skills/nano-banana-parallax/scripts/layer_pipeline.mjs',
+      'skills/nano-banana-parallax/scripts/morph_sequence.mjs',
       'skills/extract-taste/SKILL.md',
       'skills/extract-taste/measure.mjs',
       'skills/motionsites-web-builder/SKILL.md',
@@ -2907,7 +2935,7 @@ async function runGate3(tmpRoot, opts) {
   checkHookBatch('Codex Designer hooks on space path (5/5)', codexHookResults);
   checkHookBatch('Designer missing-skill fail-open (Claude + Codex: 10/10)', missingDesResults);
 
-  // 3.4 Evaluate 44-Fixture Slop Recall (31/31 craft-gate + S11 prose = 32/32) & Clean Craft FP (0/12) Benchmark
+  // 3.4 Evaluate 46-Fixture Slop Recall (32/32 craft-gate + S11 prose = 33/33) & Clean Craft FP (0/13) Benchmark
   const craftSlopJson = parseJsonSafe(craftSlopRes.stdout);
   const craftCleanJson = parseJsonSafe(craftCleanRes.stdout);
   const craftUnloadedFontFailJson = parseJsonSafe(craftUnloadedFontFailRes.stdout);
@@ -2951,7 +2979,7 @@ async function runGate3(tmpRoot, opts) {
     cleanFps.push(`craft-gate:styles.css-disk-loader(exit=${craftLoadedFontDiskRes.status},findings=${JSON.stringify(craftLoadedFontDiskJson?.findings || [])})`);
   }
 
-  // In-process craft-gate sub-checks for variant branches across rules #20-#31
+  // In-process craft-gate sub-checks for variant branches across rules #20-#32
   const craftGateMod = require(craftGateScript);
   const craftSubChecks = [
     ['plain universal * reduced-motion', '@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }\n', '.css', 'nuclear-reduced-motion'],
@@ -2988,6 +3016,7 @@ async function runGate3(tmpRoot, opts) {
     ['pure black token (#28)', ':root { --bg-canvas: #000; }\n', '.css', 'pure-bw-theme-token'],
     ['JSX onScroll setState (#29)', 'export function Box() { return <div onScroll={e => setProgress(e.currentTarget.scrollTop)} />; }', '.tsx', 'scroll-setstate-thrash'],
     ['HTML <style> unloaded bespoke font (#31)', '<!doctype html><html lang="en"><head><style>h1 { font-family: "Fraunces", Georgia, serif; }</style></head><body><h1>Studio</h1></body></html>\n', '.html', 'unloaded-custom-web-font'],
+    ['CSS large display h1 missing text-wrap: balance (#32)', 'h1 { font-size: 3.5rem; line-height: 1.05; }\n', '.css', 'unbalanced-display-heading'],
   ];
   for (const [label, src, ext, expectedRule] of craftSubChecks) {
     const rules = craftGateMod.scanFileContent(src, ext).map(r => r.rule);
@@ -2996,7 +3025,7 @@ async function runGate3(tmpRoot, opts) {
     }
   }
 
-  // Negative regression sub-checks for hardened nuclear-reduced-motion, micro-text-under-13px, and unloaded-custom-web-font rules (0 FP)
+  // Negative regression sub-checks for hardened nuclear-reduced-motion, micro-text-under-13px, unloaded-custom-web-font, and unbalanced-display-heading rules (0 FP)
   const craftNegativeSubChecks = [
     [
       'surgical reduced-motion (html + [data-m-loop] * + .m-enter)',
@@ -3043,6 +3072,21 @@ async function runGate3(tmpRoot, opts) {
       `body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }\n`,
       '.css',
     ],
+    [
+      'CSS large display h1 with text-wrap: balance passes Check #32',
+      `h1 { font-size: 3.5rem; text-wrap: balance; }\n`,
+      '.css',
+    ],
+    [
+      'short 2-word display h1 passes Check #32',
+      `export function ShortTitle() { return <h1 className="text-6xl font-medium">Atelier Nord</h1>; }\n`,
+      '.tsx',
+    ],
+    [
+      'C01-style moderate 2.25rem h1 passes Check #32',
+      `h1 { font-size: 2.25rem; }\n`,
+      '.css',
+    ],
   ];
   for (const [label, src, ext] of craftNegativeSubChecks) {
     const rules = craftGateMod.scanFileContent(src, ext).map(r => r.rule);
@@ -3057,7 +3101,7 @@ async function runGate3(tmpRoot, opts) {
     missedSlop.push(`impeccable S01-neon-slop.html expected exit 2 (got ${impSlopRes.status}: ${impSlopRes.stderr.trim().slice(0, 120)})`);
   }
 
-  // Clean Craft FP count (must be 0/12 across designer-craft-gate, avoid-ai-writing, and impeccable)
+  // Clean Craft FP count (must be 0/13 across designer-craft-gate, avoid-ai-writing, and impeccable)
   for (const item of craftCleanJson?.findings || []) {
     cleanFps.push(`craft-gate:${path.basename(item.file)}[${(item.rules || []).map(r => r.rule).join(',')}]`);
   }
@@ -3069,9 +3113,9 @@ async function runGate3(tmpRoot, opts) {
     cleanFps.push(`impeccable:C01-C05(exit=${impCleanRes.status},out=${impCleanRes.stdout.trim().slice(0, 160)})`);
   }
 
-  const expectedCraftCount = CRAFT_GATE_EXPECTATIONS.length + 1; // 30 batched + 1 isolated S32 (unloaded-custom-web-font)
-  const expectedTotalSlop = expectedCraftCount + 1; // 31 craft-gate + 1 avoid-ai-writing
-  const expectedTotalClean = CRAFT_CLEAN_UI_FIXTURES.length + 1; // 11 UI + 1 prose
+  const expectedCraftCount = CRAFT_GATE_EXPECTATIONS.length + 1; // 31 batched + 1 isolated S32 (unloaded-custom-web-font) = 32 craft-gate checks
+  const expectedTotalSlop = expectedCraftCount + 1; // 32 craft-gate + 1 avoid-ai-writing (S01-S33)
+  const expectedTotalClean = CRAFT_CLEAN_UI_FIXTURES.length + 1; // 12 UI + 1 prose (C01-C13)
   const totalBenchFixtures = expectedTotalSlop + expectedTotalClean;
   gate.check(
     `${totalBenchFixtures}-fixture benchmark: ${expectedTotalSlop}/${expectedTotalSlop} slop recall (${expectedCraftCount}/${expectedCraftCount} craft-gate + prose) & 0/${expectedTotalClean} clean craft FP`,

@@ -6,7 +6,7 @@ license: "MIT"
 
 # Anti-AI-Slop Standards
 
-Eliminate visual, structural, chromatic, typographic, motion, and copywriting clichés across web and mobile UIs unless explicitly overridden. Pair with [UI_Always.md](../../rules/UI_Always.md), [MOTION.md](../../rules/MOTION.md), [impeccable](../impeccable/SKILL.md), [design-taste-frontend](../design-taste-frontend/SKILL.md), and [avoid-ai-writing](../avoid-ai-writing/SKILL.md) (use [unslop](../unslop/SKILL.md) for 9-pass redlining of existing screens, live URLs, or RTL). Mechanical slop, banned fonts, `>2` font families, `<13px` micro-text, pure B/W tokens, `<br><em>` splits, decorative `01`/`02`/Roman prefixes, scroll-`setState`, a11y, motion, and placeholders are enforced automatically by the **31-check `designer-craft-gate.cjs`** (`PostToolUse` + `Stop`).
+Eliminate visual, structural, chromatic, typographic, motion, and copywriting clichés across web and mobile UIs unless explicitly overridden. Pair with [UI_Always.md](../../rules/UI_Always.md), [MOTION.md](../../rules/MOTION.md), [impeccable](../impeccable/SKILL.md), [design-taste-frontend](../design-taste-frontend/SKILL.md), and [avoid-ai-writing](../avoid-ai-writing/SKILL.md) (use [unslop](../unslop/SKILL.md) for 9-pass redlining of existing screens, live URLs, or RTL). Mechanical slop, banned fonts, `>2` font families, `<13px` micro-text, pure B/W tokens, `<br><em>` splits, unbalanced display headings (`text-wrap: balance`), decorative `01`/`02`/Roman prefixes, scroll-`setState`, a11y, motion, and placeholders are enforced automatically by the **32-check `designer-craft-gate.cjs`** (`PostToolUse` + `Stop`).
 
 ## 1. Structural & Compositional Taste
 - **No Centered Hero + Fake macOS Terminal Formula:** Reject eyebrow pill + centered `H1` + twin buttons + fake traffic-light window. Lead with asymmetric or artifact-led heroes showing real UI (delete kickers/eyebrows).
@@ -37,7 +37,7 @@ Resolve all findings in one bounded pass (precedence per [frontend.md](../../rul
 
 | Gate | Scope & Command |
 | --- | --- |
-| **Designer Craft Gate (31 checks)** | Always (`PostToolUse` + `Stop`): `node .codex/skills/anti-ai-slop/scripts/designer-craft-gate.cjs --phase stop` |
+| **Designer Craft Gate (32 checks)** | Always (`PostToolUse` + `Stop`): `node .codex/skills/anti-ai-slop/scripts/designer-craft-gate.cjs --phase stop` |
 | **Impeccable Detector** | Always: `.codex/skills/impeccable/scripts/impeccable detect <path>` (Windows: `impeccable.cmd`) |
 | **Avoid-AI-Writing Gate** | Always: `node .codex/skills/avoid-ai-writing/bin/avoid-ai-writing-gate.js --context marketing --threshold 6 <files...>` |
 | **Tasteskill `gate.mjs`** | Track A static sites **only** (`.taste-skill/build.json` armed; never dashboards): `node .codex/skills/design-taste-frontend/scripts/gate.mjs <target>` |

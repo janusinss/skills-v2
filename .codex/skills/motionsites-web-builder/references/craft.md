@@ -41,6 +41,8 @@ These are the recurring decisions that separate gallery-grade pages from average
 
 - **Scale contrast does the work:** the H1 is 5–6× the body size.
 - **Break headlines by hand** into 2–3 lines. Stop bad wraps on desktop (`white-space: nowrap` per line) and let the lines flow on mobile.
+- **Balance multi-word display headings (`h1`/`h2`)** with `text-wrap: balance` (`text-balance`) so no lone orphan word hangs on the final line (enforced mechanically by `designer-craft-gate.cjs`).
+- **Optical `-1px` hierarchy:** step card body copy and button labels `-1px` below surrounding body copy (staying `>= 13px`) and keep card titles strictly smaller than section headings.
 - **Gradient text is rare and controlled:** a subtle vertical silver on display type, or nothing at all.
 - **Wordmarks** are tight-tracked text with a superscript ®/™, or a small custom inline-SVG mark. Never a generic icon next to a bold word.
 - **At most 2 families,** plus an optional mono for labels. Load only the weights you use.

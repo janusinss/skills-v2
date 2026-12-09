@@ -666,3 +666,181 @@ document.querySelectorAll('.boomerang').forEach((el) => boomerangVideo(el));
 ```
 
 **Mobile:** preload only the active clip (`preload="metadata"` on the rest) to save data; the others load on first tap.
+
+---
+
+## 10. Interactive full-bleed scene / media switcher
+
+**What / when:** A restrained bottom-edge click + keyboard (`ArrowLeft`/`ArrowRight`/`Home`/`End`) backdrop switcher letting visitors toggle 3–5 full-bleed photographs, NB3 plates, or shader moods in second 1 without adding navbar or card clutter. Ideal when a minimal hero wants tactile first-second interaction at `light` runtime cost.
+
+**Premium parameters**
+- GPU-only transition: `opacity` crossfade or `clip-path: inset(0 0 0 0)` blinds wipe over **450–650 ms** `--ease-out-quint` (`cubic-bezier(0.22, 1, 0.36, 1)`). Keep `transition-property` restricted to `opacity, clip-path`.
+- Smart preloading: eager-load active plate (`fetchpriority="high"`), preload only the adjacent plates (`(i ± 1 + n) % n`) via `img.decode()`, and leave remaining plates lazy until adjacent.
+- Accessible tablist: `role="tablist"` container with `role="tab"`, `aria-selected`, roving `tabindex` (`0` on active, `-1` on others), `aria-controls`, and `ArrowLeft`/`ArrowRight`/`Home`/`End` focus + selection movement.
+- Ergonomics & contrast: every tab meets `min-height: 44px; min-width: 44px` tap targets; use semantic tokens (`--bg`, `--fg`, `--surface`, `--border`, `--accent`) with zero pure `#000`/`#fff`.
+- Reduced motion: instant cut (`transition: none`) under `@media (prefers-reduced-motion: reduce)`.
+
+**Implementation (vanilla)**
+```html
+<section class="mswitch" aria-label="Featured environments">
+  <div class="mswitch__stage" role="tabpanel" id="mswitch-panel" aria-live="polite">
+    <img class="mswitch__plate is-active" src="plate-1.webp" alt="Warm travertine courtyard at dawn" fetchpriority="high" decoding="async">
+    <img class="mswitch__plate" data-src="plate-2.webp" alt="Brushed slate atrium in noon light" loading="lazy" decoding="async">
+    <img class="mswitch__plate" data-src="plate-3.webp" alt="Cedar pavilion illuminated at dusk" loading="lazy" decoding="async">
+  </div>
+  <div class="mswitch__scrim" aria-hidden="true"></div>
+  <div class="mswitch__content">
+    <h1>Architecture tuned to the hour</h1>
+    <div class="mswitch__bar" role="tablist" aria-label="Scene mood">
+      <button class="mswitch__tab" role="tab" aria-selected="true"  aria-controls="mswitch-panel" tabindex="0">01 Dawn</button>
+      <button class="mswitch__tab" role="tab" aria-selected="false" aria-controls="mswitch-panel" tabindex="-1">02 Noon</button>
+      <button class="mswitch__tab" role="tab" aria-selected="false" aria-controls="mswitch-panel" tabindex="-1">03 Dusk</button>
+    </div>
+  </div>
+</section>
+```
+```css
+.mswitch{
+  --bg:#0e0f12;--fg:#f2efe9;--surface:rgba(18,20,24,.72);--border:rgba(242,239,233,.18);--accent:#d8c4a0;
+  position:relative;min-height:100svh;min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--fg);
+}
+.mswitch__stage{position:absolute;inset:0}
+.mswitch__plate{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;
+  clip-path:inset(0 0 100% 0);will-change:opacity,clip-path;
+  transition:opacity 550ms var(--ease-out-quint),clip-path 550ms var(--ease-out-quint);
+}
+.mswitch__plate.is-active{opacity:1;clip-path:inset(0 0 0 0);z-index:1}
+.mswitch__scrim{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(to top,rgba(14,15,18,.78),rgba(14,15,18,.12) 45%,transparent)}
+.mswitch__content{
+  position:relative;z-index:3;min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;
+  justify-content:flex-end;gap:24px;padding:clamp(24px,4vw,56px);padding-bottom:max(32px,env(safe-area-inset-bottom));
+}
+.mswitch__bar{
+  display:inline-flex;flex-wrap:wrap;gap:6px;width:fit-content;padding:4px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--border);backdrop-filter:blur(14px);
+}
+.mswitch__tab{
+  min-height:44px;min-width:44px;padding:0 16px;border:0;border-radius:999px;background:transparent;
+  color:var(--fg);opacity:.68;font:500 13px/1 inherit;cursor:pointer;transition:opacity 200ms var(--ease-material),background-color 200ms var(--ease-material);
+}
+.mswitch__tab:hover{opacity:.92}
+.mswitch__tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;opacity:1}
+.mswitch__tab[aria-selected="true"]{opacity:1;background:rgba(242,239,233,.14)}
+@media (prefers-reduced-motion:reduce){.mswitch__plate{transition:none;clip-path:none}}
+```
+```js
+(() => {
+  const root = document.querySelector('.mswitch');
+  const plates = [...root.querySelectorAll('.mswitch__plate')];
+  const tabs = [...root.querySelectorAll('[role="tab"]')];
+  let active = 0;
+
+  const warm = (idx) => {
+    const img = plates[(idx + plates.length) % plates.length];
+    if (!img) return;
+    if (img.dataset.src) { img.src = img.dataset.src; delete img.dataset.src; }
+    if (img.decode) img.decode().catch(() => {});
+  };
+
+  const select = (next, focusTab = false) => {
+    const idx = (next + plates.length) % plates.length;
+    if (idx === active) return;
+    plates[active].classList.remove('is-active');
+    tabs[active].setAttribute('aria-selected', 'false');
+    tabs[active].tabIndex = -1;
+    warm(idx);
+    plates[idx].classList.add('is-active');
+    tabs[idx].setAttribute('aria-selected', 'true');
+    tabs[idx].tabIndex = 0;
+    if (focusTab) tabs[idx].focus();
+    active = idx;
+    warm(idx - 1); warm(idx + 1);
+  };
+
+  warm(1); warm(plates.length - 1);
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(i));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); select(i + 1, true); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); select(i - 1, true); }
+      else if (e.key === 'Home') { e.preventDefault(); select(0, true); }
+      else if (e.key === 'End') { e.preventDefault(); select(plates.length - 1, true); }
+    });
+  });
+})();
+```
+
+**React 19 variant**
+```tsx
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+
+type Scene = { id: string; label: string; src: string; alt: string };
+
+export function SceneSwitcher({ scenes }: { scenes: Scene[] }) {
+  const [active, setActive] = useState(0);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    const indices = [(active + 1) % scenes.length, (active - 1 + scenes.length) % scenes.length];
+    for (const i of indices) {
+      const img = new Image();
+      img.src = scenes[i].src;
+      img.decode?.().catch(() => {});
+    }
+  }, [active, scenes]);
+
+  const move = (next: number) => {
+    const idx = (next + scenes.length) % scenes.length;
+    setActive(idx);
+    tabRefs.current[idx]?.focus();
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); move(i + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); move(i - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); move(0); }
+    else if (e.key === 'End') { e.preventDefault(); move(scenes.length - 1); }
+  };
+
+  return (
+    <section className="mswitch" aria-label="Featured environments">
+      <div className="mswitch__stage" role="tabpanel" id="mswitch-panel" aria-live="polite">
+        {scenes.map((scene, i) => {
+          const isNear = i === active || i === (active + 1) % scenes.length || i === (active - 1 + scenes.length) % scenes.length;
+          return (
+            <img
+              key={scene.id}
+              src={isNear ? scene.src : undefined}
+              alt={scene.alt}
+              decoding="async"
+              fetchPriority={i === active ? 'high' : 'auto'}
+              className={`mswitch__plate${i === active ? ' is-active' : ''}`}
+            />
+          );
+        })}
+      </div>
+      <div className="mswitch__bar" role="tablist" aria-label="Scene mood">
+        {scenes.map((scene, i) => (
+          <button
+            key={scene.id}
+            ref={(el) => { tabRefs.current[i] = el; }}
+            type="button"
+            role="tab"
+            aria-selected={i === active}
+            aria-controls="mswitch-panel"
+            tabIndex={i === active ? 0 : -1}
+            className="mswitch__tab"
+            onClick={() => setActive(i)}
+            onKeyDown={(e) => onKeyDown(e, i)}
+          >
+            {scene.label}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+```
+
+**Reduced motion & mobile:** `@media (prefers-reduced-motion: reduce)` removes transitions and `clip-path` so scenes cut instantly. Keep labels 1–2 words (`01 Dawn`, `02 Noon`, `03 Dusk`) so the pill stays single-row on `375px` viewports with `>= 44px` tap targets.

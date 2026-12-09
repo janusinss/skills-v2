@@ -1,6 +1,6 @@
 # Technique library: index
 
-58 tested recipes in 7 files. Each recipe has what/when, the premium parameter values, a vanilla single-file implementation, a React/Framer variant where it differs meaningfully, and reduced-motion and mobile notes. Every file opens with its conventions and the shared easing tokens its code uses.
+59 tested recipes in 7 files. Each recipe has what/when, the premium parameter values, a vanilla single-file implementation, a React/Framer variant where it differs meaningfully, and reduced-motion and mobile notes. Every file opens with its conventions and the shared easing tokens its code uses.
 
 ## How to choose a signature
 
@@ -22,6 +22,7 @@ Pick **one signature technique per page**: the single idea the page will be reme
 | Scroll-scrubbed video with canvas frame cache | video-and-media.md | Scrolling should drive a transformation clip behind sparse copy | heavy |
 | Boomerang (ping-pong) video loop | video-and-media.md | A non-looping clip (push-in, bloom, smoke) must loop seamlessly; pre-render it (runtime capture is heavy) | light |
 | Crossfading multi-video scene switcher | video-and-media.md | Visitors pick an atmosphere or location from 3–5 moods | heavy |
+| Interactive full-bleed scene / media switcher | video-and-media.md | Minimal full-bleed hero needs a tactile first-second click/keyboard backdrop switcher without navbar clutter | light |
 | Liquid-glass surface | surfaces-and-buttons.md | UI floats over moving footage: nav, chips, cards, secondary CTAs | light |
 | Frosted glass UI kit (chips, badge, numbered panel, contact card) | surfaces-and-buttons.md | Text must sit *on* glass over video and stay legible | light |
 | Premium button finishes (liquid metal, halo, jewel) | surfaces-and-buttons.md | The CTA itself should feel machined or glow on a dark hero | light |

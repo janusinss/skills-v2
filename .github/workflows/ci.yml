@@ -41,6 +41,7 @@ jobs:
             .agents/skills/nano-banana-assets/scripts/audit_slots.mjs \
             .agents/skills/nano-banana-parallax/scripts/layer_pipeline.mjs \
             .agents/skills/nano-banana-parallax/scripts/qa_capture.mjs \
+            .agents/skills/nano-banana-parallax/scripts/morph_sequence.mjs \
             tools/claude/templates/scripts/harness-hook.cjs \
             tools/claude/templates/scripts/designer-hook.cjs \
             tools/claude/templates/scripts/memory-brief.cjs \

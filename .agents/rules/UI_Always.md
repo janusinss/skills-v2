@@ -5,7 +5,7 @@ description: Self-correction rules for frontend layout, UI, mobile responsivenes
 
 # Frontend Quality Floor (`UI_Always.md`)
 
-Apply automatically when inspecting or editing UI. Track A vs B/C rules follow [frontend.md](./frontend.md#conflict-tie-breaker-table). Mechanical checks (overflow, a11y labels, input-zoom, button `type`, `tabular-nums`, SVG aspect, banned fonts, `<13px` text, pure B/W) run via **31-check `designer-craft-gate.cjs`**.
+Apply automatically when inspecting or editing UI. Track A vs B/C rules follow [frontend.md](./frontend.md#conflict-tie-breaker-table). Mechanical checks (overflow, a11y labels, input-zoom, button `type`, `tabular-nums`, SVG aspect, banned fonts, `<13px` text, pure B/W, unbalanced display headings) run via **32-check `designer-craft-gate.cjs`**.
 
 ## 1. Viewport & Layout Integrity (Zero Overflow)
 - **Flex/Grid Shell:** `max-width: 100%`, `box-sizing: border-box`, `overflow-x: clip`, `min-width: 0` on text-holding flex/grid items, `min-height: 100dvh` (`100svh` Track A) flex-column shell, `scrollbar-gutter: stable`, `overflow-x: auto` mobile table wrappers.
@@ -16,7 +16,7 @@ Apply automatically when inspecting or editing UI. Track A vs B/C rules follow [
 - `cursor: pointer` on interactive controls, mobile targets `>=44x44px` (inline prose exempt per WCAG 2.5.8), high-contrast `:focus-visible` rings.
 
 ## 3. Typography & Scannability
-- Cap body measure at `65ch`–`75ch`, enable font smoothing, pair `text-overflow: ellipsis` with `title`/disclosure, meet WCAG AA (`>=4.5:1` body, `>=3:1` large).
+- Cap body measure at `65ch`–`75ch`, apply `text-wrap: balance` on display headings (`h1`/`h2`), enable font smoothing, pair `text-overflow: ellipsis` with `title`/disclosure, meet WCAG AA (`>=4.5:1` body, `>=3:1` large).
 
 ## 4. Media & Asset Stability (Zero CLS)
 - Explicit `width`/`height` or `aspect-ratio`, `object-fit: cover` + `display: block`, padded SVG `viewBox`, uniform icons (`16px`/`20px`, `1.5px` stroke), `>=4.5:1` scrims on Track B/C text over photos.

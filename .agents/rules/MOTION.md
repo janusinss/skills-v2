@@ -5,7 +5,7 @@ description: 3-Track Motion Authority Router, React 19/Next.js and GSAP lifecycl
 
 # Motion & Interactive Animation Standards (`MOTION.md`)
 
-Pick 1 track, 1 easing grammar, and 1 reveal idiom per page. Mechanical checks (layout-thrash, `transition: all`, legacy `framer-motion`, GSAP leaks, scroll listeners/scroll-`setState`, reduced-motion, `opacity: 0` traps, smooth scroll) run via **31-check `designer-craft-gate.cjs`**.
+Pick 1 track, 1 easing grammar, and 1 reveal idiom per page. Mechanical checks (layout-thrash, `transition: all`, legacy `framer-motion`, GSAP leaks, scroll listeners/scroll-`setState`, reduced-motion, `opacity: 0` traps, smooth scroll) run via **32-check `designer-craft-gate.cjs`**.
 
 ## 1. 3-Track Motion Authority Router
 | Track | Scope & Trigger | Authority | Press & Easing | Allowed Engines |
@@ -18,7 +18,7 @@ Pick 1 track, 1 easing grammar, and 1 reveal idiom per page. Mechanical checks (
 - **Islands & GSAP:** Keep `"use client"` on leaf `motion/react` islands (`viewport={{ once: true, amount: "some" }}`, `<MotionConfig reducedMotion="user">`). Wrap GSAP in `gsap.context()` + `ctx.revert()` (or `useGSAP`) and `gsap.matchMedia()`. Check `animation-timeline`/View Transitions via [frontend.md](./frontend.md) Stage 1.
 - **Springs (`stiffness/damping`, Track B):** Gentle (`120/14`: modals/reveals) · Snappy (`280/20`: buttons/tabs) · Bouncy (`400/12`, `3%`–`8%`, `<=300ms`: celebratory only; banned Track A/C).
 - **Signature Budget:** `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or transition (`<=500ms`) + 2–3 scroll/gallery moments + unified hover/menu/footer. `Persuade`: 1 hero + 1–2 scroll moments + unified hover/button feel.
-- **2.5D/3D Parallax & Recipe Router:** Route full-bleed ref-driven React 19 multi-plane stories, spine-locked wipes, and WebGL2 `<RelightCanvas>` relighting to [nano-banana-parallax](../skills/nano-banana-parallax/SKILL.md); pick standard recipes from [motionsites-web-builder/references/techniques/INDEX.md](../skills/motionsites-web-builder/references/techniques/INDEX.md).
+- **2.5D/3D Parallax & Recipe Router:** Route full-bleed ref-driven React 19 multi-plane stories, spine-locked wipes, and WebGL2 `<RelightCanvas>` relighting to [nano-banana-parallax](../skills/nano-banana-parallax/SKILL.md); pick standard recipes from [motionsites-web-builder/references/techniques/INDEX.md](../skills/motionsites-web-builder/references/techniques/INDEX.md). For at most ONE pinned physical-transformation beat per site, use its optional Locked-Camera `<MorphCanvas>` (`NB3` tripod-locked keyframes -> `Omni 1.2 Flash` `720p` `x1` -> `morph_sequence.mjs` `24fps` WebP + bounded `ImageBitmap` LRU + reduced-motion stepper).
 
 ## 3. GPU, Progressive Reveals & Cleanup (All Tracks)
 - **Compositor & Reveals:** Animate `transform`, `opacity`, `clip-path`, and composited `filter` only (FLIP/View Transitions for layout shifts). Gate hidden reveal states behind `.js-ready` so sections never trap blank.

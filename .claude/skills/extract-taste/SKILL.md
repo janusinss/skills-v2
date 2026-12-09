@@ -1,6 +1,6 @@
 ---
 name: extract-taste
-description: "Reverse-engineer a live URL, screenshot, video, or image into measured design tokens, hover/motion specimens, and an interactive Shadow DOM canvas that seeds DESIGN.md. Use when extracting a site's design system or matching a visual reference."
+description: "Reverse-engineer a URL, screenshot, or video into measured design tokens, hover/motion specimens, and a Shadow DOM canvas seeding DESIGN.md, or remix details across refs. Use when extracting or remixing visual references."
 license: MIT
 ---
 
@@ -75,6 +75,11 @@ Copy `canvas/index.html` and `canvas/canvas.js` into `taste/<slug>/`, replace ex
 1. Run `M check taste/<slug>/index.html scratch/taste-tmp [--cdp <url>]` and fix all errors/warnings.
 2. Diff 1:1 2x solo shots against source in order: (1) largest type size/weight, (2) line-height/tracking, (3) ink levels, (4) hairlines/radii, (5) spacing, (6) states/motion. Verify `Application` against `Rules`/`Avoid`.
 3. **Seed `DESIGN.md`**: Seed `./DESIGN.md` from `taste/<slug>/index.html`'s `:root` tokens and `Rules` comment, then hand off to `frontend.md` / `impeccable` / `MOTION.md`. Report in `< 12` lines: path, `Feels`, palette, fonts/swaps, pieces, eyed values, and `use the taste in taste/<slug> to build ...`.
+
+## Micro-Detail & Cross-Reference Remix (Ref A + Ref B)
+
+- **Surgical Single-Detail Extraction:** Extract ONE isolated interaction, transition, or component mechanic from a live URL, video, screenshot, or optional connected MCP reference (`details.so` / MotionSites) and adapt it onto the target project's `./DESIGN.md` tokens without rebuilding the whole source site.
+- **Cross-Reference Synthesis (`Ref A + Ref B`):** Combine 1 structural/layout pattern from `Ref A` with 1 motion/transition mechanic from `Ref B` (or one of [motionsites-web-builder](../motionsites-web-builder/SKILL.md)'s 59 local MIT recipes), optionally comparing **3–5 working variants** in `scratch/variant-lab.html` before shipping the winner (strictly preserving IP, original copy, and zero-source-asset boundaries).
 
 ## Building With a Taste
 

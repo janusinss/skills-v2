@@ -1,6 +1,6 @@
 ---
 name: "nano-banana-parallax"
-description: "Builds full-bleed React 19 + TS + Tailwind v4 2.5D/3D parallax websites with Gemini Nano Banana 3 RGBA planes, optional WebGL2 depth/normal relighting, and Playwright pixel-contrast QA. Use when creating an immersive scroll-driven visual story or brand site."
+description: "Builds full-bleed React 19 + TS + Tailwind v4 2.5D parallax sites with Nano Banana 3 RGBA planes, optional WebGL2 relighting or scroll-scrubbed morph hold, and Playwright contrast QA. Use for scroll-driven brand stories."
 license: "Apache-2.0"
 metadata:
   author: "Google Gemini"
@@ -23,10 +23,10 @@ Playwright pixel-contrast QA.
 -   **Modern Frontend Stack First (Mandatory):** Default to **Vite + React 19 +
     TypeScript + Tailwind CSS v4** (or a **Next.js App Router `'use client'`
     stage island**) with typed scene/layer components (`<ParallaxStage>`,
-    `<ParallaxLayer>`, `<WipeTransition>`, `<RelightCanvas>`, native React
-    `<dialog>` modals). **Never fall back to plain vanilla HTML/CSS/JS**
-    (`index.html` + `styles.css` + `app.js`) unless the user explicitly asks for
-    vanilla. Copy-ready code lives in
+    `<ParallaxLayer>`, `<WipeTransition>`, `<RelightCanvas>`, optional
+    `<MorphCanvas>`, native React `<dialog>` modals). **Never fall back to plain
+    vanilla HTML/CSS/JS** (`index.html` + `styles.css` + `app.js`) unless the
+    user explicitly asks for vanilla. Copy-ready code lives in
     [react-webgl-architecture.md](references/react-webgl-architecture.md).
 -   **100% Full-Bleed NB3 Photographic Worlds on EVERY Chapter (Mandatory):**
     Every chapter (opening cover, every middle story chapter, and closing
@@ -34,6 +34,19 @@ Playwright pixel-contrast QA.
     environment (`z-scene` + `z-mid`/`z-near` RGBA planes). **Explicitly BAN
     flat solid-color bands with boxed rounded-rectangle `<img>` cards**
     interrupting the world.
+-   **3-Engine Hybrid Architecture:** Combine engines intentionally without
+    diluting static craft or blowing mobile memory budgets:
+    1.  **Rigid 2.5D Multi-Plane Parallax (Default across site):** Static
+        `4K`/`2K` transparent RGBA planes (`z-scene` + `z-mid` + `z-near` +
+        `z-wipe`) creating **spatial depth-of-field offset** while objects stay
+        undeformed (`0`-credit Flow `2K / High / x2` or API Path 1).
+    2.  **60fps WebGL2 Relighting (Optional on tactile static scenes):**
+        Pixel-aligned depth + normal maps (`<RelightCanvas>`).
+    3.  **Locked-Camera Temporal Morph Hold (Optional — MAX 1 signature section
+        per site):** ONE pinned transformation beat where the hero object itself
+        physically transforms (pours, opens, blooms, cooks, assembles) via
+        tripod-locked NB3 keyframes, `Gemini Omni 1.2 Flash` (`720p`, `x1`),
+        `morph_sequence.mjs`, and `<MorphCanvas>` (see Stage 3 Step E).
 
 --------------------------------------------------------------------------------
 
@@ -227,6 +240,51 @@ Prefer sequential `4K` API calls (at most `2` concurrent) and follow
     models** and automatic static `<img>` fallback under
     `prefers-reduced-motion: reduce` or missing WebGL2.
 
+5.  **Step E (Optional — MAX 1 Signature Section Per Site) — Locked-Camera Temporal Morph Hold:**
+    Use ONLY for ONE pinned transformation beat where the hero object itself
+    physically transforms (pours, opens, blooms, cooks, assembles); keep all
+    other chapters on Rigid 2.5D Multi-Plane Parallax (recipes in
+    [prompt-recipes.md](references/prompt-recipes.md) §2F):
+    -   **Step E1 — Tripod-Locked Studio Keyframes (`Nano Banana 3`, `0` credits
+        in Flow `2K / High / x2` or API `--ref`):** Generate `4` keyframes
+        (Compact default) or `6` keyframes (Flagship cinema tier), **ALWAYS
+        branching `K2..KN` directly from master `K1`** (never chain
+        `K2->K3->K4`!). Verify zero camera drift BEFORE generating video:
+
+        ```bash
+        node {skill_dir}/scripts/morph_sequence.mjs check-alignment \
+          --master work/k1.jpg --targets work/k2.jpg work/k3.jpg work/k4.jpg
+        ```
+
+    -   **Step E2 — First/Last-Frame Continuous Morph Videos (`Gemini Omni 1.2
+        Flash`):** Pair adjacent keyframes `(K1->K2)`, `(K2->K3)`, ...,
+        `(K_{N-1}->K_N)` in Google Flow `Video -> Frames to Video` (`Gemini Omni
+        1.2 Flash`, `720p`, **`x1` output** only to conserve video credits,
+        adjustable duration) to produce `N - 1` (`3-5`) continuous morphing
+        clips.
+    -   **Step E3 — Seam-Deduplicated WebP Extraction (`morph_sequence.mjs
+        extract`):** Extract dual-tier desktop/mobile WebP frames (`~180-476`
+        desktop, `~100-240` mobile), drop duplicated boundary frames, and emit
+        `manifest.json`:
+
+        ```bash
+        node {skill_dir}/scripts/morph_sequence.mjs extract \
+          --clips work/m1.mp4 work/m2.mp4 work/m3.mp4 --out public/assets/morph \
+          --fps 24 --width 1280 --mobile-width 720 --mobile-fps 16
+        ```
+
+    -   **Step E4 — Bidirectional Scroll-Scrubbed `<MorphCanvas>`:** Mount
+        `<MorphCanvas>` (see
+        [react-webgl-architecture.md](references/react-webgl-architecture.md)
+        §8) inside ONE pinned Hold section driven by the shared `ParallaxStage`
+        RAF progress `p` (forward & backward with scroll wheel/touch,
+        Anchor-First + Progressive Stride preload, bounded `ImageBitmap` LRU
+        cache calling `.close()` on eviction for `< 120 MB` mobile RAM, and
+        `prefers-reduced-motion: reduce` interactive keyframe stepper).
+        *Zero-video fallback:* the same `4-6` locked-camera keyframes work
+        cleanly as a crisp zero-video GPU Hold section if video credits are
+        unavailable.
+
 --------------------------------------------------------------------------------
 
 ## 4. Engineer the Modern React 19 Stage & WebGL2 Layer
@@ -331,6 +389,11 @@ architecture in [react-webgl-architecture.md](references/react-webgl-architectur
 -   **Same-edge "yo-yo" wipes (`Math.sin(Math.PI * t)`), sharp opacity
     crossfades, fake RGBA fog cutouts, or per-frame React `useState` scroll
     loops:** Use one-way spine-locked `clip-path` wipes and ref-mutated RAF.
+-   **Multiple morph sequences, unbounded frame decoding, or keyframe drift
+    chaining:** Never place `>= 2` full WebP morph sequences on one page, never
+    eager-decode all `476` frames on mount without a bounded `ImageBitmap` LRU
+    calling `.close()` on eviction, and never chain `K2->K3->K4` instead of
+    branching every keyframe directly from the `K1` master plate.
 
 **Copy & UI Clutter**
 

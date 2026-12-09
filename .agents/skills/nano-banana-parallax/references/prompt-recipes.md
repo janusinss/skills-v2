@@ -298,6 +298,92 @@ parallax and directional relighting lock cleanly to every silhouette.)*
 
 --------------------------------------------------------------------------------
 
+## 2F. Locked-Camera Studio Keyframes (`Nano Banana 3`) & First/Last-Frame Morph Videos (`Gemini Omni 1.2 Flash`)
+
+Reserve this pipeline for **at most ONE pinned Hold section per site** where the
+hero object itself physically transforms (pours, opens, blooms, cooks, assembles)
+while the camera stays rock-steady on a studio tripod. Generate `4` keyframes
+(Compact default: `3` clips, `~180-280` desktop frames) or `6` keyframes
+(Flagship cinema tier: `5` clips, `~300-476` desktop frames).
+
+### 1. Master Keyframe `K1` (`Nano Banana 3`, `16:9`, `2K / High / x2` or API `--background opaque`)
+
+> `Full-frame 16:9 [Style Anchor] studio tabletop photograph shot from a
+> strictly locked-off tripod at [exact front-on / three-quarter 25-degree]
+> angle, 50mm lens, zero camera tilt. Place [hero subject in State 1, e.g.
+> sealed brass-and-glass espresso brewer / unopened ceramic vessel / folded
+> origami lamp] anchored firmly on [clean matte stone/linen tabletop surface]
+> at [dead center / right rule-of-thirds], with a calm, uncluttered studio
+> backdrop leaving the [left 42% / upper 40%] clear as a generous open text
+> pocket. Fixed studio softbox key light from upper-left, crisp natural contact
+> shadow on the tabletop, zero text or logos.`
+
+### 2. Branching Keyframes `K2..KN` (Attach ONLY Master `K1` via `+ Add ingredients` or `--ref work/k1.jpg`)
+
+**Critical Rule — Never chain `K2 -> K3 -> K4`!** Always branch every subsequent
+keyframe (`K2`, `K3`, `K4`, ...) directly from master **`K1`** (`2K / High / x2`
+in Flow, `0` credits; inspect both candidates and pick the cleanest 1 of 2) so
+camera drift and lighting creep never compound across states:
+
+> `Using the attached master photograph K1 as an exact locked-camera plate,
+> transform ONLY the central [hero subject] into [State N, e.g. State 2: lid
+> unlatched and steam beginning to rise / State 3: rich amber espresso pouring
+> smoothly into the glass carafe / State 4: settled full carafe with crisp crema
+> glow]. STRICT TRIPOD-LOCK KEEP CLAUSE: keep the exact camera position, focal
+> length, tabletop horizon line, outer backdrop perimeter, studio key light
+> direction, shadow angle, and open text pocket 100% identical pixel-for-pixel
+> to K1. Zero camera pan, zero zoom, zero crop, zero lighting shift.`
+
+### 3. Pre-Video Alignment Gate (`morph_sequence.mjs check-alignment`)
+
+Run BEFORE spending any video credits. Measures outer-border `MAD` (`<= 12.0`
+default) across the locked tabletop/backdrop perimeter while ignoring the
+morphing center subject; exits `1` if any keyframe drifted:
+
+```bash
+node {skill_dir}/scripts/morph_sequence.mjs check-alignment \
+  --master work/k1.jpg --targets work/k2.jpg work/k3.jpg work/k4.jpg \
+  --border-pct 15 --max-mad 12.0
+```
+
+*(If any target fails `check-alignment`, re-roll ONLY that keyframe branching
+from master `K1` before opening Flow Video.)*
+
+### 4. First/Last-Frame Continuous Morph Video (`Gemini Omni 1.2 Flash`)
+
+In Google Flow (`https://flow.google.com`), switch to **`Video -> Frames to
+Video`**, select **`Gemini Omni 1.2 Flash`**, **`720p`**, and **`x1` output
+ONLY** (conserves video credits; adjustable clip duration). Run `N - 1` adjacent
+pairs: `(Start: K1, End: K2)` -> `work/m1.mp4`, `(Start: K2, End: K3)` ->
+`work/m2.mp4`, ..., `(Start: K_{N-1}, End: K_N)` -> `work/m{N-1}.mp4`:
+
+> `Static locked-off studio tripod shot, completely frozen camera with ZERO pan,
+> ZERO tilt, ZERO zoom, ZERO dolly, ZERO cut, and ZERO lighting or exposure
+> shift. Smoothly and continuously animate ONLY the physical transformation of
+> [hero subject] from the start frame into the end frame: [describe exact
+> continuous physical motion, e.g. latch turns open, lid lifts smoothly, steady
+> amber pour fills the glass carafe with rising steam]. Tabletop surface,
+> horizon line, and background backdrop remain completely motionless.`
+
+### 5. Seam-Deduplicated Dual-Tier WebP Extraction (`morph_sequence.mjs extract`)
+
+Extracts desktop (`1280px`, `24fps`) and mobile (`720px`, `16fps`) WebP frames,
+drops duplicated boundary frames between adjacent clips (`m1` -> `m2` -> `m3`),
+verifies seam continuity `MAD` and byte budget, and emits `manifest.json`:
+
+```bash
+node {skill_dir}/scripts/morph_sequence.mjs extract \
+  --clips work/m1.mp4 work/m2.mp4 work/m3.mp4 \
+  --out public/assets/morph \
+  --fps 24 --width 1280 --mobile-width 720 --mobile-fps 16
+```
+
+*(Zero-video fallback: if video credits are unavailable, copy the `4-6` aligned
+`K1..KN` WebP keyframes into `public/assets/morph/keyframes/` and drive a crisp
+zero-video GPU Hold section or `<MorphCanvas>` reduced-motion stepper directly.)*
+
+--------------------------------------------------------------------------------
+
 ## 3. Quick Troubleshooting
 
 Symptom                                                                                                               | Fix
@@ -312,3 +398,5 @@ Double-exposure ghosting during a wipe                                          
 Playwright QA times out waiting for `#screenshot-ready`                                                               | Confirm `ParallaxStage.tsx` hides `#stage-loader` immediately on `?screenshot=1`, gates readiness on Beat-0 `img.complete && img.naturalWidth > 0` plus `document.fonts.ready`, and sets `document.body.id = "screenshot-ready"`.
 Flow JPEG `4:2:0` cutout shows `1-2%` magenta/green chroma-subsampling tint on fine backlit tips (pine needles, hair) | Re-run `layer_pipeline.mjs chroma-to-rgba` with `--despill-radius 2` (or `3` for heavy JPEG ringing) and `--edge-low 0.04` until `edge_spill <= 0.10%`; switch backdrop to `#00FF00` + `--key green` if the subject itself has pink/magenta tones.
 `<RelightCanvas>` shows haloing or shifted lighting edges                                                             | Overlay `sN-depth` / `sN-normal` at 50% over `sN-scene` to verify pixel alignment; re-roll shifted maps with `Thinking: High`, keep `parallaxStrength` between `0.006` and `0.015`, and verify static `<img>` fallback under `?reducedMotion=1`.
+Morph Hold section jumps or shifts horizon between keyframes                                                          | Never chain `K2->K3->K4`; re-generate drifted keyframes branching directly from master `K1` with the Tripod-Lock Keep Clause and verify `morph_sequence.mjs check-alignment` exits `0` before generating `Omni 1.2 Flash` clips.
+Morph Hold briefly freezes at clip boundaries or stalls mobile Safari RAM                                             | Confirm `morph_sequence.mjs extract` ran with default seam deduplication (`seamDeltas` logged in `manifest.json`), keep MAX 1 `<MorphCanvas>` per site, and keep the bounded `ImageBitmap` LRU (`maxDecoded: 96` mobile / `200` desktop) calling `.close()` on eviction.

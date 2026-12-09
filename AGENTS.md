@@ -39,14 +39,15 @@ Apply the matching rule before generic skills:
 <!-- mode-designer-start -->
 | Surface | Mandatory Rule / Skill |
 | --- | --- |
-| Brand New App | [.agents/rules/starting-brandnew.md](.agents/rules/starting-brandnew.md) |
-| Existing App | [.agents/rules/starting-existing.md](.agents/rules/starting-existing.md) + [nano-banana-assets](.agents/skills/nano-banana-assets/SKILL.md) |
-| UI & Direction | [.agents/rules/frontend.md](.agents/rules/frontend.md) ([design-taste-frontend](.agents/skills/design-taste-frontend/SKILL.md) + [impeccable](.agents/skills/impeccable/SKILL.md)) |
-| Layout & CSS | [.agents/rules/UI_Always.md](.agents/rules/UI_Always.md) |
+| Brand New App | [starting-brandnew.md](.agents/rules/starting-brandnew.md) + [prompt-enhancer-frontend](.agents/skills/prompt-enhancer-frontend/SKILL.md) + [spec-driven-delivery](.agents/skills/spec-driven-delivery/SKILL.md) |
+| Existing App | [starting-existing.md](.agents/rules/starting-existing.md) + [nano-banana-assets](.agents/skills/nano-banana-assets/SKILL.md) + [unslop](.agents/skills/unslop/SKILL.md) |
+| Direction & Brand | [frontend.md](.agents/rules/frontend.md) + [design-taste-frontend](.agents/skills/design-taste-frontend/SKILL.md) + [extract-taste](.agents/skills/extract-taste/SKILL.md) + [be-delusional](.agents/skills/be-delusional/SKILL.md) + [design-system](.agents/skills/design-system/SKILL.md) + [brandkit](.agents/skills/brandkit/SKILL.md) + [ui-ux-pro-max](.agents/skills/ui-ux-pro-max/SKILL.md) |
+| Layout, UI & CSS | [UI_Always.md](.agents/rules/UI_Always.md) + [impeccable](.agents/skills/impeccable/SKILL.md) + [ui-styling](.agents/skills/ui-styling/SKILL.md) + [tailwind-patterns](.agents/skills/tailwind-patterns/SKILL.md) + [frontend-developer](.agents/skills/frontend-developer/SKILL.md) |
 | APIs & A11y | [modern-web-guidance](.agents/skills/modern-web-guidance/SKILL.md) + [web-accessibility](.agents/skills/web-accessibility/SKILL.md) |
-| Motion & 3D | [.agents/rules/MOTION.md](.agents/rules/MOTION.md) + [interaction-catalog.md](.agents/resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder](.agents/skills/motionsites-web-builder/SKILL.md) + [3d-web-experience](.agents/skills/3d-web-experience/SKILL.md) + [scrollytelling](.agents/skills/scrollytelling/SKILL.md) + [nano-banana-parallax](.agents/skills/nano-banana-parallax/SKILL.md) |
-| Anti-Slop | [anti-ai-slop](.agents/skills/anti-ai-slop/SKILL.md) + [unslop](.agents/skills/unslop/SKILL.md) + [avoid-ai-writing](.agents/skills/avoid-ai-writing/SKILL.md) |
-| Swarm | [.agents/rules/swarm.md](.agents/rules/swarm.md) |
+| Motion, 2.5D & 3D | [MOTION.md](.agents/rules/MOTION.md) + [interaction-catalog.md](.agents/resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder](.agents/skills/motionsites-web-builder/SKILL.md) + [nano-banana-parallax](.agents/skills/nano-banana-parallax/SKILL.md) + [3d-web-experience](.agents/skills/3d-web-experience/SKILL.md) + [scrollytelling](.agents/skills/scrollytelling/SKILL.md) + [scroll-experience](.agents/skills/scroll-experience/SKILL.md) |
+| Visual Media | [imagegen-frontend-web](.agents/skills/imagegen-frontend-web/SKILL.md) + [image-to-code](.agents/skills/image-to-code/SKILL.md) + [design](.agents/skills/design/SKILL.md) |
+| Anti-Slop & Copy | [anti-ai-slop](.agents/skills/anti-ai-slop/SKILL.md) + [avoid-ai-writing](.agents/skills/avoid-ai-writing/SKILL.md) + [content-creator](.agents/skills/content-creator/SKILL.md) + [seo-audit](.agents/skills/seo-audit/SKILL.md) |
+| Swarm | [swarm.md](.agents/rules/swarm.md) |
 <!-- mode-designer-end -->
 
 ---
@@ -104,9 +105,9 @@ Run [continuous-agent-loop](.agents/skills/continuous-agent-loop/SKILL.md) via `
 <!-- mode-designer-start -->
 ## 5. 4-Stage Creative Web Delivery Loop
 
-1. **Direction & Brand**: Pick Track A/B/C, identity, type, and `DESIGN.md` tokens via [design-taste-frontend](.agents/skills/design-taste-frontend/SKILL.md), [extract-taste](.agents/skills/extract-taste/SKILL.md), and [spec-driven-delivery](.agents/skills/spec-driven-delivery/SKILL.md).
-2. **Build & Motion**: Build UI, motion, and a11y via [.agents/rules/frontend.md](.agents/rules/frontend.md), [.agents/rules/MOTION.md](.agents/rules/MOTION.md), [interaction-catalog.md](.agents/resources/creative-libraries/interaction-catalog.md), [motionsites-web-builder](.agents/skills/motionsites-web-builder/SKILL.md), [3d-web-experience](.agents/skills/3d-web-experience/SKILL.md), [nano-banana-parallax](.agents/skills/nano-banana-parallax/SKILL.md), [nano-banana-assets](.agents/skills/nano-banana-assets/SKILL.md), and [web-accessibility](.agents/skills/web-accessibility/SKILL.md).
-3. **Craft Gate & Polish**: Run **31-check `designer-craft-gate.cjs`**, [anti-ai-slop](.agents/skills/anti-ai-slop/SKILL.md), [impeccable](.agents/skills/impeccable/SKILL.md), [unslop](.agents/skills/unslop/SKILL.md), and [avoid-ai-writing](.agents/skills/avoid-ai-writing/SKILL.md).
+1. **Direction, Brand & Remix**: Pick Track A/B/C, identity, type, and `DESIGN.md` tokens via `design-taste-frontend`, `extract-taste` (single-source or `Ref A + Ref B` remix), `design-system`, `be-delusional`, and `prompt-enhancer-frontend`/`spec-driven-delivery`.
+2. **Variant Lab, Build & Motion**: Prototype 3–5 working mechanics for the 1 signature moment (`motionsites-web-builder`), then ship UI, Tailwind/React components, full-bleed 2.5D/3D/morph media, and a11y via `frontend.md`, `MOTION.md`, `interaction-catalog.md`, `ui-styling`, `tailwind-patterns`, `nano-banana-parallax`, `nano-banana-assets`, `3d-web-experience`, `scrollytelling`, and `web-accessibility`.
+3. **Craft Gate & Polish**: Run **32-check `designer-craft-gate.cjs`**, `anti-ai-slop`, `impeccable`, `unslop`, `avoid-ai-writing`, and `seo-audit`.
 4. **Visual Audit & Eval**: Verify `320/375/768/1280/1440px` layouts, targets, reduced-motion, and a11y via [playwright-skill](.agents/skills/playwright-skill/SKILL.md) + [agent-browser](.agents/skills/agent-browser/SKILL.md), then score via `agent-evaluator` ([agent-self-evaluation](.agents/skills/agent-self-evaluation/SKILL.md)).
 <!-- mode-designer-end -->
 

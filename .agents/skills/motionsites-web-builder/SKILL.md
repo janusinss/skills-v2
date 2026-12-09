@@ -1,6 +1,6 @@
 ---
 name: motionsites-web-builder
-description: "Build cinematic landing pages, heroes, and interactive specs from 58 MIT motion/WebGL recipes and craft ratios, or emit builder prompts for Lovable, Bolt, and v0. Use when crafting high-craft web pages or specs."
+description: "Build cinematic landing pages, heroes, and interactive specs from 59 MIT motion/WebGL recipes and craft ratios, or emit builder prompts for Lovable, Bolt, and v0. Use when crafting high-craft web pages or specs."
 license: MIT
 metadata:
   author: MotionSites
@@ -10,7 +10,7 @@ metadata:
 
 # MotionSites Web Builder
 
-Build cinematic, studio-grade landing pages, hero stages, interactive showcases, and executable prompts for external builders using the **58 MIT-licensed motion/WebGL recipes** in [references/techniques/INDEX.md](references/techniques/INDEX.md) and exact visual craft ratios in [references/craft.md](references/craft.md).
+Build cinematic, studio-grade landing pages, hero stages, interactive showcases, and executable prompts for external builders using the **59 MIT-licensed motion/WebGL recipes** in [references/techniques/INDEX.md](references/techniques/INDEX.md) and exact visual craft ratios in [references/craft.md](references/craft.md).
 
 ## Workflow
 
@@ -28,11 +28,12 @@ Lock four decisions upfront in one line; ask only when essential facts (such as 
 ### 2. Lock 1 Signature + 2–4 Quiet Supporting Techniques
 Great pages commit to **one memorable signature** rather than stacking competing gimmicks.
 
-- **Optional Live MCP Reference:** If the MotionSites MCP is connected (`find_designs`, `get_prompt`, `find_backgrounds`), query it for structural inspiration and background footage, and state the reference in one line.
-- **58-Recipe MIT Library ([references/techniques/INDEX.md](references/techniques/INDEX.md)):**
-  1. Choose **1 signature technique** (the single moment someone would screenshot or remember, e.g., cursor/scroll-scrubbed video, 3D GLB hero, shader backdrop, sticky cinematic stage, or giant display type behind a cutout).
+- **Optional Live MCP Reference:** Alongside the free 59-recipe MIT library and [extract-taste](../extract-taste/SKILL.md), if `MotionSites MCP` (`find_designs`, `get_prompt`, `find_backgrounds`) or `Details MCP` is connected, query it for structural or micro-interaction inspiration and state the reference in one line.
+- **59-Recipe MIT Library ([references/techniques/INDEX.md](references/techniques/INDEX.md)):**
+  1. Choose **1 signature technique** (the single moment someone would screenshot or remember, e.g., interactive full-bleed scene switcher, cursor/scroll-scrubbed video, 3D GLB hero, shader backdrop, sticky cinematic stage, or giant display type behind a cutout).
   2. Pair it with **2–4 quiet supporting techniques** (e.g., staggered blur-rise entrance, liquid-glass pill nav, edge-blend scrim, serif-italic accent word, viewport-triggered section reveal).
   3. **Strict Budget:** Allow **at most 1 `heavy` technique per page** (`INDEX.md` cost ratings: `light`, `medium`, `heavy`). Never stack competing pointer/scroll gimmicks (e.g., spotlight + magnetic pull + multi-layer parallax) in the same viewport.
+- **Interactive 3–5 Variant Lab (`scratch/variant-lab.html` or isolated dev route):** For the page's 1 signature moment (hero reveal, scroll media transition, nav, or hover mechanic), prototype **3–5 structurally distinct working mechanics** (different choreography/layout, never color swaps) wired to `./DESIGN.md` tokens with a live switcher and `prefers-reduced-motion` toggle. Preview/compare in browser, refine the winner, and integrate **only** the winner into the app.
 - **Concrete Craft Calibration ([references/craft.md](references/craft.md)):** Apply exact numerical ratios for display scale (`clamp()`), tight headline tracking (`-0.02em` to `-0.05em`), contrast tiers (`100 / 80 / 60 / 40`), spacing rhythm, and surface finishes. Seed `./DESIGN.md` tokens via `start.mjs deal` ([design-taste-frontend](../design-taste-frontend/SKILL.md)) or [extract-taste](../extract-taste/SKILL.md) before UI edits.
 
 ### 3. Source Real Media (Strict Fallback Order)
@@ -68,7 +69,7 @@ When the user asks for a build prompt for **Lovable, Bolt, v0, Cursor, Claude Co
 3. Run the self-consistency check in `spec-template.md` and the rubric in `references/review.md` before delivering.
 
 ## Reference Index
-- [references/techniques/INDEX.md](references/techniques/INDEX.md) — 58 MIT recipes across 7 category files (`video-and-media`, `surfaces-and-buttons`, `type-and-text-motion`, `depth-and-interaction`, `scroll`, `layout-and-ui`, `3d-and-webgl`).
+- [references/techniques/INDEX.md](references/techniques/INDEX.md) — 59 MIT recipes across 7 category files (`video-and-media`, `surfaces-and-buttons`, `type-and-text-motion`, `depth-and-interaction`, `scroll`, `layout-and-ui`, `3d-and-webgl`).
 - [references/craft.md](references/craft.md) — Numerical taste rules for typography, colour, spacing, light, motion, and copy.
 - [references/assets.md](references/assets.md) — Media hierarchy, placement rules, keyframe/video generation formulas, and `ffmpeg` web-prep recipes.
 - [references/review.md](references/review.md) — Blocking QA checks, 10-point craft rubric (target `>= 8` avg, none `< 7`), and bounded fix loop.

@@ -689,3 +689,490 @@ npx vite preview --port 8124 --strictPort
 ```
 
 Run `qa_capture.mjs` against `http://localhost:8124` (same flags as `SKILL.md` §5) before shipping `dist/`.
+
+--------------------------------------------------------------------------------
+
+## 7. Hybrid Engine Matrix & Zero-Video Fallback
+
+| Engine | Scope Per Site | Asset Pipeline | Runtime Driver | Reduced-Motion Behavior |
+| --- | --- | --- | --- | --- |
+| **Rigid 2.5D Multi-Plane Parallax** | Default across all chapters | `z-scene` + `z-mid` + `z-near` + `z-wipe` RGBA WebP | `ParallaxStage` ref-mutated RAF | Static layered `<img>`, zero scroll drift |
+| **WebGL2 `<RelightCanvas>`** | Optional on tactile static scenes | Albedo + 8-bit depth + OpenGL normal WebP | WebGL2 fragment shader + pointer | Automatic static `<img>` fallback |
+| **Locked-Camera `<MorphCanvas>`** | **Optional — MAX 1 Hold section** | `NB3` `K1..KN` -> `Omni 1.2 Flash` `720p` `x1` -> `morph_sequence.mjs` | Shared `ParallaxStage` RAF (`setProgress`) + bounded `ImageBitmap` LRU | Skips WebP sequence download; renders accessible ARIA tablist stepper over static `K1..KN` |
+
+*Zero-video fallback:* When video credits are unavailable, mount the `4-6` aligned `K1..KN` studio keyframes as a zero-video GPU Hold section (or `<MorphCanvas>` stepper) with zero FFmpeg frame downloads.
+
+--------------------------------------------------------------------------------
+
+## 8. `<MorphCanvas>`: Bidirectional Scroll-Scrubbed WebP Frame Sequence (MAX 1 Hold Section)
+
+Mount **at most ONE** `<MorphCanvas>` inside a pinned Hold chapter, driven directly by `ParallaxStage`'s shared RAF loop via an imperative `MorphCanvasHandle` (`0` per-frame React re-renders!). Features automatic mobile tier selection, `IntersectionObserver`-gated Anchor-First + Progressive Stride (`4 -> 2 -> 1`) preloading, a bounded `ImageBitmap` LRU cache calling `.close()` on eviction and unmount (`< 120 MB` mobile RAM), nearest-decoded-frame scrubbing fallback, HiDPI `dpr <= 2` cover-fit rendering only on frame change, and a zero-download ARIA tablist stepper under `prefers-reduced-motion: reduce` or `?reducedMotion=1`.
+
+### Manifest Types & Component (`src/stage/MorphCanvas.tsx`)
+
+```tsx
+// src/stage/MorphCanvas.tsx
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type Ref,
+} from 'react';
+
+export interface MorphSeamDelta {
+  seamIndex: number;
+  fromClip: string;
+  toClip: string;
+  frameIndex: number;
+  deduped: boolean;
+  mad: number;
+  borderMad: number;
+}
+
+export interface MorphTier {
+  dir?: string;
+  fps: number;
+  width: number;
+  height: number | null;
+  frameCount: number;
+  pattern: string; // e.g. "frame_%04d.webp" or "mobile/frame_%04d.webp"
+  keyframeStops: number[];
+  keyframeIndices: number[];
+  totalBytes?: number;
+  avgFrameBytes?: number;
+}
+
+export interface MorphManifest extends MorphTier {
+  version: number;
+  budgetOk?: boolean;
+  seamDeltas?: MorphSeamDelta[];
+  mobile: MorphTier | null;
+}
+
+export interface MorphKeyframeMeta {
+  label: string;
+  src: string;      // static K1..KN WebP/JPG for reduced-motion stepper & instant poster
+  caption?: string;
+}
+
+export interface MorphCanvasHandle {
+  /** Drive frame index directly from ParallaxStage's RAF loop (0 React re-renders). */
+  setProgress: (localT: number) => void;
+}
+
+interface MorphCanvasProps {
+  ref?: Ref<MorphCanvasHandle>;
+  baseUrl: string;              // e.g. "/assets/morph" (contains manifest.json)
+  keyframes: MorphKeyframeMeta[];
+  reducedMotion?: boolean;
+  ariaLabel?: string;
+  className?: string;
+}
+
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+function resolveFrameUrl(baseUrl: string, tier: MorphTier, isMobileTier: boolean, idx: number): string {
+  const num = String(idx + 1).padStart(4, '0');
+  const file = tier.pattern.replace('%04d', num);
+  const rel = isMobileTier && !file.startsWith('mobile/') ? `mobile/${file}` : file;
+  return `${baseUrl.replace(/\/$/, '')}/${rel}`;
+}
+
+function drawCover(ctx: CanvasRenderingContext2D, bmp: ImageBitmap, cw: number, ch: number) {
+  const scale = Math.max(cw / bmp.width, ch / bmp.height);
+  const dw = bmp.width * scale;
+  const dh = bmp.height * scale;
+  ctx.drawImage(bmp, (cw - dw) * 0.5, (ch - dh) * 0.5, dw, dh);
+}
+
+/** Build Anchor-First + Progressive Stride (4 -> 2 -> 1) fetch order. */
+function buildPreloadOrder(frameCount: number, anchorIndices: number[]): number[] {
+  const seen = new Set<number>();
+  const order: number[] = [];
+  const push = (i: number) => {
+    if (i >= 0 && i < frameCount && !seen.has(i)) {
+      seen.add(i);
+      order.push(i);
+    }
+  };
+  for (const idx of anchorIndices) push(idx);
+  push(0);
+  push(frameCount - 1);
+  for (const stride of [4, 2, 1]) {
+    for (let i = 0; i < frameCount; i += stride) push(i);
+  }
+  return order;
+}
+
+export function MorphCanvas({
+  ref,
+  baseUrl,
+  keyframes,
+  reducedMotion,
+  ariaLabel = 'Interactive transformation sequence',
+  className = 'h-full w-full',
+}: MorphCanvasProps) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [activeKey, setActiveKey] = useState(0);
+  const [isReduced, setIsReduced] = useState(() => {
+    if (typeof reducedMotion === 'boolean') return reducedMotion;
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return (
+      params.get('reducedMotion') === '1' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  });
+
+  // Mutable runtime state — never triggers React re-renders during scrubbing
+  const runtimeRef = useRef({
+    tier: null as MorphTier | null,
+    isMobileTier: false,
+    maxDecoded: 200,
+    targetIdx: 0,
+    lastDrawnIdx: -1,
+    cache: new Map<number, ImageBitmap>(), // insertion order = LRU -> MRU
+    inFlight: new Set<number>(),
+    drawNow: (_force?: boolean) => {},
+    prioritize: (_idx: number) => {},
+  });
+
+  useEffect(() => {
+    if (typeof reducedMotion === 'boolean') setIsReduced(reducedMotion);
+  }, [reducedMotion]);
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      setProgress(localT: number) {
+        const rt = runtimeRef.current;
+        if (!rt.tier || rt.tier.frameCount <= 0) return;
+        const clamped = clamp01(localT);
+        const idx = Math.min(rt.tier.frameCount - 1, Math.round(clamped * (rt.tier.frameCount - 1)));
+        if (idx === rt.targetIdx && idx === rt.lastDrawnIdx) return;
+        rt.targetIdx = idx;
+        if (!rt.cache.has(idx)) rt.prioritize(idx);
+        rt.drawNow(false);
+      },
+    }),
+    []
+  );
+
+  useEffect(() => {
+    // Under reduced motion, skip manifest + WebP frame sequence downloads completely
+    if (isReduced) return;
+    const host = hostRef.current;
+    const canvas = canvasRef.current;
+    if (!host || !canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+    if (!ctx) return;
+
+    const ac = new AbortController();
+    const rt = runtimeRef.current;
+    let disposed = false;
+    let started = false;
+
+    const syncCanvasSize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
+      const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        rt.lastDrawnIdx = -1; // force redraw after resize
+      }
+    };
+
+    const getLru = (idx: number): ImageBitmap | undefined => {
+      const hit = rt.cache.get(idx);
+      if (!hit) return undefined;
+      // Refresh MRU position
+      rt.cache.delete(idx);
+      rt.cache.set(idx, hit);
+      return hit;
+    };
+
+    const putLru = (idx: number, bmp: ImageBitmap) => {
+      if (disposed) {
+        bmp.close();
+        return;
+      }
+      const existing = rt.cache.get(idx);
+      if (existing) {
+        rt.cache.delete(idx);
+        existing.close();
+      }
+      rt.cache.set(idx, bmp);
+      while (rt.cache.size > rt.maxDecoded) {
+        let evictKey: number | undefined;
+        for (const k of rt.cache.keys()) {
+          if (k !== rt.targetIdx) {
+            evictKey = k;
+            break;
+          }
+        }
+        if (evictKey === undefined) break;
+        const evicted = rt.cache.get(evictKey);
+        rt.cache.delete(evictKey);
+        evicted?.close(); // release GPU/RAM immediately (<120 MB mobile ceiling)
+      }
+    };
+
+    const findNearestDecoded = (target: number): [number, ImageBitmap] | null => {
+      const exact = getLru(target);
+      if (exact) return [target, exact];
+      let bestIdx = -1;
+      let bestDist = Infinity;
+      for (const k of rt.cache.keys()) {
+        const d = Math.abs(k - target);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = k;
+        }
+      }
+      if (bestIdx === -1) return null;
+      const bmp = rt.cache.get(bestIdx);
+      return bmp ? [bestIdx, bmp] : null;
+    };
+
+    rt.drawNow = (force = false) => {
+      if (disposed) return;
+      const resolved = findNearestDecoded(rt.targetIdx);
+      if (!resolved) return;
+      const [drawIdx, bmp] = resolved;
+      if (!force && drawIdx === rt.lastDrawnIdx) return;
+      syncCanvasSize();
+      drawCover(ctx, bmp, canvas.width, canvas.height);
+      rt.lastDrawnIdx = drawIdx;
+    };
+
+    const fetchFrame = async (idx: number) => {
+      if (disposed || !rt.tier || rt.cache.has(idx) || rt.inFlight.has(idx)) return;
+      rt.inFlight.add(idx);
+      try {
+        const url = resolveFrameUrl(baseUrl, rt.tier, rt.isMobileTier, idx);
+        const res = await fetch(url, { signal: ac.signal });
+        if (!res.ok) return;
+        const blob = await res.blob();
+        const bmp = await createImageBitmap(blob);
+        putLru(idx, bmp);
+        if (idx === rt.targetIdx || rt.lastDrawnIdx === -1) {
+          rt.drawNow(idx === rt.targetIdx);
+        }
+      } catch {
+        // Ignore aborted or transient fetch errors during fast unmount/scrub
+      } finally {
+        rt.inFlight.delete(idx);
+      }
+    };
+
+    const priorityQueue: number[] = [];
+    let activeWorkers = 0;
+
+    const drainPriority = async () => {
+      if (activeWorkers > 0) return;
+      activeWorkers++;
+      try {
+        while (!disposed && priorityQueue.length > 0) {
+          const idx = priorityQueue.shift()!;
+          await fetchFrame(idx);
+        }
+      } finally {
+        activeWorkers--;
+      }
+    };
+
+    rt.prioritize = (idx: number) => {
+      if (rt.cache.has(idx) || rt.inFlight.has(idx)) return;
+      if (!priorityQueue.includes(idx)) priorityQueue.unshift(idx);
+      if (rt.tier && activeWorkers === 0) void drainPriority();
+    };
+
+    const startPipeline = async () => {
+      if (started || disposed) return;
+      started = true;
+      try {
+        const res = await fetch(`${baseUrl.replace(/\/$/, '')}/manifest.json`, { signal: ac.signal });
+        if (!res.ok) return;
+        const manifest = (await res.json()) as MorphManifest;
+        const navConn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+        const preferMobile = window.innerWidth < 768 || Boolean(navConn?.saveData);
+        const useMobile = Boolean(preferMobile && manifest.mobile);
+        const tier: MorphTier = useMobile && manifest.mobile ? manifest.mobile : manifest;
+
+        rt.tier = tier;
+        rt.isMobileTier = useMobile;
+        rt.maxDecoded = useMobile ? 96 : 200;
+
+        // Progressive queue: anchors first -> stride 4 -> stride 2 -> stride 1
+        const bgQueue = buildPreloadOrder(tier.frameCount, tier.keyframeIndices ?? []);
+        let cursor = 0;
+
+        const nextIndex = (): number | undefined => {
+          while (priorityQueue.length > 0) {
+            const idx = priorityQueue.shift()!;
+            if (!rt.cache.has(idx) && !rt.inFlight.has(idx)) return idx;
+          }
+          while (cursor < bgQueue.length) {
+            const idx = bgQueue[cursor++];
+            if (!rt.cache.has(idx) && !rt.inFlight.has(idx)) return idx;
+          }
+          return undefined;
+        };
+
+        const worker = async () => {
+          activeWorkers++;
+          try {
+            while (!disposed) {
+              const idx = nextIndex();
+              if (idx === undefined) break;
+              // Respect bounded LRU ceiling: pause background fill once cache is saturated
+              if (rt.cache.size >= rt.maxDecoded && priorityQueue.length === 0) break;
+              await fetchFrame(idx);
+            }
+          } finally {
+            activeWorkers--;
+          }
+        };
+
+        const concurrency = useMobile ? 3 : 4;
+        await Promise.all(Array.from({ length: concurrency }, () => worker()));
+      } catch {
+        // Aborted on unmount
+      }
+    };
+
+    const ro = new ResizeObserver(() => {
+      syncCanvasSize();
+      rt.drawNow(true);
+    });
+    ro.observe(canvas);
+
+    // Gate sequence downloads until within 1200px of viewport
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          void startPipeline();
+        }
+      },
+      { rootMargin: '1200px 0px' }
+    );
+    io.observe(host);
+
+    return () => {
+      disposed = true;
+      ac.abort();
+      io.disconnect();
+      ro.disconnect();
+      for (const bmp of rt.cache.values()) bmp.close();
+      rt.cache.clear();
+      rt.inFlight.clear();
+      rt.lastDrawnIdx = -1;
+    };
+  }, [baseUrl, isReduced]);
+
+  // Accessible static keyframe stepper when reduced motion is active (0 sequence bytes fetched)
+  if (isReduced && keyframes.length > 0) {
+    const safeIdx = Math.min(activeKey, keyframes.length - 1);
+    const active = keyframes[safeIdx];
+    const onTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
+      const last = keyframes.length - 1;
+      let next = idx;
+      if (e.key === 'ArrowRight') next = idx === last ? 0 : idx + 1;
+      else if (e.key === 'ArrowLeft') next = idx === 0 ? last : idx - 1;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = last;
+      else return;
+      e.preventDefault();
+      setActiveKey(next);
+      tabRefs.current[next]?.focus();
+    };
+
+    return (
+      <div className={`relative overflow-hidden ${className}`}>
+        <div
+          id={`morph-panel-${safeIdx}`}
+          role="tabpanel"
+          aria-labelledby={`morph-tab-${safeIdx}`}
+          className="h-full w-full"
+        >
+          <img
+            src={active.src}
+            alt={active.caption ?? active.label}
+            className="h-full w-full object-cover select-none"
+            draggable={false}
+          />
+        </div>
+        <div
+          role="tablist"
+          aria-label={ariaLabel}
+          className="absolute inset-x-0 bottom-6 z-20 mx-auto flex w-fit gap-2 rounded-full bg-[var(--color-ink)]/80 p-1.5 backdrop-blur-md"
+        >
+          {keyframes.map((kf, idx) => {
+            const selected = idx === safeIdx;
+            return (
+              <button
+                key={kf.label}
+                ref={(el) => { tabRefs.current[idx] = el; }}
+                id={`morph-tab-${idx}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`morph-panel-${idx}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setActiveKey(idx)}
+                onKeyDown={(e) => onTabKeyDown(e, idx)}
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                  selected
+                    ? 'bg-[var(--color-paper)] text-[var(--color-ink)]'
+                    : 'text-[var(--color-paper)]/80 hover:text-[var(--color-paper)]'
+                }`}
+              >
+                {kf.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={hostRef} className={`relative overflow-hidden ${className}`}>
+      {keyframes[0] && (
+        <img
+          src={keyframes[0].src}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover select-none"
+          draggable={false}
+        />
+      )}
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label={ariaLabel}
+        className="relative z-10 block h-full w-full"
+      />
+    </div>
+  );
+}
+```
+
+### Wiring Inside `ParallaxStage.tsx` (Zero Extra RAF Loop)
+
+Hold one ref (`const morphRef = useRef<MorphCanvasHandle>(null)`) in `ParallaxStage.tsx` and drive it inside the existing `renderFrame(p)` loop for the single pinned Hold chapter (`sc.isMorphHold`):
+
+```ts
+// Inside ParallaxStage.tsx renderFrame(p) — runs on the shared 60fps RAF loop:
+if (sc.isMorphHold && isActive) {
+  morphRef.current?.setProgress(localT);
+}
+```
+
+Forward scrolling advances `localT` (`0 -> 1`); scrolling back up reverses `localT` (`1 -> 0`) smoothly with zero React state updates and deterministic `?p=<0..1>` / `?reducedMotion=1` QA reproducibility.

@@ -20,14 +20,15 @@ Apply the matching rule before generic skills:
 
 | Surface | Mandatory Rule / Skill |
 | --- | --- |
-| Brand New App | [.claude/rules/starting-brandnew.md](.claude/rules/starting-brandnew.md) |
-| Existing App | [.claude/rules/starting-existing.md](.claude/rules/starting-existing.md) + [nano-banana-assets](.claude/skills/nano-banana-assets/SKILL.md) |
-| UI & Direction | [.claude/rules/frontend.md](.claude/rules/frontend.md) ([design-taste-frontend](.claude/skills/design-taste-frontend/SKILL.md) + [impeccable](.claude/skills/impeccable/SKILL.md)) |
-| Layout & CSS | [.claude/rules/UI_Always.md](.claude/rules/UI_Always.md) |
+| Brand New App | [starting-brandnew.md](.claude/rules/starting-brandnew.md) + [prompt-enhancer-frontend](.claude/skills/prompt-enhancer-frontend/SKILL.md) + [spec-driven-delivery](.claude/skills/spec-driven-delivery/SKILL.md) |
+| Existing App | [starting-existing.md](.claude/rules/starting-existing.md) + [nano-banana-assets](.claude/skills/nano-banana-assets/SKILL.md) + [unslop](.claude/skills/unslop/SKILL.md) |
+| Direction & Brand | [frontend.md](.claude/rules/frontend.md) + [design-taste-frontend](.claude/skills/design-taste-frontend/SKILL.md) + [extract-taste](.claude/skills/extract-taste/SKILL.md) + [be-delusional](.claude/skills/be-delusional/SKILL.md) + [design-system](.claude/skills/design-system/SKILL.md) + [brandkit](.claude/skills/brandkit/SKILL.md) + [ui-ux-pro-max](.claude/skills/ui-ux-pro-max/SKILL.md) |
+| Layout, UI & CSS | [UI_Always.md](.claude/rules/UI_Always.md) + [impeccable](.claude/skills/impeccable/SKILL.md) + [ui-styling](.claude/skills/ui-styling/SKILL.md) + [tailwind-patterns](.claude/skills/tailwind-patterns/SKILL.md) + [frontend-developer](.claude/skills/frontend-developer/SKILL.md) |
 | APIs & A11y | [modern-web-guidance](.claude/skills/modern-web-guidance/SKILL.md) + [web-accessibility](.claude/skills/web-accessibility/SKILL.md) |
-| Motion & 3D | [.claude/rules/MOTION.md](.claude/rules/MOTION.md) + [interaction-catalog.md](.claude/resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder](.claude/skills/motionsites-web-builder/SKILL.md) + [3d-web-experience](.claude/skills/3d-web-experience/SKILL.md) + [scrollytelling](.claude/skills/scrollytelling/SKILL.md) + [nano-banana-parallax](.claude/skills/nano-banana-parallax/SKILL.md) |
-| Anti-Slop | [anti-ai-slop](.claude/skills/anti-ai-slop/SKILL.md) + [unslop](.claude/skills/unslop/SKILL.md) + [avoid-ai-writing](.claude/skills/avoid-ai-writing/SKILL.md) |
-| Swarm | [.claude/rules/swarm.md](.claude/rules/swarm.md) |
+| Motion, 2.5D & 3D | [MOTION.md](.claude/rules/MOTION.md) + [interaction-catalog.md](.claude/resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder](.claude/skills/motionsites-web-builder/SKILL.md) + [nano-banana-parallax](.claude/skills/nano-banana-parallax/SKILL.md) + [3d-web-experience](.claude/skills/3d-web-experience/SKILL.md) + [scrollytelling](.claude/skills/scrollytelling/SKILL.md) + [scroll-experience](.claude/skills/scroll-experience/SKILL.md) |
+| Visual Media | [imagegen-frontend-web](.claude/skills/imagegen-frontend-web/SKILL.md) + [image-to-code](.claude/skills/image-to-code/SKILL.md) + [design](.claude/skills/design/SKILL.md) |
+| Anti-Slop & Copy | [anti-ai-slop](.claude/skills/anti-ai-slop/SKILL.md) + [avoid-ai-writing](.claude/skills/avoid-ai-writing/SKILL.md) + [content-creator](.claude/skills/content-creator/SKILL.md) + [seo-audit](.claude/skills/seo-audit/SKILL.md) |
+| Swarm | [swarm.md](.claude/rules/swarm.md) |
 
 ---
 
@@ -56,7 +57,7 @@ Apply the matching rule before generic skills:
 
 ## 5. 4-Stage Creative Web Delivery Loop
 
-1. **Direction & Brand**: Pick Track A/B/C, identity, type, and `DESIGN.md` tokens via [design-taste-frontend](.claude/skills/design-taste-frontend/SKILL.md), [extract-taste](.claude/skills/extract-taste/SKILL.md), and [spec-driven-delivery](.claude/skills/spec-driven-delivery/SKILL.md).
-2. **Build & Motion**: Build UI, motion, and a11y via [.claude/rules/frontend.md](.claude/rules/frontend.md), [.claude/rules/MOTION.md](.claude/rules/MOTION.md), [interaction-catalog.md](.claude/resources/creative-libraries/interaction-catalog.md), [motionsites-web-builder](.claude/skills/motionsites-web-builder/SKILL.md), [3d-web-experience](.claude/skills/3d-web-experience/SKILL.md), [nano-banana-parallax](.claude/skills/nano-banana-parallax/SKILL.md), [nano-banana-assets](.claude/skills/nano-banana-assets/SKILL.md), and [web-accessibility](.claude/skills/web-accessibility/SKILL.md).
-3. **Craft Gate & Polish**: Run **31-check `designer-craft-gate.cjs`**, [anti-ai-slop](.claude/skills/anti-ai-slop/SKILL.md), [impeccable](.claude/skills/impeccable/SKILL.md), [unslop](.claude/skills/unslop/SKILL.md), and [avoid-ai-writing](.claude/skills/avoid-ai-writing/SKILL.md).
+1. **Direction, Brand & Remix**: Pick Track A/B/C, identity, type, and `DESIGN.md` tokens via `design-taste-frontend`, `extract-taste` (single-source or `Ref A + Ref B` remix), `design-system`, `be-delusional`, and `prompt-enhancer-frontend`/`spec-driven-delivery`.
+2. **Variant Lab, Build & Motion**: Prototype 3–5 working mechanics for the 1 signature moment (`motionsites-web-builder`), then ship UI, Tailwind/React components, full-bleed 2.5D/3D/morph media, and a11y via `frontend.md`, `MOTION.md`, `interaction-catalog.md`, `ui-styling`, `tailwind-patterns`, `nano-banana-parallax`, `nano-banana-assets`, `3d-web-experience`, `scrollytelling`, and `web-accessibility`.
+3. **Craft Gate & Polish**: Run **32-check `designer-craft-gate.cjs`**, `anti-ai-slop`, `impeccable`, `unslop`, `avoid-ai-writing`, and `seo-audit`.
 4. **Visual Audit & Eval**: Verify `320/375/768/1280/1440px` layouts, targets, reduced-motion, and a11y via [playwright-skill](.claude/skills/playwright-skill/SKILL.md) + [agent-browser](.claude/skills/agent-browser/SKILL.md), then score via `agent-evaluator` ([agent-self-evaluation](.claude/skills/agent-self-evaluation/SKILL.md)).
