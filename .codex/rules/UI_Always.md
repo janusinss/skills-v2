@@ -1,6 +1,5 @@
 > Codex guidance for the relevant parts of the requested task. Preserve the user's scope and existing project conventions. Examples require the installed tool's supported syntax; a skill or rule does not grant permissions or install its dependencies.
 
-
 # Frontend Quality Floor (`UI_Always.md`)
 
 Apply automatically when inspecting, writing, or refactoring UI; fix violations directly. Track A vs B/C rules (`100svh`/`100dvh`, press timing, media scrims) follow [frontend.md](frontend.md#conflict-tie-breaker-table). Mechanical CSS/a11y/input-zoom/form-type/tabular-nums/SVG-aspect checks are enforced automatically by the 24-check `designer-craft-gate.cjs`.

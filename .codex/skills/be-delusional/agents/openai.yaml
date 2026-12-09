@@ -1,4 +1,4 @@
 interface:
   display_name: "Be Delusional"
-  short_description: "Push a task or improvement 10x to 100x with a hard invariant..."
+  short_description: "Escalate frontend design and UI/UX craft to its 100x..."
   default_prompt: "Use $be-delusional for the relevant part of this task."

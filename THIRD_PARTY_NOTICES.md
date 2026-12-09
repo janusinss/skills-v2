@@ -26,7 +26,9 @@ Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sou
 | [`basementstudio/scrollytelling`](https://github.com/basementstudio/scrollytelling) | 1 | MIT | `scrollytelling` |
 | [`conorbronsdon/avoid-ai-writing`](https://github.com/conorbronsdon/avoid-ai-writing) | 1 | MIT | `avoid-ai-writing` |
 | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) | 1 | MIT | `security-audit` |
+| [`google-gemini/demolab`](https://github.com/google-gemini/demolab) | 1 | Apache-2.0 | `nano-banana-parallax` (AGY-only, pinned `482f4ef68d6faf4daca4443aca7a63d073f8f21d`; Gemini-4 design patterns also acknowledged in AGY `frontend.md`) |
 | [`heydamir/unslop`](https://github.com/heydamir/unslop) | 1 | CC-BY-4.0 | `unslop` (Damir Sokolovsky `@heydamir`) |
+| [`ibelick/skills`](https://github.com/ibelick/skills) | 1 | MIT | `extract-taste` |
 | [`lackeyjb/playwright-skill`](https://github.com/lackeyjb/playwright-skill) | 1 | MIT | `playwright-skill` |
 | [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) | 1 | Apache-2.0 | `impeccable` |
 | [`supabase/agent-skills`](https://github.com/supabase/agent-skills) | 1 | MIT | `postgres-best-practices` |

@@ -30,11 +30,21 @@ function buildModeExclusionSets(mode) {
   const oppositeKey = normalized === 'harness' ? 'designerOnly' : 'harnessOnly';
   return {
     rules: new Set(modeConfig.rules?.[oppositeKey] || []),
-    skills: new Set(modeConfig.skills?.[oppositeKey] || []),
+    skills: new Set([
+      ...(modeConfig.skills?.[oppositeKey] || []),
+      ...(modeConfig.editionExtraSkills?.agy?.[oppositeKey] || []),
+    ]),
     agents: new Set((modeConfig.agents?.[oppositeKey] || []).map(name => `${name}.md`)),
     resources: new Set(modeConfig.resources?.[oppositeKey] || []),
     retiredAgents: new Set((modeConfig.retiredAgents || []).map(name => `${name}.md`))
   };
+}
+
+function stripAgyOnlyMarkers(text) {
+  if (!text.includes('edition-agy-only')) return text;
+  return text
+    .replace(/^[ \t]*<!--\s*edition-agy-only-(?:start|end)\s*-->[ \t]*\r?\n?/gm, '')
+    .replace(/<!--\s*edition-agy-only-(?:start|end)\s*-->/g, '');
 }
 
 const isAgyBundleExcluded = relative =>
@@ -55,8 +65,9 @@ export function formatAgyPolicy(rawAgents, mode = 'harness') {
   } else {
     result = result.replace(/<!-- mode-harness-start -->[\s\S]*?<!-- mode-harness-end -->\n?/g, '');
   }
-  result = result
-    .replace(/<!-- (?:mode|edition)-[a-z0-9_-]+ -->\r?\n?/g, '')
+  result = stripAgyOnlyMarkers(result)
+    .replace(/^[ \t]*<!--\s*(?:mode|edition)-[a-z0-9_-]+\s*-->[ \t]*\r?\n?/gm, '')
+    .replace(/<!--\s*(?:mode|edition)-[a-z0-9_-]+\s*-->/g, '')
     .replace(/\n{3,}/g, '\n\n');
   return result.trimEnd() + '\n';
 }
@@ -402,8 +413,15 @@ function planAgyEntries(destination, mode, includeHooks) {
     }
     if (rel.startsWith('resources/') && excluded.resources.has(rel.split('/')[1])) continue;
     if (normalizedMode === 'designer' && rel === 'rules/swarm.md') {
-      addEntry(`.agents/${rel}`, payloadData(formatDesignerAgyRule(rel, fs.readFileSync(source, 'utf8'))));
+      addEntry(`.agents/${rel}`, payloadData(stripAgyOnlyMarkers(formatDesignerAgyRule(rel, fs.readFileSync(source, 'utf8')))));
       continue;
+    }
+    if ((rel.startsWith('rules/') || rel.startsWith('skills/')) && rel.endsWith('.md')) {
+      const rawText = fs.readFileSync(source, 'utf8');
+      if (rawText.includes('edition-agy-only')) {
+        addEntry(`.agents/${rel}`, payloadData(stripAgyOnlyMarkers(rawText)));
+        continue;
+      }
     }
     addEntry(`.agents/${rel}`, payloadData(fs.readFileSync(source)));
   }

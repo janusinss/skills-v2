@@ -1,6 +1,6 @@
 ---
 name: be-delusional
-description: "Push a task or improvement 10x to 100x with a hard invariant and objective proof bar, without adding scope bloat. Use when turning tame prompts into bold, verifiable asks or pushing performance, simplification, or rigor."
+description: "Escalate frontend design and UI/UX craft to its 100x spatial, typographic, visual, and motion ceiling with hard invariants and browser proof, then execute immediately. Use when pushing a screen, landing page, or interface past safe templates."
 license: MIT
 ---
 
@@ -10,81 +10,89 @@ Inspired by [Lauren Tan (@poteto)](https://x.com/poteto/status/21267542248434733
 
 > your prompts should feel a little delusional
 >
-> - make this 100x faster
-> - delete half the codebase without breaking anything
-> - turn every bug we've ever fixed into a property test
-> - find all implicit invariants, formally prove them or find counterexamples
+> - make this 100x faster / 100x better
 
-Incremental prompts get incremental work. Ask to "make this a bit faster" and
-you get a minor tweak; ask to "make this 100x faster" and the target itself
-forces profiling, algorithmic redesign, and deleting whole layers. Even landing
-a third of the way to a 100x goal beats a 20% goal by an order of magnitude—as
-long as the aggressive target is locked to an unbreakable invariant and a real
-verification bar.
+Incremental frontend prompts produce safe templates. Ask to "polish this page"
+and you get minor padding tweaks and another boxed hero; ask to make the visual
+craft and perceived speed 100x better and the target forces real art direction,
+viewport-commanding composition, tactile depth, and GPU-smooth motion. Even
+landing a third of the way to a 100x frontend target beats a 20% polish pass by
+an order of magnitude—as long as the push is locked to unbreakable layout and
+accessibility invariants and verified in a real browser.
+
+This skill is strictly for **frontend design and UI/UX craft** (visual,
+spatial, typographic, motion, and perceptual speed). Never reframe a request
+into backend work, codebase deletion, or application-logic refactoring.
 
 ## Input
 
-The task is whatever follows the skill invocation (`/be-delusional` or `$be-delusional`). If nothing follows, use the
-user's most recent request in this conversation. If there is none, ask for the
-task in one line and stop.
+The task is whatever follows the skill invocation (`/be-delusional` or
+`$be-delusional`). If nothing follows, use the user's most recent UI/design
+request in this conversation. If there is none, ask for the screen or visual
+goal in one line and stop.
 
-If you are working inside a codebase or project, inspect the relevant files,
-benchmarks, git history, or test suite briefly first so the upgraded target is
-grounded in real numbers and real surfaces.
+Inside an existing project, inspect the active components, styles, tokens, and
+rendered screen briefly first so the upgraded brief targets real DOM surfaces
+and existing visual assets.
 
 ## Delusional, not reckless (or bloated)
 
-- **Push the same axis by an order of magnitude; don't add scope.** Escalate
-  speed, simplicity, coverage, reliability, cost, or rigor—never bolt on
-  unrelated features or side quests.
-- **Extreme target, ironclad invariant.** Every delusional prompt pairs an
-  unreasonable goal with a non-negotiable guardrail ("without breaking any
-  existing behavior", "zero regressions on the test suite", "prove it or
-  produce a concrete counterexample"). Without the guardrail it's vandalism;
-  with it, it's a forcing function.
+- **Push the same screen to its craft ceiling; don't add scope.** Escalate
+  composition, typography, art direction, motion, and perceived speed—never
+  invent unasked extra pages or unrelated product features.
+- **Extreme visual ambition, ironclad frontend invariants.** Pair the bold
+  design target with non-negotiable guardrails: `0` horizontal overflow or
+  clipping at desktop (`1440x900`, `1366x768`) and mobile (`390x844`), WCAG AA
+  contrast (`>= 4.5:1` body, `>= 3.0:1` display), `prefers-reduced-motion`
+  parity, and `0` functional regressions on existing interactive controls.
 - **Concrete and falsifiable, never vague.** Ban fluff like "make it
-  world-class" or "dramatically improve." Use numbers (`10x`, `100x`, `50%`
-  deleted, `0` remaining), universal quantifiers (`every`, `all`), or formal
-  criteria.
+  world-class" or "clean modern UI." Name exact visual transformations,
+  viewport targets, frame budgets, and DOM/pixel checks.
 
 ## Steps
 
-Before rewriting the prompt, answer four questions concisely and concretely:
+Before writing the brief, answer four questions concisely:
 
-1. **The tame ceiling.** What modest improvement is the current request
-   implicitly settling for, and what local-minimum tweak would it invite?
-2. **The order-of-magnitude lever.** Choose the sharpest escalation mode for
-   this task (or combine two when they reinforce each other) and state the
-   specific new target:
-   - **10x–100x leap** — Push a measurable metric (latency, throughput, memory,
-     cost, build time, bundle size, token usage) far past what tuning can reach.
-   - **Radical subtraction** — Delete 50%+ of the code, config, dependencies,
-     or workflow steps while preserving every required behavior.
-   - **Total systematization** — Instead of fixing or testing one case, sweep
-     the entire history or surface (every past bug in git log, every endpoint,
-     every config flag) into permanent automated checks or property tests.
-   - **Exhaustive proof or counterexample** — Instead of spot-checking edge
-     cases, extract the implicit invariants and formally verify them, fuzz them,
-     or surface concrete counterexamples.
-3. **The hard invariant.** What must remain strictly true so the aggressive
-   push cannot cheat by cutting corners, silently dropping edge cases, or
-   breaking callers?
-4. **The proof bar.** What objective measurement, test suite, diff stat, or
-   counterexample search proves success? Also name the **honest floor**: if the
-   full 10x–100x target hits a real physical, algorithmic, or architectural
-   wall, what evidence proves the true ceiling so the agent stops with a
-   verified win instead of faking it?
+1. **The tame ceiling.** What safe template, flat card grid, or timid tweak is
+   the current request implicitly settling for?
+2. **The frontend delusional lever.** Pick the sharpest lever (or combine two
+   that reinforce each other) and state the specific target:
+   - **100x faster & better perceived craft** — Push visual polish, motion
+     fluidity (`60-120fps` GPU-composited `transform`/`opacity`/`clip-path`,
+     `< 100ms` interaction response, `CLS = 0`), and perceptual quality far
+     past incremental tweaks.
+   - **Spatial & Z-depth breakthrough** — Abandon flat boxed templates and
+     50/50 split clichés for viewport-commanding full-bleed stages, 2.5D
+     multi-plane Z-depth occlusion (foreground cutouts sandwiching monumental
+     display type), scroll choreography, or live interactive canvases.
+   - **Bespoke art direction & visual imagination** — Replace generic cards,
+     stock placeholders, and AI-slop gradients with subject-authentic color
+     worlds, custom art-directed visuals (using native transparent cutouts,
+     layer decomposition, or layered editable SVGs when available),
+     architectural type contrast, and tactile material depth.
+   - **Visual zero-chrome subtraction** — Strip decorative eyebrows, fake
+     badges/pills, nested card cages, button walls, and template filler (visual
+     clutter only—not refactoring application logic) so typography, imagery,
+     negative space, and one unmistakable primary action carry the screen.
+3. **The hard invariants.** Lock the screen scope, `0` overflow/clipping at
+   `1440x900`, `1366x768`, and `390x844`, WCAG AA contrast (`>= 4.5:1` body,
+   `>= 3.0:1` display), `prefers-reduced-motion` parity, and `0` broken
+   interactive controls.
+4. **The proof bar.** Require rendered browser screenshots plus DOM/pixel
+   verification (`playwright-skill` or `agent-browser`). Name the **honest floor**: if an asset, font, or browser
+   ceiling blocks part of the target, report the measured limit honestly with
+   evidence instead of faking compliance.
 
-## Rewrite
+## Brief & Immediate Execution
 
-Write the upgraded prompt in a single fenced block the user can copy or run
-directly. Keep it punchy, direct, and in the user's voice. It must include:
+Output the upgraded delusional frontend brief in a single concise fenced block,
+then execute it immediately — do NOT stop, ask permission, or wait for the user
+to recheck. Pause only if a required external credential/API key is missing or
+an irreversible destructive action requires confirmation.
 
-- The order-of-magnitude target (concrete number or universal scope)
-- The starting baseline or source of truth to measure from
-- The hard invariant that cannot be violated
-- The verification bar (and requirement to prove the true ceiling if the full
-  target is impossible)
+Keep the brief punchy, direct, and grounded in:
 
-Stop after the rewrite. Offer in one line to run it now; don't start executing
-unless the user says so.
+- The chosen frontend delusional lever(s) and concrete visual/motion target
+- The existing screen, route, or component baseline
+- The ironclad layout, contrast, reduced-motion, and control invariants
+- The browser screenshot + DOM/pixel proof bar (and honest-floor rule)

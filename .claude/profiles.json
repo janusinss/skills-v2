@@ -19,7 +19,7 @@
   ],
   "backend": [
     "concise-planning", "spec-driven-delivery", "systematic-debugging", "code-review-checklist", "lint-and-validate",
-    "performance-profiling", "agent-self-evaluation", "move-37", "be-delusional", "be-ambitious", "prompt-enhancer", "typescript-expert", "javascript-pro",
+    "performance-profiling", "agent-self-evaluation", "move-37", "be-ambitious", "prompt-enhancer", "typescript-expert", "javascript-pro",
     "playwright-skill", "agent-browser", "git-pushing",
     "continuous-agent-loop", "learn", "prompt-enhancer-backend", "backend-dev-guidelines", "api-patterns",
     "api-security-best-practices", "architecture-patterns", "architecture-decision-records", "database-design",

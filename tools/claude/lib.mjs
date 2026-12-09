@@ -26,18 +26,46 @@ export const claudeBuiltinTools = new Set(['Read', 'Write', 'Edit', 'Bash', 'Gre
 const skippedDirectories = new Set(['.git', 'node_modules', '__pycache__', '.venv', 'venv', '.cache']);
 
 export const slash = value => value.split(path.sep).join('/');
-// Test, eval, and AGY-only swarm material never needed in Claude bundles; kept in the .agents source, left out of generated bundles.
-export const isBundleExcluded = relative =>
-  /(^|\/)evals\//.test(relative)
-  || /\.test\.(?:js|mjs|cjs)$/.test(relative)
-  || /(^|\/)skills\/impeccable\/scripts\/bin\//.test(relative)
-  || relative === 'hooks.json'
-  || relative === 'scripts/swarm-stop-guard.cjs'
-  || /(?:^|\/)scripts\/swarm-stop-guard\.cjs$/.test(relative)
-  || relative === 'scripts/agy-hook-runner.cjs'
-  || /(?:^|\/)scripts\/agy-hook-runner\.cjs$/.test(relative)
-  || relative === 'rules/swarm.md'
-  || /(?:^|\/)rules\/swarm\.md$/.test(relative);
+
+let cachedAgyOnlySkills = null;
+export function getAgyOnlySkills() {
+  if (cachedAgyOnlySkills) return cachedAgyOnlySkills;
+  const set = new Set();
+  try {
+    const modesPath = path.join(repoRoot, 'tools', 'modes.json');
+    if (fs.existsSync(modesPath)) {
+      const modes = JSON.parse(fs.readFileSync(modesPath, 'utf8').replace(/^\uFEFF/, ''));
+      const agyExtra = modes?.editionExtraSkills?.agy;
+      if (agyExtra && typeof agyExtra === 'object') {
+        for (const bucket of ['shared', 'harnessOnly', 'designerOnly']) {
+          if (Array.isArray(agyExtra[bucket])) {
+            for (const skill of agyExtra[bucket]) set.add(skill);
+          }
+        }
+      }
+    }
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+  }
+  cachedAgyOnlySkills = set;
+  return set;
+}
+
+// Test, eval, and AGY-only material never needed in Claude bundles; kept in the .agents source, left out of generated bundles.
+export const isBundleExcluded = relative => {
+  const skillMatch = /(?:^|\/)skills\/([^/]+)\//.exec(relative);
+  return (skillMatch ? getAgyOnlySkills().has(skillMatch[1]) : false)
+    || /(^|\/)evals\//.test(relative)
+    || /\.test\.(?:js|mjs|cjs)$/.test(relative)
+    || /(^|\/)skills\/impeccable\/scripts\/bin\//.test(relative)
+    || relative === 'hooks.json'
+    || relative === 'scripts/swarm-stop-guard.cjs'
+    || /(?:^|\/)scripts\/swarm-stop-guard\.cjs$/.test(relative)
+    || relative === 'scripts/agy-hook-runner.cjs'
+    || /(?:^|\/)scripts\/agy-hook-runner\.cjs$/.test(relative)
+    || relative === 'rules/swarm.md'
+    || /(?:^|\/)rules\/swarm\.md$/.test(relative);
+};
 export const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 export const json = value => JSON.stringify(value, null, 2) + '\n';
 export const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);

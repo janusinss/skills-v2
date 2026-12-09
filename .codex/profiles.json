@@ -17,7 +17,7 @@
   ],
   "backend": [
     "concise-planning", "spec-driven-delivery", "systematic-debugging", "code-review-checklist", "lint-and-validate", "agent-self-evaluation", "performance-profiling", "learn", "swarm",
-    "move-37", "be-delusional", "be-ambitious",
+    "move-37", "be-ambitious",
     "continuous-agent-loop", "prompt-enhancer", "prompt-enhancer-backend", "backend-dev-guidelines", "api-patterns", "api-security-best-practices",
     "architecture-patterns", "architecture-decision-records", "database-design",
     "postgres-best-practices", "auth-implementation-patterns", "nodejs-best-practices", "typescript-expert",

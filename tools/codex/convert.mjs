@@ -210,11 +210,29 @@ export function generateCodexAgentToml(adaptedMdText, agentName) {
   ].join('\n');
 }
 
+function stripAgyOnlyBlocks(text) {
+  if (!text.includes('edition-agy-only')) return text;
+  const result = text.replace(
+    /([ \t]*)<!--\s*edition-agy-only-start\s*-->[\s\S]*?<!--\s*edition-agy-only-end\s*-->([ \t]*)(\r?\n)?/g,
+    (match, leadSpace, trailSpace, trailEol, offset, str) => {
+      const lineStart = offset === 0 || str[offset - 1] === '\n';
+      const lineEnd = Boolean(trailEol) || offset + match.length === str.length;
+      if (lineStart && lineEnd) return '';
+      if (lineEnd) return trailEol || '';
+      const nextChar = str[offset + match.length] || '';
+      if (leadSpace && trailSpace) return leadSpace;
+      if (leadSpace && /^[,.;:!?)\]]/.test(nextChar)) return '';
+      return leadSpace || trailSpace;
+    }
+  );
+  return result.replace(/(?:\r?\n){3,}/g, '\n\n');
+}
+
 function adaptCodexPolicy(text, mode = 'harness') {
   const isDesigner = mode === 'designer';
   const routingBlock = isDesigner ? codexDesignerRoutingBlock : codexHarnessRoutingBlock;
   const oppositeMode = isDesigner ? 'harness' : 'designer';
-  let result = text.replace(/\r\n/g, '\n');
+  let result = stripAgyOnlyBlocks(text.replace(/\r\n/g, '\n'));
   if (/<!--\s*edition-subtitle-start\s*-->/.test(result)) {
     result = result.replace(/<!--\s*edition-subtitle-start\s*-->[\s\S]*?<!--\s*edition-subtitle-end\s*-->/g, codexSubtitle);
   } else {
@@ -236,7 +254,7 @@ function adaptCodexPolicy(text, mode = 'harness') {
 }
 
 export function adaptMarkdown(text, sourceFile, duplicatePaths = new Map(), options = {}) {
-  let result = text;
+  let result = stripAgyOnlyBlocks(text);
   const relativeSource = sourceFile ? slash(path.relative(sourceRoot, sourceFile)) : '';
   const isAgentsPolicy = !options.skipPolicyAdapt && Boolean(sourceFile && path.basename(sourceFile) === 'AGENTS.md');
   if (relativeSource.startsWith('agents/')) {

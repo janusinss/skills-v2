@@ -44,3 +44,6 @@ Apply automatically when inspecting, writing, or refactoring UI; fix violations 
   agent-browser --cdp $CDP --pin-tab batch --bail --json "fill @e1 value" "click @e2" "snapshot -i --delta" "errors" "console"
   node .agents/skills/playwright-skill/run.js --audit --cdp $CDP --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y
   ```
+<!-- edition-agy-only-start -->
+- **Short-Laptop (`1366x768`) & Real-Pixel Contrast Audit (Text Over Photos / 2.5D Plates):** Whenever text overlays photography or 2.5D plates, add a `1366x768` short-laptop check and verify real-pixel WCAG contrast + background luminance variance (`bg_std <= 0.20` non-cover, median `>=4.5:1` body / `>=3.0:1` large, worst-15%, `3x2` sub-cells, and bottom-30% last-line clearance) via `node .agents/skills/nano-banana-parallax/scripts/layer_pipeline.mjs check-contrast --image <png> --boxes <json>` (or `qa_capture.mjs`; pass `--cover-allow-busy-bg` strictly for Z-sandwiched cover titles).
+<!-- edition-agy-only-end -->

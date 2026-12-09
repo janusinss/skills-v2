@@ -410,7 +410,6 @@ Direct-code first is more acceptable only when:
 
 ---
 
-
 ## References
 
 - [references/variation-engine-and-hero-rules.md](references/variation-engine-and-hero-rules.md): read this when applying sections 12-19 (variation engine, hero, responsive first view, anti-nested-box, micro-UI, section/website image rules).

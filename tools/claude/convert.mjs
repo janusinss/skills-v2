@@ -40,8 +40,26 @@ function rewritePathsToClaude(text, { preserveInvocationLine = false } = {}) {
     .join('');
 }
 
+function stripAgyOnlyBlocks(text) {
+  if (!text.includes('edition-agy-only')) return text;
+  const result = text.replace(
+    /([ \t]*)<!--\s*edition-agy-only-start\s*-->[\s\S]*?<!--\s*edition-agy-only-end\s*-->([ \t]*)(\r?\n)?/g,
+    (match, leadSpace, trailSpace, trailEol, offset, str) => {
+      const lineStart = offset === 0 || str[offset - 1] === '\n';
+      const lineEnd = Boolean(trailEol) || offset + match.length === str.length;
+      if (lineStart && lineEnd) return '';
+      if (lineEnd) return trailEol || '';
+      const nextChar = str[offset + match.length] || '';
+      if (leadSpace && trailSpace) return leadSpace;
+      if (leadSpace && /^[,.;:!?)\]]/.test(nextChar)) return '';
+      return leadSpace || trailSpace;
+    }
+  );
+  return result.replace(/(?:\r?\n){3,}/g, '\n\n');
+}
+
 export function adaptMarkdown(text, sourceFile) {
-  let result = text;
+  let result = stripAgyOnlyBlocks(text);
   result = result.replaceAll('~/.agents/skills/', '.claude/skills/').replaceAll('.agents/skills/', '.claude/skills/');
   result = result.replaceAll('~/.codex/skills/', '.claude/skills/').replaceAll('.codex/skills/', '.claude/skills/');
 
@@ -268,6 +286,9 @@ export function generateClaudeMd(agentsMdText, mode = 'harness') {
   if (/<!--\s*edition-routing-start\s*-->[\s\S]*?<!--\s*edition-routing-end\s*-->/.test(result)) {
     result = result.replace(/<!--\s*edition-routing-start\s*-->[\s\S]*?<!--\s*edition-routing-end\s*-->/, routingBlock);
   }
+
+  // Strip AGY-only edition blocks before mode and marker stripping
+  result = stripAgyOnlyBlocks(result);
 
   // Strip opposite mode blocks cleanly
   const dropMode = resolvedMode === 'designer' ? 'harness' : 'designer';

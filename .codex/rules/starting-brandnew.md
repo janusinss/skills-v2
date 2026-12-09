@@ -1,6 +1,5 @@
 > Codex guidance for the relevant parts of the requested task. Preserve the user's scope and existing project conventions. Examples require the installed tool's supported syntax; a skill or rule does not grant permissions or install its dependencies.
 
-
 # Greenfield Design & Development Pipeline (`starting-brandnew.md`)
 
 Build a validated web app from an empty workspace across 7 bounded phases (Phases 0-6).

@@ -437,3 +437,35 @@ Generate frontend reference images that feel:
 - implementation-friendly
 
 The result should look like a top-tier website concept with strong imagery, confident creativity, and generous spacing - not a dense, repetitive AI layout.
+<!-- edition-agy-only-start -->
+
+---
+
+## 22. Nano Banana 3 Prompting & Asset Protocol (AGY)
+
+When generating web comps, plates, cutouts, or graphics in AGY Designer Mode with Gemini Nano Banana 3, route by credential availability:
+
+### Dual-Path NB3 Engine Router & Direct-Asset Bridge
+- **Path 2 (Zero-API Default when `GEMINI_API_KEY` is unset):** Use **Google Flow `/browser` `🍌 Nano Banana 3` (`2K / High / x4`, `0` credits)** via Flow's main prompt bar (`16:9`/`21:9`/`8:1`/`9:16` `2720x1530`), **ALWAYS setting `x4` outputs (never `x1`/`x2`/`x3`)** on EVERY generation and `+ Add ingredients` pass, visually inspecting all 4 candidates, and picking only the single best 1 of 4. For Direct-Asset Bridge exports into `public/assets/`, attach the winning frame via `+ Add ingredients` (`2K / High / x4`, `0` credits, pick best 1 of 4) with a strict keep-clause to generate paired **clean-inpaint background (`z-scene`)** + **flat `#FF00FF` chroma-key foreground** (or `--key green` for pink/magenta subjects), then run offline `layer_pipeline.mjs chroma-to-rgba` (`edge_spill <= 0.10%` + `clean-rgba`) + `inspect-alpha` from [nano-banana-parallax](../nano-banana-parallax/SKILL.md).
+- **Path 1 (`GEMINI_API_KEY` present):** Run `layer_pipeline.mjs generate` for native `4K` lossless RGBA PNGs, `thinking: high` layer decomposition, and layered editable SVGs directly into `public/assets/`.
+- **Hard Guardrails:** Never browser-automate Flow's cross-site `Tools` iframes (e.g. `Tools -> Image Extract` on `*.scf.usercontent.goog` is blocked to browser agents and may consume credits; human-click only). Skip built-in AGY `image-generator` for NB3 craft work.
+
+### 5 Narrative Fundamentals
+1. **Narrative Formula:** Write 2–3 natural sentences as `[Subject] + [Action] + [Location] + [Composition] + [Style/specs]` (never keyword tag soup).
+2. **Photographer's Brief:** Name camera/lens/film stock and authentic surface imperfections, plus a short avoid list (no plastic skin or glossy stock polish).
+3. **Explicit Light & Mood:** State directional light source, color temperature, shadow density, and atmospheric depth up front.
+4. **Independent Optics / Style Transfer:** Separate subject placement from optical/material style anchors when matching a reference plate.
+5. **Positive Framing:** Describe the exact calm material or scene that occupies empty zones instead of relying on negative-prompt lists.
+
+### 4 Golden NB3 Editing Habits
+1. **Mandatory Keep Clause:** End every edit prompt by naming what stays locked (pose, camera angle, lighting, framing, palette, typography).
+2. **Unambiguous Targeting:** Target edits by exact canvas position, reference `#`, colored sketch mark + `"remove all marks"`, or a 1K minimal-thinking silhouette mask.
+3. **Explicit Mode Reinforcement:** Restate transparency, aspect ratio, or vector/layer intent inside the prompt alongside tool/API flags.
+4. **1–2 Hop Master Branching:** Branch variants in 1–2 hops from one approved 1K–2K master, then upscale to 4K/8K last (prompt-free) to prevent generational drift.
+
+### 4 Native NB3 Frontend Output Modes
+- **Opaque Sightline-Aware Section Comps:** Reserve a calm `45–55%` negative-space copy pocket free of high horizons/clutter, pinning exact `DESIGN.md` HEX values and named web fonts.
+- **True Full-Range Alpha Transparent PNG Cutouts:** Omit backdrop words completely (Path 1 native RGBA; Path 2 `#FF00FF` chroma-key -> `chroma-to-rgba`), requesting isolated subjects with optional soft contact shadow and zero white rim halo.
+- **`thinking: high` Aligned Layer Decomposition:** Split overlapping scenes into an inpainted clean background plate plus aligned RGBA planes with occluded elements and typography restored at exact canvas coordinates.
+- **Layered SVG with Live Editable Text:** Quote exact copy strings, label semantic roles, and pass exact `DESIGN.md` HEX values plus named web fonts so vector `<text>` exports cleanly editable.
+<!-- edition-agy-only-end -->

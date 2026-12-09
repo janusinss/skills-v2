@@ -29,7 +29,6 @@
       "agent-browser",
       "agent-self-evaluation",
       "be-ambitious",
-      "be-delusional",
       "code-review-checklist",
       "concise-planning",
       "frontend-developer",
@@ -92,6 +91,7 @@
       "anti-ai-slop",
       "avoid-ai-writing",
       "awesome-design-md",
+      "be-delusional",
       "brandkit",
       "competitor-alternatives",
       "content-creator",
@@ -115,6 +115,13 @@
     ]
   },
   "editionExtraSkills": {
+    "agy": {
+      "shared": [],
+      "harnessOnly": [],
+      "designerOnly": [
+        "nano-banana-parallax"
+      ]
+    },
     "codex": {
       "shared": [
         "swarm"

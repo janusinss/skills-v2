@@ -1,6 +1,5 @@
 > Codex guidance for the relevant parts of the requested task. Preserve the user's scope and existing project conventions. Examples require the installed tool's supported syntax; a skill or rule does not grant permissions or install its dependencies.
 
-
 # Active Frontend Development Pipeline (`frontend.md`)
 
 Enforce [UI_Always.md](UI_Always.md) (layout/CSS), [MOTION.md](MOTION.md) (3-track motion), and [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) (visual/copy).

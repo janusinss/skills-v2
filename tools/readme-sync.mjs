@@ -8,12 +8,21 @@ import { repoRoot, sourceRoot, parseSkill } from './codex/lib.mjs';
 const readmePath = path.join(repoRoot, 'README.MD');
 const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, '.claude/manifest.json'), 'utf8')).summary;
 const profiles = JSON.parse(fs.readFileSync(path.join(repoRoot, '.codex/profiles.json'), 'utf8'));
+const modes = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tools/modes.json'), 'utf8'));
+const agyExtra = modes?.editionExtraSkills?.agy || {};
+const agyOnlySkills = new Set([
+  ...(Array.isArray(agyExtra.shared) ? agyExtra.shared : []),
+  ...(Array.isArray(agyExtra.harnessOnly) ? agyExtra.harnessOnly : []),
+  ...(Array.isArray(agyExtra.designerOnly) ? agyExtra.designerOnly : []),
+]);
 const allSkills = fs.readdirSync(path.join(sourceRoot, 'skills'), { withFileTypes: true })
   .filter(entry => entry.isDirectory() && fs.existsSync(path.join(sourceRoot, 'skills', entry.name, 'SKILL.md'))).map(entry => entry.name);
+const crossEditionSkills = allSkills.filter(name => !agyOnlySkills.has(name));
+const agyOnlyCount = allSkills.length - crossEditionSkills.length;
 
 const preview = names => names.slice(0, 5).map(name => `\`${name}\``).join(', ') + (names.length > 5 ? `, +${names.length - 5} more` : '');
 const profileRows = [
-  ['all', allSkills, 'Every skill, rule and subagent.'],
+  ['all', crossEditionSkills, 'Every skill, rule and subagent.'],
   ['minimal', profiles.minimal],
   ['frontend', profiles.frontend],
   ['backend', profiles.backend],
@@ -28,8 +37,11 @@ const agents = fs.readdirSync(path.join(sourceRoot, 'agents')).filter(file => fi
   return `| **\`${frontmatter.name || path.basename(file, '.md')}\`** | ${first} |`;
 });
 
+const skillCountSummary = agyOnlyCount > 0
+  ? `**${allSkills.length} top-level AI agent skills** (${manifest.topLevelSkills} cross-edition + ${agyOnlyCount} AGY-only)`
+  : `**${manifest.topLevelSkills} top-level AI agent skills**`;
 const blocks = {
-  counts: `A curated collection of **${manifest.topLevelSkills} top-level AI agent skills**, ${manifest.discoverableAgents} specialized subagents, ${manifest.rules} architectural rules and ${manifest.customCommands} Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.`,
+  counts: `A curated collection of ${skillCountSummary}, ${manifest.discoverableAgents} specialized subagents, ${manifest.rules} architectural rules and ${manifest.customCommands} Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.`,
   profiles: ['| Profile | Skills | Contents |', '| :--- | :---: | :--- |', ...profileRows].join('\n'),
   agents: ['| Subagent | Role |', '| :--- | :--- |', ...agents].join('\n'),
 };

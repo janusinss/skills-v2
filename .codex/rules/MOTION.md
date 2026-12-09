@@ -1,6 +1,5 @@
 > Codex guidance for the relevant parts of the requested task. Preserve the user's scope and existing project conventions. Examples require the installed tool's supported syntax; a skill or rule does not grant permissions or install its dependencies.
 
-
 # Motion & Interactive Animation Standards (`MOTION.md`)
 
 Pick 1 track, 1 easing grammar, and 1 reveal idiom per page. Mechanical checks (layout-thrash motion, `transition: all`, legacy `framer-motion`, GSAP `useEffect` leaks, unguarded scroll listeners, missing/universal reduced-motion, scroll-reveal opacity traps, unguarded smooth scroll) run automatically via the 24-check `designer-craft-gate.cjs`.
