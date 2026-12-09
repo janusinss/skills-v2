@@ -135,7 +135,7 @@
       "commit": "6ac2463d48e83bc68310cb305c3c3e7f59d80b0e",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "e60de7ee4cf06d8a6c0d025fe3afd84df35b969b612093389b36dc0ff08899c5"
+      "contentHash": "38da639eaf142e4a131b3ede021f7e2abce88878a1df5c98cab3ba4fe16b9de6"
     },
     "brandkit": {
       "source": "Leonxlnx/imagegen-skills",
@@ -335,7 +335,7 @@
       "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4); SKILL.md split into references/ (verbatim, skills-v2 phase 4)",
-      "contentHash": "9495a0632283095f62a9fe687b184266b22b5ce412d61ed7ab2e0047c50490e7"
+      "contentHash": "f88060bef43e5a984dd955f8dc7b02165f56faf724fca93d00998a3647d1a34f"
     },
     "imagegen-frontend-web": {
       "source": "Leonxlnx/imagegen-skills",
@@ -343,7 +343,7 @@
       "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "b16e64de978dd10cbde9a49340193ffd8701df54bf5d954e37c7c04436f64cf6"
+      "contentHash": "14a4f0303c83a4f5ef67c795ce4a8ac3d10d8f92c354ec9e9e84c4a088a94622"
     },
     "impeccable": {
       "source": "pbakaus/impeccable",
@@ -407,7 +407,7 @@
       "commit": "482f4ef68d6faf4daca4443aca7a63d073f8f21d",
       "license": "Apache-2.0",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "f72a5989c5c6946cb86dc21361f51ab2d3666c873591190154551461c6ea3d3f"
+      "contentHash": "02f52ae18bcb3316c35925dcd3ed23957e5a959b15d2c2e62b465048742e02f1"
     },
     "nextjs-app-router-patterns": {
       "source": "sickn33/antigravity-awesome-skills",

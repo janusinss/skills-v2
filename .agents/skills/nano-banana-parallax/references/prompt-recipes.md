@@ -124,16 +124,17 @@ documentary.)*
 
 --------------------------------------------------------------------------------
 
-## 2B. Zero-Credit Google Flow (`Nano Banana 3` `2K / High / x4`) Clean-Inpaint & Chroma-Key Recipes
+## 2B. Zero-Credit Google Flow (`Nano Banana 3` `2K / High / x2`) Clean-Inpaint & Chroma-Key Recipes
 
 When running **Path 2** (`https://flow.google.com`, `16:9`, `2K` `2720x1530`,
-`Thinking: High`, **`x4`**, `0` credits), **ALWAYS generate `x4` outputs (never
-`x1`, `x2`, or `x3`)** on EVERY generation and EVERY `+ Add ingredients` pass,
-visually inspect all 4 candidates, and download only the single best 1 of 4.
-Generate the full composite scene first (`x4`, pick best 1 of 4), attach the
-winning scene via **`+ Add ingredients`** (`2K / High / x4`, pick best 1 of 4),
-and run the paired prompts below. Never automate Flow's `Tools -> Image Extract`
-applet (sandboxed `*.scf.usercontent.goog` iframe; may consume credits).
+`Thinking: High`, **`x2`**, `0` credits), **ALWAYS generate `x2` outputs (never
+`x3`/`x4` to stay within Flow rate limits)** on EVERY generation and EVERY
+`+ Add ingredients` pass, visually inspect both candidates, and download only
+the best 1 of 2. Generate the full composite scene first (`x2`, pick best 1 of
+2), attach the winning scene via **`+ Add ingredients`** (`2K / High / x2`,
+pick best 1 of 2), and run the paired prompts below. Never automate Flow's
+`Tools -> Image Extract` applet (sandboxed `*.scf.usercontent.goog` iframe; may
+consume credits).
 
 ### Clean-Inpaint Base Scene (`z-scene`, export via `export-base`)
 
@@ -228,7 +229,7 @@ for Path 1 API (`--background transparent`):
 ## 2D. `21:9` Panoramic Horizontal Parallax Plates
 
 For wide lateral-scrolling stories, set aspect ratio to **`21:9`** in Flow Path 2
-(`2K / High / x4`, `0` credits — always `x4`, pick best 1 of 4) or API Path 1 and partition every layer by `%`
+(`2K / High / x2`, `0` credits — always `x2`, pick best 1 of 2) or API Path 1 and partition every layer by `%`
 height bands so horizon sightlines sweep uninterrupted across the full width:
 
 -   **`21:9` Base Panorama (`z-scene`, opaque):**
@@ -258,7 +259,7 @@ height bands so horizon sightlines sweep uninterrupted across the full width:
 ## 2E. Pixel-Aligned Depth & Normal Maps (WebGL2 `<RelightCanvas>`)
 
 Generate both maps directly from an **approved `z-scene` plate** attached via
-**Flow `+ Add ingredients` (`2K / High / x4`, `0` credits — always `x4`, inspect all 4 and pick the cleanest 1 of 4)** or **Path 1 API
+**Flow `+ Add ingredients` (`2K / High / x2`, `0` credits — always `x2`, inspect both and pick the cleanest 1 of 2)** or **Path 1 API
 (`--ref work/sN_scene_raw.png --thinking high --background opaque`)**. Zero 3D
 `.glb` models required; export both via `export-base` as WebP alongside the
 albedo plate (see [react-webgl-architecture.md](react-webgl-architecture.md) §4).

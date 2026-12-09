@@ -68,7 +68,7 @@ Before writing the brief, answer four questions concisely:
    - **Bespoke art direction & visual imagination** — Replace generic cards,
      stock placeholders, and AI-slop gradients with subject-authentic color
      worlds, custom art-directed visuals (using native transparent cutouts,
-     layer decomposition, or layered editable SVGs when available<!-- edition-agy-only-start -->; in AGY Designer Mode, default to `0`-credit Google Flow `/browser` `🍌 Nano Banana 3` (`2K / High / x4` `2720x1530` — ALWAYS `x4` outputs, never `x1`/`x2`/`x3`, pick the best 1 of 4 on every scene & `+ Add ingredients` pass) + clean-inpaint & `#FF00FF` `chroma-to-rgba` -> `nano-banana-parallax`, or `GEMINI_API_KEY` native `4K` RGBA when available, to ship real art-directed `2.7K/4K` photography instead of CSS gradients or stock placeholders<!-- edition-agy-only-end -->),
+     layer decomposition, or layered editable SVGs when available<!-- edition-agy-only-start -->; in AGY Designer Mode, default to `0`-credit Google Flow `/browser` `🍌 Nano Banana 3` (`2K / High / x2` `2720x1530` — cap at `x2` outputs, never `x3`/`x4` to stay within Flow rate limits, pick the best 1 of 2 on every scene & `+ Add ingredients` pass) + clean-inpaint & `#FF00FF` `chroma-to-rgba` -> `nano-banana-parallax`, or `GEMINI_API_KEY` native `4K` RGBA when available, to ship real art-directed `2.7K/4K` photography instead of CSS gradients or stock placeholders<!-- edition-agy-only-end -->),
      architectural type contrast, and tactile material depth.
    - **Visual zero-chrome subtraction** — Strip decorative eyebrows, fake
      badges/pills, nested card cages, button walls, and template filler (visual

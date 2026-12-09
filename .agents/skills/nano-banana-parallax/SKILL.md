@@ -130,18 +130,17 @@ Both execution paths are first-class; pick the path matching credentials:
     (`gemini-nano-banana-3`, `--thinking high`). Export `GEMINI_API_KEY` (or
     `GOOGLE_API_KEY`; optional `GEMINI_IMAGE_MODEL`) in the user environment or
     pass `node --env-file=.env` — never commit keys or ship runtime API calls.
--   **Path 2 (Zero-API Google Flow `/browser` `🍌 Nano Banana 3` `2K / High / x4` +
+-   **Path 2 (Zero-API Google Flow `/browser` `🍌 Nano Banana 3` `2K / High / x2` +
     `chroma-to-rgba`, `0` credits):**
-    1.  Generate `16:9` (`2720x1530`) or `21:9` `2K / Thinking: High / x4`
-        (**ALWAYS `x4` outputs — never `x1`/`x2`/`x3`**; `0` credits) full
-        scenes on `https://flow.google.com` main prompt bar, visually inspect
-        all 4 candidates, and pick the single best 1 of 4 (never automate
-        Flow's `Tools -> Image Extract` applet — sandboxed
+    1.  Generate `16:9` (`2720x1530`) or `21:9` `2K / Thinking: High / x2`
+        (**ALWAYS `x2` outputs — never `x3`/`x4` to stay within Flow rate
+        limits**; `0` credits) full scenes on `https://flow.google.com` main
+        prompt bar, visually inspect both candidates, and pick the best 1 of 2
+        (never automate Flow's `Tools -> Image Extract` applet — sandboxed
         `*.scf.usercontent.goog` iframe, may consume credits).
     2.  Attach each winning scene via `+ Add ingredients` (`2K`, `Thinking:
-        High`, **`x4` — ALWAYS `x4`, never `x1`/`x2`/`x3`**, `0` credits),
-        inspect all 4 outputs, and download only the single cleanest 1 of 4
-        using Sections 2B-2D of
+        High`, **`x2` — never `x3`/`x4`**, `0` credits), inspect both outputs,
+        and download only the cleanest 1 of 2 using Sections 2B-2D of
         [prompt-recipes.md](references/prompt-recipes.md): (a) **Clean-Inpaint
         `z-scene`** (`export-base`), and (b) **Explicit `%`-zone `#FF00FF`
         Chroma-Key `z-near`/`z-mid`/`z-wipe`** (use `#00FF00` + `--key green`
@@ -206,8 +205,8 @@ Prefer sequential `4K` API calls (at most `2` concurrent) and follow
 4.  **Step D (Optional) — Pixel-Aligned Depth & Normal Maps for 60fps WebGL2 Relighting:**
     For tactile materials (stone, metal, glass, horology, foliage, canyons),
     attach the approved `z-scene` plate via Path 1 `--ref --thinking high` or
-    `0`-credit Flow Path 2 `+ Add ingredients` (`2K / High / x4` — always `x4`,
-    inspect all 4 and pick the cleanest 1 of 4) using Section 2E of
+    `0`-credit Flow Path 2 `+ Add ingredients` (`2K / High / x2` — always `x2`,
+    inspect both and pick the cleanest 1 of 2) using Section 2E of
     [prompt-recipes.md](references/prompt-recipes.md) to generate:
     -   **8-bit greyscale depth map** (`sN-depth-3840.webp`, `near = white
         #FFFFFF`, `far = black #000000`), and

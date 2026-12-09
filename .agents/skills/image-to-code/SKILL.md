@@ -425,7 +425,7 @@ Direct-code first is more acceptable only when:
 When running image-to-code in AGY Designer Mode with Gemini Nano Banana 3, route generation by credential availability and upgrade both prompt craft and asset handoff:
 
 ### Dual-Path NB3 Engine Router
-- **Path 2 (Zero-API Default when `GEMINI_API_KEY` is unset):** Default to **Google Flow `/browser` `🍌 Nano Banana 3` (`2K / High / x4`, `0` credits)** via Flow's main prompt bar (`16:9`/`21:9`/`8:1`/`9:16` `2720x1530`), **ALWAYS setting `x4` outputs (never `x1`/`x2`/`x3`)**, visually inspecting all 4 candidates, and picking only the single best 1 of 4.
+- **Path 2 (Zero-API Default when `GEMINI_API_KEY` is unset):** Default to **Google Flow `/browser` `🍌 Nano Banana 3` (`2K / High / x2`, `0` credits)** via Flow's main prompt bar (`16:9`/`21:9`/`8:1`/`9:16` `2720x1530`), **capping at `x2` outputs (never `x3`/`x4` to stay within Flow rate limits)**, visually inspecting both candidates, and picking the best 1 of 2.
 - **Path 1 (`GEMINI_API_KEY` present):** Run `layer_pipeline.mjs generate` for native `4K` lossless RGBA PNGs, `thinking: high` layer decomposition, and layered editable SVGs.
 - **Hard Guardrails:** Never browser-automate Flow's cross-site `Tools` iframes (e.g. `Tools -> Image Extract` on `*.scf.usercontent.goog` is blocked to browser agents and may consume credits; human-click only). Skip built-in AGY `image-generator` for NB3 craft work.
 
@@ -436,7 +436,7 @@ When running image-to-code in AGY Designer Mode with Gemini Nano Banana 3, route
 
 ### NB3 Direct-Asset Bridge (Mockup -> Production `public/assets/`)
 Unlike legacy flat mockups that must be re-created from scratch in code, NB3 hero plates, transparent PNG cutouts, decomposed layers, and layered editable SVGs export directly into `public/assets/` alongside the implemented DOM/CSS:
-1. **Path 2 Flow Extraction:** Attach the winning Flow section comp via `+ Add ingredients` (`2K / High / x4`, `0` credits — ALWAYS `x4`, never `x1`/`x2`/`x3`, inspect all 4 and pick the cleanest 1 of 4) with a strict keep-clause to generate paired **clean-inpaint `z-scene`** + **flat `#FF00FF` chroma-key foreground** (or `--key green` for pink/magenta subjects), then run offline `layer_pipeline.mjs chroma-to-rgba` (`edge_spill <= 0.10%` 2-pass 4:2:0 VFX despill gate + `clean-rgba`) from [nano-banana-parallax](../nano-banana-parallax/SKILL.md).
+1. **Path 2 Flow Extraction:** Attach the winning Flow section comp via `+ Add ingredients` (`2K / High / x2`, `0` credits — cap at `x2`, never `x3`/`x4`, inspect both and pick the cleanest 1 of 2) with a strict keep-clause to generate paired **clean-inpaint `z-scene`** + **flat `#FF00FF` chroma-key foreground** (or `--key green` for pink/magenta subjects), then run offline `layer_pipeline.mjs chroma-to-rgba` (`edge_spill <= 0.10%` 2-pass 4:2:0 VFX despill gate + `clean-rgba`) from [nano-banana-parallax](../nano-banana-parallax/SKILL.md).
 2. **RGBA Alpha Gate:** Run `clean-rgba` and `inspect-alpha` (`scripts/layer_pipeline.mjs`) on every Path 1 or Path 2 RGBA cutout/plane before shipping to strip speckles, fill RGB bleed under `a=0`, and verify anchored edges.
 3. **Vector & Pixel Contrast Verification:** Mount layered editable SVGs as inline or `<img src>` assets preserving `DESIGN.md` CSS variables, then verify every text-over-imagery region at `1440x900` and `1366x768` via `qa_capture.mjs` / `layer_pipeline.mjs check-contrast` until median contrast, worst-15%, `3x2` sub-cells, bottom-30% last-line clearance, and `bg_std <= 0.20` all pass.
 <!-- edition-agy-only-end -->

@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "46adfe4fc1ff24067c3dc2198c5eeece749b3ac1663b3c981b04869fd3b715a1",
+    "digest": "c9416cba273eb90fa3c0a01c3f39aa5d57c7092ad3c150984dad3794ae25cdbf",
     "files": {
       ".agents/agents/agent-evaluator.md": "654708c51eac56338892dac284376088b743eb92fac45339dca9341586ddb457",
       ".agents/agents/architect.md": "bb2918e873a2cdc06d2c3bb41db73db22a2b6a903aa933328cdc4f0aa239858b",
@@ -314,7 +314,7 @@
       ".agents/rules/MOTION.md": "c216b10d90f7e8455a903a7891b06bb70e93a958b73a8af96a57fed635c30b29",
       ".agents/rules/UI_Always.md": "550eb526719632dded585d97f04250a2a80cc0df088b473aedb7afd13892943a",
       ".agents/rules/backend.md": "d51d5940e63087f6aa6edff1ecfd926a6c29c0b179f23839646f2c7d98045433",
-      ".agents/rules/frontend.md": "a6af9679fc3d4b0dd6a47dc2a0830164decd99a88c4c3b89054ae12666b479d0",
+      ".agents/rules/frontend.md": "a4770be9cb7af7d353c9309d98678d6461dc6c1ad3a94d504d93991eee0c75f4",
       ".agents/rules/install.md": "e3713d6f8d5fac9207b303384faf72e825f51b6cadb609024a179efe732c5203",
       ".agents/rules/learned-invariants.md": "71f900e1747c819f47ced9ffa7c25db4f42761b43be8dcb6499f66cf2bb10174",
       ".agents/rules/penetrating-and-testing.md": "87747036bcced7b1a10d3452bf8319a86e5f0520e2ec22c609a5096a6830f2a7",
@@ -1454,7 +1454,7 @@
       ".agents/skills/be-ambitious/LICENSE": "d9f4854c51a32298db4da8b686983d004e8542bfabbb2e434b23bb1f5a5e2e21",
       ".agents/skills/be-ambitious/SKILL.md": "cc3238037fe5d140e4a392d9c448e0cae3882fa36b836bc40054f398c6afefae",
       ".agents/skills/be-delusional/LICENSE": "d9f4854c51a32298db4da8b686983d004e8542bfabbb2e434b23bb1f5a5e2e21",
-      ".agents/skills/be-delusional/SKILL.md": "fff9297a3d724c82dfbc597525222ce488704e1ec55e061d94601767f080b44c",
+      ".agents/skills/be-delusional/SKILL.md": "96904376e8778f9b96f8d43b9dc85ba70f6eedf49f6c4653797396bd815fa457",
       ".agents/skills/brandkit/SKILL.md": "a7e47e345fff798c67bf824450d9d79bea3956d41d57a63dc654e23779516835",
       ".agents/skills/brandkit/references/visual-modes-and-direction.md": "d67d8ffe320f54a90aafbb6ad211a8754598cb004a7bfea1e2d26395f66421d9",
       ".agents/skills/chrome-extensions/SKILL.md": "66417dc415d26978094a12af34d44c5b3efa49927f9396f6bfc8270f2d184d68",
@@ -3228,11 +3228,11 @@
       ".agents/skills/go-concurrency-patterns/SKILL.md": "e4e338200002a23fdd6706e5ad5746bdae9db3a7531be98236fe10158faeca28",
       ".agents/skills/go-concurrency-patterns/resources/implementation-playbook.md": "68f9619f672c4912c7cb8c498fad824bf1fc0b3f763455d3c26cf7e9842ffca6",
       ".agents/skills/golang-pro/SKILL.md": "389dfdfd5067a12f9af81efd949498adadbfa11ce63cafc47765c435efcc4323",
-      ".agents/skills/image-to-code/SKILL.md": "b7a50eef7ce12a42ef8cc2f1f1db561423ce5e5d7e10a6435dc1ffb1b0f533bc",
+      ".agents/skills/image-to-code/SKILL.md": "101c8677b85c2e532a6b4774bd3bded0b7b2a1fae8b98f1de984b6b0a93330f2",
       ".agents/skills/image-to-code/references/extraction-and-implementation-rules.md": "1ed8b02ffe4d1fb0e32f4f55226e8f7e1866e222bf3a229dc6a2793b87a762bc",
       ".agents/skills/image-to-code/references/quality-packs-and-response.md": "f47f8267ed1df354aa3d3ee93f471be50de7c7f4a38e4bf6716b752a80c873e0",
       ".agents/skills/image-to-code/references/variation-engine-and-hero-rules.md": "9deeddd2ab2b02ae9c8e732dfea84a940c6327e4de977ca35eb022a8b2d8b676",
-      ".agents/skills/imagegen-frontend-web/SKILL.md": "324df49dfebaae3eda7bd430a46b87c60d9af9fc5949ae96e6dd41be3d132a24",
+      ".agents/skills/imagegen-frontend-web/SKILL.md": "80972ceed32301721d469c99b6a10eb5f6ed75eb7e541334667805072308f637",
       ".agents/skills/imagegen-frontend-web/references/execution-and-material-rules.md": "0bc2a624f663a32744065f7f4366e99b9b37d1738c7a6a8efa93e47a2b3e9ffb",
       ".agents/skills/imagegen-frontend-web/references/variation-engine-and-hero-rules.md": "51acfa813dc6f422b78b59e05d6ad513970c24f51955ec10ca6969a4115e1cfb",
       ".agents/skills/impeccable/SKILL.md": "12b6b880b24bc1d7e766f8eb9203994344b8c4204a1015dd62255ae24ad6ef55",
@@ -3323,8 +3323,8 @@
       ".agents/skills/modern-web-guidance/SKILL.md": "60af41639efd896b00035de06f33d48ccbbe4c19256bd0f30e57fade20736eb4",
       ".agents/skills/move-37/LICENSE": "d9f4854c51a32298db4da8b686983d004e8542bfabbb2e434b23bb1f5a5e2e21",
       ".agents/skills/move-37/SKILL.md": "2c691af4d4a94117e3870011d81b11005f9811ff538d4ad5cceab7ec3792a0eb",
-      ".agents/skills/nano-banana-parallax/SKILL.md": "85731b25d027184131fe4d01c6fb03afbe4e91a68d72db06a0099d03b98447f7",
-      ".agents/skills/nano-banana-parallax/references/prompt-recipes.md": "78300567352d5e83bb115bb0b9481bb83abb72c8c034d9ce4011f7cd3e15cb16",
+      ".agents/skills/nano-banana-parallax/SKILL.md": "80c7764169330b613d4eea9c5d37a2709808df3e3d8f46098d8161474b3f57b9",
+      ".agents/skills/nano-banana-parallax/references/prompt-recipes.md": "a8140b0849bdf39129a8592fed949ab0c0da418bb523bbb9a441fdd7dcd18424",
       ".agents/skills/nano-banana-parallax/references/react-webgl-architecture.md": "68c11fad9f40f4380e75d24e14338325baa439296ac1fb225f13ae2844d3b8a4",
       ".agents/skills/nano-banana-parallax/scripts/layer_pipeline.mjs": "67d2cd6db45a21dcfcc41be6e673be6d8913971580bcac87d3420705aac1aa65",
       ".agents/skills/nano-banana-parallax/scripts/package.json": "a4763bfef781ab5dea974e83a35be4d519ae79b220509734f27224c13c554524",
@@ -8740,12 +8740,12 @@
     },
     "skills/be-delusional/SKILL.md": {
       "source": ".agents/skills/be-delusional/SKILL.md",
-      "sourceHash": "fff9297a3d724c82dfbc597525222ce488704e1ec55e061d94601767f080b44c",
+      "sourceHash": "96904376e8778f9b96f8d43b9dc85ba70f6eedf49f6c4653797396bd815fa457",
       "outputHash": "e81af80dd0d63a7f3e930989c74329decadef855c3799e1f2fa6f28cee4fa3cc"
     },
     "skills/be-delusional/agents/openai.yaml": {
       "source": ".agents/skills/be-delusional/SKILL.md",
-      "sourceHash": "fff9297a3d724c82dfbc597525222ce488704e1ec55e061d94601767f080b44c",
+      "sourceHash": "96904376e8778f9b96f8d43b9dc85ba70f6eedf49f6c4653797396bd815fa457",
       "outputHash": "699d7435c677b1846fff6e776ed718cc66f6405eb72bc63fa9819daaf0719931"
     },
     "skills/brandkit/references/visual-modes-and-direction.md": {
@@ -17750,12 +17750,12 @@
     },
     "skills/image-to-code/SKILL.md": {
       "source": ".agents/skills/image-to-code/SKILL.md",
-      "sourceHash": "b7a50eef7ce12a42ef8cc2f1f1db561423ce5e5d7e10a6435dc1ffb1b0f533bc",
+      "sourceHash": "101c8677b85c2e532a6b4774bd3bded0b7b2a1fae8b98f1de984b6b0a93330f2",
       "outputHash": "f80713418b877ab5d91308d9980396e0e2c972043f4acefa395f54971ec0353f"
     },
     "skills/image-to-code/agents/openai.yaml": {
       "source": ".agents/skills/image-to-code/SKILL.md",
-      "sourceHash": "b7a50eef7ce12a42ef8cc2f1f1db561423ce5e5d7e10a6435dc1ffb1b0f533bc",
+      "sourceHash": "101c8677b85c2e532a6b4774bd3bded0b7b2a1fae8b98f1de984b6b0a93330f2",
       "outputHash": "288dd0ab86ff4bb4e768782966dc10f59b9684308a067e2c52f5f9e27bd9f464"
     },
     "skills/imagegen-frontend-web/references/execution-and-material-rules.md": {
@@ -17770,12 +17770,12 @@
     },
     "skills/imagegen-frontend-web/SKILL.md": {
       "source": ".agents/skills/imagegen-frontend-web/SKILL.md",
-      "sourceHash": "324df49dfebaae3eda7bd430a46b87c60d9af9fc5949ae96e6dd41be3d132a24",
+      "sourceHash": "80972ceed32301721d469c99b6a10eb5f6ed75eb7e541334667805072308f637",
       "outputHash": "9d49211e603f76a3d61b1d360cd8f34cd7dac14c54aae19dfbabf35cf668747a"
     },
     "skills/imagegen-frontend-web/agents/openai.yaml": {
       "source": ".agents/skills/imagegen-frontend-web/SKILL.md",
-      "sourceHash": "324df49dfebaae3eda7bd430a46b87c60d9af9fc5949ae96e6dd41be3d132a24",
+      "sourceHash": "80972ceed32301721d469c99b6a10eb5f6ed75eb7e541334667805072308f637",
       "outputHash": "25d6ea8ed6b92c5264a10d0deffb44fa4bc33ee9cc2e973e40981e292f96eeee"
     },
     "skills/impeccable/agents/impeccable_asset_producer.toml": {
@@ -19950,7 +19950,7 @@
     },
     "rules/frontend.md": {
       "source": ".agents/rules/frontend.md",
-      "sourceHash": "a6af9679fc3d4b0dd6a47dc2a0830164decd99a88c4c3b89054ae12666b479d0",
+      "sourceHash": "a4770be9cb7af7d353c9309d98678d6461dc6c1ad3a94d504d93991eee0c75f4",
       "outputHash": "f6469535ed5d7a98658f49f8f53d42913bc9e831c056e3a1d8d7c481cf64159f"
     },
     "rules/install.md": {
