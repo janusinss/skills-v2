@@ -2007,10 +2007,13 @@ async function runGate3(tmpRoot, opts) {
 
   // 3.2 Strict Designer Mode Purity across Claude, Codex, and AGY
   const purityFailures = [];
-  const checkDesignerPurity = (label, rootDir, dotDir, { expectDesignerHook, isAgy = false, policyFile = 'AGENTS.md' }) => {
+  const checkDesignerPurity = (label, rootDir, dotDir, { expectDesignerHook, policyFile = 'AGENTS.md' }) => {
     const mustExist = [
       ...(expectDesignerHook ? ['scripts/designer-hook.cjs'] : []),
-      ...(isAgy ? ['skills/nano-banana-assets/SKILL.md', 'skills/nano-banana-parallax/SKILL.md'] : []),
+      'skills/nano-banana-assets/SKILL.md',
+      'skills/nano-banana-assets/scripts/audit_slots.mjs',
+      'skills/nano-banana-parallax/SKILL.md',
+      'skills/nano-banana-parallax/scripts/layer_pipeline.mjs',
       'skills/extract-taste/SKILL.md',
       'skills/extract-taste/measure.mjs',
       'skills/prompt-enhancer-frontend/references/product-ux-vocabulary.md',
@@ -2021,7 +2024,6 @@ async function runGate3(tmpRoot, opts) {
       'skills/playwright-skill/lib/daemon.js',
     ];
     const mustBeAbsent = [
-      ...(!isAgy ? ['skills/nano-banana-assets/SKILL.md', 'skills/nano-banana-parallax/SKILL.md'] : []),
       'scripts/harness-hook.cjs',
       'scripts/memory-brief.cjs',
       'skills/continuous-agent-loop/scripts/harness-code-gate.cjs',
@@ -2063,15 +2065,12 @@ async function runGate3(tmpRoot, opts) {
       if (/edition-agy-only-(?:start|end)/i.test(content)) {
         purityFailures.push(`${label} ${relLabel} contains raw edition-agy-only marker`);
       }
-      if (!isAgy && /nano-banana-(?:parallax|assets)/i.test(content)) {
-        purityFailures.push(`${label} ${relLabel} leaks AGY-only Nano Banana skill`);
-      }
     }
   };
 
-  checkDesignerPurity('claude-designer', claudeDesDir, path.join(claudeDesDir, '.claude'), { expectDesignerHook: true, isAgy: false, policyFile: 'CLAUDE.md' });
-  checkDesignerPurity('codex-designer', codexDesDir, path.join(codexDesDir, '.codex'), { expectDesignerHook: true, isAgy: false, policyFile: 'AGENTS.md' });
-  checkDesignerPurity('agy-designer', agyDesDir, path.join(agyDesDir, '.agents'), { expectDesignerHook: false, isAgy: true, policyFile: 'AGENTS.md' });
+  checkDesignerPurity('claude-designer', claudeDesDir, path.join(claudeDesDir, '.claude'), { expectDesignerHook: true, policyFile: 'CLAUDE.md' });
+  checkDesignerPurity('codex-designer', codexDesDir, path.join(codexDesDir, '.codex'), { expectDesignerHook: true, policyFile: 'AGENTS.md' });
+  checkDesignerPurity('agy-designer', agyDesDir, path.join(agyDesDir, '.agents'), { expectDesignerHook: false, policyFile: 'AGENTS.md' });
   gate.check(
     'strict Designer mode purity (AGY + Claude + Codex)',
     purityFailures.length === 0,

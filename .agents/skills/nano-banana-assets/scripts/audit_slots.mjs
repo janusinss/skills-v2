@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 
@@ -356,9 +357,13 @@ function scanStaticSlots(rootDir, files) {
 
 async function enrichFromLiveUrl(url) {
   let chromium;
+  const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const candidatePaths = [
+    path.resolve(scriptDir, '../../playwright-skill/node_modules/playwright'),
     'playwright',
     path.resolve(process.cwd(), '.agents/skills/playwright-skill/node_modules/playwright'),
+    path.resolve(process.cwd(), '.claude/skills/playwright-skill/node_modules/playwright'),
+    path.resolve(process.cwd(), '.codex/skills/playwright-skill/node_modules/playwright'),
   ];
   for (const mod of candidatePaths) {
     try {

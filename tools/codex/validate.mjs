@@ -115,6 +115,8 @@ const harnessLeakChecks = [
   { pattern: /\bstarting-existing\.md\b/, message: 'Harness policy must not reference starting-existing.md' },
   { pattern: /\bweb-accessibility\b/i, message: 'Harness policy must not reference web-accessibility' },
   { pattern: /\bavoid-ai-writing\b/i, message: 'Harness policy must not reference avoid-ai-writing' },
+  { pattern: /\bnano-banana-assets\b/i, message: 'Harness policy must not reference nano-banana-assets' },
+  { pattern: /\bnano-banana-parallax\b/i, message: 'Harness policy must not reference nano-banana-parallax' },
 ];
 
 const designerLeakChecks = [

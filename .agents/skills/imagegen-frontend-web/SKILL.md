@@ -437,18 +437,16 @@ Generate frontend reference images that feel:
 - implementation-friendly
 
 The result should look like a top-tier website concept with strong imagery, confident creativity, and generous spacing - not a dense, repetitive AI layout.
-<!-- edition-agy-only-start -->
-
 ---
 
-## 22. Nano Banana 3 Prompting & Asset Protocol (AGY)
+## 22. Nano Banana 3 Prompting & Asset Protocol
 
-When generating web comps, plates, cutouts, or graphics in AGY Designer Mode with Gemini Nano Banana 3, route by credential availability:
+When generating web comps, plates, cutouts, or graphics in Designer Mode (AGY, Codex, and Claude Code) with Gemini Nano Banana 3, route by credential availability:
 
 ### Dual-Path NB3 Engine Router & Direct-Asset Bridge
-- **Path 2 (Zero-API Default when `GEMINI_API_KEY` is unset):** Use **Google Flow `/browser` `🍌 Nano Banana 3` (`2K / High / x2`, `0` credits)** via Flow's main prompt bar (`16:9`/`21:9`/`8:1`/`9:16` `2720x1530`), **capping at `x2` outputs (never `x3`/`x4` to stay within Flow rate limits)** on EVERY generation and `+ Add ingredients` pass, visually inspecting both candidates, and picking the best 1 of 2. For Direct-Asset Bridge exports into `public/assets/`, attach the winning frame via `+ Add ingredients` (`2K / High / x2`, `0` credits, pick best 1 of 2) with a strict keep-clause to generate paired **clean-inpaint background (`z-scene`)** + **flat `#FF00FF` chroma-key foreground** (or `--key green` for pink/magenta subjects), then run offline `layer_pipeline.mjs chroma-to-rgba` (`edge_spill <= 0.10%` + `clean-rgba`) + `inspect-alpha` from [nano-banana-parallax](../nano-banana-parallax/SKILL.md).
+- **Path 2 (Zero-API Default when `GEMINI_API_KEY` is unset):** Use **Google Flow (`https://flow.google.com`, `🍌 Nano Banana 3`, `2K / High / x2`, `0` credits)** via Flow's main prompt bar (`16:9`/`21:9`/`8:1`/`9:16` `2720x1530`), **capping at `x2` outputs (never `x3`/`x4` to stay within Flow rate limits)** on EVERY generation and `+ Add ingredients` pass, visually inspecting both candidates, and picking the best 1 of 2. Access Flow via AGY `/browser` subagent, or in Codex & Claude Code via Playwright / Chrome DevTools MCP / `agent-browser --cdp` attached to a signed-in Chrome profile (or user-exported `2K` JPGs fed into offline `layer_pipeline.mjs chroma-to-rgba`). For Direct-Asset Bridge exports into `public/assets/`, attach the winning frame via `+ Add ingredients` (`2K / High / x2`, `0` credits, pick best 1 of 2) with a strict keep-clause to generate paired **clean-inpaint background (`z-scene`)** + **flat `#FF00FF` chroma-key foreground** (or `--key green` for pink/magenta subjects), then run offline `layer_pipeline.mjs chroma-to-rgba` (`edge_spill <= 0.10%` + `clean-rgba`) + `inspect-alpha` from [nano-banana-parallax](../nano-banana-parallax/SKILL.md).
 - **Path 1 (`GEMINI_API_KEY` present):** Run `layer_pipeline.mjs generate` for native `4K` lossless RGBA PNGs, `thinking: high` layer decomposition, and layered editable SVGs directly into `public/assets/`.
-- **Hard Guardrails:** Never browser-automate Flow's cross-site `Tools` iframes (e.g. `Tools -> Image Extract` on `*.scf.usercontent.goog` is blocked to browser agents and may consume credits; human-click only). Skip built-in AGY `image-generator` for NB3 craft work.
+- **Hard Guardrails:** Never browser-automate Flow's cross-site `Tools` iframes (e.g. `Tools -> Image Extract` on `*.scf.usercontent.goog` is blocked to browser agents and may consume credits; human-click only). Skip generic built-in image generators for NB3 craft work.
 
 ### 5 Narrative Fundamentals
 1. **Narrative Formula:** Write 2–3 natural sentences as `[Subject] + [Action] + [Location] + [Composition] + [Style/specs]` (never keyword tag soup).
@@ -468,4 +466,3 @@ When generating web comps, plates, cutouts, or graphics in AGY Designer Mode wit
 - **True Full-Range Alpha Transparent PNG Cutouts:** Omit backdrop words completely (Path 1 native RGBA; Path 2 `#FF00FF` chroma-key -> `chroma-to-rgba`), requesting isolated subjects with optional soft contact shadow and zero white rim halo.
 - **`thinking: high` Aligned Layer Decomposition:** Split overlapping scenes into an inpainted clean background plate plus aligned RGBA planes with occluded elements and typography restored at exact canvas coordinates.
 - **Layered SVG with Live Editable Text:** Quote exact copy strings, label semantic roles, and pass exact `DESIGN.md` HEX values plus named web fonts so vector `<text>` exports cleanly editable.
-<!-- edition-agy-only-end -->

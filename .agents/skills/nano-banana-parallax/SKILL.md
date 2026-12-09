@@ -126,17 +126,22 @@ Design the visual system freshly from first principles for the subject:
 
 ## 3. Generate & Check `4K`/`2K` Assets Layer-by-Layer
 
-### AGY Dual-Mode Execution
+### Dual-Mode Execution (Designer Mode — AGY, Codex & Claude Code)
 
-Both execution paths are first-class; pick the path matching credentials:
+Both execution paths are first-class across AGY, Codex, and Claude Code; pick the path matching credentials (skip generic built-in image generators for NB3 craft work):
 
 -   **Path 1 (Gemini API — `GEMINI_API_KEY`):** Native `4K` lossless RGBA PNG
     via `layer_pipeline.mjs generate --background transparent`
     (`gemini-nano-banana-3`, `--thinking high`). Export `GEMINI_API_KEY` (or
     `GOOGLE_API_KEY`; optional `GEMINI_IMAGE_MODEL`) in the user environment or
     pass `node --env-file=.env` — never commit keys or ship runtime API calls.
--   **Path 2 (Zero-API Google Flow `/browser` `🍌 Nano Banana 3` `2K / High / x2` +
+-   **Path 2 (Zero-API Google Flow `🍌 Nano Banana 3` `2K / High / x2` +
     `chroma-to-rgba`, `0` credits):**
+    -   **Cross-Platform Browser Access (`https://flow.google.com`):** AGY uses
+        `/browser` subagent; Codex & Claude Code use Playwright / Chrome DevTools
+        MCP / `agent-browser --cdp` attached to a signed-in Chrome profile (or
+        user-exported `2K` JPGs fed into offline `layer_pipeline.mjs
+        chroma-to-rgba`).
     1.  Generate `16:9` (`2720x1530`) or `21:9` `2K / Thinking: High / x2`
         (**ALWAYS `x2` outputs — never `x3`/`x4` to stay within Flow rate
         limits**; `0` credits) full scenes on `https://flow.google.com` main

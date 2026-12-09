@@ -1,7 +1,7 @@
 # Agent Skills & Workspace Configurations
 
 <!-- generated:counts -->
-A curated collection of **84 top-level AI agent skills** (82 cross-edition + 2 AGY-only), 10 specialized subagents, 11 architectural rules and 10 Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.
+A curated collection of **84 top-level AI agent skills**, 10 specialized subagents, 11 architectural rules and 10 Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.
 <!-- /generated:counts -->
 
 ---
@@ -37,7 +37,7 @@ Ask your coding assistant:
 The agent reads [INSTALL.md](INSTALL.md), asks **Question 1** (edition: **AGY** / **CODEX** / **CLAUDE**) and **Question 2** (hook mode: **HARNESS MODE** vs **DESIGNER MODE**, or `--no-hooks` opt-out), and installs the matching mode-pure bundle partitioned via [tools/modes.json](tools/modes.json):
 
 - **HARNESS MODE (`--mode harness`)**: Pure engineering harness with `57` skills (`58` in Codex including `$swarm`), `10` lean subagents, engineering rules (`backend`, `security`, `penetrating-and-testing`, `learned-invariants`, `swarm`), Harness-only lifecycle hooks (`SessionStart` Active Memory Brief on AGY/Claude, `PreToolUse`/`PostToolUse` scope sensor, `Stop` receipt check via cross-platform `harness-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` on AGY, plus `.git/hooks/pre-commit`), and `10` Claude commands. Zero Impeccable, `design-taste-frontend`, `designer-craft-gate.cjs`, `avoid-ai-writing`, or `creative-libraries` files.
-- **DESIGNER MODE (`--mode designer`)**: Pure creative UI/UX web design with `46` cross-edition skills (`48` in AGY including `nano-banana-assets` & `nano-banana-parallax`, `47` in Codex including `$swarm`), `6` lean subagents, creative rules (`starting-brandnew`, `starting-existing`, `frontend`, `UI_Always`, `MOTION`, `swarm`), `resources/creative-libraries/`, Designer-only hooks via cross-platform `designer-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` on AGY (`impeccable`, `designer-craft-gate.cjs`, `design-taste-frontend`, `avoid-ai-writing`, plus swarm guards), and `4` shared Claude commands. Zero `SessionStart`/`PreToolUse`, `.git/hooks/pre-commit`, backend, pentest, or Harness files.
+- **DESIGNER MODE (`--mode designer`)**: Pure creative UI/UX web design with `48` cross-edition skills (`49` in Codex including `$swarm`), `6` lean subagents, creative rules (`starting-brandnew`, `starting-existing`, `frontend`, `UI_Always`, `MOTION`, `swarm`), `resources/creative-libraries/`, Designer-only hooks via cross-platform `designer-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` on AGY (`impeccable`, `designer-craft-gate.cjs`, `design-taste-frontend`, `avoid-ai-writing`, plus swarm guards), and `4` shared Claude commands. Zero `SessionStart`/`PreToolUse`, `.git/hooks/pre-commit`, backend, pentest, or Harness files.
 
 | Edition | Payload | Target Instructions |
 | :--- | :--- | :--- |
@@ -72,12 +72,12 @@ Both the Codex and Claude Code installers accept `--profile <name>` to install t
 <!-- generated:profiles -->
 | Profile | Skills | Contents |
 | :--- | :---: | :--- |
-| **`all`** | 82 | Every skill, rule and subagent. |
+| **`all`** | 84 | Every skill, rule and subagent. |
 | **`minimal`** | 25 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +20 more |
-| **`frontend`** | 52 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +47 more |
+| **`frontend`** | 54 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +49 more |
 | **`backend`** | 42 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +37 more |
 | **`security`** | 21 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +16 more |
-| **`fullstack`** | 76 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +71 more |
+| **`fullstack`** | 78 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +73 more |
 <!-- /generated:profiles -->
 
 ---

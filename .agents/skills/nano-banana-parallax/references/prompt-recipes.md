@@ -127,14 +127,18 @@ documentary.)*
 ## 2B. Zero-Credit Google Flow (`Nano Banana 3` `2K / High / x2`) Clean-Inpaint & Chroma-Key Recipes
 
 When running **Path 2** (`https://flow.google.com`, `16:9`, `2K` `2720x1530`,
-`Thinking: High`, **`x2`**, `0` credits), **ALWAYS generate `x2` outputs (never
-`x3`/`x4` to stay within Flow rate limits)** on EVERY generation and EVERY
-`+ Add ingredients` pass, visually inspect both candidates, and download only
-the best 1 of 2. Generate the full composite scene first (`x2`, pick best 1 of
-2), attach the winning scene via **`+ Add ingredients`** (`2K / High / x2`,
-pick best 1 of 2), and run the paired prompts below. Never automate Flow's
-`Tools -> Image Extract` applet (sandboxed `*.scf.usercontent.goog` iframe; may
-consume credits).
+`Thinking: High`, **`x2`**, `0` credits), access Flow via AGY `/browser`
+subagent, or in Codex & Claude Code via Playwright / Chrome DevTools MCP /
+`agent-browser --cdp` attached to a signed-in Chrome profile (or user-exported
+`2K` JPGs fed into offline `layer_pipeline.mjs chroma-to-rgba`). **ALWAYS
+generate `x2` outputs (never `x3`/`x4` to stay within Flow rate limits)** on
+EVERY generation and EVERY `+ Add ingredients` pass, visually inspect both
+candidates, and download only the best 1 of 2. Generate the full composite scene
+first (`x2`, pick best 1 of 2), attach the winning scene via **`+ Add
+ingredients`** (`2K / High / x2`, pick best 1 of 2), and run the paired prompts
+below. Never automate Flow's `Tools -> Image Extract` applet (sandboxed
+`*.scf.usercontent.goog` iframe; may consume credits). Skip generic built-in
+image generators for NB3 craft work.
 
 ### Clean-Inpaint Base Scene (`z-scene`, export via `export-base`)
 

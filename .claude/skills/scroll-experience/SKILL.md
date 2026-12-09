@@ -244,6 +244,11 @@ gsap.to(sections, {
 - Before/after comparisons
 - Step-by-step processes
 - Image galleries
+### 2.5D Fixed-Stage Multi-Plane Parallax
+- **Fixed Stage Over Spacer:** Use `position: fixed; inset: 0` over a scroll-height spacer instead of `position: sticky` on tall 4K tracks to avoid Chromium HiDPI sticky clip limits.
+- **Shared Overscan & Outward Edge Tuck:** Stack `z-scene`, `z-mid`, and `z-near` inside one shared `16:9` cover container with `6-10%` overscan; clamp edge-anchored cutouts strictly on inward travel so cut borders stay offscreen, while permitting `10-30%+` outward tuck.
+- **Texture, Blur & Wipe Hygiene:** Keep `<= 6` active `4K` textures per scroll `p` (omit `decoding="async"` on active 4K `<img>`, warm-decode offscreen plates via `img.decode()`), reset `el.style.filter = "none"` once optical rack-focus blur drops near zero, and lock incoming scene activation strictly inside its `clip-path` wipe/door window so zero pre-wipe flashes appear at `start - 0.001`.
+- **4K RGBA Story Routing:** Delegate 4K RGBA multi-plane 2.5D parallax stories to [nano-banana-parallax](../nano-banana-parallax/SKILL.md).
 
 ### Performance Optimization
 
@@ -342,6 +347,7 @@ Fix action: Let users scroll naturally, use scrub animations instead
 ### Delegation Triggers
 
 - `@bsmnt/scrollytelling`|pinned timeline|waypoint|image sequence canvas -> `scrollytelling` (Declarative React + GSAP ScrollTrigger primitives)
+- 4K RGBA 2.5D parallax|fixed-stage multi-plane|pixel contrast QA -> [nano-banana-parallax](../nano-banana-parallax/SKILL.md) (Nano Banana 3 4K multi-plane parallax storytelling)
 - 3D|WebGL|three.js|spline -> 3d-web-experience (3D elements in scroll experience)
 - react|vue|next|framework -> frontend (Frontend implementation)
 - performance|slow|optimize -> performance-hunter (Performance optimization)

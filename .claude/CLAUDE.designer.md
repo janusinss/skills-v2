@@ -26,11 +26,11 @@ Read and apply the matching workspace rule before selecting generic skills:
 | Surface / Task | Mandatory Rule / Skill |
 | --- | --- |
 | Brand New Creative Web App | [.claude/rules/starting-brandnew.md](.claude/rules/starting-brandnew.md) |
-| Existing App / Redesign / Polish | [.claude/rules/starting-existing.md](.claude/rules/starting-existing.md) |
+| Existing App / Redesign / Polish | [.claude/rules/starting-existing.md](.claude/rules/starting-existing.md) + [nano-banana-assets](.claude/skills/nano-banana-assets/SKILL.md) |
 | Active UI & Visual Direction | [.claude/rules/frontend.md](.claude/rules/frontend.md) ([design-taste-frontend](.claude/skills/design-taste-frontend/SKILL.md) + [impeccable](.claude/skills/impeccable/SKILL.md)) |
 | Layout, Responsive & CSS Hygiene | [.claude/rules/UI_Always.md](.claude/rules/UI_Always.md) |
 | Native Web APIs & Accessibility | [modern-web-guidance](.claude/skills/modern-web-guidance/SKILL.md) + [web-accessibility](.claude/skills/web-accessibility/SKILL.md) |
-| Motion, Physics, Scroll & 3D | [.claude/rules/MOTION.md](.claude/rules/MOTION.md) + [interaction-catalog.md](.claude/resources/creative-libraries/interaction-catalog.md) + [3d-web-experience](.claude/skills/3d-web-experience/SKILL.md) + [scrollytelling](.claude/skills/scrollytelling/SKILL.md) |
+| Motion, Physics, Scroll & 3D | [.claude/rules/MOTION.md](.claude/rules/MOTION.md) + [interaction-catalog.md](.claude/resources/creative-libraries/interaction-catalog.md) + [3d-web-experience](.claude/skills/3d-web-experience/SKILL.md) + [scrollytelling](.claude/skills/scrollytelling/SKILL.md) + [nano-banana-parallax](.claude/skills/nano-banana-parallax/SKILL.md) |
 | Anti-AI-Slop & Editorial Copy | [anti-ai-slop](.claude/skills/anti-ai-slop/SKILL.md) + [unslop](.claude/skills/unslop/SKILL.md) + [avoid-ai-writing](.claude/skills/avoid-ai-writing/SKILL.md) |
 | Parallel Multi-Agent / Swarm | [.claude/rules/swarm.md](.claude/rules/swarm.md) |
 
@@ -64,6 +64,6 @@ Read and apply the matching workspace rule before selecting generic skills:
 For creative web apps, landing pages, redesigns, and interactive experiences:
 
 1. **Direction & Brand**: Pick Track A/B/C, identity, type, and `DESIGN.md` tokens via [design-taste-frontend](.claude/skills/design-taste-frontend/SKILL.md), [awesome-design-md](.claude/skills/awesome-design-md/SKILL.md), and [spec-driven-delivery](.claude/skills/spec-driven-delivery/SKILL.md).
-2. **Tokenized Build & Motion**: Build UI, motion, and a11y via [.claude/rules/frontend.md](.claude/rules/frontend.md), [.claude/rules/MOTION.md](.claude/rules/MOTION.md), [interaction-catalog.md](.claude/resources/creative-libraries/interaction-catalog.md), [3d-web-experience](.claude/skills/3d-web-experience/SKILL.md), and [web-accessibility](.claude/skills/web-accessibility/SKILL.md).
+2. **Tokenized Build & Motion**: Build UI, motion, and a11y via [.claude/rules/frontend.md](.claude/rules/frontend.md), [.claude/rules/MOTION.md](.claude/rules/MOTION.md), [interaction-catalog.md](.claude/resources/creative-libraries/interaction-catalog.md), [3d-web-experience](.claude/skills/3d-web-experience/SKILL.md), [nano-banana-parallax](.claude/skills/nano-banana-parallax/SKILL.md), [nano-banana-assets](.claude/skills/nano-banana-assets/SKILL.md), and [web-accessibility](.claude/skills/web-accessibility/SKILL.md).
 3. **Craft Gate & Polish**: Run the 24-check `designer-craft-gate.cjs`, [anti-ai-slop](.claude/skills/anti-ai-slop/SKILL.md), [impeccable](.claude/skills/impeccable/SKILL.md), [unslop](.claude/skills/unslop/SKILL.md), and [avoid-ai-writing](.claude/skills/avoid-ai-writing/SKILL.md).
 4. **Visual Audit & Eval**: Verify `320/375/768/1280/1440px` layouts, touch targets, reduced-motion, and a11y via [playwright-skill](.claude/skills/playwright-skill/SKILL.md) + [agent-browser](.claude/skills/agent-browser/SKILL.md), then score with `agent-evaluator`.

@@ -48,9 +48,14 @@ combine them into ONE fixed 1-sentence anchor reused on EVERY slot prompt:
 ## 3. Copy-Ready Nano Banana 3 Prompt Templates (All 4 Modes)
 
 Always prepend the project's locked **Style Anchor**. On **Path 2 (Google Flow
-`🍌 Nano Banana 3`)**, keep settings locked to **`2K / Thinking: High / x2` (`0`
-credits — cap at `x2`, never `x3`/`x4` to respect Flow rate limits)**, inspect
-both outputs, and download only the single best `1` of `2`.
+`https://flow.google.com`, `🍌 Nano Banana 3`)**, access Flow via AGY `/browser`
+subagent, or in Codex & Claude Code via Playwright / Chrome DevTools MCP /
+`agent-browser --cdp` attached to a signed-in Chrome profile (or user-exported
+`2K` JPGs fed into offline `layer_pipeline.mjs chroma-to-rgba`). Keep settings
+locked to **`2K / Thinking: High / x2` (`0` credits — cap at `x2`, never
+`x3`/`x4` to respect Flow rate limits)**, inspect both outputs, download only
+the single best `1` of `2`, never automate `Tools -> Image Extract`, and skip
+generic built-in image generators for NB3 craft work.
 
 ### Mode A — Surface-Matched Transparent RGBA Cutout (`#FF00FF` Flow / Native RGBA API)
 

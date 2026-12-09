@@ -55,6 +55,14 @@ Pair with [avoid-ai-writing](../avoid-ai-writing/SKILL.md):
 - **Ban Machine Vocabulary & Hollow Intensifiers:** Cut `delve`, `tapestry`, `realm`, `paradigm`, `embark`, `testament to`, `robust`, `comprehensive`, `cutting-edge`, `leverage`, `meticulous`, `seamless`, `game-changer`, `vibrant`, `thriving`, `deep dive`, `unpack`, `intricacies`, `ever-evolving`, `actionable`, `impactful`, `synergy`, `at its core`, plus `truly`, `genuinely`, `quite frankly`, `worth noting`, `worth your time`.
 - **Direct Phrasing & Numerals:** Replace em dashes (`—`/`--`) in headings/buttons with periods or direct phrasing; ban `"It's not X — it's Y"` tropes and countdown reveals; use Arabic numerals (`3 steps`, `10x`, `2 days`).
 - **Organic Metrics:** Replace round vanity stats (`"99.99%"`, `"10k+ users"`, `"100%"`) and synthetic personas/brands with realistic domain numbers showing natural variance (`$14,892.40`, `+12.4%`, `47.2%`).
+### LLM Frontend Anti-Quirk Guardrails
+
+- **No Beige/Cream + Rust/Terracotta Artisanal Reflex or Pure `#000000`/`#ffffff` Tokens:** Reject reflexive warm-beige/cream paired with rust/terracotta unless brief-mandated, and ban pure `#000000` / `#ffffff` surface or ink tokens (always tint toward the brand hue).
+- **No `<br><em>` Italic Headline Splits or Raw-Spec Headings:** Never split headings with `<br><em>` italic line flourishes, and never lead sections with raw spec titles — open every heading with a visitor benefit paired with a concrete fact.
+- **No Non-Interactive Badge/Chip Clutter:** Ban decorative status pills, category chips, or eyebrow badges above headings or inside cards; use pills only for interactive filters or genuine live state.
+- **Hero Copy Cap & Zero Bottom KPI Strips:** On hero-led pages, keep supporting copy `<= 25` words and never bolt a `3–4` column KPI/spec/metadata strip to the bottom of the hero.
+- **Sentence-Case Labels & Zero Decorative Numbering:** Use sentence case for UI labels and table headers (ban tracked-out `ALL CAPS` micro-labels), and omit decorative `01`/`02`/Roman heading prefixes or fake `"LIVE"` status dots unless steps are a genuine sequence.
+- **Ban Overused AI Mood Words:** Cut atmospheric filler words (`quiet`, `quietly`, `unhurried`, `whisper`, `honest`) from headlines and body copy unless literally required by the subject.
 
 ---
 

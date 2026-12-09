@@ -22,9 +22,7 @@ Build a validated web app from an empty workspace across 7 bounded phases (Phase
 ## Phase 2: Product Truth & Architecture
 1. **Scope & Stack (`ask_question`):** Capture concept, audience, problem, and stack per [frontend.md](./frontend.md) Stage 1 (plus Next.js Route Handlers/Server Actions, FastAPI + SQLAlchemy 2.0, or Go + PostgreSQL/Prisma/Drizzle when persistence is needed).
 2. **Landing Layout Gate:** For marketing sites/storefronts without a custom brief (skip dashboards/internal tools), offer:
-<!-- edition-agy-only-start -->
-   - **Immersive 2.5D/3D NB3 World (AGY Creative Default for brand/story/launch sites):** full-bleed Nano Banana 3 photographic chapters on every viewport ([nano-banana-parallax](../skills/nano-banana-parallax/SKILL.md)), Vite + React 19 + TS + Tailwind CSS v4 (or Next.js App Router), zero flat boxed-photo fallback bands, optional pixel-aligned depth/normal WebGL2 relighting (`<RelightCanvas>`).
-<!-- edition-agy-only-end -->
+   - **Immersive 2.5D/3D NB3 World (Designer Mode Creative Default for brand/story/launch sites):** full-bleed Nano Banana 3 photographic chapters on every viewport ([nano-banana-parallax](../skills/nano-banana-parallax/SKILL.md)), Vite + React 19 + TS + Tailwind CSS v4 (or Next.js App Router), zero flat boxed-photo fallback bands, optional pixel-aligned depth/normal WebGL2 relighting (`<RelightCanvas>`).
    - Standard Landing Page: sticky header, interactive hero preview, telemetry bar, asymmetric bento grid, demo sandbox, conversion CTA, multi-column footer.
    - Hero-First Catalog / Storefront: hero banner, primary search/filter bar, item grid, platform stats bar, directory footer.
 3. **Write `PRODUCT.md` & Plan:** Run [prompt-enhancer-frontend](../skills/prompt-enhancer-frontend/SKILL.md) or [prompt-enhancer](../skills/prompt-enhancer/SKILL.md) (Sections 1-5 -> `./PRODUCT.md`; Section 6 = contract). Scout existing files via [explorer](../agents/explorer.md) and plan with [architect](../agents/architect.md) + [spec-driven-delivery](../skills/spec-driven-delivery/SKILL.md).

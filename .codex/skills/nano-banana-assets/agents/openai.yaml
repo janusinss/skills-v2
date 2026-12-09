@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nano Banana Assets"
+  short_description: "Audits an existing design system without refactoring layout..."
+  default_prompt: "Use $nano-banana-assets for the relevant part of this task."

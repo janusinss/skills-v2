@@ -31,7 +31,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "ebae817ae5a0bb91aca633adafc7ff7a5699ebc3eb1328b69bfa16c15effece9"
+      "contentHash": "5fbf124daa498474667211cd71655d716f3e5b6a68f210e3bee47639e212530b"
     },
     "api-patterns": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -135,7 +135,7 @@
       "commit": "6ac2463d48e83bc68310cb305c3c3e7f59d80b0e",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "2f42a577fbc41dd856322b10a64cbd74e293b6307980b16adf27ba1840e251d3"
+      "contentHash": "22db8d8e8eb2fd2f4a2b3b624ad05cac3d0d6c4a8928dc2934828b220ca6159e"
     },
     "brandkit": {
       "source": "Leonxlnx/imagegen-skills",
@@ -335,7 +335,7 @@
       "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4); SKILL.md split into references/ (verbatim, skills-v2 phase 4)",
-      "contentHash": "f88060bef43e5a984dd955f8dc7b02165f56faf724fca93d00998a3647d1a34f"
+      "contentHash": "75edeaf77966ca6c0027c76b52766968e2e50058ba9fb0f0df8cc1d0796a5451"
     },
     "imagegen-frontend-web": {
       "source": "Leonxlnx/imagegen-skills",
@@ -343,7 +343,7 @@
       "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "14a4f0303c83a4f5ef67c795ce4a8ac3d10d8f92c354ec9e9e84c4a088a94622"
+      "contentHash": "947a1d38dd92634540ea2a5d61cbd117294218463f14d331031948861e831c78"
     },
     "impeccable": {
       "source": "pbakaus/impeccable",
@@ -407,7 +407,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "b2ef9d3c2d4ee917117ac565071b676c1f4eaa7e0120abb29664bc790e015ab2"
+      "contentHash": "d6fbf40e613ccfd822755a451f89d8be589058ba8f97c26511d345832e92f5e8"
     },
     "nano-banana-parallax": {
       "source": "google-gemini/demolab",
@@ -415,7 +415,7 @@
       "commit": "482f4ef68d6faf4daca4443aca7a63d073f8f21d",
       "license": "Apache-2.0",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "ec870f148df28f4223679efb0bc1200ab111d0c70702bd2443330b742c8591f3"
+      "contentHash": "1e947b8d9a9376f16f629b7d3a71b6eb7f18711b1ebc931157b3234169a33fee"
     },
     "nextjs-app-router-patterns": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -551,7 +551,7 @@
       "commit": "70b2e1062fc6a38fce854226c27097a87732cb5f",
       "license": "Apache-2.0",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "1b737d0d4edf8bb3c8c24007764a4b154a0809d95a69965763e36c5491afbdd1"
+      "contentHash": "6b7cf4f194a35e5b486364db2ad7c7517962e259c80d251b75378911014fc4bc"
     },
     "scrollytelling": {
       "source": "basementstudio/scrollytelling",

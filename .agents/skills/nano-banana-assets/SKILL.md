@@ -113,20 +113,25 @@ For dual light/dark apps, decide per slot:
 
 ---
 
-## 4. Stage 3 — Generate & Process Assets (Dual-Path Nano Banana 3)
+## 4. Stage 3 — Generate & Process Assets (Dual-Path Nano Banana 3 — Designer Mode)
 
 Reuse the shared processing pipeline at
-`../nano-banana-parallax/scripts/layer_pipeline.mjs` (zero duplicated scripts):
+`../nano-banana-parallax/scripts/layer_pipeline.mjs` (zero duplicated scripts;
+skip generic built-in image generators for NB3 craft work):
 
-- **Path 2 (Zero-API Default — Google Flow `/browser` `🍌 Nano Banana 3`, `2K / High / x2`, `0` credits):**
-  1. Use Flow's main prompt bar (`2K`, `Thinking: High`, **`x2` outputs — cap at
+- **Path 2 (Zero-API Default — Google Flow `https://flow.google.com`, `🍌 Nano Banana 3`, `2K / High / x2`, `0` credits):**
+  1. **Cross-Platform Browser Access:** AGY uses `/browser` subagent; Codex &
+     Claude Code use Playwright / Chrome DevTools MCP / `agent-browser --cdp`
+     attached to a signed-in Chrome profile (or user-exported `2K` JPGs fed into
+     offline `layer_pipeline.mjs chroma-to-rgba`).
+  2. Use Flow's main prompt bar (`2K`, `Thinking: High`, **`x2` outputs — cap at
      `x2`, never `x3`/`x4` to stay within Flow rate limits**, `0` credits).
      Match the slot's measured aspect ratio (`16:9`, `4:3`, `3:2`, `1:1`, `3:4`,
      `9:16`, `21:9`), visually inspect both candidates, and download only the
      single best `1` of `2`.
-  2. Never automate Flow's `Tools -> Image Extract` applet (sandboxed
+  3. Never automate Flow's `Tools -> Image Extract` applet (sandboxed
      `*.scf.usercontent.goog` iframe; may consume credits).
-  3. **Mode A Cutouts:** Prompt the isolated subject on completely flat unlit
+  4. **Mode A Cutouts:** Prompt the isolated subject on completely flat unlit
      pure magenta `#FF00FF` (or `#00FF00` `--key green` if the subject contains
      pink/magenta/violet), then convert offline with 2-pass VFX despill:
 
@@ -138,14 +143,14 @@ Reuse the shared processing pipeline at
        --src public/assets/nb3/<slot>.webp
      ```
 
-  4. **Mode B Plates / Textures:** Export clean WebP sized to `2x` the slot's
+  5. **Mode B Plates / Textures:** Export clean WebP sized to `2x` the slot's
      real rendered dimensions (never ship raw 4K files into a `400px` card!):
      `<= 250 KB` for cards/spots/empty states, `<= 450 KB` for full-width hero
      banners.
-  5. **Mode C SVGs / Spot Art:** On Path 2, generate flat graphic spot art on
+  6. **Mode C SVGs / Spot Art:** On Path 2, generate flat graphic spot art on
      `#FF00FF` -> `chroma-to-rgba` crisp transparent WebP (or clean geometric
      SVG traced/authored using exact `:root` CSS tokens, `<= 25 KB`).
-  6. **Mode D Isolated Hero Relight (Optional):** Attach the approved hero plate
+  7. **Mode D Isolated Hero Relight (Optional):** Attach the approved hero plate
      via Flow `+ Add ingredients` (`2K / High / x2`, `0` credits, pick cleanest
      `1` of `2`) using Section 2E of
      [../nano-banana-parallax/references/prompt-recipes.md](../nano-banana-parallax/references/prompt-recipes.md)

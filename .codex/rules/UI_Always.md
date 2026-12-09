@@ -1,5 +1,6 @@
 > Codex guidance for the relevant parts of the requested task. Preserve the user's scope and existing project conventions. Examples require the installed tool's supported syntax; a skill or rule does not grant permissions or install its dependencies.
 
+
 # Frontend Quality Floor (`UI_Always.md`)
 
 Apply automatically when inspecting, writing, or refactoring UI; fix violations directly. Track A vs B/C rules (`100svh`/`100dvh`, press timing, media scrims) follow [frontend.md](frontend.md#conflict-tie-breaker-table). Mechanical CSS/a11y/input-zoom/form-type/tabular-nums/SVG-aspect checks are enforced automatically by the 24-check `designer-craft-gate.cjs`.
@@ -41,3 +42,4 @@ Apply automatically when inspecting, writing, or refactoring UI; fix violations 
   agent-browser --cdp $CDP --pin-tab batch --bail --json "fill @e1 value" "click @e2" "snapshot -i --delta" "errors" "console"
   node .codex/skills/playwright-skill/run.js --audit --cdp $CDP --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y
   ```
+- **Short-Laptop (`1366x768`) & Real-Pixel Contrast Audit (Text Over Photos / 2.5D Plates):** Whenever text overlays photography or 2.5D plates, add a `1366x768` short-laptop check and verify real-pixel WCAG contrast + background luminance variance (`bg_std <= 0.20` non-cover, median `>=4.5:1` body / `>=3.0:1` large, worst-15%, `3x2` sub-cells, and bottom-30% last-line clearance) via `node .codex/skills/nano-banana-parallax/scripts/layer_pipeline.mjs check-contrast --image <png> --boxes <json>` (or `qa_capture.mjs`; pass `--cover-allow-busy-bg` strictly for Z-sandwiched cover titles).

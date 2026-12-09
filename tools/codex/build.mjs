@@ -247,6 +247,8 @@ export function buildBundle() {
       if (path.dirname(path.dirname(source)) === path.join(sourceRoot, 'skills')) topLevelSkills++;
     } else if (originalRelative === 'skills/playwright-skill/run.js') {
       add(originalRelative, adaptPlaywrightRunner(fs.readFileSync(source, 'utf8')), source);
+    } else if (originalRelative === 'skills/nano-banana-parallax/scripts/layer_pipeline.mjs') {
+      add(originalRelative, fs.readFileSync(source, 'utf8').replaceAll('.agents/skills/nano-banana-parallax/scripts', '.codex/skills/nano-banana-parallax/scripts'), source);
     } else if (originalRelative.startsWith('agents/') && source.endsWith('.md')) {
       const adapted = adaptMarkdown(fs.readFileSync(source, 'utf8'), source, duplicates);
       add(originalRelative, adapted, source);

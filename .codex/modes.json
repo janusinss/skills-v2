@@ -102,6 +102,8 @@
       "image-to-code",
       "imagegen-frontend-web",
       "impeccable",
+      "nano-banana-assets",
+      "nano-banana-parallax",
       "programmatic-seo",
       "prompt-enhancer-frontend",
       "scroll-experience",
@@ -118,10 +120,7 @@
     "agy": {
       "shared": [],
       "harnessOnly": [],
-      "designerOnly": [
-        "nano-banana-assets",
-        "nano-banana-parallax"
-      ]
+      "designerOnly": []
     },
     "codex": {
       "shared": [

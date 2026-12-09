@@ -64,22 +64,33 @@ Before writing the brief, answer four questions concisely:
    - **Spatial & Z-depth breakthrough** — Abandon flat boxed templates and
      50/50 split clichés for viewport-commanding full-bleed stages, 2.5D
      multi-plane Z-depth occlusion (foreground cutouts sandwiching monumental
-     display type), scroll choreography, or live interactive canvases.
+     display type), scroll choreography, or live interactive canvases — in Designer Mode, actively reach for the `nano-banana-parallax` pipeline (Z-sandwiched `z-scene < h1 < z-near` occlusion and one-way spine-locked `clip-path` wipes built from `#FF00FF` `chroma-to-rgba` foreground plates or `GEMINI_API_KEY` native `4K` RGBA).
    - **Bespoke art direction & visual imagination** — Replace generic cards,
      stock placeholders, and AI-slop gradients with subject-authentic color
      worlds, custom art-directed visuals (using native transparent cutouts,
-     layer decomposition, or layered editable SVGs when available),
+     layer decomposition, or layered editable SVGs when available; in Designer Mode (AGY, Codex, and Claude Code), default to `0`-credit Google Flow (`https://flow.google.com`, `🍌 Nano Banana 3`, `2K / High / x2` `2720x1530` — cap at `x2` outputs, never `x3`/`x4` to stay within Flow rate limits, pick the best 1 of 2 on every scene & `+ Add ingredients` pass; via AGY `/browser` subagent, or Playwright / Chrome DevTools MCP / `agent-browser --cdp` attached to a signed-in Chrome profile in Codex & Claude Code, or user-exported `2K` JPGs) + clean-inpaint & `#FF00FF` `chroma-to-rgba` -> `nano-banana-parallax`, or `GEMINI_API_KEY` native `4K` RGBA when available, to ship real art-directed `2.7K/4K` photography instead of CSS gradients or stock placeholders),
      architectural type contrast, and tactile material depth.
    - **Visual zero-chrome subtraction** — Strip decorative eyebrows, fake
      badges/pills, nested card cages, button walls, and template filler (visual
      clutter only—not refactoring application logic) so typography, imagery,
      negative space, and one unmistakable primary action carry the screen.
+   - **Full-Bleed Modern-React 2.5D/3D vs Zero-Refactor Asset Upgrade** —
+     For greenfield or full-rebuild creative brand, launch, story, or portfolio
+     escalations in Designer Mode, default to full-bleed **Vite + React 19 +
+     TypeScript + Tailwind CSS v4** (or Next.js App Router)
+     `nano-banana-parallax` multi-plane worlds (`16:9`/`21:9` `%`-zone RGBA
+     layers + optional pixel-aligned depth/normal WebGL2 `<RelightCanvas>`
+     relighting), refusing flat boxed-photo fallback bands and plain vanilla
+     HTML scaffolds. When escalating an **existing** app whose design system and
+     layout must stay intact, route to `nano-banana-assets` (`audit_slots.mjs`
+     -> palette-locked NB3 cutouts, sightline plates, layered SVGs, or isolated
+     hero `<RelightCanvas>` without refactoring structure).
 3. **The hard invariants.** Lock the screen scope, `0` overflow/clipping at
    `1440x900`, `1366x768`, and `390x844`, WCAG AA contrast (`>= 4.5:1` body,
    `>= 3.0:1` display), `prefers-reduced-motion` parity, and `0` broken
    interactive controls.
 4. **The proof bar.** Require rendered browser screenshots plus DOM/pixel
-   verification (`playwright-skill` or `agent-browser`). Name the **honest floor**: if an asset, font, or browser
+   verification (`playwright-skill` or `agent-browser`, plus `layer_pipeline.mjs chroma-to-rgba` (`edge_spill <= 0.10%`), `inspect-alpha`, and `qa_capture.mjs` / `check-contrast` pixel contrast audit). Name the **honest floor**: if an asset, font, or browser
    ceiling blocks part of the target, report the measured limit honestly with
    evidence instead of faking compliance.
 

@@ -410,8 +410,30 @@ Direct-code first is more acceptable only when:
 
 ---
 
+
 ## References
 
 - [references/variation-engine-and-hero-rules.md](references/variation-engine-and-hero-rules.md): read this when applying sections 12-19 (variation engine, hero, responsive first view, anti-nested-box, micro-UI, section/website image rules).
 - [references/extraction-and-implementation-rules.md](references/extraction-and-implementation-rules.md): read this when applying sections 20-28 (fixed media frames, text/type/spacing/button/color extraction, copy discipline, anti-drift, missing details).
 - [references/quality-packs-and-response.md](references/quality-packs-and-response.md): read this when applying sections 29-38 (anti-slop, typography, rhythm, density, section packs, consistency, clarity check, response behavior, examples, final goal).
+---
+
+## 12. Nano Banana 3 Prompting Protocol & Direct-Asset Bridge
+
+When running image-to-code in Designer Mode (AGY, Codex, and Claude Code) with Gemini Nano Banana 3, route generation by credential availability and upgrade both prompt craft and asset handoff:
+
+### Dual-Path NB3 Engine Router
+- **Path 2 (Zero-API Default when `GEMINI_API_KEY` is unset):** Default to **Google Flow (`https://flow.google.com`, `🍌 Nano Banana 3`, `2K / High / x2`, `0` credits)** via Flow's main prompt bar (`16:9`/`21:9`/`8:1`/`9:16` `2720x1530`), **capping at `x2` outputs (never `x3`/`x4` to stay within Flow rate limits)**, visually inspecting both candidates, and picking the best 1 of 2. Access Flow via AGY `/browser` subagent, or in Codex & Claude Code via Playwright / Chrome DevTools MCP / `agent-browser --cdp` attached to a signed-in Chrome profile (or user-exported `2K` JPGs fed into offline `layer_pipeline.mjs chroma-to-rgba`).
+- **Path 1 (`GEMINI_API_KEY` present):** Run `layer_pipeline.mjs generate` for native `4K` lossless RGBA PNGs, `thinking: high` layer decomposition, and layered editable SVGs.
+- **Hard Guardrails:** Never browser-automate Flow's cross-site `Tools` iframes (e.g. `Tools -> Image Extract` on `*.scf.usercontent.goog` is blocked to browser agents and may consume credits; human-click only). Skip generic built-in image generators for NB3 craft work.
+
+### NB3 Prompting & Editing Core
+- **5 Narrative Fundamentals:** Prompt in 2–3 sentences (`[Subject]+[Action]+[Location]+[Composition]+[Style/specs]`), write a Photographer's Brief (camera/lens/film/imperfect texture + short avoid list), declare explicit light/mood, decouple optics/style transfer from subject layout, and use positive framing.
+- **4 Golden NB3 Editing Habits:** (1) End every edit with a mandatory *Keep Clause*; (2) use unambiguous targeting (position, ref `#`, colored sketch mark + `"remove all marks"`, or 1K minimal-thinking silhouette mask); (3) reinforce mode/transparency explicitly inside the prompt; (4) iterate in 1–2 hops from one approved 1K–2K master, then upscale to 4K/8K last (prompt-free).
+- **4 Native NB3 Output Modes:** (a) Opaque sightline-aware comps (`45–55%` calm copy pocket, exact `DESIGN.md` HEX + named web fonts), (b) True full-range alpha **Transparent PNG Cutouts** (Path 1 native RGBA; Path 2 `#FF00FF` chroma-key -> `chroma-to-rgba`), (c) **`thinking: high` Aligned Layer Decomposition** (inpainted clean background + aligned RGBA planes with occluded elements/letters restored at exact canvas coords), and (d) **Layered SVG with Live Editable Text** (quoted strings + roles + HEX + web fonts).
+
+### NB3 Direct-Asset Bridge (Mockup -> Production `public/assets/`)
+Unlike legacy flat mockups that must be re-created from scratch in code, NB3 hero plates, transparent PNG cutouts, decomposed layers, and layered editable SVGs export directly into `public/assets/` alongside the implemented DOM/CSS:
+1. **Path 2 Flow Extraction:** Attach the winning Flow section comp via `+ Add ingredients` (`2K / High / x2`, `0` credits — cap at `x2`, never `x3`/`x4`, inspect both and pick the cleanest 1 of 2) with a strict keep-clause to generate paired **clean-inpaint `z-scene`** + **flat `#FF00FF` chroma-key foreground** (or `--key green` for pink/magenta subjects), then run offline `layer_pipeline.mjs chroma-to-rgba` (`edge_spill <= 0.10%` 2-pass 4:2:0 VFX despill gate + `clean-rgba`) from [nano-banana-parallax](../nano-banana-parallax/SKILL.md).
+2. **RGBA Alpha Gate:** Run `clean-rgba` and `inspect-alpha` (`scripts/layer_pipeline.mjs`) on every Path 1 or Path 2 RGBA cutout/plane before shipping to strip speckles, fill RGB bleed under `a=0`, and verify anchored edges.
+3. **Vector & Pixel Contrast Verification:** Mount layered editable SVGs as inline or `<img src>` assets preserving `DESIGN.md` CSS variables, then verify every text-over-imagery region at `1440x900` and `1366x768` via `qa_capture.mjs` / `layer_pipeline.mjs check-contrast` until median contrast, worst-15%, `3x2` sub-cells, bottom-30% last-line clearance, and `bg_std <= 0.20` all pass.
