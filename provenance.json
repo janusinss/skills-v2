@@ -31,7 +31,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "8f2cf78847dad20b2df0ffa7b7cd88cc17ab690d9e2f0497a3c689fd2ea51765"
+      "contentHash": "ebae817ae5a0bb91aca633adafc7ff7a5699ebc3eb1328b69bfa16c15effece9"
     },
     "api-patterns": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -135,7 +135,7 @@
       "commit": "6ac2463d48e83bc68310cb305c3c3e7f59d80b0e",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "38da639eaf142e4a131b3ede021f7e2abce88878a1df5c98cab3ba4fe16b9de6"
+      "contentHash": "2f42a577fbc41dd856322b10a64cbd74e293b6307980b16adf27ba1840e251d3"
     },
     "brandkit": {
       "source": "Leonxlnx/imagegen-skills",
@@ -401,13 +401,21 @@
       "modified": null,
       "contentHash": "9a713fb2ccb6c310b4bdf322eb24afcacdf5f021daca44c80f0e087924424213"
     },
+    "nano-banana-assets": {
+      "source": "original",
+      "sourceType": "original",
+      "commit": null,
+      "license": "MIT",
+      "modified": "description/references updated in skills-v2",
+      "contentHash": "b2ef9d3c2d4ee917117ac565071b676c1f4eaa7e0120abb29664bc790e015ab2"
+    },
     "nano-banana-parallax": {
       "source": "google-gemini/demolab",
       "sourceType": "github",
       "commit": "482f4ef68d6faf4daca4443aca7a63d073f8f21d",
       "license": "Apache-2.0",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "02f52ae18bcb3316c35925dcd3ed23957e5a959b15d2c2e62b465048742e02f1"
+      "contentHash": "ec870f148df28f4223679efb0bc1200ab111d0c70702bd2443330b742c8591f3"
     },
     "nextjs-app-router-patterns": {
       "source": "sickn33/antigravity-awesome-skills",

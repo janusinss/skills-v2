@@ -75,13 +75,17 @@ Before writing the brief, answer four questions concisely:
      clutter only—not refactoring application logic) so typography, imagery,
      negative space, and one unmistakable primary action carry the screen.
 <!-- edition-agy-only-start -->
-   - **AGY Full-Bleed Modern-React 2.5D/3D Default** — For creative brand,
-     launch, story, or portfolio escalations in AGY Designer Mode, default to
-     full-bleed **Vite + React 19 + TypeScript + Tailwind CSS v4** (or Next.js
-     App Router) `nano-banana-parallax` multi-plane worlds (`16:9`/`21:9`
-     `%`-zone RGBA layers + optional pixel-aligned depth/normal WebGL2
-     `<RelightCanvas>` relighting), refusing flat boxed-photo fallback bands and
-     plain vanilla HTML scaffolds.
+   - **AGY Full-Bleed Modern-React 2.5D/3D vs Zero-Refactor Asset Upgrade** —
+     For greenfield or full-rebuild creative brand, launch, story, or portfolio
+     escalations in AGY Designer Mode, default to full-bleed **Vite + React 19 +
+     TypeScript + Tailwind CSS v4** (or Next.js App Router)
+     `nano-banana-parallax` multi-plane worlds (`16:9`/`21:9` `%`-zone RGBA
+     layers + optional pixel-aligned depth/normal WebGL2 `<RelightCanvas>`
+     relighting), refusing flat boxed-photo fallback bands and plain vanilla
+     HTML scaffolds. When escalating an **existing** app whose design system and
+     layout must stay intact, route to `nano-banana-assets` (`audit_slots.mjs`
+     -> palette-locked NB3 cutouts, sightline plates, layered SVGs, or isolated
+     hero `<RelightCanvas>` without refactoring structure).
 <!-- edition-agy-only-end -->
 3. **The hard invariants.** Lock the screen scope, `0` overflow/clipping at
    `1440x900`, `1366x768`, and `390x844`, WCAG AA contrast (`>= 4.5:1` body,

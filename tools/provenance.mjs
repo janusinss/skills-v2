@@ -23,6 +23,7 @@ const KNOWN_UPSTREAMS = {
   'mcp-builder': { source: 'anthropics/skills', sourceType: 'github', license: 'Apache-2.0' },
   'modern-web-guidance': { source: 'GoogleChrome/modern-web-guidance', sourceType: 'github', license: 'Apache-2.0' },
   'move-37': { source: 'DannyMac180/skills', sourceType: 'github', license: 'MIT' },
+  'nano-banana-assets': { source: 'original', sourceType: 'original', license: 'MIT' },
   'nano-banana-parallax': { source: 'google-gemini/demolab', sourceType: 'github', license: 'Apache-2.0' },
   'playwright-skill': { source: 'lackeyjb/playwright-skill', sourceType: 'github', license: 'MIT' },
   'postgres-best-practices': { source: 'supabase/agent-skills', sourceType: 'github', license: 'MIT' },

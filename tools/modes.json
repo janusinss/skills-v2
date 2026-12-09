@@ -119,6 +119,7 @@
       "shared": [],
       "harnessOnly": [],
       "designerOnly": [
+        "nano-banana-assets",
         "nano-banana-parallax"
       ]
     },

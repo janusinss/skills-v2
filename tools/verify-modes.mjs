@@ -1416,6 +1416,7 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
       'resources/creative-libraries',
       'skills/be-delusional/SKILL.md',
       'skills/extract-taste/SKILL.md',
+      'skills/nano-banana-assets/SKILL.md',
       'skills/nano-banana-parallax/SKILL.md',
       'skills/prompt-enhancer-frontend/references/product-ux-vocabulary.md',
       'skills/3d-web-experience/references/realtime-graphics-vocabulary.md',
@@ -2009,7 +2010,7 @@ async function runGate3(tmpRoot, opts) {
   const checkDesignerPurity = (label, rootDir, dotDir, { expectDesignerHook, isAgy = false, policyFile = 'AGENTS.md' }) => {
     const mustExist = [
       ...(expectDesignerHook ? ['scripts/designer-hook.cjs'] : []),
-      ...(isAgy ? ['skills/nano-banana-parallax/SKILL.md'] : []),
+      ...(isAgy ? ['skills/nano-banana-assets/SKILL.md', 'skills/nano-banana-parallax/SKILL.md'] : []),
       'skills/extract-taste/SKILL.md',
       'skills/extract-taste/measure.mjs',
       'skills/prompt-enhancer-frontend/references/product-ux-vocabulary.md',
@@ -2020,7 +2021,7 @@ async function runGate3(tmpRoot, opts) {
       'skills/playwright-skill/lib/daemon.js',
     ];
     const mustBeAbsent = [
-      ...(!isAgy ? ['skills/nano-banana-parallax/SKILL.md'] : []),
+      ...(!isAgy ? ['skills/nano-banana-assets/SKILL.md', 'skills/nano-banana-parallax/SKILL.md'] : []),
       'scripts/harness-hook.cjs',
       'scripts/memory-brief.cjs',
       'skills/continuous-agent-loop/scripts/harness-code-gate.cjs',
@@ -2062,8 +2063,8 @@ async function runGate3(tmpRoot, opts) {
       if (/edition-agy-only-(?:start|end)/i.test(content)) {
         purityFailures.push(`${label} ${relLabel} contains raw edition-agy-only marker`);
       }
-      if (!isAgy && /nano-banana-parallax/i.test(content)) {
-        purityFailures.push(`${label} ${relLabel} leaks AGY-only skill nano-banana-parallax`);
+      if (!isAgy && /nano-banana-(?:parallax|assets)/i.test(content)) {
+        purityFailures.push(`${label} ${relLabel} leaks AGY-only Nano Banana skill`);
       }
     }
   };

@@ -62,6 +62,8 @@ Pair with [avoid-ai-writing](../avoid-ai-writing/SKILL.md):
 - **No Beige/Cream + Rust/Terracotta Artisanal Reflex or Pure `#000000`/`#ffffff` Tokens:** Reject reflexive warm-beige/cream paired with rust/terracotta unless brief-mandated, and ban pure `#000000` / `#ffffff` surface or ink tokens (always tint toward the brand hue).
 - **No `<br><em>` Italic Headline Splits or Raw-Spec Headings:** Never split headings with `<br><em>` italic line flourishes, and never lead sections with raw spec titles — open every heading with a visitor benefit paired with a concrete fact.
 - **No Non-Interactive Badge/Chip Clutter:** Ban decorative status pills, category chips, or eyebrow badges above headings or inside cards; use pills only for interactive filters or genuine live state.
+- **Hero Copy Cap & Zero Bottom KPI Strips:** On hero-led pages, keep supporting copy `<= 25` words and never bolt a `3–4` column KPI/spec/metadata strip to the bottom of the hero.
+- **Sentence-Case Labels & Zero Decorative Numbering:** Use sentence case for UI labels and table headers (ban tracked-out `ALL CAPS` micro-labels), and omit decorative `01`/`02`/Roman heading prefixes or fake `"LIVE"` status dots unless steps are a genuine sequence.
 - **Ban Overused AI Mood Words:** Cut atmospheric filler words (`quiet`, `quietly`, `unhurried`, `whisper`, `honest`) from headlines and body copy unless literally required by the subject.
 <!-- edition-agy-only-end -->
 

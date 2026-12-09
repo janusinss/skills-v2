@@ -10,6 +10,11 @@ metadata:
 
 # Nano Banana Parallax
 
+> **Existing app you want to keep intact?** Use sibling skill
+> [nano-banana-assets](../nano-banana-assets/SKILL.md) to audit the design
+> system and drop in bespoke Nano Banana 3 images, RGBA cutouts, SVGs, or one
+> isolated hero relight slot **without refactoring layout or logic**.
+
 Follow this five-stage workflow to plan, generate, engineer, and verify a
 **100% full-bleed `2.5D/3D` scroll-driven storytelling site** using Gemini Nano
 Banana 3 RGBA layers, **Modern React 19 + TypeScript + Tailwind CSS v4**, and
