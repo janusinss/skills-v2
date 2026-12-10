@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-12-10",
   "originalSnapshot": {
-    "digest": "ba2c9626f5bc40d12595060595fe305dabe4a38212cf24ef40c15087f05ee333",
+    "digest": "f3c00a4be7b82507324043245650313d1e3b52ff6e88c2b1f0b04869aa2f955c",
     "files": {
       ".agents/agents/agent-evaluator.md": "66795833b74868c98d1c03f6da97bdcb31060eeaf0ab7d0c3ef1eeb35c89af44",
       ".agents/agents/architect.md": "bb2918e873a2cdc06d2c3bb41db73db22a2b6a903aa933328cdc4f0aa239858b",
@@ -3487,9 +3487,9 @@
       ".agents/skills/untangle-codebase/SKILL.md": "eace3de7a56a4acb964a132917d52a78719f74ddd2e2cb19f6701f8ca8832569",
       ".agents/skills/web-accessibility/SKILL.md": "20e4034ba6aca158092ff5053409e8bc468d4fae095edebb60fce78229bf09d0",
       ".gitignore": "d3c49db2599c7418e4f5c0edb62d7f994bedc6d39c0307d4b4e1546fc761c006",
-      "AGENTS.md": "316925cba934e6a36a0f52083cf63164552e7381591a35e0d15f3a821b73211e",
+      "AGENTS.md": "3e4c493c34502e8c4c51d4ab9024a872ccf915c4a5ba4f0478f4023864ea11f0",
       "skills-lock.json": "1ed10d7babf83e5052758e1b9e94843fd53360d0cf2c2b6d31168a5e088e01b9",
-      "tools/modes.json": "2658a2e48cfc0b619ea9308ca075592b23647758f2d52c748d2fe5e08c813b85"
+      "tools/modes.json": "3d3dfc36bfef6581ed57ed6fd235351013815cc2b5060621d1907850337182c8"
     }
   },
   "originalPreserved": true,
@@ -3499,8 +3499,8 @@
     "duplicatesPreservedAsReferences": 2,
     "discoverableAgents": 10,
     "rules": 12,
-    "customCommands": 10,
-    "generatedFiles": 3043
+    "customCommands": 19,
+    "generatedFiles": 3052
   },
   "duplicateReferences": {
     "skills/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md": "skills/avoid-ai-writing/skills/avoid-ai-writing/REFERENCE.md",
@@ -18657,6 +18657,51 @@
       "sourceHash": "57e29522f2dcacb2ea7ff84c7e3290635bd343658bd3f74aa2534c3c80e03a59",
       "outputHash": "57e29522f2dcacb2ea7ff84c7e3290635bd343658bd3f74aa2534c3c80e03a59"
     },
+    "commands/frontend.md": {
+      "source": null,
+      "sourceHash": "35d2bedd6558d3b70916e4c34d648b62a7fea3051a5991ee6e7e1db6752ef23b",
+      "outputHash": "35d2bedd6558d3b70916e4c34d648b62a7fea3051a5991ee6e7e1db6752ef23b"
+    },
+    "commands/ui-always.md": {
+      "source": null,
+      "sourceHash": "29676bedacb92b31bc5849321836e0bacf7d072bc76222ee92a34856cd763a32",
+      "outputHash": "29676bedacb92b31bc5849321836e0bacf7d072bc76222ee92a34856cd763a32"
+    },
+    "commands/motion.md": {
+      "source": null,
+      "sourceHash": "d62df51837a7106acd4e6effaec7ca96d29744f040a89433537215a587e8bf5a",
+      "outputHash": "d62df51837a7106acd4e6effaec7ca96d29744f040a89433537215a587e8bf5a"
+    },
+    "commands/seo.md": {
+      "source": null,
+      "sourceHash": "e37ff833d0541b12e725e40567ca9c294d370aa7b50630531af961d6533f462e",
+      "outputHash": "e37ff833d0541b12e725e40567ca9c294d370aa7b50630531af961d6533f462e"
+    },
+    "commands/starting-brandnew.md": {
+      "source": null,
+      "sourceHash": "27cf3eaff0b1832a3adf2ea9402e70d9f222afd41d925ccbdc7f4e3cf83c3dd2",
+      "outputHash": "27cf3eaff0b1832a3adf2ea9402e70d9f222afd41d925ccbdc7f4e3cf83c3dd2"
+    },
+    "commands/starting-existing.md": {
+      "source": null,
+      "sourceHash": "53c42937703793d8ac611bf94f7b2eddc55b16dab88718f2ec96391d03fd193c",
+      "outputHash": "53c42937703793d8ac611bf94f7b2eddc55b16dab88718f2ec96391d03fd193c"
+    },
+    "commands/backend.md": {
+      "source": null,
+      "sourceHash": "93f28ff7d8f0b84c89302374fdfeb479433417d45acb8bea49bb49132c770b5b",
+      "outputHash": "93f28ff7d8f0b84c89302374fdfeb479433417d45acb8bea49bb49132c770b5b"
+    },
+    "commands/security.md": {
+      "source": null,
+      "sourceHash": "1e8d935ee030879bdbecda36b05637a76caaed18880b896759ca26bd51a09c70",
+      "outputHash": "1e8d935ee030879bdbecda36b05637a76caaed18880b896759ca26bd51a09c70"
+    },
+    "commands/pentest.md": {
+      "source": null,
+      "sourceHash": "a5fc60a1758ee97dfb84cf7fadac2c21354ad875692b7a396ca6e916771c5ca5",
+      "outputHash": "a5fc60a1758ee97dfb84cf7fadac2c21354ad875692b7a396ca6e916771c5ca5"
+    },
     "rules/swarm.md": {
       "source": "tools/claude/templates/rules/swarm.md",
       "sourceHash": "906fe8726116f0145362af00b82a6e82493d469909b63900e206005405c6fdc2",
@@ -18689,8 +18734,8 @@
     },
     "modes.json": {
       "source": "tools/modes.json",
-      "sourceHash": "2658a2e48cfc0b619ea9308ca075592b23647758f2d52c748d2fe5e08c813b85",
-      "outputHash": "2658a2e48cfc0b619ea9308ca075592b23647758f2d52c748d2fe5e08c813b85"
+      "sourceHash": "3d3dfc36bfef6581ed57ed6fd235351013815cc2b5060621d1907850337182c8",
+      "outputHash": "3d3dfc36bfef6581ed57ed6fd235351013815cc2b5060621d1907850337182c8"
     },
     "profiles.json": {
       "source": "tools/claude/profiles.json",
@@ -18714,12 +18759,12 @@
     },
     "CLAUDE.md": {
       "source": "AGENTS.md",
-      "sourceHash": "316925cba934e6a36a0f52083cf63164552e7381591a35e0d15f3a821b73211e",
+      "sourceHash": "3e4c493c34502e8c4c51d4ab9024a872ccf915c4a5ba4f0478f4023864ea11f0",
       "outputHash": "2942fd1d2e1cce00b04446ff2e4132aa12889b797fe7b4f0c065395a5f139ab1"
     },
     "CLAUDE.designer.md": {
       "source": "AGENTS.md",
-      "sourceHash": "316925cba934e6a36a0f52083cf63164552e7381591a35e0d15f3a821b73211e",
+      "sourceHash": "3e4c493c34502e8c4c51d4ab9024a872ccf915c4a5ba4f0478f4023864ea11f0",
       "outputHash": "b05dd97afce3ecb38ecc0de209519c54b44414292cf3617ef287b846f52592b0"
     }
   }

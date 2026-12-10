@@ -1744,9 +1744,19 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
 
   // 2.2 Strict Harness Mode Purity & harness-code-gate.cjs Hook Wiring across Claude, Codex, and AGY
   const purityFailures = [];
-  const checkPurity = (label, baseDir, { expectHarnessHook }) => {
+  const checkPurity = (label, baseDir, { edition, expectHarnessHook }) => {
     const mustExist = [
       ...(expectHarnessHook ? ['scripts/harness-hook.cjs'] : []),
+      ...(edition === 'claude' ? [
+        'commands/backend.md',
+        'commands/security.md',
+        'commands/pentest.md',
+      ] : []),
+      ...(edition === 'codex' ? [
+        'skills/backend/SKILL.md',
+        'skills/security/SKILL.md',
+        'skills/pentest/SKILL.md',
+      ] : []),
       'skills/continuous-agent-loop/scripts/harness-code-gate.cjs',
       'skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md',
       'skills/move-37/SKILL.md',
@@ -1758,6 +1768,26 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
       'resources/creative-libraries',
       'rules/seo.md',
       'rules/nano-banana.md',
+      ...(edition === 'claude' ? [
+        'commands/frontend.md',
+        'commands/ui-always.md',
+        'commands/motion.md',
+        'commands/seo.md',
+        'commands/starting-brandnew.md',
+        'commands/starting-existing.md',
+      ] : []),
+      ...(edition === 'codex' ? [
+        'skills/frontend/SKILL.md',
+        'skills/ui-always/SKILL.md',
+        'skills/motion/SKILL.md',
+        'skills/seo/SKILL.md',
+        'skills/starting-brandnew/SKILL.md',
+        'skills/starting-existing/SKILL.md',
+      ] : []),
+      ...(edition === 'agy' ? [
+        'skills/backend/SKILL.md',
+        'skills/frontend/SKILL.md',
+      ] : []),
       'skills/awesome-design-md/SKILL.md',
       'skills/be-delusional/SKILL.md',
       'skills/extract-taste/SKILL.md',
@@ -1774,9 +1804,9 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
       if (fs.existsSync(path.join(baseDir, rel))) purityFailures.push(`${label} unexpected ${rel}`);
     }
   };
-  checkPurity('claude-harness', path.join(claudeDir, '.claude'), { expectHarnessHook: true });
-  checkPurity('codex-harness', path.join(codexDir, '.codex'), { expectHarnessHook: true });
-  checkPurity('agy-harness', path.join(agyDir, '.agents'), { expectHarnessHook: false });
+  checkPurity('claude-harness', path.join(claudeDir, '.claude'), { edition: 'claude', expectHarnessHook: true });
+  checkPurity('codex-harness', path.join(codexDir, '.codex'), { edition: 'codex', expectHarnessHook: true });
+  checkPurity('agy-harness', path.join(agyDir, '.agents'), { edition: 'agy', expectHarnessHook: false });
   const agyHooksRaw = fs.existsSync(path.join(agyDir, '.agents', 'hooks.json'))
     ? fs.readFileSync(path.join(agyDir, '.agents', 'hooks.json'), 'utf8')
     : '';
@@ -2606,9 +2636,25 @@ async function runGate3(tmpRoot, opts) {
 
   // 3.2 Strict Designer Mode Purity across Claude, Codex, and AGY
   const purityFailures = [];
-  const checkDesignerPurity = (label, rootDir, dotDir, { expectDesignerHook, expectAgyOnly = false, policyFile = 'AGENTS.md' }) => {
+  const checkDesignerPurity = (label, rootDir, dotDir, { edition, expectDesignerHook, expectAgyOnly = false, policyFile = 'AGENTS.md' }) => {
     const mustExist = [
       ...(expectDesignerHook ? ['scripts/designer-hook.cjs'] : []),
+      ...(edition === 'claude' ? [
+        'commands/frontend.md',
+        'commands/ui-always.md',
+        'commands/motion.md',
+        'commands/seo.md',
+        'commands/starting-brandnew.md',
+        'commands/starting-existing.md',
+      ] : []),
+      ...(edition === 'codex' ? [
+        'skills/frontend/SKILL.md',
+        'skills/ui-always/SKILL.md',
+        'skills/motion/SKILL.md',
+        'skills/seo/SKILL.md',
+        'skills/starting-brandnew/SKILL.md',
+        'skills/starting-existing/SKILL.md',
+      ] : []),
       'rules/seo.md',
       ...(expectAgyOnly ? [
         'rules/nano-banana.md',
@@ -2634,6 +2680,20 @@ async function runGate3(tmpRoot, opts) {
       'scripts/memory-brief.cjs',
       'skills/continuous-agent-loop/scripts/harness-code-gate.cjs',
       'rules/learned-invariants.md',
+      ...(edition === 'claude' ? [
+        'commands/backend.md',
+        'commands/security.md',
+        'commands/pentest.md',
+      ] : []),
+      ...(edition === 'codex' ? [
+        'skills/backend/SKILL.md',
+        'skills/security/SKILL.md',
+        'skills/pentest/SKILL.md',
+      ] : []),
+      ...(edition === 'agy' ? [
+        'skills/frontend/SKILL.md',
+        'skills/backend/SKILL.md',
+      ] : []),
       'skills/awesome-design-md/SKILL.md',
       'skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md',
       ...(!expectAgyOnly ? [
@@ -2683,9 +2743,9 @@ async function runGate3(tmpRoot, opts) {
     }
   };
 
-  checkDesignerPurity('claude-designer', claudeDesDir, path.join(claudeDesDir, '.claude'), { expectDesignerHook: true, expectAgyOnly: false, policyFile: 'CLAUDE.md' });
-  checkDesignerPurity('codex-designer', codexDesDir, path.join(codexDesDir, '.codex'), { expectDesignerHook: true, expectAgyOnly: false, policyFile: 'AGENTS.md' });
-  checkDesignerPurity('agy-designer', agyDesDir, path.join(agyDesDir, '.agents'), { expectDesignerHook: false, expectAgyOnly: true, policyFile: 'AGENTS.md' });
+  checkDesignerPurity('claude-designer', claudeDesDir, path.join(claudeDesDir, '.claude'), { edition: 'claude', expectDesignerHook: true, expectAgyOnly: false, policyFile: 'CLAUDE.md' });
+  checkDesignerPurity('codex-designer', codexDesDir, path.join(codexDesDir, '.codex'), { edition: 'codex', expectDesignerHook: true, expectAgyOnly: false, policyFile: 'AGENTS.md' });
+  checkDesignerPurity('agy-designer', agyDesDir, path.join(agyDesDir, '.agents'), { edition: 'agy', expectDesignerHook: false, expectAgyOnly: true, policyFile: 'AGENTS.md' });
   gate.check(
     'strict Designer mode purity (AGY + Claude + Codex)',
     purityFailures.length === 0,

@@ -103,6 +103,60 @@ Follow [.claude/skills/learn/SKILL.md](.claude/skills/learn/SKILL.md) to capture
 2. Stage first via \`node .claude/skills/continuous-agent-loop/scripts/harness.mjs flywheel record --kind <regression|exemplar> --source user --domain <domain> --scope-type <invariant|domain> --attribution <verified|isolated|confounded> --cue "<trigger>" --cause "<context>" --repro "<cmd>" --rule "<concrete_rule>"\` (or stage directly under Section 5 of \`.claude/rules/learned-invariants.md\` when running without the harness script).
 3. Replay and gate promotion: run \`flywheel test --id <id>\` before \`flywheel promote --id <id>\` (when no repro script applies, pass \`--force-manual --evidence "<citation>"\`; never use unverified \`--promote\`).
 4. Maintain memory hygiene: vote outcomes via \`flywheel feedback --id <id> --vote <helpful|harmful>\`, graduate \`>= 3\`-hit domains via \`flywheel digest --graduate <domain> --edition claude\`, run \`flywheel prune\`, and validate with \`surface check --edition claude\`.
+`,
+  'frontend.md': `---
+description: Apply UI direction, visual hierarchy, Track A/B/C tie-breakers, Variant Lab, and craft gates from frontend.md
+---
+Prioritize and follow [.claude/rules/frontend.md](.claude/rules/frontend.md) for: $ARGUMENTS.
+Stay lightweight by loading only the 0–1 matching specialist skills referenced in that rule on demand.
+`,
+  'ui-always.md': `---
+description: Enforce CSS hygiene, viewport overflow checks, 8 control states, and 5-viewport browser verification from UI_Always.md
+---
+Prioritize and follow [.claude/rules/UI_Always.md](.claude/rules/UI_Always.md) for: $ARGUMENTS.
+Stay lightweight by loading only the 0–1 matching specialist skills referenced in that rule on demand.
+`,
+  'motion.md': `---
+description: Apply the 3-Track motion router, React 19/GSAP lifecycle rules, GPU hygiene, and surgical reduced-motion from MOTION.md
+---
+Prioritize and follow [.claude/rules/MOTION.md](.claude/rules/MOTION.md) for: $ARGUMENTS.
+Stay lightweight by loading only the 0–1 matching specialist skills referenced in that rule on demand.
+`,
+  'seo.md': `---
+description: Apply technical SEO, JSON-LD/OG metadata, programmatic and comparison pages, CWV indexability, and copy rules from seo.md
+---
+Prioritize and follow [.claude/rules/seo.md](.claude/rules/seo.md) for: $ARGUMENTS.
+Stay lightweight by loading only the 0–1 matching specialist skills referenced in that rule on demand.
+`,
+  'starting-brandnew.md': `---
+description: Run the greenfield 7-phase web app design and build pipeline from starting-brandnew.md
+---
+Prioritize and follow [.claude/rules/starting-brandnew.md](.claude/rules/starting-brandnew.md) for: $ARGUMENTS.
+Stay lightweight by loading only the 0–1 matching specialist skills referenced in that rule on demand.
+`,
+  'starting-existing.md': `---
+description: Run the existing codebase audit, DESIGN.md extraction, and remediation pipeline from starting-existing.md
+---
+Prioritize and follow [.claude/rules/starting-existing.md](.claude/rules/starting-existing.md) for: $ARGUMENTS.
+Stay lightweight by loading only the 0–1 matching specialist skills referenced in that rule on demand.
+`,
+  'backend.md': `---
+description: Enforce backend architecture, connection pooling, schema integrity, transactions, and observability from backend.md
+---
+Prioritize and follow [.claude/rules/backend.md](.claude/rules/backend.md) for: $ARGUMENTS.
+Stay lightweight by loading only the 0–1 matching specialist skills referenced in that rule on demand.
+`,
+  'security.md': `---
+description: Enforce application security, auth/sessions, IDOR/RBAC, uploads, SSRF, and CSP/XSS defenses from security.md
+---
+Prioritize and follow [.claude/rules/security.md](.claude/rules/security.md) for: $ARGUMENTS.
+Stay lightweight by loading only the 0–1 matching specialist skills referenced in that rule on demand.
+`,
+  'pentest.md': `---
+description: Run authorized dynamic pentesting, Strix vulnerability scans, and pre-release critical-journey QA from penetrating-and-testing.md
+---
+Prioritize and follow [.claude/rules/penetrating-and-testing.md](.claude/rules/penetrating-and-testing.md) for: $ARGUMENTS.
+Stay lightweight by loading only the 0–1 matching specialist skills referenced in that rule on demand.
 `
 };
 

@@ -90,7 +90,9 @@ export function planExport({ target, profile = 'all', includeHooks = true, mode 
     if (!all.includes(skill)) throw new Error(`Missing skill ${skill} in profile ${profile}`);
   }
   let selected = requested.filter(skill => allowedSkills.has(skill));
-  const coreSkills = resolvedMode === 'designer' ? ['swarm'] : ['swarm', 'learn'];
+  const coreSkills = resolvedMode === 'designer'
+    ? ['swarm', 'frontend', 'ui-always', 'motion', 'seo', 'starting-brandnew', 'starting-existing']
+    : ['swarm', 'learn', 'backend', 'security', 'pentest'];
   for (const core of coreSkills) {
     if (all.includes(core) && allowedSkills.has(core) && !selected.includes(core)) selected.push(core);
   }

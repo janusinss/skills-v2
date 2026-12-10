@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "ba2c9626f5bc40d12595060595fe305dabe4a38212cf24ef40c15087f05ee333",
+    "digest": "f3c00a4be7b82507324043245650313d1e3b52ff6e88c2b1f0b04869aa2f955c",
     "files": {
       ".agents/agents/agent-evaluator.md": "66795833b74868c98d1c03f6da97bdcb31060eeaf0ab7d0c3ef1eeb35c89af44",
       ".agents/agents/architect.md": "bb2918e873a2cdc06d2c3bb41db73db22a2b6a903aa933328cdc4f0aa239858b",
@@ -3487,18 +3487,18 @@
       ".agents/skills/untangle-codebase/SKILL.md": "eace3de7a56a4acb964a132917d52a78719f74ddd2e2cb19f6701f8ca8832569",
       ".agents/skills/web-accessibility/SKILL.md": "20e4034ba6aca158092ff5053409e8bc468d4fae095edebb60fce78229bf09d0",
       ".gitignore": "d3c49db2599c7418e4f5c0edb62d7f994bedc6d39c0307d4b4e1546fc761c006",
-      "AGENTS.md": "316925cba934e6a36a0f52083cf63164552e7381591a35e0d15f3a821b73211e",
+      "AGENTS.md": "3e4c493c34502e8c4c51d4ab9024a872ccf915c4a5ba4f0478f4023864ea11f0",
       "skills-lock.json": "1ed10d7babf83e5052758e1b9e94843fd53360d0cf2c2b6d31168a5e088e01b9",
-      "tools/modes.json": "2658a2e48cfc0b619ea9308ca075592b23647758f2d52c748d2fe5e08c813b85"
+      "tools/modes.json": "3d3dfc36bfef6581ed57ed6fd235351013815cc2b5060621d1907850337182c8"
     }
   },
   "originalPreserved": true,
   "summary": {
-    "topLevelSkills": 83,
-    "discoverableSkills": 89,
+    "topLevelSkills": 92,
+    "discoverableSkills": 98,
     "duplicatesPreservedAsReferences": 2,
     "rules": 12,
-    "generatedFiles": 3122
+    "generatedFiles": 3140
   },
   "duplicateReferences": {
     "skills/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md": "skills/avoid-ai-writing/skills/avoid-ai-writing/REFERENCE.md",
@@ -19070,6 +19070,96 @@
       "sourceHash": "5c40f491ca1f5093925ab847337248b38187f6e1a1812f70d18ce470c41b135a",
       "outputHash": "aafde8dc9200fa8c8c1793639faaa304d9070eac08a5342b0bd33efd9c2cbee0"
     },
+    "skills/frontend/SKILL.md": {
+      "source": ".agents/rules/frontend.md",
+      "sourceHash": "563c1dd34a9a1823085848d95a9eabf9e9ac3855f733d162400b88aab43ac50b",
+      "outputHash": "a5c91f46e2a3aec8361011f15c95e24e70a8096b20ed7c903013327d93930a67"
+    },
+    "skills/frontend/agents/openai.yaml": {
+      "source": ".agents/rules/frontend.md",
+      "sourceHash": "563c1dd34a9a1823085848d95a9eabf9e9ac3855f733d162400b88aab43ac50b",
+      "outputHash": "10beea4f4b3351a2823c08126e6f56c34ee74a03f388fd23a63397e7f66ddaa6"
+    },
+    "skills/ui-always/SKILL.md": {
+      "source": ".agents/rules/UI_Always.md",
+      "sourceHash": "19afe23839ab15d13a0cea892a3befa6b65907760110934ec62821e2b5395143",
+      "outputHash": "e668dc50b91fc1517e054095fa04faecb55bb176311194f184fa26ad015651b3"
+    },
+    "skills/ui-always/agents/openai.yaml": {
+      "source": ".agents/rules/UI_Always.md",
+      "sourceHash": "19afe23839ab15d13a0cea892a3befa6b65907760110934ec62821e2b5395143",
+      "outputHash": "4de36773e5e7cf7f40d26150a94c991c80ef8ae7ec205051d9f7f0b4a2b9b6cb"
+    },
+    "skills/motion/SKILL.md": {
+      "source": ".agents/rules/MOTION.md",
+      "sourceHash": "7bc0d32ef5d362170e4d2a7acf33f2d8da086298d420509b2d4825871e99fafa",
+      "outputHash": "e3851822cc9ce5c0eda02c88e5322e71e528f5ceed77dc1e1163cdf61d749d5b"
+    },
+    "skills/motion/agents/openai.yaml": {
+      "source": ".agents/rules/MOTION.md",
+      "sourceHash": "7bc0d32ef5d362170e4d2a7acf33f2d8da086298d420509b2d4825871e99fafa",
+      "outputHash": "80efacf149545df2ef6fb721fec3a121fbeba4e6cca154b37c9724bb80a29a2b"
+    },
+    "skills/seo/SKILL.md": {
+      "source": ".agents/rules/seo.md",
+      "sourceHash": "20f31dd9894b89962fb31228a8bce9d0b488226405219093e77bb5ae3725fd38",
+      "outputHash": "05333487f2d4d4eaf27ab3120745b81640f07c7a6e4ada24f98d347dc0bdd209"
+    },
+    "skills/seo/agents/openai.yaml": {
+      "source": ".agents/rules/seo.md",
+      "sourceHash": "20f31dd9894b89962fb31228a8bce9d0b488226405219093e77bb5ae3725fd38",
+      "outputHash": "230c3110763acffa9067aed19b82cf6a765775643b9a7d94b7150176dad3857e"
+    },
+    "skills/starting-brandnew/SKILL.md": {
+      "source": ".agents/rules/starting-brandnew.md",
+      "sourceHash": "5f6786b1858c7dddd817da5bb3bf3c8f6cd0b23cb701a6408d672b43cd9b5e61",
+      "outputHash": "7b54903eed011d505018d6b7bb543fec373f9c828e8f85ad959959efaada4efb"
+    },
+    "skills/starting-brandnew/agents/openai.yaml": {
+      "source": ".agents/rules/starting-brandnew.md",
+      "sourceHash": "5f6786b1858c7dddd817da5bb3bf3c8f6cd0b23cb701a6408d672b43cd9b5e61",
+      "outputHash": "9a683487556077d724fd52bf4987dee6ec670a47056545001be4a13e204168a2"
+    },
+    "skills/starting-existing/SKILL.md": {
+      "source": ".agents/rules/starting-existing.md",
+      "sourceHash": "480b97875c4e481e4ea0bb1ad84bae9693aa077a0e1500dae73db8892e688ca2",
+      "outputHash": "acf3ad0ed44462c1ece6a4eb77e86bca9fda740cd2c49a0b8a774a5702d614f5"
+    },
+    "skills/starting-existing/agents/openai.yaml": {
+      "source": ".agents/rules/starting-existing.md",
+      "sourceHash": "480b97875c4e481e4ea0bb1ad84bae9693aa077a0e1500dae73db8892e688ca2",
+      "outputHash": "2729e065a9b4ec15727dcf82c244fe009671fa6ac9f8b49515ddab8cb93bcbd5"
+    },
+    "skills/backend/SKILL.md": {
+      "source": ".agents/rules/backend.md",
+      "sourceHash": "71ee08d1d7fba32194eb7e8b0fc5421f964f02bb363b9329f07e16747a334fba",
+      "outputHash": "965ac78ab4ae8d6cb9008e5a224cfef8bf8c96334a7e9344da482bafb0894a86"
+    },
+    "skills/backend/agents/openai.yaml": {
+      "source": ".agents/rules/backend.md",
+      "sourceHash": "71ee08d1d7fba32194eb7e8b0fc5421f964f02bb363b9329f07e16747a334fba",
+      "outputHash": "a3c827013d86277eb282667c096bcb0819c42c902e3c1ad63c8ab5249c22dec3"
+    },
+    "skills/security/SKILL.md": {
+      "source": ".agents/rules/security.md",
+      "sourceHash": "1ff6e3c8377c562106670beff2ae712b6b50c56f3602a50419b34968a3771249",
+      "outputHash": "dd0a662789bb5dba21fb1a9ae55146fed7771ac70d82faeade1de660280f8829"
+    },
+    "skills/security/agents/openai.yaml": {
+      "source": ".agents/rules/security.md",
+      "sourceHash": "1ff6e3c8377c562106670beff2ae712b6b50c56f3602a50419b34968a3771249",
+      "outputHash": "58e69570d1776dd84bcb8a5c326058a4718b7e6fdc6dc2bcd3357cab863cafd2"
+    },
+    "skills/pentest/SKILL.md": {
+      "source": ".agents/rules/penetrating-and-testing.md",
+      "sourceHash": "87747036bcced7b1a10d3452bf8319a86e5f0520e2ec22c609a5096a6830f2a7",
+      "outputHash": "51a31b7202ac0d0593bf71778a34071242f5564fefce5ab764e796afd7c5dadc"
+    },
+    "skills/pentest/agents/openai.yaml": {
+      "source": ".agents/rules/penetrating-and-testing.md",
+      "sourceHash": "87747036bcced7b1a10d3452bf8319a86e5f0520e2ec22c609a5096a6830f2a7",
+      "outputHash": "8c1c85f6c486710ab59e8f05103267be4679a9d866397fbe9ab73b43d4d4ecf1"
+    },
     "config.example.toml": {
       "source": "tools/codex/templates/config.example.toml",
       "sourceHash": "122fc837977694571f3d419bb8b84c5c6140dff142495ad9315a01fea6141aff",
@@ -19087,17 +19177,17 @@
     },
     "modes.json": {
       "source": "tools/modes.json",
-      "sourceHash": "2658a2e48cfc0b619ea9308ca075592b23647758f2d52c748d2fe5e08c813b85",
-      "outputHash": "2658a2e48cfc0b619ea9308ca075592b23647758f2d52c748d2fe5e08c813b85"
+      "sourceHash": "3d3dfc36bfef6581ed57ed6fd235351013815cc2b5060621d1907850337182c8",
+      "outputHash": "3d3dfc36bfef6581ed57ed6fd235351013815cc2b5060621d1907850337182c8"
     },
     "AGENTS.md": {
       "source": "AGENTS.md",
-      "sourceHash": "316925cba934e6a36a0f52083cf63164552e7381591a35e0d15f3a821b73211e",
+      "sourceHash": "3e4c493c34502e8c4c51d4ab9024a872ccf915c4a5ba4f0478f4023864ea11f0",
       "outputHash": "2cff5b7dd7bbc17b02f1a635958d696199415a09cf857f45cc03ca88e1bad2fc"
     },
     "AGENTS.designer.md": {
       "source": "AGENTS.md",
-      "sourceHash": "316925cba934e6a36a0f52083cf63164552e7381591a35e0d15f3a821b73211e",
+      "sourceHash": "3e4c493c34502e8c4c51d4ab9024a872ccf915c4a5ba4f0478f4023864ea11f0",
       "outputHash": "a280c55111426ac88a1c390ca715ac896f868954504bf84e9f8f92a7ee5615e6"
     },
     "project.gitignore": {

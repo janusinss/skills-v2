@@ -1,7 +1,7 @@
 # Agent Skills & Workspace Configurations
 
 <!-- generated:counts -->
-A curated collection of **84 top-level AI agent skills** (82 cross-edition + 2 AGY-only), 10 specialized subagents, 13 architectural rules (12 cross-edition + 1 AGY-only) and 10 Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.
+A curated collection of **84 top-level AI agent skills** (82 cross-edition + 2 AGY-only), 10 specialized subagents, 13 architectural rules (12 cross-edition + 1 AGY-only) and 19 Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.
 <!-- /generated:counts -->
 
 ---

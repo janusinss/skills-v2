@@ -137,8 +137,19 @@
       "shared": [
         "swarm"
       ],
-      "harnessOnly": [],
-      "designerOnly": []
+      "harnessOnly": [
+        "backend",
+        "pentest",
+        "security"
+      ],
+      "designerOnly": [
+        "frontend",
+        "motion",
+        "seo",
+        "starting-brandnew",
+        "starting-existing",
+        "ui-always"
+      ]
     }
   },
   "agents": {
@@ -167,13 +178,23 @@
     ],
     "harnessOnly": [
       "audit.md",
+      "backend.md",
       "contract.md",
       "flywheel.md",
       "learn.md",
+      "pentest.md",
+      "security.md",
       "tdd.md",
       "verify.md"
     ],
-    "designerOnly": []
+    "designerOnly": [
+      "frontend.md",
+      "motion.md",
+      "seo.md",
+      "starting-brandnew.md",
+      "starting-existing.md",
+      "ui-always.md"
+    ]
   },
   "resources": {
     "shared": [],
