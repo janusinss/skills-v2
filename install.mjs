@@ -29,7 +29,10 @@ function buildModeExclusionSets(mode) {
   const normalized = normalizeMode(mode);
   const oppositeKey = normalized === 'harness' ? 'designerOnly' : 'harnessOnly';
   return {
-    rules: new Set(modeConfig.rules?.[oppositeKey] || []),
+    rules: new Set([
+      ...(modeConfig.rules?.[oppositeKey] || []),
+      ...(modeConfig.editionExtraRules?.agy?.[oppositeKey] || []),
+    ]),
     skills: new Set([
       ...(modeConfig.skills?.[oppositeKey] || []),
       ...(modeConfig.editionExtraSkills?.agy?.[oppositeKey] || []),

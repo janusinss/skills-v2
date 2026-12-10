@@ -410,17 +410,9 @@ Direct-code first is more acceptable only when:
 
 ---
 
-
 ## References
 
 - [references/variation-engine-and-hero-rules.md](references/variation-engine-and-hero-rules.md): read this when applying sections 12-19 (variation engine, hero, responsive first view, anti-nested-box, micro-UI, section/website image rules).
 - [references/extraction-and-implementation-rules.md](references/extraction-and-implementation-rules.md): read this when applying sections 20-28 (fixed media frames, text/type/spacing/button/color extraction, copy discipline, anti-drift, missing details).
 - [references/quality-packs-and-response.md](references/quality-packs-and-response.md): read this when applying sections 29-38 (anti-slop, typography, rhythm, density, section packs, consistency, clarity check, response behavior, examples, final goal).
----
 
-## 12. Nano Banana 3 Prompting Core & Asset Router
-
-- **Dual-Path Asset & Pipeline Router:** Follow the canonical NB3 engine router (Path 1 `GEMINI_API_KEY` native `4K` RGBA/SVG vs Path 2 `0`-credit Google Flow `2K / High / x2` -> `chroma-to-rgba`, `inspect-alpha`, and `check-contrast` pixel QA) in [nano-banana-parallax](../nano-banana-parallax/SKILL.md) for greenfield/full-bleed 2.5D/3D builds or [nano-banana-assets](../nano-banana-assets/SKILL.md) for zero-refactor existing-app asset exports into `public/assets/`. Never automate Flow's cross-site `Tools` iframes.
-- **5 Narrative Fundamentals:** Prompt in 2–3 natural sentences (`[Subject]+[Action]+[Location]+[Composition]+[Style/specs]`), write a Photographer's Brief (camera/lens/film/imperfect texture + short avoid list), declare explicit light/mood, decouple optics/style transfer from subject layout, and use positive framing for calm copy pockets (`45–55%`).
-- **4 Golden NB3 Editing Habits:** (1) End every edit with a mandatory *Keep Clause*; (2) use unambiguous targeting (position, ref `#`, colored sketch mark + `"remove all marks"`, or 1K silhouette mask); (3) reinforce mode/transparency explicitly inside the prompt; (4) branch in 1–2 hops from one approved 1K–2K master, then upscale to 4K/8K last (prompt-free).
-- **4 Native NB3 Output Modes:** Sightline-aware section comps (exact `DESIGN.md` HEX + named web fonts), transparent PNG cutouts, `thinking: high` aligned layer decomposition, and layered SVGs with live editable `<text>`.

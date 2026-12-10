@@ -1,4 +1,0 @@
-interface:
-  display_name: "Nano Banana Parallax"
-  short_description: "Builds full-bleed React 19 + TS + Tailwind v4 2.5D parallax..."
-  default_prompt: "Use $nano-banana-parallax for the relevant part of this task."

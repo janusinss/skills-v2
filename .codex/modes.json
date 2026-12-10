@@ -20,9 +20,19 @@
       "MOTION.md",
       "UI_Always.md",
       "frontend.md",
+      "seo.md",
       "starting-brandnew.md",
       "starting-existing.md"
     ]
+  },
+  "editionExtraRules": {
+    "agy": {
+      "shared": [],
+      "harnessOnly": [],
+      "designerOnly": [
+        "nano-banana.md"
+      ]
+    }
   },
   "skills": {
     "shared": [
@@ -102,8 +112,6 @@
       "imagegen-frontend-web",
       "impeccable",
       "motionsites-web-builder",
-      "nano-banana-assets",
-      "nano-banana-parallax",
       "programmatic-seo",
       "prompt-enhancer-frontend",
       "scroll-experience",
@@ -120,7 +128,10 @@
     "agy": {
       "shared": [],
       "harnessOnly": [],
-      "designerOnly": []
+      "designerOnly": [
+        "nano-banana-assets",
+        "nano-banana-parallax"
+      ]
     },
     "codex": {
       "shared": [

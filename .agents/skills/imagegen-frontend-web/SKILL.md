@@ -437,6 +437,8 @@ Generate frontend reference images that feel:
 - implementation-friendly
 
 The result should look like a top-tier website concept with strong imagery, confident creativity, and generous spacing - not a dense, repetitive AI layout.
+
+<!-- edition-agy-only-start -->
 ---
 
 ## 22. Nano Banana 3 Prompting Core & Asset Router
@@ -445,3 +447,4 @@ The result should look like a top-tier website concept with strong imagery, conf
 - **5 Narrative Fundamentals:** (1) Write 2–3 natural sentences (`[Subject]+[Action]+[Location]+[Composition]+[Style/specs]`); (2) include a Photographer's Brief (camera/lens/film/surface imperfections + short avoid list); (3) declare explicit light source, temperature, shadow density, and mood; (4) separate subject placement from optical/material style anchors; (5) use positive framing for empty calm zones (`45–55%` copy pocket).
 - **4 Golden NB3 Editing Habits:** (1) End every edit with a mandatory *Keep Clause* locking pose, angle, lighting, palette, and type; (2) use unambiguous targeting (canvas position, ref `#`, colored sketch mark + `"remove all marks"`, or 1K silhouette mask); (3) reinforce transparency, aspect ratio, or vector/layer mode inside the prompt; (4) branch in 1–2 hops from one approved 1K–2K master, then upscale to 4K/8K last (prompt-free).
 - **4 Native NB3 Output Modes:** Sightline-aware section comps (exact `DESIGN.md` HEX + named web fonts), transparent PNG cutouts (zero backdrop words/rim halo), `thinking: high` aligned layer decomposition, and layered SVGs with live editable `<text>`.
+<!-- edition-agy-only-end -->

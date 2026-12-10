@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundleRoot, filesIn, parseSkill, checkSkill, parseYaml, checkOpenai, snapshotSource, payloadHashCached, slash, json, isRecord, verifyBundleFiles } from './lib.mjs';
+import { bundleRoot, filesIn, parseSkill, checkSkill, parseYaml, checkOpenai, snapshotSource, payloadHashCached, slash, json, isRecord, verifyBundleFiles, getAgyOnlySkills, getAgyOnlyRules } from './lib.mjs';
 import { getValidateCache, statCached, existsCached, readJsonCached, cacheKeyFor, markHashCacheDirty } from '../hash-cache.mjs';
 import { loadModes, forbiddenSetForMode, normalizeMode } from './export.mjs';
 
@@ -101,6 +101,10 @@ const policyLeakChecks = [
   { pattern: /`@e2e-runner`/, message: 'leaks Claude `@e2e-runner` mention' },
   { pattern: /<!--\s*edition-/, message: 'leaks leftover edition HTML marker' },
   { pattern: /<!--\s*mode-/, message: 'leaks leftover mode HTML marker' },
+  { pattern: /\bnano-banana\.md\b/i, message: 'leaks AGY-only nano-banana.md' },
+  { pattern: /\bnano-banana-assets\b/i, message: 'leaks AGY-only nano-banana-assets' },
+  { pattern: /\bnano-banana-parallax\b/i, message: 'leaks AGY-only nano-banana-parallax' },
+  { pattern: /flow\.google\.com/i, message: 'leaks AGY-only flow.google.com' },
 ];
 
 const harnessLeakChecks = [
@@ -108,6 +112,7 @@ const harnessLeakChecks = [
   { pattern: /\bdesign-taste-frontend\b/i, message: 'Harness policy must not reference design-taste-frontend' },
   { pattern: /\bMOTION\.md\b/, message: 'Harness policy must not reference MOTION.md' },
   { pattern: /\bUI_Always\.md\b/, message: 'Harness policy must not reference UI_Always.md' },
+  { pattern: /\bseo\.md\b/, message: 'Harness policy must not reference seo.md' },
   { pattern: /\b3d-web-experience\b/i, message: 'Harness policy must not reference 3d-web-experience' },
   { pattern: /\bscrollytelling\b/i, message: 'Harness policy must not reference scrollytelling' },
   { pattern: /\bunslop\b/i, message: 'Harness policy must not reference unslop' },
@@ -158,6 +163,10 @@ const ruleLeakChecks = [
   { pattern: /\binvoke_subagent\b/, message: 'leaks AGY invoke_subagent' },
   { pattern: /`ask_question`/, message: 'leaks AGY `ask_question` tool name' },
   { pattern: /`@e2e-runner`/, message: 'leaks Claude `@e2e-runner` mention' },
+  { pattern: /\bnano-banana\.md\b/i, message: 'leaks AGY-only nano-banana.md' },
+  { pattern: /\bnano-banana-assets\b/i, message: 'leaks AGY-only nano-banana-assets' },
+  { pattern: /\bnano-banana-parallax\b/i, message: 'leaks AGY-only nano-banana-parallax' },
+  { pattern: /flow\.google\.com/i, message: 'leaks AGY-only flow.google.com' },
 ];
 
 const agentLeakChecks = [
@@ -201,6 +210,18 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
     errors.push(error.message);
   }
   const skillsRoot = path.join(dataRoot, 'skills');
+  if (path.basename(dataRoot) !== '.agents') {
+    for (const agySkill of getAgyOnlySkills()) {
+      if (fs.existsSync(path.join(skillsRoot, agySkill))) {
+        errors.push(`Codex bundle/install must not include AGY-only skill .codex/skills/${agySkill}`);
+      }
+    }
+    for (const agyRule of getAgyOnlyRules()) {
+      if (fs.existsSync(path.join(dataRoot, 'rules', agyRule))) {
+        errors.push(`Codex bundle/install must not include AGY-only rule .codex/rules/${agyRule}`);
+      }
+    }
+  }
   const manifests = filesIn(skillsRoot).filter(file => path.basename(file) === 'SKILL.md');
   const valCache = getValidateCache(VALIDATE_CACHE_VERSION);
   for (const file of manifests) {

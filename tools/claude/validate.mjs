@@ -13,7 +13,9 @@ import {
   slash,
   json,
   isRecord,
-  verifyBundleFiles
+  verifyBundleFiles,
+  getAgyOnlySkills,
+  getAgyOnlyRules
 } from './lib.mjs';
 import { getValidateCache, statCached, existsCached, readJsonCached, cacheKeyFor, markHashCacheDirty } from '../hash-cache.mjs';
 
@@ -33,7 +35,11 @@ const crossEditionLeakPatterns = [
   { label: '`read_file`', regex: /`read_file`/ },
   { label: '`grep_search`', regex: /`grep_search`/ },
   { label: '`find_by_name`', regex: /`find_by_name`/ },
-  { label: '`list_dir`', regex: /`list_dir`/ }
+  { label: '`list_dir`', regex: /`list_dir`/ },
+  { label: 'nano-banana.md', regex: /\bnano-banana\.md\b/i },
+  { label: 'nano-banana-assets', regex: /\bnano-banana-assets\b/i },
+  { label: 'nano-banana-parallax', regex: /\bnano-banana-parallax\b/i },
+  { label: 'flow.google.com', regex: /flow\.google\.com/i }
 ];
 
 const harnessLeakPatterns = [
@@ -42,6 +48,7 @@ const harnessLeakPatterns = [
   { label: 'avoid-ai-writing', regex: /\bavoid-ai-writing\b/i },
   { label: 'MOTION.md', regex: /\bMOTION\.md\b/ },
   { label: 'UI_Always.md', regex: /\bUI_Always\.md\b/ },
+  { label: 'seo.md', regex: /\bseo\.md\b/ },
   { label: '3d-web-experience', regex: /\b3d-web-experience\b/i },
   { label: 'scrollytelling', regex: /\bscrollytelling\b/i },
   { label: 'unslop', regex: /\bunslop\b/i },
@@ -247,6 +254,18 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
 
   // 1. Validate Skills
   const skillsRoot = path.join(dataRoot, 'skills');
+  if (path.basename(dataRoot) !== '.agents') {
+    for (const agySkill of getAgyOnlySkills()) {
+      if (fs.existsSync(path.join(skillsRoot, agySkill))) {
+        errors.push(`Claude bundle/install must not include AGY-only skill .claude/skills/${agySkill}`);
+      }
+    }
+    for (const agyRule of getAgyOnlyRules()) {
+      if (fs.existsSync(path.join(dataRoot, 'rules', agyRule))) {
+        errors.push(`Claude bundle/install must not include AGY-only rule .claude/rules/${agyRule}`);
+      }
+    }
+  }
   const manifests = filesIn(skillsRoot).filter(file => path.basename(file) === 'SKILL.md');
   const valCache = getValidateCache(VALIDATE_CACHE_VERSION);
   for (const file of manifests) {

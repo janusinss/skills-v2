@@ -39,12 +39,14 @@ Great pages commit to **one memorable signature** rather than stacking competing
 ### 3. Source Real Media (Strict Fallback Order)
 Choose media before locking text coordinates so copy sits in a genuine calm zone. Details and generation formulas live in [references/assets.md](references/assets.md):
 
-1. **User Assets:** Real product photography, footage, logos, or GLB files provided by the user.
-2. **Nano Banana 3 (Preferred Creative Generation):**
-   - Full-bleed 2.5D/3D multi-plane worlds: route to [nano-banana-parallax](../nano-banana-parallax/SKILL.md) (`0`-credit Google Flow `2K / High / x2` + `#FF00FF` `chroma-to-rgba`, or `GEMINI_API_KEY` native `4K` RGBA).
-   - Zero-refactor visual upgrades inside an existing design system: route to [nano-banana-assets](../nano-banana-assets/SKILL.md).
-3. **Live MotionSites MCP (`find_backgrounds`):** When connected, pick edge-matched ambient footage with a clear negative-space text zone.
-4. **Type-, Shader-, or Motion-Led Surface:** Mega display typography (`14–28vw`), subtle grain, dot grids, inline SVG marks, or an animated shader backdrop (`references/techniques/3d-and-webgl.md`).
+- **User Assets:** Real product photography, footage, logos, or GLB files provided by the user.
+<!-- edition-agy-only-start -->
+- **Nano Banana 3 (AGY Preferred Creative Generation):**
+  - Full-bleed 2.5D/3D multi-plane worlds: route to [nano-banana-parallax](../nano-banana-parallax/SKILL.md) (`0`-credit Google Flow `2K / High / x2` + `#FF00FF` `chroma-to-rgba`, or `GEMINI_API_KEY` native `4K` RGBA).
+  - Zero-refactor visual upgrades inside an existing design system: route to [nano-banana-assets](../nano-banana-assets/SKILL.md).
+<!-- edition-agy-only-end -->
+- **Live MotionSites MCP (`find_backgrounds`):** When connected, pick edge-matched ambient footage with a clear negative-space text zone.
+- **Type-, Shader-, or Motion-Led Surface:** Mega display typography (`14–28vw`), subtle grain, dot grids, inline SVG marks, or an animated shader backdrop (`references/techniques/3d-and-webgl.md`).
 
 Never invent media URLs, never use placeholder boxes or `lorem-picsum`, and never reuse external brand names or recognisable trademarks.
 
@@ -64,7 +66,7 @@ Verify the rendered page in a real browser via [playwright-skill](../playwright-
 
 ### 6. Prompt-Only / External Builder Mode
 When the user asks for a build prompt for **Lovable, Bolt, v0, Cursor, Claude Code, Manus, Kimi, or Google AI Studio**:
-1. Fill out [references/spec-template.md](references/spec-template.md) with exact breakpoints, token hex/HSL values, motion timings (`delay`, `duration`, easing, `from -> to`), verified media URLs or Nano Banana 3 slot specs, and verbatim copy.
+1. Fill out [references/spec-template.md](references/spec-template.md) with exact breakpoints, token hex/HSL values, motion timings (`delay`, `duration`, easing, `from -> to`), verified media URLs<!-- edition-agy-only-start --> or Nano Banana 3 slot specs<!-- edition-agy-only-end -->, and verbatim copy.
 2. Format the stack opening and constraints using [references/builders.md](references/builders.md).
 3. Run the self-consistency check in `spec-template.md` and the rubric in `references/review.md` before delivering.
 

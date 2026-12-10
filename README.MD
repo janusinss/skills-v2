@@ -1,7 +1,7 @@
 # Agent Skills & Workspace Configurations
 
 <!-- generated:counts -->
-A curated collection of **84 top-level AI agent skills**, 10 specialized subagents, 11 architectural rules and 10 Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.
+A curated collection of **84 top-level AI agent skills** (82 cross-edition + 2 AGY-only), 10 specialized subagents, 13 architectural rules (12 cross-edition + 1 AGY-only) and 10 Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.
 <!-- /generated:counts -->
 
 ---
@@ -72,12 +72,12 @@ Both the Codex and Claude Code installers accept `--profile <name>` to install t
 <!-- generated:profiles -->
 | Profile | Skills | Contents |
 | :--- | :---: | :--- |
-| **`all`** | 84 | Every skill, rule and subagent. |
+| **`all`** | 82 | Every skill, rule and subagent. |
 | **`minimal`** | 25 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +20 more |
-| **`frontend`** | 54 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +49 more |
+| **`frontend`** | 52 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +47 more |
 | **`backend`** | 42 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +37 more |
 | **`security`** | 21 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +16 more |
-| **`fullstack`** | 78 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +73 more |
+| **`fullstack`** | 76 | `concise-planning`, `spec-driven-delivery`, `systematic-debugging`, `code-review-checklist`, `lint-and-validate`, +71 more |
 <!-- /generated:profiles -->
 
 ---

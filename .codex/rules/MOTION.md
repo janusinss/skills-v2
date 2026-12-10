@@ -1,6 +1,5 @@
 > Codex guidance for the relevant parts of the requested task. Preserve the user's scope and existing project conventions. Examples require the installed tool's supported syntax; a skill or rule does not grant permissions or install its dependencies.
 
-
 # Motion & Interactive Animation Standards (`MOTION.md`)
 
 Pick 1 track, 1 easing grammar, and 1 reveal idiom per page. Mechanical checks (layout-thrash, `transition: all`, legacy `framer-motion`, GSAP leaks, scroll listeners/scroll-`setState`, reduced-motion, `opacity: 0` traps, smooth scroll) run via **32-check `designer-craft-gate.cjs`**.
@@ -12,11 +11,11 @@ Pick 1 track, 1 easing grammar, and 1 reveal idiom per page. Mechanical checks (
 | **Track B: React / Next.js Experience & Persuade** | Marketing, launches, portfolios, storefronts (unarmed) | `MOTION.md` + [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder/references/techniques/INDEX.md](../skills/motionsites-web-builder/references/techniques/INDEX.md) | `60ms` `scale(0.97)`; `cubic-bezier(0.25, 1, 0.5, 1)` or `(0.65, 0, 0.35, 1)` | `motion/react`, GSAP + Lenis (`LenisGsapBridge`), [scrollytelling](../skills/scrollytelling/SKILL.md), [scroll-experience](../skills/scroll-experience/SKILL.md), [3d-web-experience](../skills/3d-web-experience/SKILL.md) |
 | **Track C: Operate / Read Apps** | SaaS, dashboards, admin, editors, docs | Micro-feedback (`<=150ms`); instant text | `60ms` `scale(0.97)`; `cubic-bezier(0.22, 1, 0.36, 1)` | CSS transitions, shared-layout tabs, `GSAP Flip`; **zero** bouncy springs, preloaders, custom cursors, scroll choreography |
 
-## 2. Track B: React 19, Springs, GSAP & 2.5D Router
+## 2. Track B: React 19, Springs, GSAP & Recipe Router
 - **Islands & GSAP:** Keep `"use client"` on leaf `motion/react` islands (`viewport={{ once: true, amount: "some" }}`, `<MotionConfig reducedMotion="user">`). Wrap GSAP in `gsap.context()` + `ctx.revert()` (or `useGSAP`) and `gsap.matchMedia()`. Check `animation-timeline`/View Transitions via [frontend.md](frontend.md) Stage 1.
 - **Springs (`stiffness/damping`, Track B):** Gentle (`120/14`: modals/reveals) · Snappy (`280/20`: buttons/tabs) · Bouncy (`400/12`, `3%`–`8%`, `<=300ms`: celebratory only; banned Track A/C).
 - **Signature Budget:** `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or transition (`<=500ms`) + 2–3 scroll/gallery moments + unified hover/menu/footer. `Persuade`: 1 hero + 1–2 scroll moments + unified hover/button feel.
-- **2.5D/3D Parallax & Recipe Router:** Route full-bleed ref-driven React 19 multi-plane stories, spine-locked wipes, and WebGL2 `<RelightCanvas>` relighting to [nano-banana-parallax](../skills/nano-banana-parallax/SKILL.md); pick standard recipes from [motionsites-web-builder/references/techniques/INDEX.md](../skills/motionsites-web-builder/references/techniques/INDEX.md). For at most ONE pinned physical-transformation beat per site, use its optional Locked-Camera `<MorphCanvas>` (`NB3` tripod-locked keyframes -> `Omni 1.2 Flash` `720p` `x1` -> `morph_sequence.mjs` `24fps` WebP + bounded `ImageBitmap` LRU + reduced-motion stepper).
+- **Recipe, Scroll & 3D Router:** Pick standard motion recipes from [motionsites-web-builder/references/techniques/INDEX.md](../skills/motionsites-web-builder/references/techniques/INDEX.md) and [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md); route scroll choreography to [scrollytelling](../skills/scrollytelling/SKILL.md) and WebGL scenes to [3d-web-experience](../skills/3d-web-experience/SKILL.md).
 
 ## 3. GPU, Progressive Reveals & Cleanup (All Tracks)
 - **Compositor & Reveals:** Animate `transform`, `opacity`, `clip-path`, and composited `filter` only (FLIP/View Transitions for layout shifts). Gate hidden reveal states behind `.js-ready` so sections never trap blank.

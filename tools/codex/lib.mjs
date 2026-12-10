@@ -51,10 +51,36 @@ export function getAgyOnlySkills() {
   return set;
 }
 
+let cachedAgyOnlyRules = null;
+export function getAgyOnlyRules() {
+  if (cachedAgyOnlyRules) return cachedAgyOnlyRules;
+  const set = new Set();
+  try {
+    const modesPath = path.join(repoRoot, 'tools', 'modes.json');
+    if (fs.existsSync(modesPath)) {
+      const modes = JSON.parse(fs.readFileSync(modesPath, 'utf8').replace(/^\uFEFF/, ''));
+      const agyExtra = modes?.editionExtraRules?.agy;
+      if (agyExtra && typeof agyExtra === 'object') {
+        for (const bucket of ['shared', 'harnessOnly', 'designerOnly']) {
+          if (Array.isArray(agyExtra[bucket])) {
+            for (const rule of agyExtra[bucket]) set.add(rule);
+          }
+        }
+      }
+    }
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+  }
+  cachedAgyOnlyRules = set;
+  return set;
+}
+
 // Test, eval, and AGY-only material never needed in Codex bundles; kept in the .agents source, left out of generated bundles.
 export const isBundleExcluded = relative => {
   const skillMatch = /(?:^|\/)skills\/([^/]+)\//.exec(relative);
+  const ruleMatch = /(?:^|\/)rules\/([^/]+)$/.exec(relative);
   return (skillMatch ? getAgyOnlySkills().has(skillMatch[1]) : false)
+    || (ruleMatch ? getAgyOnlyRules().has(ruleMatch[1]) : false)
     || /(^|\/)evals\//.test(relative)
     || /\.test\.(?:js|mjs|cjs)$/.test(relative)
     || /(^|\/)skills\/impeccable\/scripts\/bin\//.test(relative)

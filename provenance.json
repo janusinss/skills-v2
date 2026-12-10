@@ -127,7 +127,7 @@
       "commit": "6ac2463d48e83bc68310cb305c3c3e7f59d80b0e",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "ee585c86d9d5b063e23d2e66b8ee2ac42dfced538978c0919f8d197801db6bb0"
+      "contentHash": "b11e193c731da80e3a40f64af66b3ee206bbbfcd3290a0ee0349eed1b8e22705"
     },
     "brandkit": {
       "source": "Leonxlnx/imagegen-skills",
@@ -327,7 +327,7 @@
       "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4); SKILL.md split into references/ (verbatim, skills-v2 phase 4)",
-      "contentHash": "1f4b7aa4df014416558b502b11da57c1735deda3e2cb78a425cb38f98649e921"
+      "contentHash": "2b37409e35431392f4972db35db27f68994c64ac4a5439c1107cf53278ab42ce"
     },
     "imagegen-frontend-web": {
       "source": "Leonxlnx/imagegen-skills",
@@ -335,7 +335,7 @@
       "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "34b863ccaeee53fb773ffcb3216192489368af55f66885fb894d68c728797330"
+      "contentHash": "e8508a176aa26d6892374fcd50c079fedc1460a8d60abcfb433071996e18d868"
     },
     "impeccable": {
       "source": "pbakaus/impeccable",
@@ -391,7 +391,7 @@
       "commit": "a57e6d245ec4982fd804db5ac38711569bdfd094",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "1fd64a74da9b906b917be96964dc646a2ce99e1b28b59082c4869b8ae9b45fdd"
+      "contentHash": "7c72213e3f678313cb9e7c6e27d0affba833a7402db033715e8ebb34659bf195"
     },
     "move-37": {
       "source": "DannyMac180/skills",
@@ -551,7 +551,7 @@
       "commit": "70b2e1062fc6a38fce854226c27097a87732cb5f",
       "license": "Apache-2.0",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "6b7cf4f194a35e5b486364db2ad7c7517962e259c80d251b75378911014fc4bc"
+      "contentHash": "0058a9bde6c7b497ef49b36d7e7fdf713db034983351bc9b10e0d1aaa35dbe49"
     },
     "scrollytelling": {
       "source": "basementstudio/scrollytelling",

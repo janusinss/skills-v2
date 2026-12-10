@@ -437,11 +437,4 @@ Generate frontend reference images that feel:
 - implementation-friendly
 
 The result should look like a top-tier website concept with strong imagery, confident creativity, and generous spacing - not a dense, repetitive AI layout.
----
 
-## 22. Nano Banana 3 Prompting Core & Asset Router
-
-- **Dual-Path Asset & Pipeline Router:** Follow the canonical NB3 engine router (Path 1 `GEMINI_API_KEY` native `4K` RGBA/SVG vs Path 2 `0`-credit Google Flow `2K / High / x2` -> `chroma-to-rgba` + `inspect-alpha`) in [nano-banana-parallax](../nano-banana-parallax/SKILL.md) for full-bleed 2.5D/3D builds or [nano-banana-assets](../nano-banana-assets/SKILL.md) for zero-refactor existing-app exports into `public/assets/`. Never automate Flow's cross-site `Tools` iframes.
-- **5 Narrative Fundamentals:** (1) Write 2–3 natural sentences (`[Subject]+[Action]+[Location]+[Composition]+[Style/specs]`); (2) include a Photographer's Brief (camera/lens/film/surface imperfections + short avoid list); (3) declare explicit light source, temperature, shadow density, and mood; (4) separate subject placement from optical/material style anchors; (5) use positive framing for empty calm zones (`45–55%` copy pocket).
-- **4 Golden NB3 Editing Habits:** (1) End every edit with a mandatory *Keep Clause* locking pose, angle, lighting, palette, and type; (2) use unambiguous targeting (canvas position, ref `#`, colored sketch mark + `"remove all marks"`, or 1K silhouette mask); (3) reinforce transparency, aspect ratio, or vector/layer mode inside the prompt; (4) branch in 1–2 hops from one approved 1K–2K master, then upscale to 4K/8K last (prompt-free).
-- **4 Native NB3 Output Modes:** Sightline-aware section comps (exact `DESIGN.md` HEX + named web fonts), transparent PNG cutouts (zero backdrop words/rim halo), `thinking: high` aligned layer decomposition, and layered SVGs with live editable `<text>`.

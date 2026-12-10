@@ -1,6 +1,5 @@
 > Codex guidance for the relevant parts of the requested task. Preserve the user's scope and existing project conventions. Examples require the installed tool's supported syntax; a skill or rule does not grant permissions or install its dependencies.
 
-
 # Frontend Quality Floor (`UI_Always.md`)
 
 Apply automatically when inspecting or editing UI. Track A vs B/C rules follow [frontend.md](frontend.md#conflict-tie-breaker-table). Mechanical checks (overflow, a11y labels, input-zoom, button `type`, `tabular-nums`, SVG aspect, banned fonts, `<13px` text, pure B/W, unbalanced display headings) run via **32-check `designer-craft-gate.cjs`**.
@@ -38,4 +37,4 @@ Apply automatically when inspecting or editing UI. Track A vs B/C rules follow [
   agent-browser --cdp $CDP --pin-tab batch --bail --json "fill @e1 value" "click @e2" "snapshot -i --delta" "errors" "console"
   node .codex/skills/playwright-skill/run.js --audit --cdp $CDP --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y
   ```
-- **Short-Laptop (`1366x768`) & Pixel Contrast:** For text over photos/2.5D plates, add `1366x768` and run `layer_pipeline.mjs check-contrast` / `qa_capture.mjs` (`bg_std <= 0.20`, median `>=4.5:1`/`>=3.0:1`, worst-15%, `3x2` sub-cells, bottom-30% last-line clearance; `--cover-allow-busy-bg` for Z-sandwiched covers only).
+- **Short-Laptop (`1366x768`) & Text-Over-Media Contrast:** For text over photos or layered visuals, add `1366x768` alongside the 5 viewports and verify `>=4.5:1` body / `>=3.0:1` display contrast via clean negative-space framing or feathered scrims.

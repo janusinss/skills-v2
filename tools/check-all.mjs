@@ -44,6 +44,17 @@ function checkReadmeSync() {
     .map(entry => entry.name);
   const crossEditionSkills = allSkills.filter(name => !agyOnlySkills.has(name));
   const agyOnlyCount = allSkills.length - crossEditionSkills.length;
+  const agyExtraRules = modes?.editionExtraRules?.agy || {};
+  const agyOnlyRules = new Set([
+    ...(Array.isArray(agyExtraRules.shared) ? agyExtraRules.shared : []),
+    ...(Array.isArray(agyExtraRules.harnessOnly) ? agyExtraRules.harnessOnly : []),
+    ...(Array.isArray(agyExtraRules.designerOnly) ? agyExtraRules.designerOnly : []),
+  ]);
+  const allRules = fs.readdirSync(path.join(sourceRoot, 'rules'), { withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith('.md'))
+    .map(entry => entry.name);
+  const crossEditionRules = allRules.filter(name => !agyOnlyRules.has(name));
+  const agyOnlyRuleCount = allRules.length - crossEditionRules.length;
 
   const preview = names => names.slice(0, 5).map(name => `\`${name}\``).join(', ') + (names.length > 5 ? `, +${names.length - 5} more` : '');
   const profileRows = [
@@ -81,8 +92,11 @@ function checkReadmeSync() {
   const skillCountSummary = agyOnlyCount > 0
     ? `**${allSkills.length} top-level AI agent skills** (${manifest.topLevelSkills} cross-edition + ${agyOnlyCount} AGY-only)`
     : `**${manifest.topLevelSkills} top-level AI agent skills**`;
+  const ruleCountSummary = agyOnlyRuleCount > 0
+    ? `${allRules.length} architectural rules (${manifest.rules} cross-edition + ${agyOnlyRuleCount} AGY-only)`
+    : `${manifest.rules} architectural rules`;
   const blocks = {
-    counts: `A curated collection of ${skillCountSummary}, ${manifest.discoverableAgents} specialized subagents, ${manifest.rules} architectural rules and ${manifest.customCommands} Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.`,
+    counts: `A curated collection of ${skillCountSummary}, ${manifest.discoverableAgents} specialized subagents, ${ruleCountSummary} and ${manifest.customCommands} Claude Code slash commands, with multi-profile installers across three editions: **AGY / Gemini**, **GPT / Codex** and **Anthropic / Claude Code**.`,
     profiles: ['| Profile | Skills | Contents |', '| :--- | :---: | :--- |', ...profileRows].join('\n'),
     agents: ['| Subagent | Role |', '| :--- | :--- |', ...agents].join('\n'),
   };
