@@ -5,12 +5,8 @@ import { parseSkill, supportedFields, isRecord, parseYaml, slash, sourceRoot } f
 
 const descriptions = {
   'impeccable': 'Design, review, and polish frontend interfaces using Impeccable playbooks. Use for UI, typography, layout, accessibility, or interaction work.',
-  'design': 'Create brand assets, logos, icons, and identity collateral using the bundled design references and scripts. Image generation requires an available provider.',
   'penetration-testing-with-strix': 'Run an authorized penetration test with Strix and report evidence of exploitable vulnerabilities in web apps, APIs, or repositories.',
-  'api-security-testing': 'Test an authorized API with Strix for authentication, authorization, injection, and API-specific vulnerabilities, with verified evidence.',
   'application-security-testing': 'Assess application security across code, web apps, APIs, and CI using Strix. Use when the user requests an AppSec review or assessment.',
-  'web-app-penetration-testing': 'Penetration-test an authorized web application with Strix for exploitable web vulnerabilities and report proof of findings.',
-  'find-security-vulnerabilities-in-code': 'Review source code with Strix for security vulnerabilities when the user requests a code security audit or vulnerability investigation.',
   'fix-security-vulnerabilities-with-strix': 'Fix verified security findings from Strix by addressing their root causes and checking that the original exploits fail.',
   'ci-security-scanning-with-strix': 'Configure Strix security scanning in CI when the user requests automated security checks or gates for code changes.',
   'playwright-skill': 'Automate and verify websites with Playwright. Use for browser interactions, screenshots, responsive checks, or testing user journeys.',

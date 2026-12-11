@@ -1,52 +1,44 @@
 ---
 trigger: model_decision
-description: 3-Track Motion Authority Router, React 19/Next.js and GSAP lifecycle rules, GPU hygiene, and surgical reduced-motion fallbacks. Activate whenever designing, authoring, or reviewing animations, transitions, or micro-interactions.
+description: 3-Track motion router, React 19/GSAP lifecycle, GPU hygiene, and surgical reduced-motion fallbacks. Activate for animations and transitions.
 ---
 
-# Motion & Interactive Animation Standards (`MOTION.md`)
+# Motion & Animation Standards (`MOTION.md`)
 
-Pick 1 track, 1 easing grammar, and 1 reveal idiom per page. Mechanical checks (layout-thrash, `transition: all`, legacy `framer-motion`, GSAP leaks, scroll listeners/scroll-`setState`, reduced-motion, `opacity: 0` traps, smooth scroll) run via **32-check `designer-craft-gate.cjs`**.
+Pick 1 track, 1 easing grammar, 1 reveal idiom per page. Pair with [frontend.md](./frontend.md) & [UI_Always.md](./UI_Always.md#7-browser-verification-policy); mechanical checks: **32-check `designer-craft-gate.cjs`**.
 
 ## 1. 3-Track Motion Authority Router
 | Track | Scope & Trigger | Authority | Press & Easing | Allowed Engines |
 | --- | --- | --- | --- | --- |
-| **Track A: Tasteskill Static** | `.taste-skill/build.json` armed (`--arm-gate` / `gate.mjs --start`) | [design-taste-frontend/references/motion.md](../skills/design-taste-frontend/references/motion.md) | `90ms` `translateY(1px) scale(.985)`; no spring | `motion.css`/`motion.js`, `html.m-enter`, paused `[data-m-loop]` `--m-still`; **ban** GSAP, Lenis, `pin`, loaders, magnetic, tilt |
-| **Track B: React / Next.js Experience & Persuade** | Marketing, launches, portfolios, storefronts (unarmed) | `MOTION.md` + [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder/references/techniques/INDEX.md](../skills/motionsites-web-builder/references/techniques/INDEX.md) | `60ms` `scale(0.97)`; `cubic-bezier(0.25, 1, 0.5, 1)` or `(0.65, 0, 0.35, 1)` | `motion/react`, GSAP + Lenis (`LenisGsapBridge`), [scrollytelling](../skills/scrollytelling/SKILL.md), [scroll-experience](../skills/scroll-experience/SKILL.md), [3d-web-experience](../skills/3d-web-experience/SKILL.md) |
-| **Track C: Operate / Read Apps** | SaaS, dashboards, admin, editors, docs | Micro-feedback (`<=150ms`); instant text | `60ms` `scale(0.97)`; `cubic-bezier(0.22, 1, 0.36, 1)` | CSS transitions, shared-layout tabs, `GSAP Flip`; **zero** bouncy springs, preloaders, custom cursors, scroll choreography |
+| **A: Static** | `.taste-skill/build.json` armed (`--arm-gate`/`gate.mjs --start`) | [motion.md](../skills/design-taste-frontend/references/motion.md) | `90ms` `translateY(1px) scale(.985)`; no spring | `motion.css`/`motion.js`, `html.m-enter`, paused `[data-m-loop]` `--m-still`; **ban** GSAP, Lenis, `pin`, loaders, magnetic, tilt |
+| **B: React/Next** | Marketing, launches, portfolios, storefronts (unarmed) | `MOTION.md` + [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md) + [techniques/INDEX.md](../skills/motionsites-web-builder/references/techniques/INDEX.md) | `60ms` `scale(0.97)`; `cubic-bezier(0.25, 1, 0.5, 1)` or `(0.65, 0, 0.35, 1)` | `motion/react`, GSAP+Lenis (`LenisGsapBridge`), [scrollytelling](../skills/scrollytelling/SKILL.md), [3d-web-experience](../skills/3d-web-experience/SKILL.md) |
+| **C: Operate/Read** | SaaS, dashboards, admin, editors, docs | Micro-feedback (`<=150ms`); instant text | `60ms` `scale(0.97)`; `cubic-bezier(0.22, 1, 0.36, 1)` | CSS transitions, shared-layout tabs, `GSAP Flip`; **zero** bouncy springs, preloaders, custom cursors, scroll choreography |
 
-## 2. Track B: React 19, Springs, GSAP & Recipe Router
-- **Islands & GSAP:** Keep `"use client"` on leaf `motion/react` islands (`viewport={{ once: true, amount: "some" }}`, `<MotionConfig reducedMotion="user">`). Wrap GSAP in `gsap.context()` + `ctx.revert()` (or `useGSAP`) and `gsap.matchMedia()`. Check `animation-timeline`/View Transitions via [frontend.md](./frontend.md) Stage 1.
-- **Springs (`stiffness/damping`, Track B):** Gentle (`120/14`: modals/reveals) · Snappy (`280/20`: buttons/tabs) · Bouncy (`400/12`, `3%`–`8%`, `<=300ms`: celebratory only; banned Track A/C).
-- **Signature Budget:** `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or transition (`<=500ms`) + 2–3 scroll/gallery moments + unified hover/menu/footer. `Persuade`: 1 hero + 1–2 scroll moments + unified hover/button feel.
-- **Recipe, Scroll & 3D Router:** Pick standard motion recipes from [motionsites-web-builder/references/techniques/INDEX.md](../skills/motionsites-web-builder/references/techniques/INDEX.md) and [interaction-catalog.md](../resources/creative-libraries/interaction-catalog.md); route scroll choreography to [scrollytelling](../skills/scrollytelling/SKILL.md) and WebGL scenes to [3d-web-experience](../skills/3d-web-experience/SKILL.md).<!-- edition-agy-only-start --> For AGY NB3 2.5D/3D worlds, `<RelightCanvas>`, or single-section `<MorphCanvas>`, see [nano-banana.md](./nano-banana.md).<!-- edition-agy-only-end -->
+## 2. Track B: React 19, Springs & Budgets
+- **Islands & GSAP:** `"use client"` on leaf `motion/react` islands (`viewport={{ once: true, amount: "some" }}`, `<MotionConfig reducedMotion="user">`). Scope GSAP with `gsap.context()`+`ctx.revert()` (or `useGSAP`) and `gsap.matchMedia()`. Check `animation-timeline`/View Transitions via `frontend.md` Stage 1.
+- **Springs (`stiffness/damping`):** Gentle `120/14` (modals/reveals) · Snappy `280/20` (buttons/tabs) · Bouncy `400/12` (`3%`–`8%`, `<=300ms`: celebratory only; banned A/C).
+- **Budget:** `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or transition (`<=500ms`) + 2–3 scroll/gallery moments + unified hover/menu/footer. `Persuade`: 1 hero + 1–2 scroll moments + unified hover/press.<!-- edition-agy-only-start --> NB3 worlds, `<RelightCanvas>`, 1 `<MorphCanvas>`: [nano-banana.md](./nano-banana.md).<!-- edition-agy-only-end -->
 
-## 3. GPU, Progressive Reveals & Cleanup (All Tracks)
-- **Compositor & Reveals:** Animate `transform`, `opacity`, `clip-path`, and composited `filter` only (FLIP/View Transitions for layout shifts). Gate hidden reveal states behind `.js-ready` so sections never trap blank.
-- **Feel & Cleanup:** Skip entrances on high-frequency tools, blend mid-flight interruptions, anchor menus to trigger `transform-origin`, cap mobile (`320`–`430px`) drift at `16`–`32px`, clear `will-change` on settle, pause off-screen RAF/canvas loops, and obey [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) scroll/marquee bans.
+## 3. GPU Hygiene & Cleanup (All Tracks)
+- Animate `transform`, `opacity`, `clip-path`, composited `filter` only (FLIP/View Transitions for layout); gate hidden reveals behind `.js-ready`.
+- Skip entrances on frequent tools, blend interruptions, anchor menus to trigger `transform-origin`, cap mobile (`320`–`430px`) drift at `16`–`32px`, clear `will-change` on settle, pause off-screen RAF/canvas, follow [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) scroll/marquee bans.
 
 ## 4. Surgical Reduced-Motion Protocol (Zero `*` Wipe)
-Target strictly component-scoped selectors plus `html { scroll-behavior: auto; }`:
-
 ```css
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-
-  /* Preserve Track A still-frame loops frozen at --m-still */
+  /* Freeze Track A loops at --m-still */
   [data-m-loop], [data-m-loop] * {
     animation-iteration-count: infinite !important;
     animation-play-state: paused !important;
     animation-delay: var(--m-still, 0s) !important;
   }
-
-  /* Component-scoped reveal & motion reset — zero universal * selector */
+  /* Component-scoped reveal reset — zero * selector */
   .m-enter, [data-reveal], .js-ready .m-enter, .js-ready [data-reveal] {
-    opacity: 1;
-    transform: none;
-    animation: none;
+    opacity: 1; transform: none; animation: none;
     transition-property: color, background-color, border-color, opacity;
     transition-duration: 120ms;
   }
 }
 ```
-
-Verify transitions, below-fold visibility, and `prefers-reduced-motion: reduce` per [UI_Always.md](./UI_Always.md#7-browser-verification-policy).
+Verify transitions, below-fold visibility, and `prefers-reduced-motion: reduce` per `UI_Always.md#7-browser-verification-policy`.

@@ -126,19 +126,19 @@ documentary.)*
 
 ## 2B. Zero-Credit Google Flow (`Nano Banana 3` `2K / High / x2`) Clean-Inpaint & Chroma-Key Recipes
 
-When running **Path 2** (`https://flow.google.com`, `16:9`, `2K` `2720x1530`,
-`Thinking: High`, **`x2`**, `0` credits), access Flow via AGY `/browser`
-subagent, or in Codex & Claude Code via Playwright / Chrome DevTools MCP /
-`agent-browser --cdp` attached to a signed-in Chrome profile (or user-exported
-`2K` JPGs fed into offline `layer_pipeline.mjs chroma-to-rgba`). **ALWAYS
-generate `x2` outputs (never `x3`/`x4` to stay within Flow rate limits)** on
-EVERY generation and EVERY `+ Add ingredients` pass, visually inspect both
-candidates, and download only the best 1 of 2. Generate the full composite scene
-first (`x2`, pick best 1 of 2), attach the winning scene via **`+ Add
-ingredients`** (`2K / High / x2`, pick best 1 of 2), and run the paired prompts
-below. Never automate Flow's `Tools -> Image Extract` applet (sandboxed
-`*.scf.usercontent.goog` iframe; may consume credits). Skip generic built-in
-image generators for NB3 craft work.
+When running **Path 2** (`https://flow.google.com` via AGY `/browser`, `16:9`
+or `21:9`, `2K` `2720x1530`, `Thinking: High`, **`x2`**, `0` credits) — primary
+for final full-bleed `2K` Retina 2.5D parallax plates, `21:9` panoramas, and
+HTTP 503 fallback from Path 0 — **ALWAYS generate `x2` outputs (never `x3`/`x4`
+to stay within Flow rate limits)** on EVERY generation and EVERY `+ Add
+ingredients` pass, visually inspect both candidates, and download only the best
+1 of 2. Generate the full composite scene first (`x2`, pick best 1 of 2), attach
+the winning scene via **`+ Add ingredients`** (`2K / High / x2`, pick best 1 of
+2), and run the paired prompts below. Never automate Flow's `Tools -> Image
+Extract` applet (sandboxed `*.scf.usercontent.goog` iframe; may consume
+credits). *(Path 0 built-in `image-generator` emits `1344x756` `.jpg`s and also
+uses the `#FF00FF`/`#00FF00` prompts below + `chroma-to-rgba --despill-radius 2`
+for brownfield `<= 672px @ 2x` slots and prototypes.)*
 
 ### Clean-Inpaint Base Scene (`z-scene`, export via `export-base`)
 
@@ -233,7 +233,8 @@ for Path 1 API (`--background transparent`):
 ## 2D. `21:9` Panoramic Horizontal Parallax Plates
 
 For wide lateral-scrolling stories, set aspect ratio to **`21:9`** in Flow Path 2
-(`2K / High / x2`, `0` credits — always `x2`, pick best 1 of 2) or API Path 1 and partition every layer by `%`
+(`2K / High / x2`, `0` credits — always `x2`, pick best 1 of 2) or API Path 1
+(Path 0 `image-generator` does not support `21:9`) and partition every layer by `%`
 height bands so horizon sightlines sweep uninterrupted across the full width:
 
 -   **`21:9` Base Panorama (`z-scene`, opaque):**
@@ -306,24 +307,38 @@ while the camera stays rock-steady on a studio tripod. Generate `4` keyframes
 (Compact default: `3` clips, `~180-280` desktop frames) or `6` keyframes
 (Flagship cinema tier: `5` clips, `~300-476` desktop frames).
 
-### 1. Master Keyframe `K1` (`Nano Banana 3`, `16:9`, `2K / High / x2` or API `--background opaque`)
+### 1. Master Keyframe `K1` (Path 0 `image-generator` `AspectRatio: "16:9"` `1344x756`, Flow `2K / High / x2`, or API `--background opaque`)
+
+**Directional Orientation Rule:** Orient directional parts (spouts, lids, hinges,
+levers) toward their `K2` action target from Frame 1 (`K1`) so the object
+lifts/tilts smoothly during morphing instead of flipping horizontally
+mid-transition.
 
 > `Full-frame 16:9 [Style Anchor] studio tabletop photograph shot from a
 > strictly locked-off tripod at [exact front-on / three-quarter 25-degree]
 > angle, 50mm lens, zero camera tilt. Place [hero subject in State 1, e.g.
 > sealed brass-and-glass espresso brewer / unopened ceramic vessel / folded
-> origami lamp] anchored firmly on [clean matte stone/linen tabletop surface]
-> at [dead center / right rule-of-thirds], with a calm, uncluttered studio
-> backdrop leaving the [left 42% / upper 40%] clear as a generous open text
-> pocket. Fixed studio softbox key light from upper-left, crisp natural contact
-> shadow on the tabletop, zero text or logos.`
+> origami lamp, with directional spout/lid/hinge/lever already oriented toward
+> its State 2 action target] anchored firmly on [clean matte stone/linen tabletop
+> surface] at [dead center / right rule-of-thirds], with a calm, uncluttered
+> studio backdrop leaving the [left 42% / upper 40%] clear as a generous open
+> text pocket. Fixed studio softbox key light from upper-left, crisp natural
+> contact shadow on the tabletop, zero text or logos.`
 
-### 2. Branching Keyframes `K2..KN` (Attach ONLY Master `K1` via `+ Add ingredients` or `--ref work/k1.jpg`)
+### 2. Branching Keyframes `K2..KN` (Attach ONLY Master `K1` via Path 0 `ImagePaths: [k1_artifact_path]`, Flow `+ Add ingredients`, or API `--ref work/k1.jpg`)
 
 **Critical Rule — Never chain `K2 -> K3 -> K4`!** Always branch every subsequent
-keyframe (`K2`, `K3`, `K4`, ...) directly from master **`K1`** (`2K / High / x2`
-in Flow, `0` credits; inspect both candidates and pick the cleanest 1 of 2) so
-camera drift and lighting creep never compound across states:
+keyframe (`K2`, `K3`, `K4`, ...) directly from master **`K1`** so camera drift
+and lighting creep never compound across states:
+
+-   **Path 0 (`image-generator` — fastest zero-browser default):** Keep
+    `AspectRatio: "16:9"` (`1344x756` > `1280x720` desktop target), send
+    `ImagePaths: [k1_artifact_path]` via `send_message`, cap concurrency to
+    **`<= 2` in-flight subagents**, copy artifact `.jpg`s into `work/k1..kN.jpg`,
+    and **auto-fallback to Flow `2K` on HTTP 503**.
+-   **Path 2 (Flow `2K / High / x2`, `0` credits) / Path 1 (API `--ref`):**
+    Inspect both Flow candidates and pick the cleanest 1 of 2 (or pass
+    `--ref work/k1.jpg` on API).
 
 > `Using the attached master photograph K1 as an exact locked-camera plate,
 > transform ONLY the central [hero subject] into [State N, e.g. State 2: lid
@@ -381,6 +396,17 @@ node {skill_dir}/scripts/morph_sequence.mjs extract \
 *(Zero-video fallback: if video credits are unavailable, copy the `4-6` aligned
 `K1..KN` WebP keyframes into `public/assets/morph/keyframes/` and drive a crisp
 zero-video GPU Hold section or `<MorphCanvas>` reduced-motion stepper directly.)*
+
+### 6. Closed-Loop Self-Healing Edit (Path 0 `ImagePaths` on `check-contrast` Failure)
+
+When `layer_pipeline.mjs check-contrast` fails on a busy text pocket (`bg_std >
+0.20` or sub-cell contrast below target), pass `ImagePaths: [failing_plate]` to
+`image-generator` via `send_message` (auto-fallback to Flow `2K` on HTTP 503)
+and re-export via `export-base` before adding a radial veil:
+
+> `Using the attached plate, softly calm ONLY the [failing text pocket, e.g. upper-left 42% sky/wall] into clean, low-detail negative space at the same luminance band for crisp typography.`
+> `KEEP CLAUSE: preserve exact camera framing, horizon line, hero subject, directional lighting, and all silhouettes outside that pocket pixel-for-pixel.`
+> `Zero crop, zero zoom, zero color-grade shift, zero added props.`
 
 --------------------------------------------------------------------------------
 

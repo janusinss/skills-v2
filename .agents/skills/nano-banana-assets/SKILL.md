@@ -38,8 +38,9 @@ Before touching any file, lock these non-negotiable boundaries:
    textures), and honor `prefers-reduced-motion: reduce`.
 4. **Rate-Limit-Aware Pacing (Default Approval Gate):** Always run Stage 1
    (Audit) and present the ranked **Slot Upgrade Manifest** for user approval
-   before generating assets—protecting Google Flow rate limits—unless the user
-   explicitly invokes `--auto` (or says *"just do it"* / *"run autonomously"*).
+   before generating assets—protecting `image-generator` concurrency and Google
+   Flow rate limits—unless the user explicitly invokes `--auto` (or says
+   *"just do it"* / *"run autonomously"*).
 
 ---
 
@@ -88,7 +89,9 @@ Review the script output plus key screens visually and sort every surface using
 ### Present the Approval Manifest (Pause Unless `--auto`)
 
 Output a compact table (`<= 5` top-priority slots per batch by default) showing:
-`Slot ID | File & Component | Current Issue | Mode (A/B/C/D) | Aspect & DPR Target | Est. Flow Calls (x2, 0 cr)`.
+`Slot ID | File & Component | Current Issue | Mode (A/B/C/D) | Aspect & DPR Target | Est. Calls (Path 0 / Flow x2)`.
+When a local dev server is running, capture `playwright-skill` screenshots of
+the target screens so Stage 3 can ground `image-generator` via `ImagePaths`.
 Wait for the user to approve, drop, or adjust slots before generating.
 
 ---
@@ -113,59 +116,75 @@ For dual light/dark apps, decide per slot:
 
 ---
 
-## 4. Stage 3 — Generate & Process Assets (Dual-Path Nano Banana 3 — Designer Mode)
+## 4. Stage 3 — Generate & Process Assets (3-Tier AGY Engine Router)
 
 Reuse the shared processing pipeline at
-`../nano-banana-parallax/scripts/layer_pipeline.mjs` (zero duplicated scripts;
-skip generic built-in image generators for NB3 craft work):
+`../nano-banana-parallax/scripts/layer_pipeline.mjs` (zero duplicated scripts)
+and route every approved slot through Antigravity's empirically verified
+**Path 0 -> Path 2 -> Path 1** hierarchy:
 
-- **Path 2 (Zero-API Default — Google Flow `https://flow.google.com`, `🍌 Nano Banana 3`, `2K / High / x2`, `0` credits):**
-  1. **Cross-Platform Browser Access:** AGY uses `/browser` subagent; Codex &
-     Claude Code use Playwright / Chrome DevTools MCP / `agent-browser --cdp`
-     attached to a signed-in Chrome profile (or user-exported `2K` JPGs fed into
-     offline `layer_pipeline.mjs chroma-to-rgba`).
-  2. Use Flow's main prompt bar (`2K`, `Thinking: High`, **`x2` outputs — cap at
-     `x2`, never `x3`/`x4` to stay within Flow rate limits**, `0` credits).
-     Match the slot's measured aspect ratio (`16:9`, `4:3`, `3:2`, `1:1`, `3:4`,
-     `9:16`, `21:9`), visually inspect both candidates, and download only the
-     single best `1` of `2`.
-  3. Never automate Flow's `Tools -> Image Extract` applet (sandboxed
-     `*.scf.usercontent.goog` iframe; may consume credits).
-  4. **Mode A Cutouts:** Prompt the isolated subject on completely flat unlit
-     pure magenta `#FF00FF` (or `#00FF00` `--key green` if the subject contains
-     pink/magenta/violet), then convert offline with 2-pass VFX despill:
+- **Path 0 — Built-In AGY `image-generator` Subagent (`gemini-nano-banana-3` — Primary Zero-Browser Default for Brownfield Slots `<= 672px @ 2x` & Rapid Iteration):**
+  1. **Parameters & Screenshot Grounding:** Call `image-generator` with
+     `Prompt`, `ImageName`, `AspectRatio` (`1:1`, `2:3`, `3:2`, `3:4`, `4:3`,
+     `9:16`, `16:9` — no `21:9`), and **`ImagePaths`**. Pass live
+     `playwright-skill` screenshots of the existing app so generated drop-ins
+     match real surface tint, lighting, and framing—or pass a generated master
+     plate via `send_message` + `ImagePaths` for Recipe #59 switcher variants,
+     depth/normal maps, and closed-loop `check-contrast` pocket self-healing.
+  2. **Format & Hard Limits:** `image-generator` ALWAYS saves an opaque
+     **`yuvj420p` `.jpg`** (`~1K`, e.g., `1344x756` for `16:9`) into the
+     conversation artifact directory. There is NO native RGBA/PNG output, NO
+     `2K`/`4K` flag, and NO custom save directory parameter—never prompt it for
+     a transparent PNG.
+  3. **Concurrency & Fallback Guardrail:** Cap concurrent `image-generator`
+     subagents at **`<= 2`** (burst fan-out hits HTTP 503 `UNAVAILABLE`). Fall
+     back cleanly to **Path 2 (Google Flow `/browser`)** on HTTP 503 or whenever
+     a full-width Retina hero banner (`> 1344px`) or `21:9` aspect ratio
+     requires `2K` sharpness.
+  4. **Mode A Cutouts & Mode C Spot Art:** Prompt the isolated subject on
+     completely flat unlit pure magenta `#FF00FF` (or `#00FF00` `--key green`
+     if the subject contains pink/magenta/violet), then convert the returned
+     artifact `.jpg` offline with 2-pass VFX despill:
 
      ```bash
      node ../nano-banana-parallax/scripts/layer_pipeline.mjs chroma-to-rgba \
-       --src work/<slot>_magenta.jpg --out public/assets/nb3/<slot>.webp \
-       --key magenta --max-spill-pct 0.10 --bleed <R,G,B>
+       --src "<artifact_dir>/<slot>_magenta.jpg" --out public/assets/nb3/<slot>.webp \
+       --key magenta --despill-radius 2 --max-spill-pct 0.10 --bleed <R,G,B>
      node ../nano-banana-parallax/scripts/layer_pipeline.mjs inspect-alpha \
        --src public/assets/nb3/<slot>.webp
      ```
 
-  5. **Mode B Plates / Textures:** Export clean WebP sized to `2x` the slot's
-     real rendered dimensions (never ship raw 4K files into a `400px` card!):
-     `<= 250 KB` for cards/spots/empty states, `<= 450 KB` for full-width hero
-     banners.
-  6. **Mode C SVGs / Spot Art:** On Path 2, generate flat graphic spot art on
-     `#FF00FF` -> `chroma-to-rgba` crisp transparent WebP (or clean geometric
-     SVG traced/authored using exact `:root` CSS tokens, `<= 25 KB`).
-  7. **Mode D Isolated Hero Relight (Optional):** Attach the approved hero plate
-     via Flow `+ Add ingredients` (`2K / High / x2`, `0` credits, pick cleanest
-     `1` of `2`) using Section 2E of
+  5. **Mode B Plates / Textures:** Copy and convert the returned artifact `.jpg`
+     into `public/assets/nb3/<slot>.webp` sized to `2x` the slot's real rendered
+     width (via `layer_pipeline.mjs export-base` or `ffmpeg`; never ship raw 4K
+     files into a `400px` card): `<= 250 KB` for cards/spots/empty states,
+     `<= 450 KB` for full-width hero banners.
+  6. **Mode D Isolated Hero Relight (Optional):** Pass the approved hero plate
+     via `send_message` + `ImagePaths` (Path 0 for `<= 672px @ 2x` slots) or
+     Flow `+ Add ingredients` (Path 2 for `> 1344px` Retina heroes) using
+     Section 2E of
      [../nano-banana-parallax/references/prompt-recipes.md](../nano-banana-parallax/references/prompt-recipes.md)
      to generate pixel-aligned greyscale depth + OpenGL tangent-space normal
      maps, mounted strictly inside the existing hero slot via `<RelightCanvas>`
      ([../nano-banana-parallax/references/react-webgl-architecture.md](../nano-banana-parallax/references/react-webgl-architecture.md)).
 
-- **Path 1 (Gemini API — `GEMINI_API_KEY` present):**
-  Use `../nano-banana-parallax/scripts/layer_pipeline.mjs generate` for native
-  `4K` lossless RGBA PNG cutouts (`--background transparent --thinking high`),
-  sightline-aware plates (`--background opaque`), and native layered editable
-  `<svg>` exports with quoted strings, semantic IDs, and exact `DESIGN.md` HEX
-  tokens. Run `clean-rgba` + `inspect-alpha` on every RGBA cutout.
+- **Path 2 — Google Flow (`/browser` `https://flow.google.com`, `🍌 Nano Banana 3`, `2K / High / x2`, `0` credits):**
+  Use for full-width `2K` Retina hero banners (`> 1344px`), `21:9` banners, or
+  automatic fallback when Path 0 hits HTTP 503. Keep Flow locked to `2K`,
+  `Thinking: High`, and **`x2` outputs** (`0` credits; never `x3`/`x4`), pick
+  only the single best `1` of `2`, and never automate `Tools -> Image Extract`
+  iframes (`*.scf.usercontent.goog`). Run the same offline post-processing as
+  Path 0 (`chroma-to-rgba --despill-radius 2` + `inspect-alpha` for Mode A/C;
+  `2x` WebP for Mode B; `+ Add ingredients` for Mode D).
 
-Prompt recipes for all 4 modes live in
+- **Path 1 — Gemini API (`GEMINI_API_KEY` + `layer_pipeline.mjs generate`):**
+  Use when `GEMINI_API_KEY` is present and native `4K` lossless RGBA PNG cutouts
+  (`--background transparent --thinking high`), sightline-aware `4K` plates
+  (`--background opaque`), or native layered editable `<svg>` exports (quoted
+  strings, semantic IDs, exact `DESIGN.md` HEX tokens) are required. Run
+  `clean-rgba` + `inspect-alpha` on every RGBA cutout.
+
+Prompt recipes and screenshot-grounded / self-healing edit patterns live in
 [slot-prompts-and-matrix.md](references/slot-prompts-and-matrix.md).
 
 ---
@@ -205,11 +224,14 @@ Never declare completion on visual intuition alone. Run every applicable check:
    Require `0` console errors, `0` failed image/404 requests, `0` horizontal
    overflow across `320/375/768/1280/1440px`, and `0` serious/critical a11y
    violations.
-2. **Real-Pixel Contrast Audit (Any Slot With Text Over New Imagery):**
+2. **Real-Pixel Contrast Audit & Closed-Loop Self-Healing (Any Slot With Text Over New Imagery):**
    Run `layer_pipeline.mjs check-contrast` against captured `1440x900` and
    `1366x768` screenshots (`>= 4.5:1` body, `>= 3.0:1` display,
-   `bg_std <= 0.20`). If pixels fail, add a feathered radial veil or subtle
-   scrim behind the text—never ship unreadable text.
+   `bg_std <= 0.20`). If pixels fail, first self-heal the plate via
+   `send_message` to `image-generator` with `ImagePaths: [failing_plate.jpg]`
+   and a Keep Clause calming ONLY the failing text pocket; fall back to a
+   feathered radial veil or subtle CSS scrim only if a second check still fails—
+   never ship unreadable text.
 3. **Cutout Alpha & Asset Weight Gate:**
    Confirm every Mode A RGBA cutout passed `edge_spill <= 0.10%` and
    `inspect-alpha` (zero magenta/green fringes, zero clipped edges), and verify

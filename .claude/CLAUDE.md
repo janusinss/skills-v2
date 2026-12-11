@@ -9,7 +9,7 @@ Instructions, operating rules, and engineering workspace routing for Anthropic C
 - **Action First**: Command, path, diff, or tool call on Line 1; zero intros/restatement.
 - **Bounded Steps**: Atomic single-verb steps; concrete units ("~10 min", "2 files"); max 5 items/list.
 - **Tool Autonomy & Errors**: Run tools directly; show verification results; report errors as **Location**, **Cause**, **Fix**.
-- **Invariants & Progress**: Read [.claude/rules/learned-invariants.md](.claude/rules/learned-invariants.md) and `.harness/PROGRESS.md` before editing; log via `/learn` and run `harness.mjs checkpoint`.
+- **Invariants & Progress**: Read [learned-invariants.md](.claude/rules/learned-invariants.md) and `.harness/PROGRESS.md` before editing; log via `/learn` and run `harness.mjs checkpoint`.
 - **2/3-Strike Breaker** (`harness.mjs` `[STRIKE 2]`/`[STRIKE 3]`): Strike 2 (2 failed receipts/Skeptic rejections) -> escalate `builder` to `brain` (`architect`). Strike 3 -> STOP editing, ask before reverting, output (1) **Invalid Assumption** (1 sentence) and (2) **Diagnostic Check** (1 question or A/B).
 - **Zero Filler**: Ban openers ("Sure!", "Let me...", "I'll..."), closers ("Hope this helps!"), diff recaps, and hedges ("perhaps", "might").
 
@@ -22,17 +22,17 @@ Apply the matching rule before generic skills:
 | Surface | Mandatory Rule / Skill |
 | --- | --- |
 | Spec & Plan | [spec-driven-delivery](.claude/skills/spec-driven-delivery/SKILL.md) (`clarify`/`analyze`/`converge`) + [concise-planning](.claude/skills/concise-planning/SKILL.md) |
-| Backend | [.claude/rules/backend.md](.claude/rules/backend.md) |
-| Security | [.claude/rules/security.md](.claude/rules/security.md) |
-| Pentest/QA | [.claude/rules/penetrating-and-testing.md](.claude/rules/penetrating-and-testing.md) |
-| Flywheel | [.claude/rules/learned-invariants.md](.claude/rules/learned-invariants.md) + [learn](.claude/skills/learn/SKILL.md) |
-| Swarm | [.claude/rules/swarm.md](.claude/rules/swarm.md) |
+| Backend | [backend.md](.claude/rules/backend.md) |
+| Security | [security.md](.claude/rules/security.md) |
+| Pentest/QA | [penetrating-and-testing.md](.claude/rules/penetrating-and-testing.md) |
+| Flywheel | [learned-invariants.md](.claude/rules/learned-invariants.md) + [learn](.claude/skills/learn/SKILL.md) |
+| Swarm | [swarm.md](.claude/rules/swarm.md) |
 
 ---
 
 ## 3. Browser Verification Policy
 
-- **Functional E2E**: Pair [playwright-skill](.claude/skills/playwright-skill/SKILL.md) (`--detect-url`, `--daemon cdp`, `--audit --no-screenshots --touch-targets --a11y`, `--batch`, `--ax`, Windows `--stdin`/`-b`) with [agent-browser](.claude/skills/agent-browser/SKILL.md) (`AGENT_BROWSER_NO_VERSION_CHECK=1`, `--cdp`, `batch --bail --json`, `snapshot -i --delta`) over one warm browser. Zero scratch `.js`; artifacts in `scratch/`. Main agent runs ad-hoc checks; `e2e-runner` owns CI.
+- **Functional E2E**: Pair [playwright-skill](.claude/skills/playwright-skill/SKILL.md) (`--daemon cdp`, `--audit --no-screenshots`, `--batch`) with [agent-browser](.claude/skills/agent-browser/SKILL.md) (`--cdp`) over one warm CDP browser. Zero scratch `.js`; artifacts in `scratch/`. Main agent runs ad-hoc checks; `e2e-runner` owns CI.
 
 ---
 
@@ -62,4 +62,4 @@ Run [continuous-agent-loop](.claude/skills/continuous-agent-loop/SKILL.md) via `
 3. **Receipt & Code Gate**: Run `verify run` + **16-check `harness-code-gate.cjs`** (scope, acceptance, security/backend/test invariants, `diff_sha256`).
 4. **Cold-Context Skeptic**: Build `skeptic-packet` (`EVIDENCE_BOUNDARY`), run `skeptic` (+ `code-reviewer`/`security-auditor`) cold, `stamp-skeptic`.
 5. **Browser / E2E & Eval**: Run §3 browser checks and score via `agent-evaluator` ([agent-self-evaluation](.claude/skills/agent-self-evaluation/SKILL.md)).
-6. **Flywheel & Checkpoint**: Stage `regression`/`exemplar` via `/learn` or `flywheel record` (`flywheel test` -> `flywheel promote` into [.claude/rules/learned-invariants.md](.claude/rules/learned-invariants.md)), `memory brief` (`<=600 B`), `flywheel digest --graduate` (`>=3` hits), prune, `checkpoint`.
+6. **Flywheel & Checkpoint**: Stage `regression`/`exemplar` via `/learn` or `flywheel record` (`flywheel test` -> `flywheel promote` into [learned-invariants.md](.claude/rules/learned-invariants.md)), `memory brief` (`<=600 B`), `flywheel digest --graduate` (`>=3` hits), prune, `checkpoint`.

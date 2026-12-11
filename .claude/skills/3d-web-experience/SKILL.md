@@ -349,7 +349,7 @@ Fix action: Limit DPR to 1 on mobile devices for better performance
 
 ### Delegation Triggers
 
-- scroll animation|parallax|GSAP|@bsmnt/scrollytelling -> scrollytelling / scroll-experience (Scroll integration)
+- scroll animation|parallax|GSAP|@bsmnt/scrollytelling -> scrollytelling (Scroll integration)
 - react|next|frontend -> frontend (React integration)
 - performance|slow|fps -> performance-hunter (3D performance optimization)
 - product page|landing|marketing -> landing-page-design (Product landing with 3D)
@@ -371,7 +371,7 @@ Workflow:
 
 ### Immersive Portfolio
 
-Skills: 3d-web-experience, scrollytelling, scroll-experience, interactive-portfolio
+Skills: 3d-web-experience, scrollytelling, interactive-portfolio
 
 Workflow:
 
@@ -386,7 +386,7 @@ Workflow:
 
 ## Related Skills
 
-Works well with: `scrollytelling`, `scroll-experience`, `interactive-portfolio`, `frontend`, `landing-page-design`
+Works well with: `scrollytelling`, `interactive-portfolio`, `frontend`, `landing-page-design`
 
 ## When to Use
 - User mentions or implies: 3D website

@@ -1,6 +1,6 @@
 ---
 name: scrollytelling
-description: "Implement React + GSAP ScrollTrigger animations, pinned stages, and canvas sequences with @bsmnt/scrollytelling. Use when coding scrollytelling; for design use scroll-experience."
+description: "Implement React + GSAP ScrollTrigger animations, pinned stages, and canvas sequences with @bsmnt/scrollytelling. Use when coding scrollytelling; for motion tracks use MOTION.md."
 license: MIT
 metadata:
   source: basementstudio/scrollytelling

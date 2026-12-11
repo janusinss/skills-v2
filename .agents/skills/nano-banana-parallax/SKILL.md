@@ -129,36 +129,54 @@ Design the visual system freshly from first principles for the subject:
 -   **Warm, direct human copy:** Open every beat directly with a natural `4-8`
     word headline + `1-2` concrete sentences explaining why it matters (never
     narrate what is already obvious in the photo).
--   **Natural contrast first:** Pair high-contrast ink with calm negative space
-    (`45-55%` uncluttered frame) and default to `text-shadow: none`. When pixel
-    QA shows marginal contrast and repositioning or rack-focus is unsuitable,
-    add a generously feathered `::before` `radial-gradient(closest-side, ...)`
-    veil; reserve `text-shadow` only as a rare verified fallback.
+-   **Natural contrast & closed-loop self-healing first:** Pair high-contrast
+    ink with calm negative space (`45-55%` uncluttered frame) and default to
+    `text-shadow: none`. When `check-contrast` flags a busy text pocket, first
+    self-heal the plate via Path 0 `image-generator` (`send_message` +
+    `ImagePaths: [failing_plate]` + Keep Clause) to calm only that region; fall
+    back to a generously feathered `::before` `radial-gradient(closest-side,
+    ...)` veil only if edits or repositioning are unsuitable (reserve
+    `text-shadow` as a rare verified fallback).
 
 --------------------------------------------------------------------------------
 
 ## 3. Generate & Check `4K`/`2K` Assets Layer-by-Layer
 
-### Dual-Mode Execution (Designer Mode — AGY, Codex & Claude Code)
+### 3-Tier Execution Router (AGY Designer Mode)
 
-Both execution paths are first-class across AGY, Codex, and Claude Code; pick the path matching credentials (skip generic built-in image generators for NB3 craft work):
+Route each workload to the matching AGY Nano Banana 3 engine tier:
 
--   **Path 1 (Gemini API — `GEMINI_API_KEY`):** Native `4K` lossless RGBA PNG
-    via `layer_pipeline.mjs generate --background transparent`
-    (`gemini-nano-banana-3`, `--thinking high`). Export `GEMINI_API_KEY` (or
-    `GOOGLE_API_KEY`; optional `GEMINI_IMAGE_MODEL`) in the user environment or
-    pass `node --env-file=.env` — never commit keys or ship runtime API calls.
--   **Path 2 (Zero-API Google Flow `🍌 Nano Banana 3` `2K / High / x2` +
-    `chroma-to-rgba`, `0` credits):**
-    -   **Cross-Platform Browser Access (`https://flow.google.com`):** AGY uses
-        `/browser` subagent; Codex & Claude Code use Playwright / Chrome DevTools
-        MCP / `agent-browser --cdp` attached to a signed-in Chrome profile (or
-        user-exported `2K` JPGs fed into offline `layer_pipeline.mjs
-        chroma-to-rgba`).
+-   **Path 0 (Built-In AGY `image-generator` subagent — `gemini-nano-banana-3`):**
+    -   *Schema & output:* `Prompt`, `ImageName`, `AspectRatio` (`1:1`, `2:3`,
+        `3:2`, `3:4`, `4:3`, `9:16`, `16:9` — **no `21:9`**), and **`ImagePaths`**
+        (reference/edit input paths). Always writes opaque **`yuvj420p` `.jpg`**
+        at **`~1K` (`1344x756` for `16:9`)** into the conversation artifact dir
+        (no native PNG/RGBA alpha, no `2K`/`4K` flag, no custom save dir ->
+        copy/convert artifact `.jpg` into `public/assets/*.webp` via
+        `layer_pipeline.mjs export-base` / `chroma-to-rgba --despill-radius 2`
+        + `inspect-alpha` / `ffmpeg`).
+    -   *Best-fit workloads:* (a) `<MorphCanvas>` `K1..KN` locked-camera
+        keyframes (`1344x756` > `1280x720`; `send_message` + `ImagePaths:
+        [k1_path]` + Keep Clause), (b) brownfield `nano-banana-assets` slots
+        (`<= 672px @ 2x` + screenshot-grounded `ImagePaths` edits), (c) Recipe
+        #59 Scene Switcher mood/lighting variants, (d) closed-loop
+        `check-contrast` self-healing edits, and (e) rapid composition
+        prototyping.
+    -   *Hard guardrails:* Cap concurrency to **`<= 2` in-flight `image-generator`
+        subagents** (burst fan-out hits HTTP 503 `UNAVAILABLE`); never request
+        transparent PNG (use `#FF00FF` / `#00FF00` -> `chroma-to-rgba
+        --despill-radius 2` + `inspect-alpha`); **auto-fallback to Path 2 (Flow
+        `2K`) or Path 1 (API `4K`) on HTTP 503**.
+-   **Path 2 (Google Flow `/browser` `https://flow.google.com` — `🍌 Nano Banana
+    3` `2K / High / x2`, `0` credits + `Gemini Omni 1.2 Flash` `720p` `x1`):**
+    Primary for **final full-bleed `2K` (`2720x1530`) Retina 2.5D parallax
+    plates** (`1440x900 @ 2x` + `1.18x` overscan needs `2K`), **`21:9`
+    panoramas**, **`Gemini Omni 1.2 Flash` `Frames to Video` morph clips**, and
+    **HTTP 503 fallback** from Path 0.
     1.  Generate `16:9` (`2720x1530`) or `21:9` `2K / Thinking: High / x2`
         (**ALWAYS `x2` outputs — never `x3`/`x4` to stay within Flow rate
-        limits**; `0` credits) full scenes on `https://flow.google.com` main
-        prompt bar, visually inspect both candidates, and pick the best 1 of 2
+        limits**; `0` credits) full scenes on `https://flow.google.com` via
+        `/browser`, visually inspect both candidates, and pick the best 1 of 2
         (never automate Flow's `Tools -> Image Extract` applet — sandboxed
         `*.scf.usercontent.goog` iframe, may consume credits).
     2.  Attach each winning scene via `+ Add ingredients` (`2K`, `Thinking:
@@ -175,8 +193,14 @@ Both execution paths are first-class across AGY, Codex, and Claude Code; pick th
         ```bash
         node {skill_dir}/scripts/layer_pipeline.mjs chroma-to-rgba \
           --src work/s1_near_magenta.jpg --out assets/layers/s1-near-3840.webp \
-          --key magenta --bleed 12,18,22
+          --key magenta --despill-radius 2 --bleed 12,18,22
         ```
+-   **Path 1 (Gemini API — `GEMINI_API_KEY` + `layer_pipeline.mjs generate`):**
+    Native **`4K` (`3840x2160`) lossless RGBA PNG cutouts** (`--background
+    transparent --thinking high`), native editable `<svg>`, `21:9` plates, or
+    headless batch runs. Export `GEMINI_API_KEY` (or `GOOGLE_API_KEY`; optional
+    `GEMINI_IMAGE_MODEL`) in the user environment or pass
+    `node --env-file=.env` — never commit keys or ship runtime API calls.
 
 *(Windows PowerShell 5.1: prefer `--boxes <json>` or single-quoted `--region '...'`
 because `|` is the PowerShell pipe operator.)*
@@ -245,11 +269,16 @@ Prefer sequential `4K` API calls (at most `2` concurrent) and follow
     physically transforms (pours, opens, blooms, cooks, assembles); keep all
     other chapters on Rigid 2.5D Multi-Plane Parallax (recipes in
     [prompt-recipes.md](references/prompt-recipes.md) §2F):
-    -   **Step E1 — Tripod-Locked Studio Keyframes (`Nano Banana 3`, `0` credits
-        in Flow `2K / High / x2` or API `--ref`):** Generate `4` keyframes
-        (Compact default) or `6` keyframes (Flagship cinema tier), **ALWAYS
-        branching `K2..KN` directly from master `K1`** (never chain
-        `K2->K3->K4`!). Verify zero camera drift BEFORE generating video:
+    -   **Step E1 — Tripod-Locked Studio Keyframes (`Path 0 image-generator`
+        fastest zero-browser default, or Path 2 Flow `2K / High / x2` / Path 1
+        API `--ref`):** Generate `4` keyframes (Compact default) or `6`
+        keyframes (Flagship cinema tier), **ALWAYS branching `K2..KN` directly
+        from master `K1`** (never chain `K2->K3->K4`!). On Path 0, generate `K1`
+        at `AspectRatio: "16:9"` (`1344x756` > `1280x720` desktop target), then
+        branch `K2..KN` via `send_message` + `ImagePaths: [k1_path]` + Keep
+        Clause (`<= 2` concurrent; auto-fallback to Flow `2K` on HTTP 503) and
+        copy artifact `.jpg`s into `work/k1..kN.jpg`. Verify zero camera drift
+        (`MAD <= 12.0`) BEFORE generating video:
 
         ```bash
         node {skill_dir}/scripts/morph_sequence.mjs check-alignment \
@@ -353,7 +382,11 @@ architecture in [react-webgl-architecture.md](references/react-webgl-architectur
     on desktop viewports (`>= 4.5:1` body, `>= 3.0:1` large display, worst-15%,
     `3x2` sub-cells, bottom-30% last-line contrast, and `bg_std` clutter gate).
     Run standalone checks with `layer_pipeline.mjs check-contrast --image ... --boxes ...`
-    (reserve `--allow-busy-bg` for single Z-sandwiched cover titles only).
+    (reserve `--allow-busy-bg` for single Z-sandwiched cover titles only). When
+    a text pocket fails contrast or clutter (`bg_std > 0.20`), run closed-loop
+    self-healing via Path 0 `image-generator` (`send_message` + `ImagePaths:
+    [failing_plate]` + Keep Clause) and re-export before falling back to a
+    feathered radial veil.
 
 3.  **Side-by-side visual review:** Compare each raw `sN-scene-3840.webp` plate
     against `1440x900`, `1366x768`, `390x844`, and `?reducedMotion=1` captures:

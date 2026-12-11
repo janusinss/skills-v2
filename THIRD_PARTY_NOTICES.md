@@ -11,13 +11,13 @@ Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sou
 
 | Upstream Source | Skill Count | License | Representative Skills |
 | :--- | ---: | :--- | :--- |
-| [`sickn33/antigravity-awesome-skills`](https://github.com/sickn33/antigravity-awesome-skills) | 39 | MIT | Representative active skills: `api-patterns`, `architecture-patterns`, `database-design`, `docker-expert`, `ethical-hacking-methodology`, `python-patterns`, `react-patterns`, `tailwind-patterns`, `top-web-vulnerabilities`, `seo-audit` |
-| `original` ([`janusinss/skills-v2`](https://github.com/janusinss/skills-v2)) | 8 | MIT | `anti-ai-slop`, `learn`, `performance-profiling`, `prompt-enhancer`, `prompt-enhancer-backend`, `prompt-enhancer-frontend`, `spec-driven-delivery`, `web-accessibility` |
+| [`sickn33/antigravity-awesome-skills`](https://github.com/sickn33/antigravity-awesome-skills) | 36 | MIT | Representative active skills: `api-patterns`, `architecture-patterns`, `database-design`, `docker-expert`, `python-patterns`, `react-patterns`, `tailwind-patterns`, `top-web-vulnerabilities`, `seo-audit` |
+| `original` ([`janusinss/skills-v2`](https://github.com/janusinss/skills-v2)) | 9 | MIT | `anti-ai-slop`, `learn`, `nano-banana-assets`, `performance-profiling`, `prompt-enhancer`, `prompt-enhancer-backend`, `prompt-enhancer-frontend`, `spec-driven-delivery`, `web-accessibility` |
 | [`usestrix/strix`](https://github.com/usestrix/strix) | 4 | Apache-2.0 | `application-security-testing`, `ci-security-scanning-with-strix`, `fix-security-vulnerabilities-with-strix`, `penetration-testing-with-strix` |
-| [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 4 | MIT | `ui-ux-pro-max`, plus `design`, `design-system`, `ui-styling` (derived from `mrgoonie/claudekit-skills`) |
+| [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 1 | MIT | `ui-styling` (derived from `mrgoonie/claudekit-skills`) |
 | [`DannyMac180/skills`](https://github.com/DannyMac180/skills) | 3 | MIT | `be-ambitious`, `be-delusional`, `move-37` |
 | [`Leonxlnx/imagegen-skills`](https://github.com/Leonxlnx/imagegen-skills) | 3 | MIT | `brandkit`, `image-to-code`, `imagegen-frontend-web` |
-| [`vibeforge1111/vibeship-spawner-skills`](https://github.com/vibeforge1111/vibeship-spawner-skills) | 2 | Apache-2.0 | `3d-web-experience`, `scroll-experience` |
+| [`vibeforge1111/vibeship-spawner-skills`](https://github.com/vibeforge1111/vibeship-spawner-skills) | 1 | Apache-2.0 | `3d-web-experience` |
 | [`affaan-m/everything-claude-code`](https://github.com/affaan-m/everything-claude-code) | 2 | MIT | `agent-self-evaluation`, `continuous-agent-loop` |
 | [`GoogleChrome/modern-web-guidance`](https://github.com/GoogleChrome/modern-web-guidance) | 2 | Apache-2.0 | `chrome-extensions`, `modern-web-guidance` |
 | [`caldoai/skills`](https://github.com/caldoai/skills) | 1 | MIT | `untangle-codebase` |

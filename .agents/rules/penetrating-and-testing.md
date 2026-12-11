@@ -1,73 +1,37 @@
 ---
 trigger: model_decision
-description: Authorized security penetration testing, Strix vulnerability scans, and pre-release security plus critical-journey QA. Activate for dynamic pentesting, exploit validation, Strix runs, or pre-release security audits.
+description: Authorized pentesting, Strix scans, and pre-release critical-journey QA. Activate for dynamic pentesting, exploit validation, Strix runs, or pre-release audits.
 ---
 
-# Penetrating and Testing: Security Validation & Pre-Release QA
+# Penetrating & Pre-Release QA
 
-Apply for authorized pentesting, Strix runs, exploit validation, or pre-release security + critical-journey QA. Defensive coding lives in [security.md](./security.md).
+Apply for authorized pentesting, Strix runs, exploit validation, or pre-release critical-journey QA. Mesh: [security.md](./security.md), [backend.md](./backend.md), [learned-invariants.md](./learned-invariants.md).
 
 > [!CAUTION]
-> **Authorization & Safety**: Test only owned or written-authorized targets in local dev or isolated staging with synthetic accounts (`tenant-a@example.com`, `tenant-b@example.com`). Exclude destructive endpoints (`/billing/*`, `/payments/*`, bulk delete).
+> **Auth & Safety**: Test only owned/written-authorized local dev or isolated staging targets with synthetic accounts (`tenant-a@example.com`, `tenant-b@example.com`). Exclude destructive routes (`/billing/*`, `/payments/*`, bulk delete).
 
-## 1. Role Ownership & Runtime Gate
+## 1. Ownership, Skills & Strix Gate
+- **[penetration-tester](../agents/penetration-tester.md)**: dynamic exploits, Strix runs, security suites.
+- **Main agent**: ad-hoc warm CDP QA (`playwright-skill` + `agent-browser`; never delegate ad-hoc browser checks, `AGENTS.md` §3).
+- **[e2e-runner](../agents/e2e-runner.md)**: CI E2E suites. **[security-auditor](../agents/security-auditor.md)**: read-only static review.
 
-- **[penetration-tester](../agents/penetration-tester.md)**: dynamic exploit validation, Strix runs, automated security test suites.
-- **Main agent**: ad-hoc browser checks ([playwright-skill](../skills/playwright-skill/SKILL.md) + [agent-browser](../skills/agent-browser/SKILL.md)); never delegate ad-hoc browser QA to subagents (`AGENTS.md` §3).
-- **[e2e-runner](../agents/e2e-runner.md)**: committed CI E2E suites. **[security-auditor](../agents/security-auditor.md)**: read-only static security review.
+Load `1-2` skills on demand:
+- **Security**: [strix](../skills/penetration-testing-with-strix/SKILL.md), [appsec](../skills/application-security-testing/SKILL.md), [audit](../skills/security-audit/SKILL.md), [fix](../skills/fix-security-vulnerabilities-with-strix/SKILL.md), [ci](../skills/ci-security-scanning-with-strix/SKILL.md)
+- **Browser/E2E**: [pw](../skills/playwright-skill/SKILL.md), [ab](../skills/agent-browser/SKILL.md), [e2e](../skills/e2e-testing-patterns/SKILL.md)
 
-Read only the 1-2 needed skills via `read_file`:
-- **Security**: [penetration-testing-with-strix](../skills/penetration-testing-with-strix/SKILL.md) · [application-security-testing](../skills/application-security-testing/SKILL.md) · [ethical-hacking-methodology](../skills/ethical-hacking-methodology/SKILL.md) · [security-audit](../skills/security-audit/SKILL.md) · [fix-security-vulnerabilities-with-strix](../skills/fix-security-vulnerabilities-with-strix/SKILL.md) · [ci-security-scanning-with-strix](../skills/ci-security-scanning-with-strix/SKILL.md)
-- **Browser / E2E**: [playwright-skill](../skills/playwright-skill/SKILL.md) · [agent-browser](../skills/agent-browser/SKILL.md) · [e2e-testing-patterns](../skills/e2e-testing-patterns/SKILL.md)
+**Strix Gate**: Check `strix --version` + `docker info` (OSS) or `strix cloud` auth. If absent, report gap and fall back to `security-audit`, `curl`/`Invoke-WebRequest` probes (`security.md` §4), and repo security tests; never claim Strix ran.
 
-**Strix Gate**: check `strix --version` + `docker info` (OSS CLI) or `strix cloud` auth (Cloud). If `strix` or `docker` is absent, report the gap and run static review (`security-audit`), live `curl`/`Invoke-WebRequest` probes per [security.md](./security.md) Phase 7, and repo security tests; never claim Strix ran.
+## 2. Dynamic Security & Strix Execution
+1. **Guardrails**: Probe auth/lockout, IDOR/RBAC, sessions/CSRF, injection, mass assignment/rate limits, uploads, SSRF, leaks, headers. Always pass `-n` and `--max-budget <USD>` on OSS CLI runs (full OSS/Cloud syntax in `penetration-testing-with-strix`).
+2. **Fail-Closed Check**: Never trust exit `0` alone; inspect `strix_runs/<run>/run.json` (`status === "completed"` + `llm_usage.cost` vs `--max-budget` + coverage; truncated = unverified). **Tier 1 (Confirmed)**: reproducible PoC (`curl`/HTTP trace). **Tier 2 (Suspected)**: static risk without live proof.
+3. **Remediation & Diff Re-Test**: Patch via `fix-security-vulnerabilities-with-strix`. Resolve `$diffBase` via `git symbolic-ref --quiet --short refs/remotes/origin/HEAD` (never hardcode `origin/main`; abort or use `--instruction` if unset) before `--scope-mode diff --diff-base $diffBase --max-budget 5`. Mark **Resolved** only when original PoC and re-scan both confirm failure.
 
-## 2. Area 1: Security & Penetration Testing
+## 3. Pre-Release Critical-Journey QA (Main Agent Only)
+- **Scope**: Verify critical journeys (auth/redirects, `403` gates, mutations, empty/error states), async states, and `375/768/1280px` (`0` overflow, `0` console/HTTP>=400, `>=44x44px` mobile targets, clean `--a11y`).
+- **Handoff**: Warm CDP per `AGENTS.md` §3 (zero scratch `.js`; screenshots in `scratch/`). Delegate CI Playwright suites (`fullyParallel`, worker `storageState`, `routeFromHAR`, `--only-changed`, `< 60 s` PR gate) to `e2e-runner`.
 
-1. **Attack Surfaces**: Probe auth/lockout, BOLA/IDOR/RBAC, sessions/CSRF, injection (SQLi/NoSQLi/CMDi/SSTI), mass assignment/rate limits, uploads, SSRF, leaks, and headers per [security.md](./security.md).
-2. **Strix Execution (PowerShell-Safe)**: Always pass `-n` and `--max-budget <USD>` on OSS CLI runs.
-   ```powershell
-   # OSS CLI
-   strix -n -t ./ -t https://staging.example.com --scan-mode standard --max-budget 15 --instruction "Tenant A: userA@test.com. Tenant B: userB@test.com. Focus on IDOR/auth bypass. Exclude /billing."
-   strix -n -t ./openapi.yaml -t https://api.staging.example.com --max-budget 20
-   # Managed Cloud (no local Docker)
-   strix cloud login
-   strix cloud domains add --domain staging.example.com --asset-type web_app
-   strix cloud domains verify <domain-id>
-   strix cloud scans start --engagement-type live_test --domain-ids <domain-id> --wait
-   strix cloud scans start --source .
-   ```
-3. **Fail-Closed Verification & Evidence**:
-   - **Never trust exit `0` alone**: inspect `strix_runs/<run>/run.json` for `status === "completed"` AND check `llm_usage.cost` vs `--max-budget` + report coverage; mark truncated runs unverified.
-   - **Tier 1 (Confirmed)**: reproducible PoC (`curl`/script/HTTP trace). **Tier 2 (Suspected)**: static risk without live proof.
-4. **Remediation & Diff-Scoped Re-Test**:
-   - Patch `strix_runs/<run>/vulnerabilities.json` (or `strix cloud vulns list`) via [fix-security-vulnerabilities-with-strix](../skills/fix-security-vulnerabilities-with-strix/SKILL.md).
-   - Detect the default branch (never hardcode `origin/main`):
-     ```powershell
-     $diffBase = (git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>$null)
-     if (-not $diffBase) { throw "Set $diffBase to the base branch or re-test via --instruction." }
-     strix -n -t ./ --scan-mode quick --scope-mode diff --diff-base $diffBase --max-budget 5
-     ```
-   - Mark **Resolved** only when both original PoC and re-scan confirm the exploit fails.
-
-## 3. Area 2: Pre-Release Critical-Journey QA (Main Agent Only)
-
-1. **Bounded Scope**: Verify critical journeys (auth/redirects, role/`403` gates, primary mutations, empty/error recovery), baseline/async control states, and `375/768/1280px` layouts (`0` overflow, `0` console/HTTP>=400 errors, `>=44x44px` mobile targets, clean `--a11y`).
-2. **Browser & CI Handoff**: Execute ad-hoc warm-browser CDP checks per `AGENTS.md` §3 (`playwright-skill` + `agent-browser`; zero scratch `.js`; screenshots in `scratch/`). Delegate committed CI Playwright suites (`e2e-testing-patterns`: `fullyParallel`, worker `storageState`, `routeFromHAR`, `--only-changed`, `< 60 s` PR gate) to [e2e-runner](../agents/e2e-runner.md).
-
-## 4. Audit Report Template
-
-Check boxes only after recording evidence; list blocked/unverified paths explicitly:
-
-```markdown
-# Penetrating & Pre-Release QA Report
-- **Target / Env**: [URL/Path] ([Local/Staging]) | **Tooling**: [Strix OSS / Cloud / Manual curl / Playwright+agent-browser]
-- **Strix Run Check**: [run.json status + cost vs --max-budget, or N/A] | **Excluded / Blocked**: [Paths]
-| Journey / Route | Persona | Auth/403 & States | Audit (375-1280px, --a11y) | Status |
-| :--- | :--- | :---: | :---: | :--- |
-| `/login` -> core flow | Anon/User/Admin | PASS/FAIL | PASS/FAIL | PASS/FAIL |
-- **[CONFIRMED] VULN-01 (Sev, CWE)**: `<endpoint>` | PoC: `<curl>` | Fix: `<root cause>` | Re-test: `<PASS/FAIL>`
-- [ ] High/Critical findings patched per `security.md` and re-tested (`run.json` completed; PoC fails).
-- [ ] Critical journeys clean: zero console/HTTP>=400 errors and clean 375-1280px + `--a11y` audit.
-- [ ] Blocked or unverified routes documented above.
-```
+## 4. Required Audit Evidence
+- **Scope & Gaps**: Target URL/path, env, tooling, excluded routes, blocked/unverified paths.
+- **Strix Receipt**: `run.json` `status === "completed"` + `llm_usage.cost` vs `--max-budget` (or fallback note).
+- **Findings**: Tier 1 PoC (sev, CWE, endpoint, PoC, fix, re-test) + Tier 2 suspected items.
+- **Journeys**: Persona pass/fail (`auth/403`, async states, `0` console/HTTP>=400, `375-1280px` + `--a11y`).

@@ -22,12 +22,12 @@ Apply the matching rule before generic skills:
 | --- | --- |
 | Brand New App | [starting-brandnew.md](.codex/rules/starting-brandnew.md) + [prompt-enhancer-frontend](.codex/skills/prompt-enhancer-frontend/SKILL.md) + [spec-driven-delivery](.codex/skills/spec-driven-delivery/SKILL.md) |
 | Existing App | [starting-existing.md](.codex/rules/starting-existing.md) + [unslop](.codex/skills/unslop/SKILL.md) |
-| Direction & Brand | [frontend.md](.codex/rules/frontend.md) + [design-taste-frontend](.codex/skills/design-taste-frontend/SKILL.md) + [extract-taste](.codex/skills/extract-taste/SKILL.md) + [be-delusional](.codex/skills/be-delusional/SKILL.md) + [design-system](.codex/skills/design-system/SKILL.md) + [brandkit](.codex/skills/brandkit/SKILL.md) + [ui-ux-pro-max](.codex/skills/ui-ux-pro-max/SKILL.md) |
-| Layout, UI & CSS | [UI_Always.md](.codex/rules/UI_Always.md) + [impeccable](.codex/skills/impeccable/SKILL.md) + [ui-styling](.codex/skills/ui-styling/SKILL.md) + [tailwind-patterns](.codex/skills/tailwind-patterns/SKILL.md) + [frontend-developer](.codex/skills/frontend-developer/SKILL.md) |
+| Direction & Brand | [frontend.md](.codex/rules/frontend.md) + [design-taste-frontend](.codex/skills/design-taste-frontend/SKILL.md) + [extract-taste](.codex/skills/extract-taste/SKILL.md) + [be-delusional](.codex/skills/be-delusional/SKILL.md) + [brandkit](.codex/skills/brandkit/SKILL.md) |
+| Layout, UI & CSS | [UI_Always.md](.codex/rules/UI_Always.md) + [impeccable](.codex/skills/impeccable/SKILL.md) + [ui-styling](.codex/skills/ui-styling/SKILL.md) + [tailwind-patterns](.codex/skills/tailwind-patterns/SKILL.md) |
 | APIs & A11y | [modern-web-guidance](.codex/skills/modern-web-guidance/SKILL.md) + [web-accessibility](.codex/skills/web-accessibility/SKILL.md) |
-| Motion & 3D | [MOTION.md](.codex/rules/MOTION.md) + [interaction-catalog.md](.codex/resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder](.codex/skills/motionsites-web-builder/SKILL.md) + [3d-web-experience](.codex/skills/3d-web-experience/SKILL.md) + [scrollytelling](.codex/skills/scrollytelling/SKILL.md) + [scroll-experience](.codex/skills/scroll-experience/SKILL.md) |
-| Visual Media | [imagegen-frontend-web](.codex/skills/imagegen-frontend-web/SKILL.md) + [image-to-code](.codex/skills/image-to-code/SKILL.md) + [design](.codex/skills/design/SKILL.md) |
-| SEO & Content | [.codex/rules/seo.md](.codex/rules/seo.md) + [seo-audit](.codex/skills/seo-audit/SKILL.md) + [programmatic-seo](.codex/skills/programmatic-seo/SKILL.md) + [competitor-alternatives](.codex/skills/competitor-alternatives/SKILL.md) + [content-creator](.codex/skills/content-creator/SKILL.md) |
+| Motion & 3D | [MOTION.md](.codex/rules/MOTION.md) + [interaction-catalog.md](.codex/resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder](.codex/skills/motionsites-web-builder/SKILL.md) + [3d-web-experience](.codex/skills/3d-web-experience/SKILL.md) + [scrollytelling](.codex/skills/scrollytelling/SKILL.md) |
+| Visual Media | [imagegen-frontend-web](.codex/skills/imagegen-frontend-web/SKILL.md) + [image-to-code](.codex/skills/image-to-code/SKILL.md) |
+| SEO & Content | [seo.md](.codex/rules/seo.md) + [seo-audit](.codex/skills/seo-audit/SKILL.md) + [programmatic-seo](.codex/skills/programmatic-seo/SKILL.md) + [competitor-alternatives](.codex/skills/competitor-alternatives/SKILL.md) + [content-creator](.codex/skills/content-creator/SKILL.md) |
 | Anti-Slop & Copy | [anti-ai-slop](.codex/skills/anti-ai-slop/SKILL.md) + [avoid-ai-writing](.codex/skills/avoid-ai-writing/SKILL.md) |
 | Swarm | [swarm.md](.codex/rules/swarm.md) |
 
@@ -35,7 +35,7 @@ Apply the matching rule before generic skills:
 
 ## 3. Browser Verification Policy
 
-- **Visual Audits**: Follow [UI_Always.md](.codex/rules/UI_Always.md#7-browser-verification-policy) with [playwright-skill](.codex/skills/playwright-skill/SKILL.md) (rapid `--no-screenshots`; final `--screenshots scratch --format png-fast` at `320/375/768/1280/1440px`, keeping fonts/images) and [agent-browser](.codex/skills/agent-browser/SKILL.md) (`--cdp`, `batch --bail --json`, `snapshot -i --delta`). Zero scratch `.js`; screenshots in `scratch/`.
+- **Visual Audits**: Follow [UI_Always.md](.codex/rules/UI_Always.md#7-browser-verification-policy) with [playwright-skill](.codex/skills/playwright-skill/SKILL.md) and [agent-browser](.codex/skills/agent-browser/SKILL.md) over one warm CDP browser (`320/375/768/1280/1440px` final pass). Zero scratch `.js`; screenshots in `scratch/`. Main agent runs ad-hoc checks; `e2e-runner` owns CI.
 
 ---
 
@@ -57,7 +57,7 @@ Apply the matching rule before generic skills:
 
 ## 5. 4-Stage Creative Web Delivery Loop
 
-1. **Direction, Brand & Remix**: Pick Track A/B/C, identity, type, and `DESIGN.md` tokens via `design-taste-frontend`, `extract-taste` (single-source or `Ref A + Ref B` remix), `design-system`, `be-delusional`, and `prompt-enhancer-frontend`/`spec-driven-delivery`.
+1. **Direction, Brand & Remix**: Pick Track A/B/C, identity, type, and `DESIGN.md` tokens via `design-taste-frontend`, `extract-taste` (single-source or `Ref A + Ref B` remix), `be-delusional`, and `prompt-enhancer-frontend`/`spec-driven-delivery`.
 2. **Variant Lab, Build & Motion**: Prototype 3–5 working mechanics for the 1 signature moment (`motionsites-web-builder`), then ship UI, Tailwind/React components, motion/3D scenes, and a11y via `frontend.md`, `MOTION.md`, `interaction-catalog.md`, `ui-styling`, `tailwind-patterns`, `3d-web-experience`, `scrollytelling`, and `web-accessibility`.
 3. **Craft Gate & Polish**: Run **32-check `designer-craft-gate.cjs`**, `anti-ai-slop`, `impeccable`, `unslop`, `avoid-ai-writing`, and [seo.md](.codex/rules/seo.md).
 4. **Visual Audit & Eval**: Verify `320/375/768/1280/1440px` layouts, targets, reduced-motion, and a11y via [playwright-skill](.codex/skills/playwright-skill/SKILL.md) + [agent-browser](.codex/skills/agent-browser/SKILL.md), then score via `agent-evaluator` ([agent-self-evaluation](.codex/skills/agent-self-evaluation/SKILL.md)).

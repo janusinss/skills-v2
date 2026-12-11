@@ -47,17 +47,28 @@ combine them into ONE fixed 1-sentence anchor reused on EVERY slot prompt:
 
 ## 3. Copy-Ready Nano Banana 3 Prompt Templates (All 4 Modes)
 
-Always prepend the project's locked **Style Anchor**. On **Path 2 (Google Flow
-`https://flow.google.com`, `🍌 Nano Banana 3`)**, access Flow via AGY `/browser`
-subagent, or in Codex & Claude Code via Playwright / Chrome DevTools MCP /
-`agent-browser --cdp` attached to a signed-in Chrome profile (or user-exported
-`2K` JPGs fed into offline `layer_pipeline.mjs chroma-to-rgba`). Keep settings
-locked to **`2K / Thinking: High / x2` (`0` credits — cap at `x2`, never
-`x3`/`x4` to respect Flow rate limits)**, inspect both outputs, download only
-the single best `1` of `2`, never automate `Tools -> Image Extract`, and skip
-generic built-in image generators for NB3 craft work.
+Always prepend the project's locked **Style Anchor** and route through
+Antigravity's **3-Tier Engine Router**:
 
-### Mode A — Surface-Matched Transparent RGBA Cutout (`#FF00FF` Flow / Native RGBA API)
+- **Path 0 (Primary Default — Built-In AGY `image-generator` subagent, `gemini-nano-banana-3`):**
+  Zero-browser default for brownfield slots `<= 672px @ 2x` and rapid iteration.
+  Supports `Prompt`, `ImageName`, `AspectRatio` (`1:1`, `2:3`, `3:2`, `3:4`,
+  `4:3`, `9:16`, `16:9` — no `21:9`), and `ImagePaths`. Always saves opaque
+  **`yuvj420p` `.jpg`** (`~1K`, e.g., `1344x756` for `16:9`) into the
+  conversation artifact directory (no native RGBA/PNG, no `2K`/`4K` flag, no
+  custom save dir). Cap concurrent calls at **`<= 2`** (bursts hit HTTP 503
+  `UNAVAILABLE`).
+- **Path 2 (Google Flow `/browser` `https://flow.google.com`, `🍌 Nano Banana 3`):**
+  Use for full-width `2K` Retina hero banners (`> 1344px`), `21:9` banners, or
+  automatic fallback when Path 0 hits HTTP 503. Keep settings locked to
+  **`2K / Thinking: High / x2` (`0` credits — cap at `x2`, never `x3`/`x4`)**,
+  inspect both outputs, download only the best `1` of `2`, and never automate
+  `Tools -> Image Extract` iframes.
+- **Path 1 (`GEMINI_API_KEY` + `layer_pipeline.mjs generate`):**
+  Native `4K` lossless RGBA PNG cutouts (`--background transparent --thinking high`)
+  and native layered editable `<svg>` exports.
+
+### Mode A — Surface-Matched Transparent RGBA Cutout (`#FF00FF` Path 0 / Flow, or Native RGBA API)
 
 Use when replacing a floating hero object, tactile product/feature centerpiece,
 or editorial spot cutout inside an existing container.
@@ -67,20 +78,23 @@ or editorial spot cutout inside an existing container.
 > 4:3 / 16:9] canvas with 12% breathing margin on all four edges so nothing is
 > clipped. Light the subject softly so its silhouette reads cleanly on a
 > [light #F6F2EA / dark #0E1116 / dual light-and-dark] web surface.
-> [PATH 2 FLOW:] Place the subject on a completely flat, uniform, unlit solid
-> pure magenta (#FF00FF) chromakey backdrop with ZERO gradients, ZERO cast
-> shadows onto the magenta, ZERO pink rim bounce, and crisp silhouette edges.
+> [PATH 0 AGY / PATH 2 FLOW:] Place the subject on a completely flat, uniform,
+> unlit solid pure magenta (#FF00FF) chromakey backdrop with ZERO gradients,
+> ZERO cast shadows onto the magenta, ZERO pink rim bounce, and crisp silhouette
+> edges.
 > [PATH 1 API:] Completely empty and transparent RGBA PNG background with zero
 > backdrop color or white fringe.`
 
-*(If the subject itself contains pink, magenta, or violet tones, replace
-`#FF00FF` with solid pure green `#00FF00` and run `chroma-to-rgba --key green`.)*
+*(Both Path 0 `image-generator` and Path 2 Flow emit opaque `yuvj420p` `.jpg`—
+never ask Path 0 for transparent PNG. If the subject itself contains pink,
+magenta, or violet tones, replace `#FF00FF` with solid pure green `#00FF00` and
+run `chroma-to-rgba --key green`.)*
 
 ```bash
-# Offline 2-pass VFX chroma-to-rgba + alpha audit (zero API key needed)
+# Offline 2-pass VFX chroma-to-rgba + alpha audit (Path 0 artifact .jpg or Path 2 Flow .jpg)
 node ../nano-banana-parallax/scripts/layer_pipeline.mjs chroma-to-rgba \
-  --src work/<slot>_magenta.jpg --out public/assets/nb3/<slot>.webp \
-  --key magenta --max-spill-pct 0.10 --bleed <surface_R,G,B>
+  --src "<artifact_dir>/<slot>_magenta.jpg" --out public/assets/nb3/<slot>.webp \
+  --key magenta --despill-radius 2 --max-spill-pct 0.10 --bleed <surface_R,G,B>
 node ../nano-banana-parallax/scripts/layer_pipeline.mjs inspect-alpha \
   --src public/assets/nb3/<slot>.webp
 ```
@@ -91,7 +105,7 @@ Use when replacing a hero background, auth side panel, or card photo where
 **existing DOM text** overlays the image. Substitute the exact measured text
 pocket from `audit_slots.mjs` (`left 48%`, `upper 42%`, `bottom 35%`, etc.):
 
-> `[STYLE ANCHOR] Full-bleed edge-to-edge [16:9 / 4:3 / 3:4 / 21:9] editorial
+> `[STYLE ANCHOR] Full-bleed edge-to-edge [16:9 / 4:3 / 3:4 / 21:9*] editorial
 > scene depicting [concrete domain subject & setting]. Composition lock: keep
 > the [left 48% / upper 45% / center-left band] calm, low-contrast, and visually
 > uncluttered in [calm background surface tone matching existing text contrast:
@@ -100,6 +114,12 @@ pocket from `audit_slots.mjs` (`left 48%`, `upper 42%`, `bottom 35%`, etc.):
 > anchor all rich focal detail, specular highlights, and primary subject mass
 > strictly in the [right 50% / lower-right quadrant]. Zero baked text, zero
 > borders, zero rounded frames, zero UI widgets.`
+
+*(`21:9` and full-width Retina hero banners `> 1344px` route to Path 2 Flow `2K`
+or Path 1 API `4K`; slots `<= 672px @ 2x` run on Path 0 `image-generator` and
+convert the returned artifact `.jpg` to `2x`-sized WebP in
+`public/assets/nb3/<slot>.webp` via `layer_pipeline.mjs export-base` or
+`ffmpeg`.)*
 
 ### Mode C — Palette-Tokenized Layered SVG / Spot Illustration / Empty State
 
@@ -112,13 +132,14 @@ pocket from `audit_slots.mjs` (`left 48%`, `upper 42%`, `bottom 35%`, etc.):
   > [1.5px / 2px] line weight and crisp geometric curves matching [radius DNA].
   > No text labels unless explicitly quoted; clean grouped semantic paths ready
   > for inline SVG embedding.`
-- **Path 2 (Zero-Credit Google Flow `2K / High / x2` -> Transparent Spot Art):**
+- **Path 0 AGY / Path 2 Flow (`#FF00FF` -> Transparent Spot Art WebP):**
   > `[STYLE ANCHOR] Crisp minimalist editorial spot illustration depicting
   > [concrete metaphor], drawn strictly in [ink HEX], [accent HEX], and [muted
   > tone HEX] with clean uniform linework and flat editorial shading, centered
-  > with 15% breathing margin inside a [1:1 / 4:3] frame. Completely flat,
-  > uniform, unlit solid pure magenta (#FF00FF) backdrop with ZERO shadows, ZERO
-  > paper box border, and ZERO text.` -> run `chroma-to-rgba --key magenta`.
+  > with 15% breathing margin inside a [1:1 / 4:3] frame.
+  > [PATH 0 AGY / PATH 2 FLOW:] Completely flat, uniform, unlit solid pure
+  > magenta (#FF00FF) backdrop with ZERO shadows, ZERO paper box border, and
+  > ZERO text.` -> run `chroma-to-rgba --key magenta --despill-radius 2`.
 
 ### Mode D — Isolated Single-Slot Hero Micro-Depth / WebGL2 Relighting
 
@@ -126,12 +147,13 @@ Use ONLY when an existing hero media container (e.g. a product showcase box or
 editorial hero banner) can receive a drop-in `<RelightCanvas>` **without
 changing any surrounding layout or grid**:
 
-1. Generate the slot's hero albedo plate via Mode B (`2K / High / x2`, pick
-   best `1` of `2`).
-2. Attach that approved hero plate via Flow `+ Add ingredients` (`2K / High /
-   x2`, `0` credits, pick cleanest `1` of `2`) and run the exact pixel-aligned
-   **8-Bit Greyscale Depth Map** + **OpenGL Tangent-Space RGB Normal Map**
-   prompts from Section 2E of
+1. Generate the slot's hero albedo plate via Mode B (Path 0 `image-generator`
+   for `<= 672px @ 2x` slots, or Path 2 Flow `2K / High / x2` picking best `1`
+   of `2` for full-width Retina heroes `> 1344px`).
+2. Feed that approved hero plate back via Path 0 `send_message` + `ImagePaths`
+   (or Path 2 Flow `+ Add ingredients`, `2K / High / x2`, `0` credits) and run
+   the exact pixel-aligned **8-Bit Greyscale Depth Map** + **OpenGL
+   Tangent-Space RGB Normal Map** prompts from Section 2E of
    [../nano-banana-parallax/references/prompt-recipes.md](../nano-banana-parallax/references/prompt-recipes.md).
 3. Drop `<RelightCanvas>` strictly inside the existing hero media container
    (`position: relative; overflow: hidden`), keeping its static `<img>` fallback
@@ -139,7 +161,39 @@ changing any surrounding layout or grid**:
 
 ---
 
-## 4. Light / Dark Mode Asset Pairing Rules
+## 4. Screenshot-Grounded & Self-Healing Edit Patterns (Path 0 `ImagePaths`)
+
+Use built-in `image-generator` with `ImagePaths` (and multi-turn `send_message`)
+to ground brownfield assets in real rendered pixels and fix failures without
+throwing away approved compositions:
+
+1. **Screenshot-Grounded Drop-In (`ImagePaths: [playwright_screenshot.png]`):**
+   Capture the live existing screen via `playwright-skill` and pass that
+   screenshot in `ImagePaths`. Instruct `image-generator`:
+   > `[STYLE ANCHOR] Match the exact surface warmth, ambient shadow softness,
+   > and visual density shown in the attached live app screenshot. Generate ONLY
+   > the isolated [slot subject / backdrop plate] for the [target card / hero
+   > panel]—do NOT copy any UI text, navbars, buttons, or borders from the
+   > screenshot.`
+2. **Closed-Loop `check-contrast` Pocket Self-Healing (`send_message` + `ImagePaths: [failing_plate.jpg]`):**
+   When `layer_pipeline.mjs check-contrast` reports a failing text box (`ratio`
+   too low or `bg_std > 0.20`), reply to the `image-generator` subagent via
+   `send_message` passing the failing plate in `ImagePaths` with an explicit
+   **Keep Clause** before resorting to a CSS scrim:
+   > `KEEP CLAUSE: Preserve the exact camera angle, focal subject silhouette,
+   > material finish, lighting direction, and palette from the attached plate.
+   > Surgical edit ONLY: calm and smooth the [failing pocket coordinates, e.g.
+   > left 45% upper band] into a quiet, low-variance [calm surface tone #HEX]
+   > gradient with zero bright highlights or sharp texture edges so overlaid
+   > [light/dark] typography clears >= 4.5:1 WCAG contrast and bg_std <= 0.15.`
+3. **Recipe #59 Switcher / Theme-Pair Variants (`send_message` + `ImagePaths: [master_plate.jpg]`):**
+   Pass the approved master plate in `ImagePaths` to produce pixel-aligned
+   light/dark counterparts or multi-state switcher variants while locking
+   camera geometry and focal placement.
+
+---
+
+## 5. Light / Dark Mode Asset Pairing Rules
 
 | Theme Setup | Recommended Strategy |
 | --- | --- |
