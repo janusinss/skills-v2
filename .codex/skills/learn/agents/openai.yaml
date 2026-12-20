@@ -1,4 +1,4 @@
 interface:
   display_name: "Learn"
-  short_description: "Capture verified winning playbooks (exemplars) and..."
+  short_description: "Record verified exemplars and regressions into Harness..."
   default_prompt: "Use $learn for the relevant part of this task."

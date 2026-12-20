@@ -1,4 +1,4 @@
 interface:
   display_name: "Performance Profiling"
-  short_description: "Profile and optimize Core Web Vitals, JavaScript bundles,..."
+  short_description: "Profile Core Web Vitals, bundles, React renders, SQL, and..."
   default_prompt: "Use $performance-profiling for the relevant part of this task."

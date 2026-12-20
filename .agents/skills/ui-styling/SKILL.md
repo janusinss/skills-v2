@@ -1,6 +1,6 @@
 ---
 name: ui-styling
-description: "Build accessible UI components with shadcn/ui (Radix + Tailwind), semantic theme tokens, and dark mode. Use when implementing dialogs, forms, or shadcn components."
+description: "Build accessible shadcn/ui (Radix + Tailwind) dialogs and forms. Use for UI component styling."
 argument-hint: "[component or layout]"
 license: MIT
 metadata:

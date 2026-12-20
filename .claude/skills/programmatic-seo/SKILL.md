@@ -1,6 +1,6 @@
 ---
 name: programmatic-seo
-description: "Build scalable programmatic SEO page generators using structured data, canonical rules, and rich templates. Use when generating data-driven SEO pages at scale."
+description: "Build programmatic SEO generators with schema and canonicals. Use for data-driven pages."
 ---
 
 ---

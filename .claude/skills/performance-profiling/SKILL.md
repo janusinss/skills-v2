@@ -1,6 +1,6 @@
 ---
 name: performance-profiling
-description: "Profile and optimize Core Web Vitals, JavaScript bundles, React rendering, database queries, network waterfalls, CPU hotspots, and memory leaks. Use when investigating slowness, regressions, or enforcing performance budgets."
+description: "Profile Core Web Vitals, bundles, React renders, SQL, and leaks. Use when fixing slowness."
 license: MIT
 ---
 

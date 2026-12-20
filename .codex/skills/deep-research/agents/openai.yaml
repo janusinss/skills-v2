@@ -1,4 +1,4 @@
 interface:
   display_name: "Deep Research"
-  short_description: "Conduct multi-agent deep research by spawning parallel..."
+  short_description: "Run parallel subagents to search primary sources and cite..."
   default_prompt: "Use $deep-research for the relevant part of this task."

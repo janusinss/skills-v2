@@ -200,7 +200,7 @@ function buildClaudeHooks({ designer = false } = {}) {
       hooks: {
         PostToolUse: [
           {
-            matcher: 'Edit|Write|MultiEdit|NotebookEdit',
+            matcher: 'Edit|Write|MultiEdit|NotebookEdit|mcp__.*apply_edits',
             hooks: [
               {
                 type: 'command',
@@ -270,7 +270,7 @@ function buildClaudeHooks({ designer = false } = {}) {
       ],
       PreToolUse: [
         {
-          matcher: 'Edit|Write|MultiEdit|NotebookEdit',
+          matcher: 'Edit|Write|MultiEdit|NotebookEdit|mcp__.*apply_edits',
           hooks: [
             {
               type: 'command',
@@ -283,7 +283,7 @@ function buildClaudeHooks({ designer = false } = {}) {
       ],
       PostToolUse: [
         {
-          matcher: 'Edit|Write|MultiEdit|NotebookEdit',
+          matcher: 'Edit|Write|MultiEdit|NotebookEdit|mcp__.*apply_edits',
           hooks: [
             {
               type: 'command',

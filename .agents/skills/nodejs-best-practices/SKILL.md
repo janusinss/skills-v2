@@ -1,6 +1,6 @@
 ---
 name: nodejs-best-practices
-description: "Build resilient Node.js backends with non-blocking streams, worker threads, graceful shutdown, and structured errors. Use when building or reviewing Node.js apps."
+description: "Build resilient Node.js backends with streams and workers. Use when coding or reviewing Node apps."
 risk: critical
 source: community
 date_added: "2026-02-27"

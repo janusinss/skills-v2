@@ -1,6 +1,6 @@
 ---
 name: "security-audit"
-description: "Perform code-level security reviews and vulnerability research across codebases, APIs, and CLI tools. Use for source audits; for active PoC exploit testing use penetration-testing-with-strix."
+description: "Run static security audits on codebases, APIs, and CLIs. Use for code; PoC exploits use Strix."
 ---
 
 # Security Audit

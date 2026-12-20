@@ -1,6 +1,6 @@
 ---
 name: python-patterns
-description: "Write idiomatic Python 3.12+ with strict type hints, dataclasses, protocols, packaging, and clean layout. Use when structuring or reviewing Python codebases."
+description: "Write Python 3.12+ with strict typing, dataclasses, and protocols. Use for Python codebases."
 ---
 
 # Python Patterns

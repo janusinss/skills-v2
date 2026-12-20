@@ -1,6 +1,6 @@
 ---
 name: 3d-web-experience
-description: "Build interactive 3D web scenes with Three.js, React Three Fiber, Spline, and WebGL. Use when creating 3D configurators, portfolios, or WebGL views."
+description: "Build interactive 3D scenes with Three.js, R3F, Spline, and WebGL. Use for 3D or WebGL views."
 ---
 
 # 3D Web Experience

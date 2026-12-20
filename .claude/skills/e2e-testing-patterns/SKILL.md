@@ -1,6 +1,6 @@
 ---
 name: e2e-testing-patterns
-description: "Design deterministic Playwright and Cypress E2E test suites with page objects and network control. Use when writing E2E user-journey tests or fixing flake."
+description: "Design deterministic Playwright and Cypress E2E suites. Use for user-journey tests or flake."
 ---
 
 # E2E Testing Patterns

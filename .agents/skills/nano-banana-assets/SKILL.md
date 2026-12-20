@@ -1,6 +1,6 @@
 ---
 name: nano-banana-assets
-description: "Audits an existing design system without refactoring layout or logic, selects slots for Nano Banana 3 images, RGBA cutouts, SVGs, or hero relighting, and verifies pixel contrast. Use for brownfield visual upgrades."
+description: "Slot Nano Banana 3 images, RGBA cutouts, and SVGs into apps. Use for brownfield upgrades."
 license: MIT
 metadata:
   author: local-original

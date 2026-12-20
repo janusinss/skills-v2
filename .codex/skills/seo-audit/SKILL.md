@@ -1,6 +1,6 @@
 ---
 name: "seo-audit"
-description: "Audit technical and on-page SEO: crawlability, Core Web Vitals, indexation, canonicals, and schema markup. Use when diagnosing search rankings or site indexing."
+description: "Audit technical SEO: crawlability, CWV, indexation, and JSON-LD. Use for ranking issues."
 metadata:
   upstream-risk: "safe"
   upstream-source: "community"

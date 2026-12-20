@@ -1,6 +1,6 @@
 ---
 name: "lint-and-validate"
-description: "Run typecheckers, linters, and validation suites after every code edit until zero errors remain. Use after modifying code to verify build and lint cleanliness."
+description: "Run typecheckers, linters, and validators until zero errors. Use after every code edit."
 metadata:
   upstream-risk: "critical"
   upstream-source: "community"

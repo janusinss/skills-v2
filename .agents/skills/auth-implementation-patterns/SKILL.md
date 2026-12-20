@@ -1,6 +1,6 @@
 ---
 name: auth-implementation-patterns
-description: "Implement authentication and authorization: JWT, OAuth2/OIDC, session management, RBAC, and MFA. Use when building login, session, or permission systems."
+description: "Implement JWT, OAuth2/OIDC, sessions, RBAC, and MFA auth. Use when building login or access."
 risk: critical
 source: community
 date_added: "2026-02-27"

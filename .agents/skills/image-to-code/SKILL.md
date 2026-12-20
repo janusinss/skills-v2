@@ -1,6 +1,6 @@
 ---
 name: image-to-code
-description: "Generate section design reference images first, analyze them, and build the matching website code. Use when the user wants an image-driven web build end to end."
+description: "Generate section reference images and code matching sites. Use for image-driven web builds."
 license: MIT
 ---
 

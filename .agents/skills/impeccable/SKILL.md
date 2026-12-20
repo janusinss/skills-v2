@@ -1,6 +1,6 @@
 ---
 name: impeccable
-description: "Critique, audit, polish, or harden a frontend interface across hierarchy, type, color, motion, and a11y. Use when refining UI quality; for primary visual direction and palettes use design-taste-frontend."
+description: "Audit and polish UI hierarchy, type, color, motion, and a11y. Use for refining existing UI."
 metadata:
   version: 4.13.16
 ---

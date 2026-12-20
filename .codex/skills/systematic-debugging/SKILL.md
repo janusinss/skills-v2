@@ -1,6 +1,6 @@
 ---
 name: "systematic-debugging"
-description: "Isolate root causes of bugs and test failures through hypothesis-driven reproduction before writing fixes. Use when encountering any bug or unexpected behavior."
+description: "Isolate bug root causes via hypothesis-driven reproduction. Use when debugging any failure."
 metadata:
   upstream-risk: "critical"
   upstream-source: "community"

@@ -1,4 +1,4 @@
 interface:
   display_name: "Fastapi Templates"
-  short_description: "Scaffold production FastAPI services with async..."
+  short_description: "Scaffold async FastAPI services with Pydantic v2 and errors...."
   default_prompt: "Use $fastapi-templates for the relevant part of this task."

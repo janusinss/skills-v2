@@ -1,6 +1,6 @@
 ---
 name: archify
-description: "Render architecture, sequence, data-flow, and ERD diagrams or explainers as standalone HTML with SVG/PNG export. Use when visualizing systems or schemas."
+description: "Render architecture, sequence, data-flow, and ERD HTML diagrams. Use for SVG/PNG system maps."
 license: Apache-2.0
 ---
 

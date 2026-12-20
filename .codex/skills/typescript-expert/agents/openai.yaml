@@ -1,4 +1,4 @@
 interface:
   display_name: "Typescript Expert"
-  short_description: "Master advanced TypeScript: conditional/mapped types,..."
+  short_description: "Solve advanced TypeScript types, strict tsconfig, and..."
   default_prompt: "Use $typescript-expert for the relevant part of this task."

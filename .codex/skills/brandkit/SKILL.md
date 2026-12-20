@@ -1,6 +1,6 @@
 ---
 name: "brandkit"
-description: "Generate visual brand-guideline bento boards, logo construction grids, and identity decks as images. Use when the user wants image-only brand or logo boards."
+description: "Generate visual brand-guideline bento boards and logo grids. Use for image-only identity kits."
 license: "MIT"
 ---
 

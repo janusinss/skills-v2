@@ -1,6 +1,6 @@
 ---
 name: architecture-decision-records
-description: "Author and maintain Architecture Decision Records (ADRs) capturing technical context, trade-offs, and outcomes. Use when documenting architecture decisions."
+description: "Write Architecture Decision Records (ADRs) with context and trade-offs. Use for design logs."
 risk: critical
 source: community
 date_added: "2026-02-27"

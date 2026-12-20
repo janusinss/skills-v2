@@ -1,4 +1,4 @@
 interface:
   display_name: "Postgres Best Practices"
-  short_description: "Optimize PostgreSQL schemas, indexes, RLS policies,..."
+  short_description: "Tune PostgreSQL schemas, indexes, RLS, pooling, and plans...."
   default_prompt: "Use $postgres-best-practices for the relevant part of this task."

@@ -1,6 +1,6 @@
 ---
 name: "untangle-codebase"
-description: "Untangle a whole codebase in one pass by removing hidden links, needless coupling, and special cases. Use when refactoring tangled modules or reducing complexity."
+description: "Untangle coupled modules and special cases in one refactor pass. Use to simplify codebases."
 license: "MIT"
 metadata:
   upstream-disable-model-invocation: "true"

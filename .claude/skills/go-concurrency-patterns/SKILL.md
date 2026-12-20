@@ -1,6 +1,6 @@
 ---
 name: go-concurrency-patterns
-description: "Write race-free Go concurrency with goroutines, channels, errgroup, sync primitives, and context cancellation. Use when building worker pools or concurrent Go."
+description: "Write race-free Go with goroutines, channels, errgroup, and context. Use for concurrent Go."
 ---
 
 # Go Concurrency Patterns

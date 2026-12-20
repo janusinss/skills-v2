@@ -1,6 +1,6 @@
 ---
 name: prompt-enhancer-frontend
-description: "Expand a UI concept into a frontend spec: component taxonomy, user journeys, a11y, and master prompt. Use for UI-only specs; for full-stack use prompt-enhancer."
+description: "Expand UI ideas into component, journey, and a11y specs. Use for frontend-only specs."
 ---
 
 # Prompt Enhancer: Frontend & UX

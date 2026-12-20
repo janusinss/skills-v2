@@ -1,6 +1,6 @@
 ---
 name: "be-ambitious"
-description: "Turn a task or prompt into a deeper version of itself by naming expert moves, rawest primary sources, specific methods, and an external check. Use when raising the bar or deepening a prompt without expanding scope."
+description: "Deepen prompts via expert moves, primary sources, and checks. Use to raise rigor in scope."
 license: "MIT"
 ---
 

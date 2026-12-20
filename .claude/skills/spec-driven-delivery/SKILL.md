@@ -1,6 +1,6 @@
 ---
 name: spec-driven-delivery
-description: "Run spec-driven delivery with clarify, read-only analyze, post-build converge, and brownfield spec extraction. Use when writing, auditing, verifying, or extracting behavioral specs before or after implementation."
+description: "Run clarify, analyze, converge, and brownfield spec extraction. Use for behavioral specs."
 license: MIT
 ---
 

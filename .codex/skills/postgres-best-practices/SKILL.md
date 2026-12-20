@@ -1,6 +1,6 @@
 ---
 name: "postgres-best-practices"
-description: "Optimize PostgreSQL schemas, indexes, RLS policies, connection pooling, and query plans (Supabase guidelines). Use when writing or tuning Postgres queries."
+description: "Tune PostgreSQL schemas, indexes, RLS, pooling, and plans. Use for Supabase or SQL queries."
 metadata:
   upstream-risk: "safe"
   upstream-source: "community"

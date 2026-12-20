@@ -1,6 +1,6 @@
 ---
 name: nano-banana-parallax
-description: "Builds full-bleed React 19 + TS + Tailwind v4 2.5D parallax sites with Nano Banana 3 RGBA planes, optional WebGL2 relighting or scroll-scrubbed morph hold, and Playwright contrast QA. Use for scroll-driven brand stories."
+description: "Build React 19 + Tailwind v4 2.5D Nano Banana 3 parallax sites. Use for scroll stories."
 license: Apache-2.0
 metadata:
   author: Google Gemini

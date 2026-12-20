@@ -1,6 +1,6 @@
 ---
 name: "imagegen-frontend-web"
-description: "Generate horizontal section-by-section website design reference images with one cohesive palette (images only). Use when creating web design comps or section mockups."
+description: "Generate horizontal website section comps in one palette. Use for image-only web mockups."
 license: "MIT"
 ---
 

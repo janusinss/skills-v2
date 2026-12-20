@@ -1,6 +1,6 @@
 ---
 name: react-patterns
-description: "Write idiomatic React with custom hooks, compound components, state colocation, and TypeScript props. Use for component patterns; for perf use react-best-practices."
+description: "Write idiomatic React hooks, compound components, and TS props. Use for patterns, not perf."
 ---
 
 # React Patterns

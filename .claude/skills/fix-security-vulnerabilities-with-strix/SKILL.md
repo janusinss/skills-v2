@@ -1,6 +1,6 @@
 ---
 name: fix-security-vulnerabilities-with-strix
-description: "Patch vulnerabilities reported by Strix in severity order and re-run Strix to prove each exploit is closed. Use after a Strix scan or on vulnerabilities.json."
+description: "Patch Strix findings by severity and re-run to verify closure. Use after a Strix scan."
 license: Apache-2.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: "architecture-patterns"
-description: "Apply Clean Architecture, Hexagonal Architecture (Ports & Adapters), and Domain-Driven Design (DDD). Use when structuring backend domains or service layers."
+description: "Apply Clean, Hexagonal, and DDD architecture to backend domains. Use for service layering."
 metadata:
   upstream-risk: "none"
   upstream-source: "community"

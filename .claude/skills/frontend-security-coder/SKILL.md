@@ -1,6 +1,6 @@
 ---
 name: frontend-security-coder
-description: "Prevent XSS, CSRF, clickjacking, and DOM injection using CSP, Trusted Types, and output sanitization. Use when securing browser code or client-side inputs."
+description: "Block XSS, CSRF, clickjacking, and DOM injection via CSP. Use when hardening browser code."
 ---
 
 ## Use this skill when

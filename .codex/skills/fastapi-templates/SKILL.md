@@ -1,6 +1,6 @@
 ---
 name: "fastapi-templates"
-description: "Scaffold production FastAPI services with async dependencies, Pydantic v2 schemas, and structured errors. Use when building or refactoring FastAPI backends."
+description: "Scaffold async FastAPI services with Pydantic v2 and errors. Use when building FastAPI APIs."
 metadata:
   upstream-risk: "critical"
   upstream-source: "community"

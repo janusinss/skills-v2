@@ -1,4 +1,4 @@
 interface:
   display_name: "Test Driven Development"
-  short_description: "Follow strict Red-Green-Refactor TDD: write the failing test..."
+  short_description: "Run strict Red-Green-Refactor TDD with failing tests first...."
   default_prompt: "Use $test-driven-development for the relevant part of this task."

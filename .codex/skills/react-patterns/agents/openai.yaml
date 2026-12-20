@@ -1,4 +1,4 @@
 interface:
   display_name: "React Patterns"
-  short_description: "Write idiomatic React with custom hooks, compound..."
+  short_description: "Write idiomatic React hooks, compound components, and TS..."
   default_prompt: "Use $react-patterns for the relevant part of this task."

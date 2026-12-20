@@ -1,6 +1,6 @@
 ---
 name: test-fixing
-description: "Group, diagnose, and fix failing unit or integration tests systematically until the test suite is green. Use when asked to fix failing tests or repair a test suite."
+description: "Group, diagnose, and fix failing unit or integration tests. Use when repairing test suites."
 risk: safe
 source: community
 date_added: "2026-02-27"

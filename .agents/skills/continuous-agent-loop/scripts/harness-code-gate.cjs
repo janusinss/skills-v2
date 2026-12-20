@@ -213,13 +213,125 @@ function findGitRootFast(startDir) {
   }
 }
 
+function parseMaybeJsonObject(val) {
+  if (!val) return null;
+  if (typeof val === 'object' && !Array.isArray(val)) return val;
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+function parseMaybeJsonArray(val) {
+  if (Array.isArray(val)) return val;
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        return Array.isArray(parsed) ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+function getHookToolName(stdinObj) {
+  if (!stdinObj || typeof stdinObj !== 'object') return '';
+  return String(stdinObj.tool_name || stdinObj.toolName || stdinObj.toolCall?.name || '').trim();
+}
+
+function getWrappedMcpToolName(stdinObj) {
+  if (!stdinObj || typeof stdinObj !== 'object') return '';
+  const tcArgs = parseMaybeJsonObject(stdinObj.toolCall?.args)
+    || parseMaybeJsonObject(stdinObj.toolCall?.arguments);
+  const toolInput = parseMaybeJsonObject(stdinObj.tool_input);
+  const inputObj = parseMaybeJsonObject(stdinObj.input);
+  for (const obj of [tcArgs, toolInput, inputObj, stdinObj]) {
+    if (!obj || typeof obj !== 'object') continue;
+    const wrapped = obj === stdinObj ? obj.ToolName : (obj.ToolName ?? obj.toolName ?? obj.tool_name);
+    if (typeof wrapped === 'string' && wrapped.trim() && wrapped.trim().toLowerCase() !== 'call_mcp_tool') {
+      return wrapped.trim();
+    }
+  }
+  return '';
+}
+
+function isNonApplyEditsMcpCall(stdinObj) {
+  if (getHookToolName(stdinObj) !== 'call_mcp_tool') return false;
+  return !/apply_edits$/i.test(getWrappedMcpToolName(stdinObj));
+}
+
+function extractPostEditCandidates(stdinObj, fallbackRoot) {
+  if (!stdinObj || typeof stdinObj !== 'object') return [];
+  if (isNonApplyEditsMcpCall(stdinObj)) return [];
+  const candidates = [];
+  const pushCandidate = (filePath, baseDir) => {
+    if (typeof filePath !== 'string') return;
+    const trimmed = filePath.trim();
+    if (!trimmed) return;
+    candidates.push({ filePath: trimmed, baseDir: baseDir || fallbackRoot });
+  };
+  const topCwd = (typeof stdinObj.cwd === 'string' && stdinObj.cwd.trim())
+    ? path.resolve(fallbackRoot, stdinObj.cwd.trim())
+    : fallbackRoot;
+  const inspectContainer = (obj, inheritedCwd) => {
+    if (!obj || typeof obj !== 'object') return inheritedCwd;
+    const localCwd = (typeof obj.cwd === 'string' && obj.cwd.trim())
+      ? path.resolve(inheritedCwd, obj.cwd.trim())
+      : inheritedCwd;
+    for (const key of ['Path', 'TargetFile', 'file_path', 'path', 'File', 'AbsolutePath', 'notebook_path', 'notebookPath']) {
+      pushCandidate(obj[key], localCwd);
+    }
+    if (Array.isArray(obj.paths)) {
+      for (const p of obj.paths) pushCandidate(p, localCwd);
+    } else if (typeof obj.paths === 'string') {
+      pushCandidate(obj.paths, localCwd);
+    }
+    const edits = parseMaybeJsonArray(obj.edits);
+    if (edits) {
+      for (const entry of edits) {
+        if (!entry || typeof entry !== 'object') continue;
+        pushCandidate(entry.path ?? entry.Path ?? entry.file_path ?? entry.TargetFile, localCwd);
+      }
+    }
+    return localCwd;
+  };
+  const tcArgs = parseMaybeJsonObject(stdinObj.toolCall?.args)
+    || parseMaybeJsonObject(stdinObj.toolCall?.arguments);
+  const toolInput = parseMaybeJsonObject(stdinObj.tool_input);
+  const inputObj = parseMaybeJsonObject(stdinObj.input);
+  const isCallMcp = getHookToolName(stdinObj) === 'call_mcp_tool';
+  for (const obj of [tcArgs, toolInput, inputObj, stdinObj]) {
+    if (!obj || typeof obj !== 'object') continue;
+    const objCwd = inspectContainer(obj, obj === stdinObj ? fallbackRoot : topCwd);
+    if (isCallMcp) {
+      const mcpArgs = parseMaybeJsonObject(obj.Arguments) || parseMaybeJsonObject(obj.arguments);
+      if (mcpArgs) inspectContainer(mcpArgs, objCwd);
+    }
+  }
+  return candidates;
+}
+
 function discoverFiles(opts, stdinObj, workspaceRoot) {
   const seen = new Set();
   const out = [];
   const push = (filePath, baseDir) => {
     const norm = normalizeCandidate(filePath, baseDir);
-    if (!norm || seen.has(norm.abs)) return;
-    seen.add(norm.abs);
+    if (!norm) return;
+    const key = process.platform === 'win32' ? norm.abs.toLowerCase() : norm.abs;
+    if (seen.has(key)) return;
+    seen.add(key);
     out.push(norm);
   };
 
@@ -229,14 +341,9 @@ function discoverFiles(opts, stdinObj, workspaceRoot) {
   }
 
   if (opts.phase === 'post-edit') {
-    const rawPath =
-      stdinObj?.tool_input?.file_path ||
-      stdinObj?.tool_input?.Path ||
-      stdinObj?.tool_input?.path ||
-      stdinObj?.file_path ||
-      stdinObj?.path ||
-      '';
-    if (rawPath) push(rawPath, workspaceRoot);
+    for (const c of extractPostEditCandidates(stdinObj, workspaceRoot)) {
+      push(c.filePath, c.baseDir);
+    }
     return out;
   }
 
@@ -1350,32 +1457,39 @@ function formatSummary(fileFindings) {
     .join(' | ');
 }
 
-function emitClean(opts) {
+function formatCleanOutput(opts) {
   if (opts.json) {
-    process.stdout.write(
-      JSON.stringify({ ok: true, phase: opts.phase, hook: opts.hook, filesScanned: 0, findings: [] }) + '\n'
-    );
-    return;
+    return JSON.stringify({ ok: true, phase: opts.phase, hook: opts.hook, filesScanned: 0, findings: [] }) + '\n';
   }
-  if (opts.hook === 'antigravity') {
-    process.stdout.write('{}\n');
-  } else if (!opts.hook) {
-    process.stdout.write('harness-code-gate: PASS (0 files scanned)\n');
-  }
+  if (opts.hook === 'antigravity') return '{}\n';
+  if (!opts.hook) return 'harness-code-gate: PASS (0 files scanned)\n';
+  return '';
 }
 
-async function main() {
-  const opts = parseCliArgs(process.argv.slice(2));
+function runGate(rawOpts, stdinObj = null, workspaceRootOverride = null) {
+  const opts = {
+    hook: rawOpts?.hook ?? null,
+    phase: rawOpts?.phase ?? 'stop',
+    files: Array.isArray(rawOpts?.files) ? rawOpts.files : [],
+    json: Boolean(rawOpts?.json),
+  };
   try {
-    const rawStdin = (!opts.hook || opts.files.length > 0) ? '' : await readStdin(STDIN_TIMEOUT_MS);
-    const stdinObj = parseJsonSafe(rawStdin);
-
     if (opts.phase === 'stop' && opts.files.length === 0 && shouldBypassStop(stdinObj)) {
-      emitClean(opts);
-      process.exit(0);
+      return {
+        exitCode: 0,
+        stdout: formatCleanOutput(opts),
+        result: { ok: true, phase: opts.phase, hook: opts.hook, filesScanned: 0, findings: [] },
+      };
+    }
+    if (opts.phase === 'post-edit' && opts.files.length === 0 && isNonApplyEditsMcpCall(stdinObj)) {
+      return {
+        exitCode: 0,
+        stdout: formatCleanOutput(opts),
+        result: { ok: true, phase: opts.phase, hook: opts.hook, filesScanned: 0, findings: [] },
+      };
     }
 
-    const workspaceRoot = resolveWorkspaceRoot(stdinObj);
+    const workspaceRoot = workspaceRootOverride ? path.resolve(workspaceRootOverride) : resolveWorkspaceRoot(stdinObj);
     const targets = discoverFiles(opts, stdinObj, workspaceRoot);
 
     const fileFindings = [];
@@ -1393,60 +1507,75 @@ async function main() {
       }
     }
 
+    const result = {
+      ok: fileFindings.length === 0,
+      phase: opts.phase,
+      hook: opts.hook,
+      filesScanned: targets.length,
+      findings: fileFindings,
+    };
+
     if (opts.json) {
-      process.stdout.write(
-        JSON.stringify(
-          {
-            ok: fileFindings.length === 0,
-            phase: opts.phase,
-            hook: opts.hook,
-            filesScanned: targets.length,
-            findings: fileFindings,
-          },
-          null,
-          2
-        ) + '\n'
-      );
-      process.exit(opts.hook ? 0 : fileFindings.length === 0 ? 0 : 1);
+      return {
+        exitCode: opts.hook ? 0 : fileFindings.length === 0 ? 0 : 1,
+        stdout: JSON.stringify(result, null, 2) + '\n',
+        result,
+      };
     }
 
     if (fileFindings.length === 0) {
-      if (opts.hook === 'antigravity') {
-        process.stdout.write('{}\n');
-      } else if (!opts.hook) {
-        process.stdout.write(`harness-code-gate: PASS (${targets.length} file${targets.length === 1 ? '' : 's'} scanned)\n`);
+      let stdout = '';
+      if (opts.hook === 'antigravity') stdout = '{}\n';
+      else if (!opts.hook) {
+        stdout = `harness-code-gate: PASS (${targets.length} file${targets.length === 1 ? '' : 's'} scanned)\n`;
       }
-      process.exit(0);
+      return { exitCode: 0, stdout, result };
     }
 
     const summary = formatSummary(fileFindings);
 
     if (!opts.hook) {
-      process.stdout.write(`harness-code-gate: FAIL (${fileFindings.length} file${fileFindings.length === 1 ? '' : 's'}): ${summary}\n`);
-      process.exit(1);
+      return {
+        exitCode: 1,
+        stdout: `harness-code-gate: FAIL (${fileFindings.length} file${fileFindings.length === 1 ? '' : 's'}): ${summary}\n`,
+        result,
+      };
     }
 
     if (opts.phase === 'post-edit') {
-      process.stdout.write(
-        JSON.stringify({
-          hookSpecificOutput: {
-            hookEventName: 'PostToolUse',
-            additionalContext: `harness-code-gate: ${summary}`,
-          },
-        }) + '\n'
-      );
-      process.exit(0);
+      const payload = {
+        hookSpecificOutput: {
+          hookEventName: 'PostToolUse',
+          additionalContext: `harness-code-gate: ${summary}`,
+        },
+      };
+      return { exitCode: 0, stdout: JSON.stringify(payload) + '\n', result: { ...result, ...payload } };
     }
 
     // Stop phase (blocking)
     const decision = opts.hook === 'antigravity' ? 'continue' : 'block';
-    process.stdout.write(
-      JSON.stringify({
-        decision,
-        reason: `harness-code-gate failed: ${summary}`,
-      }) + '\n'
-    );
-    process.exit(0);
+    const payload = {
+      decision,
+      reason: `harness-code-gate failed: ${summary}`,
+    };
+    return { exitCode: 0, stdout: JSON.stringify(payload) + '\n', result: { ...result, ...payload } };
+  } catch {
+    return {
+      exitCode: 0,
+      stdout: opts.hook === 'antigravity' ? '{}\n' : '',
+      result: { ok: true, phase: opts.phase, hook: opts.hook, filesScanned: 0, findings: [] },
+    };
+  }
+}
+
+async function main() {
+  const opts = parseCliArgs(process.argv.slice(2));
+  try {
+    const rawStdin = (!opts.hook || opts.files.length > 0) ? '' : await readStdin(STDIN_TIMEOUT_MS);
+    const stdinObj = parseJsonSafe(rawStdin);
+    const outcome = runGate(opts, stdinObj);
+    if (outcome.stdout) process.stdout.write(outcome.stdout);
+    process.exit(outcome.exitCode);
   } catch {
     if (opts.hook === 'antigravity') {
       process.stdout.write('{}\n');
@@ -1459,4 +1588,13 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { scanFileContent, stripComments, stripCommentsAndExtract, isTestFile, main };
+module.exports = {
+  scanFileContent,
+  stripComments,
+  stripCommentsAndExtract,
+  isTestFile,
+  isNonApplyEditsMcpCall,
+  extractPostEditCandidates,
+  runGate,
+  main,
+};

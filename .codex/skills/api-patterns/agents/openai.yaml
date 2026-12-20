@@ -1,4 +1,4 @@
 interface:
   display_name: "Api Patterns"
-  short_description: "Select and design REST, GraphQL, or tRPC APIs: response..."
+  short_description: "Design REST, GraphQL, or tRPC APIs, envelopes, pagination,..."
   default_prompt: "Use $api-patterns for the relevant part of this task."

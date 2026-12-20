@@ -1,6 +1,6 @@
 ---
 name: ci-security-scanning-with-strix
-description: "Add diff-scoped Strix security scans to GitHub Actions or GitLab CI with SARIF upload and PR blocking. Use when adding automated security gates in CI/CD."
+description: "Add diff-scoped Strix scans to GitHub/GitLab CI with SARIF. Use for automated PR gating."
 license: Apache-2.0
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: learn
-description: "Capture verified winning playbooks (exemplars) and root-cause guardrails (regressions) into the Harness Mode 3-tier memory flywheel with replay gates and decay pruning. Use when running /learn or persisting Harness lessons."
+description: "Record verified exemplars and regressions into Harness flywheel. Use when running /learn."
 license: MIT
 ---
 

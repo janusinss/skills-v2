@@ -1,6 +1,6 @@
 ---
 name: "chrome-extensions"
-description: "Build, debug, and publish Manifest V3 Chrome Extensions: service workers, side panels, content scripts, declarativeNetRequest, offscreen docs, CSP sandboxes, and Web Store listings. Use when building browser extensions."
+description: "Build Manifest V3 Chrome Extensions, side panels, and CSP sandboxes. Use for Chrome add-ons."
 license: "Apache-2.0"
 ---
 

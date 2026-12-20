@@ -1,6 +1,6 @@
 ---
 name: top-web-vulnerabilities
-description: "Assess and remediate the 100 most critical web vulnerabilities across injection, auth, SSRF, XSS, and logic flaws. Use when reviewing web apps for vulnerabilities."
+description: "Assess 100 critical web flaws across SQLi, auth, SSRF, and XSS. Use for web vulnerability review."
 risk: offensive
 source: community
 author: zebbern

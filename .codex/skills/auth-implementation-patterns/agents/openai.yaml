@@ -1,4 +1,4 @@
 interface:
   display_name: "Auth Implementation Patterns"
-  short_description: "Implement authentication and authorization: JWT,..."
+  short_description: "Implement JWT, OAuth2/OIDC, sessions, RBAC, and MFA auth...."
   default_prompt: "Use $auth-implementation-patterns for the relevant part of this task."

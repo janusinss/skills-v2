@@ -1,6 +1,6 @@
 ---
 name: backend-dev-guidelines
-description: "Enforce layered backend architecture across routes, controllers, services, repositories, and Prisma/ORM access. Use when building or reviewing backend services."
+description: "Enforce layered routes, controllers, services, and Prisma repos. Use for backend services."
 ---
 
 # Backend Development Guidelines

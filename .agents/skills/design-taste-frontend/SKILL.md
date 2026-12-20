@@ -1,6 +1,6 @@
 ---
 name: design-taste-frontend
-description: "tasteskill 2.6 anti-slop frontend skill: build, redesign, or review websites and UIs with style.mjs/start.mjs direction, look.mjs browser QA, and craft gates. Use for distinctive UI."
+description: "tasteskill 2.6 UI direction with style.mjs, start.mjs, and look.mjs. Use for distinctive UI."
 license: MIT
 hooks:
   Stop:

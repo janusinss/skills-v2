@@ -1,6 +1,6 @@
 ---
 name: penetration-testing-with-strix
-description: "Run autonomous Strix agents to exploit and prove vulnerabilities in a web app, API, or repo with PoCs. Use for active pentesting; for static review use security-audit."
+description: "Run Strix PoC exploits on apps, APIs, or repos. Use for pentesting; static is security-audit."
 license: Apache-2.0
 metadata:
   author: usestrix

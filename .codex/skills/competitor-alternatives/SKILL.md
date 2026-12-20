@@ -1,6 +1,6 @@
 ---
 name: "competitor-alternatives"
-description: "Create '[Competitor] Alternative' and 'Us vs Competitor' comparison pages with honest feature matrices. Use when building SEO comparison or switching pages."
+description: "Build Competitor Alternative and Us vs Them pages with matrices. Use for SEO switching pages."
 metadata:
   upstream-risk: "critical"
   upstream-source: "community"

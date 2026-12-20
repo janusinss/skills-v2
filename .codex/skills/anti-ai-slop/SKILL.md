@@ -1,6 +1,6 @@
 ---
 name: "anti-ai-slop"
-description: "Enforce anti-slop guardrails and automated gates across UI structure, palettes, type, motion, and copy. Use when designing or auditing web/mobile UIs; for 9-pass redlining, live URL snapshots, or RTL cleanup use unslop."
+description: "Enforce anti-slop UI gates on palette, type, motion, and copy. Use for audits; redline with unslop."
 license: "MIT"
 ---
 

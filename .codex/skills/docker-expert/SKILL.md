@@ -1,6 +1,6 @@
 ---
 name: "docker-expert"
-description: "Author optimized multi-stage Dockerfiles, hardened container images, and Docker Compose stacks. Use when containerizing apps or hardening container security."
+description: "Write multi-stage Dockerfiles, hardened images, and Compose stacks. Use for containerizing apps."
 metadata:
   upstream-category: "devops"
   upstream-risk: "critical"

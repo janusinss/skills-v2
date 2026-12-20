@@ -1,6 +1,6 @@
 ---
 name: content-creator
-description: "Develop brand-aligned articles, social posts, and SEO-optimized content calendars. Use when drafting marketing content, blog posts, or editorial copy."
+description: "Draft brand-aligned articles, social posts, and SEO calendars. Use for marketing or blog copy."
 category: marketing
 risk: critical
 source: community

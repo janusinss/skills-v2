@@ -1,4 +1,4 @@
 interface:
   display_name: "Content Creator"
-  short_description: "Develop brand-aligned articles, social posts, and..."
+  short_description: "Draft brand-aligned articles, social posts, and SEO..."
   default_prompt: "Use $content-creator for the relevant part of this task."

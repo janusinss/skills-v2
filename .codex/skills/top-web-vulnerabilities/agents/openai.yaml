@@ -1,4 +1,4 @@
 interface:
   display_name: "Top Web Vulnerabilities"
-  short_description: "Assess and remediate the 100 most critical web..."
+  short_description: "Assess 100 critical web flaws across SQLi, auth, SSRF, and..."
   default_prompt: "Use $top-web-vulnerabilities for the relevant part of this task."

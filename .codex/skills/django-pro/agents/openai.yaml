@@ -1,4 +1,4 @@
 interface:
   display_name: "Django Pro"
-  short_description: "Build production Django 5.x apps with async views, Django..."
+  short_description: "Build Django 5.x apps with async views, DRF, Celery, and..."
   default_prompt: "Use $django-pro for the relevant part of this task."

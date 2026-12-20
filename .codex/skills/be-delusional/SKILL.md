@@ -1,6 +1,6 @@
 ---
 name: "be-delusional"
-description: "Escalate frontend UI/UX craft to its 100x spatial, typographic, visual, and motion ceiling with hard invariants and browser proof, then execute immediately. Use when pushing a screen or landing page past safe templates."
+description: "Push UI/UX past safe templates with hard invariants and QA. Use for ambitious landing pages."
 license: "MIT"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: git-pushing
-description: "Stage, commit, and push intended git changes safely using conventional commit messages. Use when explicitly asked to commit and push changes to a remote."
+description: "Stage, commit, and push git changes with conventional commits. Use when asked to push remotes."
 risk: critical
 source: community
 date_added: "2026-02-27"

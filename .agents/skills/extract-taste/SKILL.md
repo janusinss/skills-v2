@@ -1,6 +1,6 @@
 ---
 name: extract-taste
-description: Reverse-engineer a URL, screenshot, or video into measured design tokens, hover/motion specimens, and a Shadow DOM canvas seeding DESIGN.md, or remix details across refs. Use when extracting or remixing visual references.
+description: "Extract URL/image/video design tokens into DESIGN.md or remix refs. Use for visual extraction."
 license: MIT
 ---
 

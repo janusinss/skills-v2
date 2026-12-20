@@ -626,32 +626,103 @@ function parseMaybeJsonObject(val) {
   return null;
 }
 
+function parseMaybeJsonArray(val) {
+  if (Array.isArray(val)) return val;
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        return Array.isArray(parsed) ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+function getHookToolName(stdinData) {
+  if (!stdinData || typeof stdinData !== 'object') return '';
+  return String(stdinData.tool_name || stdinData.toolName || stdinData.toolCall?.name || '').trim();
+}
+
+function getWrappedMcpToolName(stdinData) {
+  if (!stdinData || typeof stdinData !== 'object') return '';
+  const tcArgs = parseMaybeJsonObject(stdinData.toolCall?.args)
+    || parseMaybeJsonObject(stdinData.toolCall?.arguments);
+  const toolInput = parseMaybeJsonObject(stdinData.tool_input);
+  const inputObj = parseMaybeJsonObject(stdinData.input);
+  for (const obj of [tcArgs, toolInput, inputObj, stdinData]) {
+    if (!obj || typeof obj !== 'object') continue;
+    const wrapped = obj === stdinData ? obj.ToolName : (obj.ToolName ?? obj.toolName ?? obj.tool_name);
+    if (typeof wrapped === 'string' && wrapped.trim() && wrapped.trim().toLowerCase() !== 'call_mcp_tool') {
+      return wrapped.trim();
+    }
+  }
+  return '';
+}
+
+function isNonApplyEditsMcpCall(stdinData) {
+  if (getHookToolName(stdinData) !== 'call_mcp_tool') return false;
+  return !/apply_edits$/i.test(getWrappedMcpToolName(stdinData));
+}
+
 function extractFilesFromStdin(stdinData) {
   if (!stdinData || typeof stdinData !== 'object') return [];
+  if (isNonApplyEditsMcpCall(stdinData)) return [];
   const files = [];
   const seen = new Set();
-  const addFile = candidate => {
+  const addFile = (candidate, baseDir = null) => {
     if (typeof candidate !== 'string') return;
     const trimmed = candidate.trim();
-    if (!trimmed || seen.has(trimmed)) return;
-    seen.add(trimmed);
-    files.push(trimmed);
+    if (!trimmed) return;
+    const resolved = baseDir && !path.isAbsolute(trimmed) ? path.resolve(baseDir, trimmed) : trimmed;
+    const key = process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+    if (seen.has(key)) return;
+    seen.add(key);
+    files.push(resolved);
   };
 
   const tcArgs = parseMaybeJsonObject(stdinData.toolCall?.args)
     || parseMaybeJsonObject(stdinData.toolCall?.arguments);
   const toolInput = parseMaybeJsonObject(stdinData.tool_input);
   const inputObj = parseMaybeJsonObject(stdinData.input);
+  const topCwd = typeof stdinData.cwd === 'string' && stdinData.cwd.trim() ? stdinData.cwd.trim() : null;
+  const topCwdResolved = topCwd ? path.resolve(topCwd) : null;
 
-  for (const obj of [tcArgs, toolInput, inputObj, stdinData]) {
-    if (!obj || typeof obj !== 'object') continue;
+  const inspectContainer = (obj, inheritedCwd) => {
+    if (!obj || typeof obj !== 'object') return inheritedCwd;
+    const explicitCwd = typeof obj.cwd === 'string' && obj.cwd.trim() ? obj.cwd.trim() : null;
+    const localCwd = explicitCwd
+      ? (inheritedCwd ? path.resolve(inheritedCwd, explicitCwd) : path.resolve(explicitCwd))
+      : inheritedCwd;
     for (const key of ['Path', 'TargetFile', 'file_path', 'path', 'File', 'AbsolutePath', 'notebook_path', 'notebookPath']) {
-      addFile(obj[key]);
+      addFile(obj[key], explicitCwd ? localCwd : null);
     }
     if (Array.isArray(obj.paths)) {
-      for (const p of obj.paths) addFile(p);
+      for (const p of obj.paths) addFile(p, explicitCwd ? localCwd : null);
     } else if (typeof obj.paths === 'string') {
-      addFile(obj.paths);
+      addFile(obj.paths, explicitCwd ? localCwd : null);
+    }
+    const edits = parseMaybeJsonArray(obj.edits);
+    if (edits) {
+      for (const entry of edits) {
+        if (!entry || typeof entry !== 'object') continue;
+        const editPath = entry.path ?? entry.Path ?? entry.file_path ?? entry.TargetFile;
+        addFile(editPath, localCwd);
+      }
+    }
+    return localCwd;
+  };
+
+  const isCallMcp = getHookToolName(stdinData) === 'call_mcp_tool';
+  for (const obj of [tcArgs, toolInput, inputObj, stdinData]) {
+    if (!obj || typeof obj !== 'object') continue;
+    const objCwd = inspectContainer(obj, obj === stdinData ? null : topCwdResolved);
+    if (isCallMcp) {
+      const mcpArgs = parseMaybeJsonObject(obj.Arguments) || parseMaybeJsonObject(obj.arguments);
+      if (mcpArgs) inspectContainer(mcpArgs, objCwd);
     }
   }
 
@@ -4190,6 +4261,15 @@ async function main() {
     (cmd === 'memory' && (sub === 'brief' || !sub) && Boolean(flags.hook));
 
   const stdinData = usesHookStdin ? await readStdinPayload() : null;
+  if (cmd === 'sensor' && sub === 'check-file' && !flags.file && isNonApplyEditsMcpCall(stdinData)) {
+    const hookHost = parseHookHost(flags.hook);
+    if (hookHost === 'antigravity') {
+      console.log(JSON.stringify({ decision: 'allow' }));
+    } else {
+      console.log(JSON.stringify({ ok: true, action: 'sensor.check-file', skipped: true, reason: 'Non-apply_edits call_mcp_tool' }));
+    }
+    return;
+  }
   const stdinCwd =
     (typeof stdinData?.cwd === 'string' && stdinData.cwd.trim())
       ? stdinData.cwd.trim()

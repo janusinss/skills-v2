@@ -1,6 +1,6 @@
 ---
 name: "web-accessibility"
-description: "Design and audit WCAG 2.2 AA/AAA web and native UI for semantic HTML, WAI-ARIA, keyboard focus, contrast, touch targets, and screen readers. Use when building UI components or running accessibility audits."
+description: "Design and audit WCAG 2.2 AA/AAA HTML, WAI-ARIA, and contrast. Use for accessible UI work."
 license: "MIT"
 ---
 

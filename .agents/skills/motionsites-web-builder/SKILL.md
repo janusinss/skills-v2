@@ -1,6 +1,6 @@
 ---
 name: motionsites-web-builder
-description: "Build cinematic landing pages, heroes, and interactive specs from 59 MIT motion/WebGL recipes and craft ratios, or emit builder prompts for Lovable, Bolt, and v0. Use when crafting high-craft web pages or specs."
+description: "Build cinematic sites from 59 MIT motion/WebGL recipes or prompts. Use for high-craft pages."
 license: MIT
 metadata:
   author: MotionSites

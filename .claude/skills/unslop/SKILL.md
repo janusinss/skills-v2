@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: "Transform vibecoded AI-looking UI into designed screens via 9 redline passes, URL snapshots, and RTL/CJK rules. Use when unslopping an existing screen; for automated gates use anti-ai-slop."
+description: "Redline AI-looking UI in 9 passes with URL snapshots and RTL. Use to fix existing screens."
 license: CC-BY-4.0
 ---
 

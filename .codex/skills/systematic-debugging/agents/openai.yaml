@@ -1,4 +1,4 @@
 interface:
   display_name: "Systematic Debugging"
-  short_description: "Isolate root causes of bugs and test failures through..."
+  short_description: "Isolate bug root causes via hypothesis-driven reproduction...."
   default_prompt: "Use $systematic-debugging for the relevant part of this task."

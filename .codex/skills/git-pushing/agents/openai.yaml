@@ -1,4 +1,4 @@
 interface:
   display_name: "Git Pushing"
-  short_description: "Stage, commit, and push intended git changes safely using..."
+  short_description: "Stage, commit, and push git changes with conventional..."
   default_prompt: "Use $git-pushing for the relevant part of this task."

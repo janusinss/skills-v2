@@ -1,6 +1,6 @@
 ---
 name: "modern-web-guidance"
-description: "Search Baseline modern web guides (<dialog>, Popover, Anchor Positioning, View Transitions, Scroll-Driven Animations, Passkeys, Sanitizer) and scan legacy patterns. Use for native HTML/CSS/DOM APIs; skip backend/infra."
+description: "Search Baseline HTML/CSS/DOM guides (dialog, Popover, Passkeys). Use for native web APIs."
 license: "Apache-2.0"
 ---
 

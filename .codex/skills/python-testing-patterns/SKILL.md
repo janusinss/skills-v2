@@ -1,6 +1,6 @@
 ---
 name: "python-testing-patterns"
-description: "Write fast, deterministic Python test suites with pytest fixtures, parametrization, hypothesis, and mocks. Use when authoring or refactoring Python tests."
+description: "Write deterministic pytest suites with fixtures and hypothesis. Use for Python unit tests."
 metadata:
   upstream-risk: "safe"
   upstream-source: "community"

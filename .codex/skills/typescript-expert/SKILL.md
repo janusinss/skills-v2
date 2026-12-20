@@ -1,6 +1,6 @@
 ---
 name: "typescript-expert"
-description: "Master advanced TypeScript: conditional/mapped types, template literals, strict tsconfig, and monorepo references. Use when solving complex TS types or build speed."
+description: "Solve advanced TypeScript types, strict tsconfig, and monorepos. Use for complex TS or builds."
 metadata:
   upstream-category: "framework"
   upstream-risk: "critical"

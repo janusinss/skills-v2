@@ -1,6 +1,6 @@
 ---
 name: async-python-patterns
-description: "Write high-concurrency Python with asyncio, task groups, async generators, and non-blocking I/O. Use when building async Python services or streaming workers."
+description: "Write async Python with asyncio, task groups, and streams. Use for concurrent Python services."
 risk: safe
 source: community
 date_added: "2026-02-27"

@@ -1,6 +1,6 @@
 ---
 name: agent-self-evaluation
-description: "Self-rate completed work on accuracy, completeness, clarity, actionability, and conciseness with evidence. Use after non-trivial tasks for a 1-5 scorecard."
+description: "Score completed work 1-5 on accuracy, clarity, and completeness. Use after non-trivial tasks."
 origin: ECC
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: playwright-skill
-description: "Automate browser checks with Playwright and Agent Browser CLI: warm-daemon layout audits, responsive screenshots, in-page a11y, CDP batch flows, and console monitoring. Use when verifying live web pages in a browser."
+description: "Run Playwright + Agent Browser CLI audits, screenshots, and CDP. Use to verify live pages."
 license: MIT
 compatibility: Requires Node.js 20+, npm, and network access on first setup to install Playwright and Chromium.
 metadata:

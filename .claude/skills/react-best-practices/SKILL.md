@@ -1,6 +1,6 @@
 ---
 name: react-best-practices
-description: "Optimize React and Next.js performance using Vercel rules for waterfalls, bundle size, and re-renders. Use for performance tuning; for hooks use react-patterns."
+description: "Apply Vercel rules for React/Next waterfalls and bundles. Use for perf; hooks in react-patterns."
 ---
 
 # Vercel React Best Practices

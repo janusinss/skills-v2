@@ -1,4 +1,4 @@
 interface:
   display_name: "Image To Code"
-  short_description: "Generate section design reference images first, analyze..."
+  short_description: "Generate section reference images and code matching sites...."
   default_prompt: "Use $image-to-code for the relevant part of this task."

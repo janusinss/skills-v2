@@ -1,4 +1,4 @@
 interface:
   display_name: "Brandkit"
-  short_description: "Generate visual brand-guideline bento boards, logo..."
+  short_description: "Generate visual brand-guideline bento boards and logo grids...."
   default_prompt: "Use $brandkit for the relevant part of this task."

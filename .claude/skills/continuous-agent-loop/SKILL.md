@@ -1,6 +1,6 @@
 ---
 name: continuous-agent-loop
-description: "Run autonomous agent loops with quality gates, evaluation checkpoints, dual-polarity ACE memory flywheel, and failure recovery. Use when orchestrating self-checking multi-step agent loops."
+description: "Run autonomous agent loops with gates, checkpoints, and ACE memory. Use for multi-step loops."
 ---
 
 # Continuous Agent Loop (Self-Improving 6-Stage Harness)

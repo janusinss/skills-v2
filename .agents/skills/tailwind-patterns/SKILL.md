@@ -1,6 +1,6 @@
 ---
 name: tailwind-patterns
-description: "Build maintainable UIs with Tailwind CSS v4: CSS-first @theme tokens, container queries, and composition. Use when configuring Tailwind v4 or utility-first styles."
+description: "Build UIs with Tailwind CSS v4 @theme tokens and container queries. Use for Tailwind v4."
 risk: none
 source: community
 date_added: "2026-02-27"

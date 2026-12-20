@@ -1,6 +1,6 @@
 ---
 name: database-design
-description: "Design relational and serverless database schemas, indexing strategies, normalization, and migrations. Use when modeling tables, choosing ORMs, or indexing."
+description: "Design SQL and serverless schemas, indexes, and migrations. Use when modeling tables or ORMs."
 risk: safe
 source: community
 date_added: "2026-02-27"

@@ -1,6 +1,6 @@
 ---
 name: mcp-builder
-description: "Build Model Context Protocol (MCP) servers in TypeScript or Python with well-typed tools, resources, and prompts. Use when creating or extending MCP servers."
+description: "Build typed Model Context Protocol (MCP) servers in TS or Python. Use for new MCP tools."
 license: Complete terms in LICENSE.txt
 risk: critical
 source: community

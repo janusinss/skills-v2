@@ -1,4 +1,4 @@
 interface:
   display_name: "Modern Web Guidance"
-  short_description: "Search Baseline modern web guides (<dialog>, Popover, Anchor..."
+  short_description: "Search Baseline HTML/CSS/DOM guides (dialog, Popover,..."
   default_prompt: "Use $modern-web-guidance for the relevant part of this task."

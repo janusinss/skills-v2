@@ -1,6 +1,6 @@
 ---
 name: "django-pro"
-description: "Build production Django 5.x apps with async views, Django REST Framework, Celery, and Channels. Use when developing, testing, or scaling Django backends."
+description: "Build Django 5.x apps with async views, DRF, Celery, and Channels. Use for Django backends."
 metadata:
   upstream-risk: "critical"
   upstream-source: "community"

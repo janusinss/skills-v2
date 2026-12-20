@@ -1,6 +1,6 @@
 ---
 name: prompt-enhancer-backend
-description: "Expand a backend concept into an API and data-layer spec: schemas, auth, queues, and master prompt. Use for backend-only specs; for full-stack use prompt-enhancer."
+description: "Expand backend ideas into API, schema, auth, and queue specs. Use for backend-only specs."
 ---
 
 # Prompt Enhancer: Backend & Data

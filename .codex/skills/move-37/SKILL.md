@@ -1,6 +1,6 @@
 ---
 name: "move-37"
-description: "Step back from a proposed solution to the real problem, ban obvious high-prior answers, search five orthogonal axes, and surface a grounded Move 37. Use when reframing hard problems or seeking unconventional approaches."
+description: "Ban obvious answers and search five axes for a grounded Move 37. Use to reframe hard problems."
 license: "MIT"
 ---
 

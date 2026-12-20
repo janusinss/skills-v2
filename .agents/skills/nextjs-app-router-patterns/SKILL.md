@@ -1,6 +1,6 @@
 ---
 name: nextjs-app-router-patterns
-description: "Architect Next.js 14+ App Router apps with parallel routes, streaming Suspense, and cache boundaries. Use for App Router architecture; for quick rules use nextjs-best-practices."
+description: "Architect Next.js 14+ App Router, Suspense, and caching. Use for layout; rules in best-practices."
 risk: safe
 source: community
 date_added: "2026-02-27"

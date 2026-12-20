@@ -1,6 +1,6 @@
 ---
 name: "agent-browser"
-description: "Automate browsers, inspect accessibility-tree snapshots (@eN refs), fill forms, and test web flows with Vercel Agent Browser CLI. Use when navigating pages, testing UI flows, or automating browsers alongside Playwright."
+description: "Automate browsers via Vercel Agent Browser CLI and @eN refs. Use for UI flows with Playwright."
 license: "Apache-2.0"
 compatibility: "Requires Node.js 20+, global agent-browser CLI (npm install -g agent-browser), and Chrome via agent-browser install."
 allowed-tools: "Bash(agent-browser:*) Bash(node:*) Read"

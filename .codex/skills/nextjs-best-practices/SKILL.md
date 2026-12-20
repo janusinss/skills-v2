@@ -1,6 +1,6 @@
 ---
 name: "nextjs-best-practices"
-description: "Apply concise Next.js App Router rules for Server vs Client Components, fetching, caching, and Server Actions. Use when writing Next.js code; for architecture use nextjs-app-router-patterns."
+description: "Apply Next.js App Router rules for RSC, fetch, and actions. Use for code over architecture."
 metadata:
   upstream-risk: "critical"
   upstream-source: "community"

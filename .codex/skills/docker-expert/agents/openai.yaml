@@ -1,4 +1,4 @@
 interface:
   display_name: "Docker Expert"
-  short_description: "Author optimized multi-stage Dockerfiles, hardened container..."
+  short_description: "Write multi-stage Dockerfiles, hardened images, and Compose..."
   default_prompt: "Use $docker-expert for the relevant part of this task."

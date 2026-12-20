@@ -1,4 +1,4 @@
 interface:
   display_name: "Spec Driven Delivery"
-  short_description: "Run spec-driven delivery with clarify, read-only analyze,..."
+  short_description: "Run clarify, analyze, converge, and brownfield spec..."
   default_prompt: "Use $spec-driven-delivery for the relevant part of this task."

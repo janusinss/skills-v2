@@ -1,6 +1,6 @@
 ---
 name: code-review-checklist
-description: "Review pull requests systematically across correctness, security, performance, tests, and maintainability. Use when conducting code reviews or PR audits."
+description: "Review PRs for correctness, security, perf, tests, and maintainability. Use for code audits."
 ---
 
 # Code Review Checklist

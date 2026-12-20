@@ -1,6 +1,6 @@
 ---
 name: deep-research
-description: "Conduct multi-agent deep research by spawning parallel subagents that search primary sources, verify quotes, and synthesize cited reports. Use for broad surveys, comparisons, or /be-ambitious evidence gathering."
+description: "Run parallel subagents to search primary sources and cite quotes. Use for surveys or research."
 license: Apache-2.0
 ---
 

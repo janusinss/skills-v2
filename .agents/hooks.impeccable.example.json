@@ -2,16 +2,11 @@
   "skills-v2-designer": {
     "PostToolUse": [
       {
-        "matcher": "edit_file|write_file",
+        "matcher": "edit_file|write_file|.*apply_edits|call_mcp_tool",
         "hooks": [
           {
             "type": "command",
-            "command": "node scripts/agy-hook-runner.cjs impeccable",
-            "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "node scripts/agy-hook-runner.cjs craft-gate-edit",
+            "command": "node scripts/agy-hook-runner.cjs craft-gate-edit-bundle",
             "timeout": 5
           }
         ]
@@ -20,28 +15,8 @@
     "Stop": [
       {
         "type": "command",
-        "command": "node scripts/agy-hook-runner.cjs impeccable",
-        "timeout": 30
-      },
-      {
-        "type": "command",
-        "command": "node scripts/agy-hook-runner.cjs craft-gate-stop",
-        "timeout": 15
-      },
-      {
-        "type": "command",
-        "command": "node scripts/agy-hook-runner.cjs tasteskill-gate",
+        "command": "node scripts/agy-hook-runner.cjs craft-gate-stop-bundle",
         "timeout": 600
-      },
-      {
-        "type": "command",
-        "command": "node scripts/agy-hook-runner.cjs avoid-ai-writing",
-        "timeout": 15
-      },
-      {
-        "type": "command",
-        "command": "node scripts/swarm-stop-guard.cjs",
-        "timeout": 10
       }
     ]
   }

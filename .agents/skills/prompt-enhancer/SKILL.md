@@ -1,6 +1,6 @@
 ---
 name: prompt-enhancer
-description: "Expand a raw product idea into a full-stack specification with data models, P0-P3 priorities, and master prompt. Use for full-stack specs; see -frontend/-backend for single-tier."
+description: "Expand raw ideas into full-stack specs, models, and P0-P3 plans. Use for full-stack specs."
 ---
 
 # Prompt Enhancer (Full-Stack Product & Systems Spec)

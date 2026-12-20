@@ -1,4 +1,4 @@
 interface:
   display_name: "Agent Self Evaluation"
-  short_description: "Self-rate completed work on accuracy, completeness, clarity,..."
+  short_description: "Score completed work 1-5 on accuracy, clarity, and..."
   default_prompt: "Use $agent-self-evaluation for the relevant part of this task."

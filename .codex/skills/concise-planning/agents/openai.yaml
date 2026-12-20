@@ -1,4 +1,4 @@
 interface:
   display_name: "Concise Planning"
-  short_description: "Produce clear, atomic, numbered implementation checklists..."
+  short_description: "Write atomic, numbered implementation checklists with..."
   default_prompt: "Use $concise-planning for the relevant part of this task."

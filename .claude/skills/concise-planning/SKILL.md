@@ -1,6 +1,6 @@
 ---
 name: concise-planning
-description: "Produce clear, atomic, numbered implementation checklists with verification steps before coding. Use when the user asks for an actionable plan for a coding task."
+description: "Write atomic, numbered implementation checklists with checks. Use when asked for a coding plan."
 ---
 
 # Concise Planning

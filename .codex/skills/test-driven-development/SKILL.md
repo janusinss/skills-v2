@@ -1,6 +1,6 @@
 ---
 name: "test-driven-development"
-description: "Follow strict Red-Green-Refactor TDD: write the failing test first, then minimal passing code, then refactor. Use when implementing any new feature or bugfix."
+description: "Run strict Red-Green-Refactor TDD with failing tests first. Use for features or bugfixes."
 metadata:
   upstream-risk: "critical"
   upstream-source: "community"

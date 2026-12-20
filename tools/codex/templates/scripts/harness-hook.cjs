@@ -60,6 +60,43 @@ function parseJsonSafe(raw) {
   }
 }
 
+function parseMaybeJsonObject(val) {
+  if (!val) return null;
+  if (typeof val === 'object' && !Array.isArray(val)) return val;
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+function isNonApplyEditsMcpCall(stdinObj) {
+  if (!stdinObj || typeof stdinObj !== 'object') return false;
+  const toolName = String(stdinObj.tool_name || stdinObj.toolName || stdinObj.toolCall?.name || '').trim();
+  if (toolName !== 'call_mcp_tool') return false;
+  const containers = [
+    parseMaybeJsonObject(stdinObj.toolCall?.args) || parseMaybeJsonObject(stdinObj.toolCall?.arguments),
+    parseMaybeJsonObject(stdinObj.tool_input),
+    parseMaybeJsonObject(stdinObj.input),
+    stdinObj,
+  ];
+  for (const obj of containers) {
+    if (!obj || typeof obj !== 'object') continue;
+    const wrapped = obj === stdinObj ? obj.ToolName : (obj.ToolName ?? obj.toolName ?? obj.tool_name);
+    if (typeof wrapped === 'string' && wrapped.trim() && wrapped.trim().toLowerCase() !== 'call_mcp_tool') {
+      return !/apply_edits$/i.test(wrapped.trim());
+    }
+  }
+  return true;
+}
+
 function shouldBypassStop(stdinObj) {
   return Boolean(
     stdinObj &&
@@ -70,12 +107,14 @@ function shouldBypassStop(stdinObj) {
 
 async function main() {
   try {
-    const spec = ACTION_SPECS[String(process.argv[2] || '').trim().toLowerCase()];
+    const action = String(process.argv[2] || '').trim().toLowerCase();
+    const spec = ACTION_SPECS[action];
     if (!spec) process.exit(0);
 
     const rawStdin = await readStdin(STDIN_TIMEOUT_MS);
     const stdinObj = parseJsonSafe(rawStdin);
     if (spec.stopGate && shouldBypassStop(stdinObj)) process.exit(0);
+    if ((action === 'sensor' || action === 'code-gate-edit') && isNonApplyEditsMcpCall(stdinObj)) process.exit(0);
 
     const codexDir = path.resolve(__dirname, '..');
     const workspaceRoot =
@@ -105,4 +144,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { main };
+module.exports = { main, isNonApplyEditsMcpCall };

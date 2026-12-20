@@ -365,7 +365,7 @@ try {
       VERIFY_AGY_TARGET: targetDir,
       VERIFY_AGY_MODE: mode,
     },
-    timeoutMs: 30000,
+    timeoutMs: 90000,
   });
   return { res, parsed: parseJsonSafe(res.stdout) };
 }
@@ -2294,6 +2294,8 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
   fs.copyFileSync(path.join(repoRoot, '.agents', 'rules', 'learned-invariants.md'), path.join(smokeDir, '.agents', 'rules', 'learned-invariants.md'));
   fs.copyFileSync(path.join(repoRoot, '.agents', 'hooks.example.json'), path.join(smokeDir, '.agents', 'hooks.json'));
   fs.copyFileSync(path.join(repoRoot, '.agents', 'scripts', 'swarm-stop-guard.cjs'), path.join(smokeDir, '.agents', 'scripts', 'swarm-stop-guard.cjs'));
+  const smokeAgyRunner = path.join(smokeDir, '.agents', 'scripts', 'agy-hook-runner.cjs');
+  fs.copyFileSync(path.join(repoRoot, '.agents', 'scripts', 'agy-hook-runner.cjs'), smokeAgyRunner);
   fs.writeFileSync(path.join(smokeDir, 'AGENTS.md'), formatAgyPolicy(fs.readFileSync(path.join(repoRoot, 'AGENTS.md'), 'utf8'), 'harness'), 'utf8');
   fs.writeFileSync(path.join(smokeDir, 'src', 'app.js'), 'export const version = 1;\n', 'utf8');
   fs.writeFileSync(path.join(smokeDir, 'README.md'), '# Smoke Repo\n', 'utf8');
@@ -2332,6 +2334,118 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     'harness sensor check-file (allowed=0, out-of-scope=2)',
     sensorAllow.status === 0 && sensorBlock.status === 2,
     `allowed=${sensorAllow.status}, out-of-scope=${sensorBlock.status}`
+  );
+
+  // Native apply_edits + call_mcp_tool bridge (CI-portable synthetic payloads, no plugin dir required)
+  const mcpApplyOutOfScope = JSON.stringify({
+    tool_name: 'mcp_agy-dart_fast_apply_edits',
+    tool_input: {
+      cwd: smokeDir,
+      edits: [{ path: 'src/app.js' }, { path: 'README.md' }],
+    },
+    cwd: smokeDir,
+  });
+  const mcpApplyStringEdits = JSON.stringify({
+    tool_name: 'mcp_agy-dart_fast_apply_edits',
+    tool_input: {
+      cwd: smokeDir,
+      edits: JSON.stringify([{ path: 'src/app.js' }, { path: 'README.md' }]),
+    },
+    cwd: smokeDir,
+  });
+  const mcpWrappedApplyOutOfScope = JSON.stringify({
+    tool_name: 'call_mcp_tool',
+    tool_input: {
+      ServerName: 'agy-dart',
+      ToolName: 'fast_apply_edits',
+      Arguments: { cwd: smokeDir, edits: [{ path: 'README.md' }] },
+    },
+    cwd: smokeDir,
+  });
+  const mcpBatchSearchObj = {
+    tool_name: 'call_mcp_tool',
+    tool_input: {
+      ServerName: 'agy-dart',
+      ToolName: 'batch_search',
+      Arguments: { query: 'hello' },
+    },
+    cwd: smokeDir,
+  };
+  const mcpBatchSearchPayload = JSON.stringify(mcpBatchSearchObj);
+  const [
+    mcpApplyDenyRes,
+    mcpApplyStrDenyRes,
+    mcpWrappedDenyRes,
+    harnessBundleDenyRes,
+  ] = await Promise.all([
+    spawnAsync(process.execPath, [smokeHarness, 'sensor', 'check-file', '--hook', 'antigravity', '--task', 'smoke-1'], {
+      cwd: smokeDir, input: mcpApplyOutOfScope, env: noCacheEnv, timeoutMs: 10000,
+    }),
+    spawnAsync(process.execPath, [smokeHarness, 'sensor', 'check-file', '--hook', 'antigravity', '--task', 'smoke-1'], {
+      cwd: smokeDir, input: mcpApplyStringEdits, env: noCacheEnv, timeoutMs: 10000,
+    }),
+    spawnAsync(process.execPath, [smokeHarness, 'sensor', 'check-file', '--hook', 'antigravity', '--task', 'smoke-1'], {
+      cwd: smokeDir, input: mcpWrappedApplyOutOfScope, env: noCacheEnv, timeoutMs: 10000,
+    }),
+    spawnAsync(process.execPath, [smokeAgyRunner, 'harness-post-edit-bundle'], {
+      cwd: path.join(smokeDir, '.agents'), input: mcpApplyOutOfScope, env: noCacheEnv, timeoutMs: 10000,
+    }),
+  ]);
+  // Measure fast-exit batch_search latency sequentially (uncontended)
+  const mcpSearchFastRes = await spawnAsync(process.execPath, [smokeHarness, 'sensor', 'check-file', '--hook', 'antigravity', '--task', 'smoke-1'], {
+    cwd: smokeDir, input: mcpBatchSearchPayload, env: noCacheEnv, timeoutMs: 10000,
+  });
+  const harnessBundleSearchRes = await spawnAsync(process.execPath, [smokeAgyRunner, 'harness-post-edit-bundle'], {
+    cwd: path.join(smokeDir, '.agents'), input: mcpBatchSearchPayload, env: noCacheEnv, timeoutMs: 10000,
+  });
+  const mcpApplyDenyOk = parseJsonSafe(mcpApplyDenyRes.stdout)?.decision === 'deny';
+  const mcpApplyStrDenyOk = parseJsonSafe(mcpApplyStrDenyRes.stdout)?.decision === 'deny';
+  const mcpWrappedDenyOk = parseJsonSafe(mcpWrappedDenyRes.stdout)?.decision === 'deny';
+  const mcpSearchFastOk = parseJsonSafe(mcpSearchFastRes.stdout)?.decision === 'allow' && mcpSearchFastRes.durationMs <= 500;
+  const harnessBundleDenyOk = parseJsonSafe(harnessBundleDenyRes.stdout)?.decision === 'deny';
+  const harnessBundleSearchOk = parseJsonSafe(harnessBundleSearchRes.stdout)?.decision === 'allow' && harnessBundleSearchRes.durationMs <= 500;
+  gate.check(
+    'Harness apply_edits + call_mcp_tool bridge (deny out-of-scope + fast-exit batch_search <=500ms uncontended)',
+    mcpApplyDenyOk && mcpApplyStrDenyOk && mcpWrappedDenyOk && mcpSearchFastOk && harnessBundleDenyOk && harnessBundleSearchOk,
+    `applyDeny=${mcpApplyDenyOk}, strEditsDeny=${mcpApplyStrDenyOk}, wrappedDeny=${mcpWrappedDenyOk}, search=${parseJsonSafe(mcpSearchFastRes.stdout)?.decision}/${mcpSearchFastRes.durationMs}ms, bundleDeny=${harnessBundleDenyOk}, bundleSearch=${harnessBundleSearchRes.durationMs}ms`
+  );
+  const agyRunnerMod = require(path.join(repoRoot, '.agents', 'scripts', 'agy-hook-runner.cjs'));
+  const tInProc = performance.now();
+  const inProcSkip = agyRunnerMod.isNonApplyEditsMcpCall(mcpBatchSearchObj);
+  const inProcMs = performance.now() - tInProc;
+  const expectedAppWeb = path.join(smokeDir, 'apps', 'web');
+  const relCwdRes = agyRunnerMod.extractHookEditTargets({
+    tool_name: 'call_mcp_tool',
+    tool_input: {
+      ServerName: 'agy-dart',
+      ToolName: 'fast_apply_edits',
+      Arguments: { cwd: 'apps/web', edits: [{ path: 'src/Hero.tsx' }] },
+    },
+    cwd: smokeDir,
+  }, path.join(smokeDir, '.agents'));
+  const relCwdOk =
+    relCwdRes.effectiveCwd === expectedAppWeb &&
+    relCwdRes.files.includes(path.join(expectedAppWeb, 'src', 'Hero.tsx'));
+  const snakeCaseOk = agyRunnerMod.isNonApplyEditsMcpCall({
+    tool_name: 'call_mcp_tool',
+    tool_input: {
+      server_name: 'agy-dart',
+      tool_name: 'apply_edits',
+      arguments: { edits: [{ path: 'src/App.tsx' }] },
+    },
+  }) === false;
+  const mergedWithCtx = agyRunnerMod.mergeHookOutputs([
+    { decision: 'continue', reason: '' },
+    { decision: 'continue', reason: 'fix lint' },
+    { hookSpecificOutput: { additionalContext: 'slop found' } },
+  ], 'post-edit');
+  const mergeCtxOk =
+    mergedWithCtx.decision === 'continue' &&
+    mergedWithCtx.reason === 'fix lint | slop found';
+  gate.check(
+    'Harness hook regressions (in-proc <5ms, relative Arguments.cwd, snake_case tool_name, mergeHookOutputs context)',
+    inProcSkip === true && inProcMs < 5 && relCwdOk && snakeCaseOk && mergeCtxOk,
+    `inProc=${inProcSkip}/${inProcMs.toFixed(2)}ms, relCwd=${relCwdOk}, snakeCase=${snakeCaseOk}, mergeCtx=${mergeCtxOk}`
   );
 
   // verify run --parallel
@@ -3496,6 +3610,113 @@ async function runGate3(tmpRoot, opts) {
     slopHits === expectedTotalSlop && missedSlop.length === 0 && impSlopOk && cleanFps.length === 0
       ? `${expectedTotalSlop}/${expectedTotalSlop} slop recall (${expectedCraftCount}/${expectedCraftCount} craft-gate + avoid-ai-writing + impeccable S01 + sub-checks), 0/${expectedTotalClean} clean FP`
       : `recall=${slopHits}/${expectedTotalSlop} impS01=${impSlopOk} missed=[${missedSlop.join('; ')}] cleanFP=[${cleanFps.join('; ')}]`
+  );
+
+  // Composite AGY runner bundle + call_mcp_tool(apply_edits / batch_search) checks (CI-portable)
+  const bundleSlopDir = path.join(tmpRoot, 'agy bundle slop dir');
+  fs.mkdirSync(path.join(bundleSlopDir, 'src'), { recursive: true });
+  const bundleSlopFile = path.join(bundleSlopDir, 'src', 'Slop.html');
+  const bundleCleanFile = path.join(bundleSlopDir, 'src', 'Clean.html');
+  fs.writeFileSync(bundleSlopFile, BENCHMARK_FIXTURES['S01-neon-slop.html'], 'utf8');
+  fs.writeFileSync(bundleCleanFile, BENCHMARK_FIXTURES['C01-clean-track-a.html'].replace('"IBM Plex Sans", ', ''), 'utf8');
+  const mcpApplySlopPayload = JSON.stringify({
+    tool_name: 'call_mcp_tool',
+    tool_input: {
+      ServerName: 'agy-dart',
+      ToolName: 'apply_edits',
+      Arguments: { cwd: bundleSlopDir, edits: [{ path: 'src/Slop.html' }] },
+    },
+    cwd: bundleSlopDir,
+  });
+  const mcpApplyCleanPayload = JSON.stringify({
+    tool_name: 'call_mcp_tool',
+    tool_input: {
+      ServerName: 'agy-dart',
+      ToolName: 'apply_edits',
+      Arguments: { cwd: bundleSlopDir, edits: [{ path: 'src/Clean.html' }] },
+    },
+    cwd: bundleSlopDir,
+  });
+  const mcpSearchDesPayload = JSON.stringify({
+    tool_name: 'call_mcp_tool',
+    tool_input: {
+      ServerName: 'agy-dart',
+      ToolName: 'batch_search',
+      Arguments: { query: 'hero' },
+    },
+    cwd: bundleSlopDir,
+  });
+  const bundleStopPayload = JSON.stringify({ cwd: agyDesDir });
+
+  const inProcSearchStart = performance.now();
+  const inProcSearchOut = craftGateMod.runGate(
+    { hook: 'antigravity', phase: 'post-edit', files: [], json: false },
+    JSON.parse(mcpSearchDesPayload),
+    bundleSlopDir
+  );
+  const inProcSearchMs = Math.round((performance.now() - inProcSearchStart) * 100) / 100;
+
+  const [
+    craftMcpSlopRes,
+    craftMcpSearchRes,
+    bundleEditCleanRes,
+    bundleEditSlopRes,
+    bundleEditSearchRes,
+    bundleStopCleanRes,
+  ] = await Promise.all([
+    spawnAsync(process.execPath, [craftGateScript, '--hook', 'antigravity', '--phase', 'post-edit'], {
+      cwd: bundleSlopDir, input: mcpApplySlopPayload, timeoutMs: 10000,
+    }),
+    spawnAsync(process.execPath, [craftGateScript, '--hook', 'antigravity', '--phase', 'post-edit'], {
+      cwd: bundleSlopDir, input: mcpSearchDesPayload, timeoutMs: 10000,
+    }),
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-edit-bundle', {
+      cwd: path.join(agyDesDir, '.agents'), input: mcpApplyCleanPayload, timeoutMs: 10000,
+    }),
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-edit-bundle', {
+      cwd: path.join(agyDesDir, '.agents'), input: mcpApplySlopPayload, timeoutMs: 10000,
+    }),
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-edit-bundle', {
+      cwd: path.join(agyDesDir, '.agents'), input: mcpSearchDesPayload, timeoutMs: 10000,
+    }),
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-stop-bundle', {
+      cwd: path.join(agyDesDir, '.agents'), input: bundleStopPayload, timeoutMs: 15000,
+    }),
+  ]);
+
+  const craftMcpSlopJson = parseJsonSafe(craftMcpSlopRes.stdout);
+  const craftMcpSearchJson = parseJsonSafe(craftMcpSearchRes.stdout);
+  const bundleEditCleanJson = parseJsonSafe(bundleEditCleanRes.stdout);
+  const bundleEditSlopJson = parseJsonSafe(bundleEditSlopRes.stdout);
+  const bundleEditSearchJson = parseJsonSafe(bundleEditSearchRes.stdout);
+  const bundleStopCleanJson = parseJsonSafe(bundleStopCleanRes.stdout);
+
+  gate.check(
+    'Designer call_mcp_tool(apply_edits) flagged & batch_search fast-exits (<250ms cli / <5ms in-proc)',
+    craftMcpSlopRes.status === 0 &&
+      String(craftMcpSlopJson?.hookSpecificOutput?.additionalContext || '').includes('designer-craft-gate:') &&
+      craftMcpSearchRes.status === 0 &&
+      craftMcpSearchRes.durationMs < 250 &&
+      Object.keys(craftMcpSearchJson || {}).length === 0 &&
+      inProcSearchMs < 5 &&
+      inProcSearchOut.stdout.trim() === '{}',
+    `slopCtx=${Boolean(craftMcpSlopJson?.hookSpecificOutput?.additionalContext)}, cliSearch=${craftMcpSearchRes.durationMs}ms, inProcSearch=${inProcSearchMs}ms`
+  );
+
+  gate.check(
+    'AGY composite bundles (craft-gate-edit-bundle + craft-gate-stop-bundle) on space paths',
+    bundleEditCleanRes.status === 0 &&
+      bundleEditCleanJson !== null &&
+      !String(bundleEditCleanJson?.hookSpecificOutput?.additionalContext || '').includes('designer-craft-gate:') &&
+      bundleEditSlopRes.status === 0 &&
+      String(bundleEditSlopJson?.hookSpecificOutput?.additionalContext || '').includes('designer-craft-gate:') &&
+      bundleEditSearchRes.status === 0 &&
+      bundleEditSearchRes.durationMs < 250 &&
+      Object.keys(bundleEditSearchJson || {}).length === 0 &&
+      bundleStopCleanRes.status === 0 &&
+      bundleStopCleanJson !== null &&
+      bundleStopCleanRes.stderr.trim() === '',
+    `cleanExit=${bundleEditCleanRes.status}, slopCtx=${String(bundleEditSlopJson?.hookSpecificOutput?.additionalContext || '').slice(0, 48)}, search=${bundleEditSearchRes.durationMs}ms, stopExit=${bundleStopCleanRes.status}`
   );
 
   // Open-stdin CLI latency check for designer-craft-gate.cjs (< 500 ms)

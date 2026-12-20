@@ -1,6 +1,6 @@
 ---
 name: api-security-best-practices
-description: "Harden APIs with JWT/OAuth2 auth, RBAC, input validation, rate limiting, and OWASP API Top 10 defenses. Use when securing REST or GraphQL endpoints."
+description: "Harden APIs with JWT, OAuth2, RBAC, rate limits, and OWASP Top 10. Use for REST/GraphQL auth."
 risk: critical
 source: community
 date_added: "2026-02-27"

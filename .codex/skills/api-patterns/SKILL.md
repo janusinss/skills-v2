@@ -1,6 +1,6 @@
 ---
 name: "api-patterns"
-description: "Select and design REST, GraphQL, or tRPC APIs: response envelopes, versioning, pagination, and errors. Use when designing API contracts or choosing API styles."
+description: "Design REST, GraphQL, or tRPC APIs, envelopes, pagination, and errors. Use for API contracts."
 metadata:
   upstream-risk: "none"
   upstream-source: "community"
