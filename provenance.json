@@ -15,15 +15,15 @@
       "commit": "1db5fe0ee5fb66edeed895fff9f562276d8329ee",
       "license": "Apache-2.0",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "6757b09d86164ba31c6412f41c9b43427ed44acd7b2d0e935d8e4503039bfa51"
+      "contentHash": "104cae21e60326619d4a72da75342513fc69901ac963e14f0f7d3d54b258da18"
     },
     "agent-self-evaluation": {
       "source": "affaan-m/everything-claude-code",
       "sourceType": "github",
-      "commit": "d2ef2680594f9a17526a6e1a2e18b3d242c5d17b",
+      "commit": "794513ac4b188d2bca645a9e44e258c89c8ba92e",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "83b60686a74e6affd6cbced7d11b5382332f8df5ba283d10aac4ba78276c1f06"
+      "contentHash": "ec3ad0a49ec049bfa96b258a0eeea38290e0cfae6dccb4927d5b6926c37a6185"
     },
     "anti-ai-slop": {
       "source": "original",
@@ -49,21 +49,13 @@
       "modified": "description/references updated in skills-v2",
       "contentHash": "77884120e31216a00a8dc11f6dec04859cb1c94e0c280d553e8f9558097c2135"
     },
-    "application-security-testing": {
-      "source": "usestrix/strix",
-      "sourceType": "github",
-      "commit": "4719329d1c3eb0db796714397551945c514a2301",
-      "license": "Apache-2.0",
-      "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "f500b1b8da9f77c22183afbc6cc889f73eb85087c834f8ca198b9867497b1e7e"
-    },
     "archify": {
       "source": "tt-a1i/archify",
       "sourceType": "github",
-      "commit": "e37848822238e3a61b12739185cdadd49843a620",
+      "commit": "7b8bf79125ce839b775cb5d538976f041ebaa3e2",
       "license": "Apache-2.0",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "db5fd351c8562c8281f4d65efd1016690778fda83cb352c07bfb385e0b4ebc1f"
+      "contentHash": "eb203b7adf53be238e70f02d8208e5bc5a5808a356333d6d161949d05beb9a89"
     },
     "architecture-decision-records": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -100,10 +92,10 @@
     "avoid-ai-writing": {
       "source": "conorbronsdon/avoid-ai-writing",
       "sourceType": "github",
-      "commit": "d2c789e2d65dc1056cae7644cf421f0ed6d00d10",
+      "commit": "e65f9c29fcaea67f3f60f3a868e3facf2f37dd97",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "a49e7865c04567b30fc6dc972d1df6086a29c038f557184c174ebb6f16bfd3cf"
+      "contentHash": "50766d4ff44a9ed161f509f49be119559a52176195edced5ffc421a0dbd6315f"
     },
     "backend-dev-guidelines": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -119,7 +111,7 @@
       "commit": "6ac2463d48e83bc68310cb305c3c3e7f59d80b0e",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "ddf1d5daf219d0dd35bc37a5ac3ddad85d3d65a37747fa39dad3c2a11edc141c"
+      "contentHash": "8946c70f7f0d35118c5421678ed6dc65e2e5820dc446f277361948708b90be92"
     },
     "be-delusional": {
       "source": "DannyMac180/skills",
@@ -140,10 +132,10 @@
     "chrome-extensions": {
       "source": "GoogleChrome/modern-web-guidance",
       "sourceType": "github",
-      "commit": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
       "license": "Apache-2.0",
-      "modified": null,
-      "contentHash": "93c513c832dca2faec00a119e6da80d265c62dc08b4c21164ae50100fd2ae8e6"
+      "modified": "description/references updated in skills-v2",
+      "contentHash": "68701deeff627db0808df618b58a0c4f2b279372a6470a0cde85f358777a1118"
     },
     "ci-security-scanning-with-strix": {
       "source": "usestrix/strix",
@@ -188,7 +180,7 @@
     "continuous-agent-loop": {
       "source": "affaan-m/everything-claude-code",
       "sourceType": "github",
-      "commit": "d2ef2680594f9a17526a6e1a2e18b3d242c5d17b",
+      "commit": "794513ac4b188d2bca645a9e44e258c89c8ba92e",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
       "contentHash": "9c353bdd3e4a1408b103a93bec408be5b986164c0203a25120cd26e4ea767d9e"
@@ -201,13 +193,21 @@
       "modified": "description/references updated in skills-v2",
       "contentHash": "51a4b495e8c67ed35c90c43f11f715179f5589adc58b1bac1cb0bb321313e3da"
     },
+    "deep-research": {
+      "source": "google-gemini/demolab",
+      "sourceType": "github",
+      "commit": "482f4ef68d6faf4daca4443aca7a63d073f8f21d",
+      "license": "Apache-2.0",
+      "modified": null,
+      "contentHash": "89e23725c49215035e59510fd93380c88543db9c80b797dc0ebf727e544e5e11"
+    },
     "design-taste-frontend": {
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github",
-      "commit": "f6b76575f949707b4e3c37cd86cb44b0b98643e8",
+      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "69d332ab89e6d2275d116e6c326c38fe5792bf56da3472117be85f5cdcef5e51"
+      "contentHash": "8613edb0537b1acf3be307dde553c499a3ee17b855e63019bd8fc81307253c08"
     },
     "django-pro": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -236,10 +236,10 @@
     "extract-taste": {
       "source": "ibelick/skills",
       "sourceType": "github",
-      "commit": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+      "commit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "456c857385c7adc2079b89588856d9edc594b3b8fd6ca2c0da9b0ebafc5ce023"
+      "contentHash": "b95253ce3cdfd77485818431bf58fe64149133718c88aaf9269e766b8d7fc9f7"
     },
     "fastapi-templates": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -308,10 +308,10 @@
     "impeccable": {
       "source": "pbakaus/impeccable",
       "sourceType": "github",
-      "commit": "b5394650b94dbf5e6d03baa8765070bff6aa8d86",
+      "commit": "ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f",
       "license": "Apache-2.0",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "dffe2d1cabaaf684b0a6f4cbfb9564bfb1c6d479c969551e33f2927adaf87181"
+      "contentHash": "91c20c0aceda60b7977efba210153c4f21d4965a1a013fc54657643998fb1180"
     },
     "learn": {
       "source": "original",
@@ -340,10 +340,10 @@
     "modern-web-guidance": {
       "source": "GoogleChrome/modern-web-guidance",
       "sourceType": "github",
-      "commit": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
       "license": "Apache-2.0",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "c88292c3940d1b177859f31b3d7b6e7789792a2efdfefd7b9eba18a40674af40"
+      "contentHash": "d482056330d6465d9ff64ba4ebfa3d70d26192b443de9e6105fef36d65df0a06"
     },
     "motionsites-web-builder": {
       "source": "Motionsites-AI/claude-skill",
@@ -351,7 +351,7 @@
       "commit": "a57e6d245ec4982fd804db5ac38711569bdfd094",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "7c72213e3f678313cb9e7c6e27d0affba833a7402db033715e8ebb34659bf195"
+      "contentHash": "51445450926251beaa7c14b6577d9b453ff44b1cc59431a3f685f6db61bee412"
     },
     "move-37": {
       "source": "DannyMac180/skills",
@@ -359,7 +359,7 @@
       "commit": "6ac2463d48e83bc68310cb305c3c3e7f59d80b0e",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "a6653c109880a1421d6d68f5e359daa855d85d700d39519e7f114bbaf636e4bc"
+      "contentHash": "e64640165e0a74bd27e81c96bf5e3268f0e58f3c070d0ad3697bcc1218809c2e"
     },
     "nano-banana-assets": {
       "source": "original",
@@ -367,7 +367,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "742176def187c2be91dbba753f7a10a68070b54b6faef743c849d7fb36551340"
+      "contentHash": "50a4cedfb7c3c5ea6388aebbc6795122e74aed9d3d333561fac674b964ce6565"
     },
     "nano-banana-parallax": {
       "source": "google-gemini/demolab",
@@ -455,7 +455,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "bdd42e0665eeee893779ab49fefc970a1a15897985c4010147d038fbf1137d89"
+      "contentHash": "ed41fed3d90c178c9458029fa46419b89a7f8003c9496250ceff75f9b3bfc7c3"
     },
     "prompt-enhancer-backend": {
       "source": "original",
@@ -492,10 +492,10 @@
     "react-best-practices": {
       "source": "vercel-labs/agent-skills",
       "sourceType": "github",
-      "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "2c78f5f5f5de713ce0dc2907be5fa13739308190e6e3c30724f0885727d5229e"
+      "contentHash": "5ee16c349568ab119409e9fa84b707abd7901f9748198efbad1337bdba024969"
     },
     "react-patterns": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -516,10 +516,10 @@
     "security-audit": {
       "source": "cloudflare/security-audit-skill",
       "sourceType": "github",
-      "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "87553a4cd5fb6d2663cbd1988e00517461790cdcd01f83c0c6c9cdc82ccb40e7"
+      "contentHash": "18cbdba48b83d4d7524d08efe871042175924ab549f88965c6765f7d0b45b7f7"
     },
     "seo-audit": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -535,7 +535,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "0f2d80e8b300ef74dc3f830e3e80f1cce0af3c30fbe70e8ce8001f24b615e439"
+      "contentHash": "d0a9967948588c13e6c3b99e5fdf08ef774fd8609d9ea597cb9c2bb8fadee17e"
     },
     "systematic-debugging": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -588,18 +588,18 @@
     "ui-styling": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",
-      "commit": "a242a3ed43da69dd0bcf265f54a6082111ec1988",
+      "commit": "8509e35047841af7ea840330e6b583047bdbb724",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "8dd6b3cb8b76cc1c3eeaf8b45998ce5904958aa2fbbf207f8789e2ff3d1783c4"
+      "contentHash": "639cbb92ce0efa72a35786d4b2cfad68dd0437286271fbdc357b72c72d7423d9"
     },
     "unslop": {
       "source": "heydamir/unslop",
       "sourceType": "github",
-      "commit": "620163eedb3529d9cd23a3994ed8d287d06f760d",
+      "commit": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd",
       "license": "CC-BY-4.0",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "ed7be1eb1d9be560a9ee19031a1fd9faff0e885dceec7911b79f13c18d349b62"
+      "contentHash": "f2399cf7e2ee92c26694576570357804fc10f3b27ccaa14845aced8e2c91e13f"
     },
     "untangle-codebase": {
       "source": "caldoai/skills",

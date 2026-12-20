@@ -90,7 +90,7 @@ If any axis scored 3 or below:
 To hand off structured lessons into the 3-tier Memory Flywheel, run `scripts/evaluate.py --json` and pipe the JSON into `harness.mjs eval ingest --from-json -`:
 
 - Critical axis gaps (`<= 2`) become staged `regression` candidates.
-- Verified high-score deliveries (`>= 4.5` average with no axis `<= 2`) become staged `exemplar` candidates for [learn](../learn/SKILL.md).
+- Verified high-score deliveries (`>= 4.5` average with no axis `<= 2`) become staged `exemplar` candidates for `learn` (Harness mode).
 
 ## Code Examples
 

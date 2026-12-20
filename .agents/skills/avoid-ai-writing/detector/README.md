@@ -109,7 +109,7 @@ CommonJS).
 | `document_classification` | string | `HUMAN_ONLY` / `MIXED` / `AI_ONLY` (shape mirrors GPTZero for swap-in), or `UNSCORED` on the early-exit paths |
 | `class_probabilities` | `{human, mixed, ai}` | sums to exactly 1.0 |
 | `confidence_category` | `low` / `medium` / `high` | |
-| `highlight_sentence_for_ai` | region[] | sentence spans with source offsets + per-region score, for UI highlighting |
+| `highlight_sentence_for_ai` | region[] | sentence spans with source offsets (trimmed of boundary whitespace, so `text.slice(start, end)` is the sentence) + per-region score, for UI highlighting |
 
 The four unscored labels share one result shape: `score` 0,
 `document_classification` `UNSCORED`, an even `class_probabilities` split, and
@@ -182,7 +182,11 @@ would destroy the author's lineation, whereas an editor's column wrap leaves at
 least one line ending on a bare word. The destination alone
 gates the scan: it runs in both source modes, and LF and CRLF input both count
 as one line break — the caller's source bytes are never rewritten, so reported
-offsets stay aligned with the original text. Only an unset or unknown
+offsets stay aligned with the original text. Line breaks are LF, CRLF,
+and lone CR: U+2028 and U+2029 are not treated as breaks, so text separated
+by them is scanned as one line. Whether the destinations this scan serves
+render those separators as line breaks is an open design question (#571);
+until it is settled, the scan does not split on them. Only an unset or unknown
 destination keeps the finding silent. Fenced and inline code, indentation,
 headings, blockquotes, lists, tables, thematic breaks, link reference
 definitions, and explicit hard breaks (trailing two spaces or backslash) are
@@ -345,6 +349,10 @@ node detector/validate.js before.md after.md   # exits 1 on a preservation error
 **Mechanical preservation errors:** fenced code modified or dropped, YAML
 frontmatter changed, blockquote reworded, table cell changed, inline code
 removed, URL or file path lost, or heading count/nesting changed.
+The validator compares destinations in single-line Markdown links, images,
+and reference definitions, including balanced parentheses and angle-bracketed
+paths with spaces. Review multiline links and the association of reference
+labels with their destinations separately.
 
 The default `residualPolicy: "error"` also blocks `residual-grew`, preserving
 existing API and CLI gates. This is a quality-policy failure, not evidence of
@@ -392,8 +400,9 @@ stems, `negation-dropped` otherwise), every hedge (`hedge-dropped`), or the qual
 sentence with its best rewritten match; see
 [preservation validator](../docs/preservation-validator.md) for what stays
 silent. Number comparisons are literal:
-`2` to `two` may warn without being wrong. Added or removed prose claims can
-escape every mechanical check. Separately review meaning, facts, units,
+`2` to `two` may warn without being wrong. Only the digits are compared, so
+`200ms` equals `200 ms` and a changed unit alone does not warn. Added or
+removed prose claims can escape every mechanical check. Separately review meaning, facts, units,
 negation, causality, and uncertainty. A mechanical pass is not semantic proof.
 
 Two edits this skill documents as correct are carved out so the validator never

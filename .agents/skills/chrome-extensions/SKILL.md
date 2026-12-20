@@ -1,7 +1,7 @@
 ---
 name: chrome-extensions
 license: Apache-2.0
-description: "Build, debug, and publish Manifest V3 Chrome Extensions: service workers, side panels, content scripts, declarativeNetRequest, offscreen documents, CSP sandboxes, userScripts, and Chrome Web Store listings. Use when creating or updating browser extensions or CHROMEWEBSTORE.md."
+description: "Build, debug, and publish Manifest V3 Chrome Extensions: service workers, side panels, content scripts, declarativeNetRequest, offscreen docs, CSP sandboxes, and Web Store listings. Use when building browser extensions."
 ---
 
 # Chrome Extensions

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Type"
+  short_description: "Use for type directions in Taste Skill and pages led by..."
+  default_prompt: "Use $type for the relevant part of this task."

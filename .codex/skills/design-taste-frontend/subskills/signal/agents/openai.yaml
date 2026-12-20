@@ -1,0 +1,4 @@
+interface:
+  display_name: "Signal"
+  short_description: "Use with signal directions in Taste Skill for software..."
+  default_prompt: "Use $signal for the relevant part of this task."

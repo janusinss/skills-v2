@@ -8,7 +8,7 @@ description: Technical SEO, metadata, JSON-LD, Open Graph, programmatic/comparis
 Apply on indexed marketing, docs, editorial, programmatic, and storefront routes (skip private apps). Pair with [frontend.md](./frontend.md) & [UI_Always.md](./UI_Always.md#7-browser-verification-policy).
 
 ## Lazy Skills (`0–1` on demand)
-[seo-audit](../skills/seo-audit/SKILL.md) · [programmatic-seo](../skills/programmatic-seo/SKILL.md) · [competitor-alternatives](../skills/competitor-alternatives/SKILL.md) · [content-creator](../skills/content-creator/SKILL.md) · [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md)
+[seo-audit](../skills/seo-audit/SKILL.md) · [programmatic-seo](../skills/programmatic-seo/SKILL.md) · [competitor-alternatives](../skills/competitor-alternatives/SKILL.md) · [deep-research](../skills/deep-research/SKILL.md) · [content-creator](../skills/content-creator/SKILL.md) · [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md)
 
 ## 1. Technical SEO & Crawlability
 - **Metadata & Lang:** Unique `<title>` (`50–60` chars), `<meta name="description">` (`140–160` chars), `<html lang="...">`.
@@ -21,8 +21,8 @@ Apply on indexed marketing, docs, editorial, programmatic, and storefront routes
 
 ## 3. Programmatic & Comparisons
 - Distinct data/workflow value per route; ban thin doorway clones.
-- Honest, dated comparison matrices; handle faceted filters/pagination via canonicals or `noindex, follow`.
+- Honest, dated comparison matrices grounded in primary sources via [deep-research](../skills/deep-research/SKILL.md) (pricing, specs, dates); handle faceted filters/pagination via canonicals or `noindex, follow`.
 
 ## 4. Core Web Vitals & Copy Gate
 - **Rendering:** Pre-rendered SSR/SSG HTML, hero LCP `fetchpriority="high"`, explicit `width`/`height` or `aspect-ratio` (`CLS = 0`), defer non-critical third-party scripts.
-- **Copy & Audit:** Run `avoid-ai-writing-gate.js` (no keyword stuffing); verify via `seo-audit` + `UI_Always.md#7-browser-verification-policy`.
+- **Copy & Audit:** Run `avoid-ai-writing-gate.js` (`avoid-ai-writing` v3.42.0 `--voice-profile` + `scripts/edit-receipt.js`; no keyword stuffing); verify via `seo-audit` + `UI_Always.md#7-browser-verification-policy`.

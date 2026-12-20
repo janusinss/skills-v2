@@ -84,6 +84,7 @@ export const isBundleExcluded = relative => {
     || /(^|\/)evals\//.test(relative)
     || /\.test\.(?:js|mjs|cjs)$/.test(relative)
     || /(^|\/)skills\/impeccable\/scripts\/bin\//.test(relative)
+    || /(^|\/)skills\/design-taste-frontend\/assets\/photos\/img\//.test(relative)
     || relative === 'hooks.json'
     || relative === 'scripts/swarm-stop-guard.cjs'
     || /(?:^|\/)scripts\/swarm-stop-guard\.cjs$/.test(relative)

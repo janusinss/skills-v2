@@ -79,7 +79,7 @@ function formatDesignerAgyRule(rel, rawText) {
   if (rel === 'rules/swarm.md') {
     return rawText
       .replace(/`tdd-guide`,\s*`penetration-tester`,\s*/g, '')
-      .replace(/`brain` Review & Security: `qa-verifier`, `code-reviewer`, `agent-evaluator`, `skeptic`, `security-auditor`\./g, '`brain` Review & QA: `qa-verifier`, `code-reviewer`, `agent-evaluator`.')
+      .replace(/`brain` Review & Security: `code-reviewer`, `agent-evaluator`, `skeptic`, `security-auditor`\./g, '`brain` Review & QA: `code-reviewer`, `agent-evaluator`.')
       .replace(/`brain` Review & Security\)/g, '`brain` Review & QA)')
       .replace(/for auth\/crypto\/exploit surfaces, `security-auditor`, high-stakes `skeptic`, or Strike-2 failures\./g, 'for complex architectural reviews or Strike-2 failures.')
       .replace(/dedicated reviewers, auditors, or skeptics:/g, 'dedicated reviewers or auditors:')

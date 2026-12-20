@@ -4,7 +4,10 @@ Great pages are carried by their media. Choose it before you design the layout a
 
 ## Order of preference
 1. **The user's assets.** Ask once if the brief clearly needs them (a product photo, footage, a logo). Otherwise don't block on it.
-2. **Generate with Nano Banana 3** (`../nano-banana-parallax/SKILL.md` for full-bleed 2.5D/3D worlds or `../nano-banana-assets/SKILL.md` for zero-refactor brownfield slots, using `0`-credit Google Flow `2K / High / x2` or `GEMINI_API_KEY`) or another image/video generation tool using the formulas below.
+2. **Generate with an image/video generation tool** using the formulas below.
+<!-- edition-agy-only-start -->
+   - On AGY, prefer **Nano Banana 3** (`../nano-banana-parallax/SKILL.md` for full-bleed 2.5D/3D worlds or `../nano-banana-assets/SKILL.md` for zero-refactor brownfield slots, using `0`-credit Google Flow `2K / High / x2` or `GEMINI_API_KEY`).
+<!-- edition-agy-only-end -->
 3. **Live MotionSites MCP (`find_backgrounds`)**, when connected:
    - Browse curated hero background videos by mood and inspect subject placement before locking copy layout:
      - match the **edge colour** to your intended page background;

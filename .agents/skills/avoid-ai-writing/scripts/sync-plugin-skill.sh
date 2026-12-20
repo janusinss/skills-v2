@@ -20,6 +20,7 @@ check_style_src="$repo_root/scripts/check-style.js"
 markdown_prose_src="$repo_root/scripts/markdown-prose.js"
 html_entity_names_src="$repo_root/scripts/html-entity-names.js"
 normalize_quotes_src="$repo_root/scripts/normalize-quotes.js"
+receipt_src="$repo_root/scripts/edit-receipt.js"
 diff_spans_src="$repo_root/scripts/diff-spans.js"
 detect_src="$repo_root/skills/ai-writing-detector/scripts/detect.js"
 examples_src="$repo_root/examples"
@@ -30,7 +31,7 @@ detector_patterns_dest="$repo_root/skills/ai-writing-detector/scripts/patterns.j
 verifier_patterns_dest="$repo_root/skills/preservation-verifier/scripts/patterns.js"
 verifier_validate_dest="$repo_root/skills/preservation-verifier/scripts/validate.js"
 
-for required in "$src" "$patterns_src" "$validate_src" "$categories_src" "$check_style_src" "$markdown_prose_src" "$html_entity_names_src" "$normalize_quotes_src" "$diff_spans_src" "$detect_src"; do
+for required in "$src" "$patterns_src" "$validate_src" "$categories_src" "$check_style_src" "$markdown_prose_src" "$html_entity_names_src" "$normalize_quotes_src" "$diff_spans_src" "$receipt_src" "$detect_src"; do
   if [ ! -f "$required" ]; then
     echo "missing canonical source: $required" >&2
     exit 1
@@ -55,7 +56,7 @@ for skill_root in "$(dirname "$claude_dest")" "$canonical_skill_root"; do
   mkdir -p "$skill_root/references" "$skill_root/detector" "$skill_root/scripts"
   cp "$repo_root/references/patterns.md" "$skill_root/references/patterns.md"
   cp "$patterns_src" "$validate_src" "$categories_src" "$skill_root/detector/"
-  cp "$check_style_src" "$markdown_prose_src" "$html_entity_names_src" "$normalize_quotes_src" "$diff_spans_src" "$detect_src" "$skill_root/scripts/"
+  cp "$check_style_src" "$markdown_prose_src" "$html_entity_names_src" "$normalize_quotes_src" "$diff_spans_src" "$receipt_src" "$detect_src" "$skill_root/scripts/"
   # Fixed destination is inside the selected bundled skill directory.
   rm -rf "$skill_root/examples"
   cp -R "$examples_src" "$skill_root/examples"
@@ -70,6 +71,8 @@ python_bin="$(command -v python3 || command -v python)"
 # Claude plugin directory copy: Markdown and JSON only. The directory accepts
 # Markdown, text, JSON, YAML and a few image types, so this copy ships the
 # skill, catalog, category map and examples without the bundled commands.
+# SKILL.md and examples/README.md go through scripts/directory-skill.js, which
+# swaps each instruction to run a bundled script for its manual fallback.
 # Everything in the folder except a .claude-plugin icon is deleted and rebuilt,
 # so a stray file cannot survive a sync; scripts/directory-plugin.test.js checks
 # the result. The manifest is a copy of the marketplace plugin's, so its
@@ -94,10 +97,11 @@ if [ -d "$directory_root" ]; then
 fi
 mkdir -p "$directory_root/.claude-plugin" "$directory_skill/references" "$directory_skill/detector"
 cp "$repo_root/plugins/avoid-ai-writing/.claude-plugin/plugin.json" "$directory_root/.claude-plugin/plugin.json"
-cp "$src" "$directory_skill/SKILL.md"
+node "$repo_root/scripts/directory-skill.js" skill "$src" "$directory_skill/SKILL.md"
 cp "$repo_root/references/patterns.md" "$directory_skill/references/patterns.md"
 cp "$categories_src" "$directory_skill/detector/CATEGORIES.md"
 cp -R "$examples_src" "$directory_skill/examples"
+node "$repo_root/scripts/directory-skill.js" examples "$examples_src/README.md" "$directory_skill/examples/README.md"
 
 cp "$patterns_src" "$detector_patterns_dest"
 cp "$patterns_src" "$verifier_patterns_dest"

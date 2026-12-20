@@ -27,7 +27,7 @@ Apply the matching rule before generic skills:
 | APIs & A11y | [modern-web-guidance](.codex/skills/modern-web-guidance/SKILL.md) + [web-accessibility](.codex/skills/web-accessibility/SKILL.md) |
 | Motion & 3D | [MOTION.md](.codex/rules/MOTION.md) + [interaction-catalog.md](.codex/resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder](.codex/skills/motionsites-web-builder/SKILL.md) + [3d-web-experience](.codex/skills/3d-web-experience/SKILL.md) + [scrollytelling](.codex/skills/scrollytelling/SKILL.md) |
 | Visual Media | [imagegen-frontend-web](.codex/skills/imagegen-frontend-web/SKILL.md) + [image-to-code](.codex/skills/image-to-code/SKILL.md) |
-| SEO & Content | [seo.md](.codex/rules/seo.md) + [seo-audit](.codex/skills/seo-audit/SKILL.md) + [programmatic-seo](.codex/skills/programmatic-seo/SKILL.md) + [competitor-alternatives](.codex/skills/competitor-alternatives/SKILL.md) + [content-creator](.codex/skills/content-creator/SKILL.md) |
+| SEO & Content | [seo.md](.codex/rules/seo.md) + [seo-audit](.codex/skills/seo-audit/SKILL.md) + [programmatic-seo](.codex/skills/programmatic-seo/SKILL.md) + [competitor-alternatives](.codex/skills/competitor-alternatives/SKILL.md) + [content-creator](.codex/skills/content-creator/SKILL.md) + [deep-research](.codex/skills/deep-research/SKILL.md) |
 | Anti-Slop & Copy | [anti-ai-slop](.codex/skills/anti-ai-slop/SKILL.md) + [avoid-ai-writing](.codex/skills/avoid-ai-writing/SKILL.md) |
 | Swarm | [swarm.md](.codex/rules/swarm.md) |
 

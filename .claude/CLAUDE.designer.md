@@ -27,7 +27,7 @@ Apply the matching rule before generic skills:
 | APIs & A11y | [modern-web-guidance](.claude/skills/modern-web-guidance/SKILL.md) + [web-accessibility](.claude/skills/web-accessibility/SKILL.md) |
 | Motion & 3D | [MOTION.md](.claude/rules/MOTION.md) + [interaction-catalog.md](.claude/resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder](.claude/skills/motionsites-web-builder/SKILL.md) + [3d-web-experience](.claude/skills/3d-web-experience/SKILL.md) + [scrollytelling](.claude/skills/scrollytelling/SKILL.md) |
 | Visual Media | [imagegen-frontend-web](.claude/skills/imagegen-frontend-web/SKILL.md) + [image-to-code](.claude/skills/image-to-code/SKILL.md) |
-| SEO & Content | [seo.md](.claude/rules/seo.md) + [seo-audit](.claude/skills/seo-audit/SKILL.md) + [programmatic-seo](.claude/skills/programmatic-seo/SKILL.md) + [competitor-alternatives](.claude/skills/competitor-alternatives/SKILL.md) + [content-creator](.claude/skills/content-creator/SKILL.md) |
+| SEO & Content | [seo.md](.claude/rules/seo.md) + [seo-audit](.claude/skills/seo-audit/SKILL.md) + [programmatic-seo](.claude/skills/programmatic-seo/SKILL.md) + [competitor-alternatives](.claude/skills/competitor-alternatives/SKILL.md) + [content-creator](.claude/skills/content-creator/SKILL.md) + [deep-research](.claude/skills/deep-research/SKILL.md) |
 | Anti-Slop & Copy | [anti-ai-slop](.claude/skills/anti-ai-slop/SKILL.md) + [avoid-ai-writing](.claude/skills/avoid-ai-writing/SKILL.md) |
 | Swarm | [swarm.md](.claude/rules/swarm.md) |
 

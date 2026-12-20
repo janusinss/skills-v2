@@ -3,7 +3,7 @@ name: "avoid-ai-writing-router"
 description: "Use when a request combines AI-writing audit, structure audit, rewrite, file editing, voice preservation, false-positive interpretation, verification, or when the user invokes Avoid AI Writing without naming a mode."
 license: "MIT"
 metadata:
-  upstream-version: "3.41.0"
+  upstream-version: "3.42.0"
 ---
 
 # Avoid AI Writing Router

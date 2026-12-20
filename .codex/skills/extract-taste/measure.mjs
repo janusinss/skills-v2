@@ -176,6 +176,8 @@ async function withPage(fn, opts = {}) {
   const isHeadlessShell = /chrome-headless-shell/i.test(basename(chrome))
   const chromeArgs = [
     ...(isHeadlessShell ? [] : ['--headless=new']),
+    '--use-mock-keychain',
+    '--password-store=basic',
     `--user-data-dir=${profile}`,
     '--remote-debugging-pipe',
     '--no-first-run',

@@ -5,7 +5,7 @@
 Track A/B/C & media contrast: [frontend.md](frontend.md#conflict-tie-breaker-table). Mechanical checks: **32-check `designer-craft-gate.cjs`**.
 
 ## 1. Layout Integrity
-- **Shell:** `max-width: 100%`, `box-sizing: border-box`, `overflow-x: clip`, `min-width: 0` on flex/grid text items, `min-height: 100dvh` (`100svh` Track A) flex-column shell, `scrollbar-gutter: stable`, `overflow-x: auto` mobile tables.
+- **Shell:** `max-width: 100%`, `box-sizing: border-box`, `overflow-x: clip`, `min-width: 0` on flex/grid text items, `min-height: 100dvh` (`100svh` Track A) flex-column shell, `scrollbar-gutter: stable`, `overflow-x: auto` mobile tables; [tailwind-patterns](../skills/tailwind-patterns/SKILL.md) v4 `@theme` tokens & `@container` queries for component-responsive grids.
 - **Header & Radii:** Header `<80px` (`4rem`–`5rem`), `<=768px` collapse; fixed-header heroes use `padding-top: calc(var(--header-height, 4rem) + var(--space-lg, 1.5rem))` (omit on sticky/static/full-bleed/dashboards). Radii: controls `4`–`6px` < containers `12`–`16px`, `R_inner = Math.max(0, R_outer - Padding)`.
 
 ## 2. Touch & Focus
@@ -18,7 +18,7 @@ Track A/B/C & media contrast: [frontend.md](frontend.md#conflict-tie-breaker-tab
 - Explicit `width`/`height` or `aspect-ratio`, `object-fit: cover`, `display: block`, padded SVG `viewBox`, `16px`/`20px` icons (`1.5px` stroke). Scrims: `frontend.md#conflict-tie-breaker-table`.
 
 ## 5. APIs & 8 States
-- Native `<dialog>`, `popover`, Anchor Positioning, `@starting-style`, `:user-invalid` ([modern-web-guidance](../skills/modern-web-guidance/SKILL.md)).
+- Native `<dialog>`, `popover`, Anchor Positioning, `@starting-style`, `:user-invalid`, `element-shape`, `contrast-color` ([modern-web-guidance](../skills/modern-web-guidance/SKILL.md) v1.0.5).
 - **8 States:** 1 `Default` · 2 `Hover` · 3 `Focus-Visible` (`2px` ring/offset) · 4 `Active` ([MOTION.md](MOTION.md)) · 5 `Disabled` (`cursor: not-allowed; opacity: 0.6`) · 6 `Loading` (spinner+locked width) · 7 `Error` (semantic+`aria-invalid="true"`) · 8 `Success`.
 
 ## 6. Slop & Copy

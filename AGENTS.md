@@ -29,7 +29,7 @@ Apply the matching rule before generic skills:
 <!-- mode-harness-start -->
 | Surface | Mandatory Rule / Skill |
 | --- | --- |
-| Spec & Plan | [spec-driven-delivery](.agents/skills/spec-driven-delivery/SKILL.md) (`clarify`/`analyze`/`converge`) + [concise-planning](.agents/skills/concise-planning/SKILL.md) |
+| Spec & Plan | [spec-driven-delivery](.agents/skills/spec-driven-delivery/SKILL.md) (`clarify`/`analyze`/`converge`) + [concise-planning](.agents/skills/concise-planning/SKILL.md) + [deep-research](.agents/skills/deep-research/SKILL.md) |
 | Backend | [backend.md](.agents/rules/backend.md) |
 | Security | [security.md](.agents/rules/security.md) |
 | Pentest/QA | [penetrating-and-testing.md](.agents/rules/penetrating-and-testing.md) |
@@ -46,7 +46,7 @@ Apply the matching rule before generic skills:
 | APIs & A11y | [modern-web-guidance](.agents/skills/modern-web-guidance/SKILL.md) + [web-accessibility](.agents/skills/web-accessibility/SKILL.md) |
 | Motion & 3D | [MOTION.md](.agents/rules/MOTION.md) + [interaction-catalog.md](.agents/resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder](.agents/skills/motionsites-web-builder/SKILL.md) + [3d-web-experience](.agents/skills/3d-web-experience/SKILL.md) + [scrollytelling](.agents/skills/scrollytelling/SKILL.md) |
 | Visual Media | [imagegen-frontend-web](.agents/skills/imagegen-frontend-web/SKILL.md) + [image-to-code](.agents/skills/image-to-code/SKILL.md) |
-| SEO & Content | [seo.md](.agents/rules/seo.md) + [seo-audit](.agents/skills/seo-audit/SKILL.md) + [programmatic-seo](.agents/skills/programmatic-seo/SKILL.md) + [competitor-alternatives](.agents/skills/competitor-alternatives/SKILL.md) + [content-creator](.agents/skills/content-creator/SKILL.md) |
+| SEO & Content | [seo.md](.agents/rules/seo.md) + [seo-audit](.agents/skills/seo-audit/SKILL.md) + [programmatic-seo](.agents/skills/programmatic-seo/SKILL.md) + [competitor-alternatives](.agents/skills/competitor-alternatives/SKILL.md) + [content-creator](.agents/skills/content-creator/SKILL.md) + [deep-research](.agents/skills/deep-research/SKILL.md) |
 | Anti-Slop & Copy | [anti-ai-slop](.agents/skills/anti-ai-slop/SKILL.md) + [avoid-ai-writing](.agents/skills/avoid-ai-writing/SKILL.md) |
 <!-- edition-agy-only-start -->
 | NB3 Media (AGY) | [nano-banana.md](.agents/rules/nano-banana.md) + [nano-banana-parallax](.agents/skills/nano-banana-parallax/SKILL.md) + [nano-banana-assets](.agents/skills/nano-banana-assets/SKILL.md) |
@@ -70,23 +70,23 @@ Apply the matching rule before generic skills:
 ## 4. Subagents & Skills-First Cognitive Routing
 
 <!-- edition-routing-start -->
-- **Skills-First**: Default to active mode rules alone on routine builds; load specialist skills lazily (`0–1` on demand) and invoke Subagents (`invoke_subagent{TypeName, Model}`) only for isolated/cold review or worktrees. In `/swarm`, drive writers via briefs and bind `.agents/agents/<agent>.md` for reviewers per [swarm.md](.agents/rules/swarm.md) (`gemini-4-hydrogen-xhigh` caps workers to `gemini-4-hydrogen-high`; zero Argon).
+- **Skills-First**: Default to active mode rules alone on routine builds; load specialist skills lazily (`0–1` on demand) and invoke Subagents (`invoke_subagent{TypeName, Model}`) only for isolated/cold review or worktrees. In `/swarm`, drive writers via briefs and bind `.agents/agents/<agent>.md` for reviewers per [swarm.md](.agents/rules/swarm.md) (`gemini-helium-xhigh` caps workers to `gemini-helium-high`/`medium`; zero Carbon/Hydrogen).
 
 <!-- mode-harness-start -->
 | Tier | AGY / Gemini Routing | Agents ([.agents/agents/](.agents/agents/)) |
 | --- | --- | --- |
-| `reflex` | `gemini-4-hydrogen-high` (`inherit`; no `flash`) | `explorer` (read-only recon) |
-| `builder` | Routine: `gemini-4-neon-medium`; Complex: `gemini-4-neon-high`/`gemini-4-carbon-high` (`inherit`) | `tdd-guide`, `build-resolver`, `e2e-runner`, `penetration-tester` |
-| `brain` *(read-only)* | Lead: `gemini-4-carbon-high`/`gemini-4-neon-xhigh` (single: `gemini-pro-orchestrator` -> `gemini-pro-orchestrator-neon`); auditors: `gemini-4-neon-high`/`gemini-4-carbon-high` | `architect`, `code-reviewer`, `security-auditor`, `skeptic`, `agent-evaluator` |
+| `reflex` | R4: `gemini-helium-high`; R5 (read-only/research/monitor): `gemini-helium-medium` (`inherit`; no `flash`) | `explorer` (read-only recon) |
+| `builder` | R3 (routine/UI): `gemini-helium-xhigh`; R4 (E2E/fast): `gemini-helium-high`; R2 (high-risk): `gemini-4-neon-high` (`inherit`) | `tdd-guide`, `build-resolver`, `e2e-runner`, `penetration-tester` |
+| `brain` *(read-only)* | Lead: `gemini-4-neon-xhigh` (single: `gemini-pro-orchestrator-neon` + Helium executor); auditors: `gemini-4-neon-high` | `architect`, `code-reviewer`, `security-auditor`, `skeptic`, `agent-evaluator` |
 
 - **Mandatory Triggers**: `explorer` (`>=3` files) -> `architect` -> `tdd-guide`/`build-resolver`/`e2e-runner` -> `code-reviewer` + `security-auditor` (+ `penetration-tester` on auth/API/input) -> `skeptic`/`agent-evaluator`.
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
 | Tier | AGY / Gemini Routing | Agents ([.agents/agents/](.agents/agents/)) |
 | --- | --- | --- |
-| `reflex` | `gemini-4-hydrogen-high` (`inherit`; no `flash`) | `explorer` (read-only recon) |
-| `builder` | Routine: `gemini-4-neon-medium`; Complex: `gemini-4-neon-high`/`gemini-4-carbon-high` (`inherit`) | `build-resolver`, `e2e-runner` |
-| `brain` *(read-only)* | Lead: `gemini-4-carbon-high`/`gemini-4-neon-xhigh` (single: `gemini-pro-orchestrator` -> `gemini-pro-orchestrator-neon`); reviewers: `gemini-4-neon-high`/`gemini-4-carbon-high` | `architect`, `code-reviewer`, `agent-evaluator` |
+| `reflex` | R4: `gemini-helium-high`; R5 (read-only/research/monitor): `gemini-helium-medium` (`inherit`; no `flash`) | `explorer` (read-only recon) |
+| `builder` | R3 (routine/UI): `gemini-helium-xhigh`; R4 (E2E/fast): `gemini-helium-high`; R2 (high-risk): `gemini-4-neon-high` (`inherit`) | `build-resolver`, `e2e-runner` |
+| `brain` *(read-only)* | Lead: `gemini-4-neon-xhigh` (single: `gemini-pro-orchestrator-neon` + Helium executor); reviewers: `gemini-4-neon-high` | `architect`, `code-reviewer`, `agent-evaluator` |
 
 - **Creative Triggers**: `explorer` (`>=3` files) -> `architect` + `frontend.md`/`MOTION.md` -> build + `build-resolver` -> browser audit + `code-reviewer`/`agent-evaluator`.
 <!-- mode-designer-end -->

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Character"
+  short_description: "Use with character directions in Taste Skill for original..."
+  default_prompt: "Use $character for the relevant part of this task."

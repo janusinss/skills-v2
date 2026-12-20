@@ -1,0 +1,4 @@
+interface:
+  display_name: "Illustrate"
+  short_description: "Draw a product, its output or a game's world for a drawn..."
+  default_prompt: "Use $illustrate for the relevant part of this task."

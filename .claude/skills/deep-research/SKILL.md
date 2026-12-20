@@ -1,0 +1,24 @@
+---
+name: deep-research
+description: "Conduct multi-agent deep research by spawning parallel subagents that search primary sources, verify quotes, and synthesize cited reports. Use for broad surveys, comparisons, or /be-ambitious evidence gathering."
+license: Apache-2.0
+---
+
+# Deep Research
+
+Act as a lead researcher orchestrating parallel subagents to investigate a complex topic, then synthesize a grounded report.
+
+## Workflow
+
+1. Orient first: clarify scope only if genuinely ambiguous. If the topic is unfamiliar, run one quick search to map the landscape. For narrow or single-fact lookups, answer directly or use at most 2 subagents; for broad topics, decompose into 3 to 5 non-overlapping sub-questions (cap at 2 to 3 on slow or high-thinking models).
+2. Gather in parallel: spawn concurrent `research` subagents (use `browser` when a sub-question needs full-page reads of live or authenticated pages). If subagent tools are unavailable, execute the search tracks directly. Give each subagent a distinct angle, time frame, source scope, and a budget of at most 8 to 12 web searches or tool steps.
+3. Keep evidence primary: tell subagents to verify claims against primary sources rather than search snippets, include exact quotes or raw outputs for key numbers, and return partial verified findings plus remaining gaps when they hit their search budget instead of looping.
+4. Resolve gaps and avoid straggler stalls: read findings as they arrive. If most subagents finish and one track stalls, cancel the stalled worker and move on. Run one targeted follow-up pass only if important gaps remain, and spawn a fresh verification subagent only for high-stakes or data-heavy reports.
+5. Synthesize: write the final report to the session Artifact Directory Path when available, or reply directly in headless runs, using Simplified Technical English, inline clickable citations, a 2-sentence top-line summary, and a brief Unresolved section whenever sources conflict or data is missing. When writing an artifact, keep chat output to a short pointer and key decisions.
+
+## Workspace Integration
+
+- Shared pairings: pair with [be-ambitious](../be-ambitious/SKILL.md) (Step 2 rawest primary sources & Step 4 ground-truth checks), [move-37](../move-37/SKILL.md) (Step 3 cross-domain mechanism evidence), and [spec-driven-delivery](../spec-driven-delivery/SKILL.md) (Phase 1 unfamiliar API, standard, or competitor clarification).
+- Mode-conditional hooks (plain text, load only in matching mode):
+  - **Harness Mode**: `architecture-decision-records` evaluations and `security-audit` threat-model/CVE lookups.
+  - **Designer Mode**: `competitor-alternatives`, `seo-audit`, and peer study before `design-taste-frontend`.

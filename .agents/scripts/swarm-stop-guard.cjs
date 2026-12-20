@@ -342,7 +342,7 @@ function evaluateStop(input) {
     if (state.lastWaitCall.mentionsOnly !== false && state.monitors.length === 0) {
       const verdict = {
         decision: 'continue',
-        reason: `Swarm guard: entering swarm_wait with mentions_only!=false and no monitor worker while active workers (${workerList}${suffix}) remain open. Either switch to swarm_wait{mentions_only:false} (zero monitor quota burn for single-hop waves) or spawn one monitor on gemini-4-hydrogen-medium (*/6 * * * *, MaxIterations: 12, starting from current wave seq) before sleeping.`,
+        reason: `Swarm guard: entering swarm_wait with mentions_only!=false and no monitor worker while active workers (${workerList}${suffix}) remain open. Either switch to swarm_wait{mentions_only:false} (zero monitor quota burn for single-hop waves) or spawn one monitor on gemini-helium-medium (*/6 * * * *, MaxIterations: 12, starting from current wave seq) before sleeping.`,
       };
       appendSwarmMetricIfHarnessExists(input, {
         event: 'stop_guard_block',

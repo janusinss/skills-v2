@@ -41,6 +41,7 @@
       "be-ambitious",
       "code-review-checklist",
       "concise-planning",
+      "deep-research",
       "git-pushing",
       "lint-and-validate",
       "modern-web-guidance",
@@ -59,7 +60,6 @@
     "harnessOnly": [
       "api-patterns",
       "api-security-best-practices",
-      "application-security-testing",
       "archify",
       "architecture-decision-records",
       "architecture-patterns",

@@ -8,17 +8,10 @@
       "skillPath": "skills/agent-browser/SKILL.md",
       "computedHash": "3dc38ad635047198f3cda8ce5e6aa26ca77493051120ca9ecd753ce624b56fcd"
     },
-    "application-security-testing": {
-      "source": "usestrix/strix",
-      "sourceType": "github",
-      "commit": "4719329d1c3eb0db796714397551945c514a2301",
-      "skillPath": "skills/application-security-testing/SKILL.md",
-      "computedHash": "3869b05bff8e91d2eee9ec98845e5a0fe0a73cca74ceef8c80b7dadc011431ff"
-    },
     "archify": {
       "source": "tt-a1i/archify",
       "sourceType": "github",
-      "commit": "e37848822238e3a61b12739185cdadd49843a620",
+      "commit": "7b8bf79125ce839b775cb5d538976f041ebaa3e2",
       "skillPath": "archify/SKILL.md",
       "computedHash": "db5fd351c8562c8281f4d65efd1016690778fda83cb352c07bfb385e0b4ebc1f"
     },
@@ -39,7 +32,7 @@
     "design-taste-frontend": {
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github",
-      "commit": "f6b76575f949707b4e3c37cd86cb44b0b98643e8",
+      "commit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
       "skillPath": "skills/taste-skill/SKILL.md",
       "computedHash": "0c7a5852a5217be79cab422c6d58329b776f0c25bd6da8a7a01707ce75be6206"
     },
@@ -81,7 +74,7 @@
     "security-audit": {
       "source": "cloudflare/security-audit-skill",
       "sourceType": "github",
-      "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
       "skillPath": "skills/security-audit/SKILL.md",
       "computedHash": "e6b2e317de75da97e9de18d842982994803f3a67a4a6d8154a82323dc3de8528"
     },

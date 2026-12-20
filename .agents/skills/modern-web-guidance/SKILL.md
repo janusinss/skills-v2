@@ -1,7 +1,7 @@
 ---
 name: modern-web-guidance
 license: Apache-2.0
-description: "Search and retrieve Baseline modern web platform guides (<dialog>, Popover, Anchor Positioning, View Transitions, Scroll-Driven Animations, Passkeys, Sanitizer) and scan legacy patterns. Use for native HTML/CSS/DOM APIs; skip backend/infra."
+description: "Search Baseline modern web guides (<dialog>, Popover, Anchor Positioning, View Transitions, Scroll-Driven Animations, Passkeys, Sanitizer) and scan legacy patterns. Use for native HTML/CSS/DOM APIs; skip backend/infra."
 ---
 
 # Modern Web Guidance
@@ -23,12 +23,12 @@ Run `modern-web-guidance` directly with `npx` using a **2–5 word action-orient
 - **Example**: Search `"light dismiss dialog"` or `"responsive data table"`, **not** `"dialog"` (too terse), `"responsive table dark mode"` (compound — split into two searches), or `"close React settings modal on outside click"` (framework/app noise).
 
 ```sh
-npx -y modern-web-guidance@latest search "<query>" --skill-version 2026_11_26-0b45137d
+npx -y modern-web-guidance@latest search "<query>" --skill-version 2026_12_03-43a3eefc
 ```
 
 > **Note**: Returns `[{ "id", "description" }, ...]`. Judge results by their `description` fields:
 > - **Match found**: Call `retrieve` directly—do not also run `list`.
-> - **Weak or empty results**: If `search` returns `[]` or unrelated descriptions, **rephrase `search` once** using the concrete HTML/CSS/UI component noun or synonym (e.g., `dialog`, `modal`, `popover`, `table`, `form`) before falling back to `list` (or use `list` once for broad UI audits).
+> - **Weak or empty results**: If `search` returns `[]` or unrelated descriptions, **rephrase `search` once** using the concrete HTML/CSS/UI component noun or synonym (e.g., `dialog`, `modal`, `popover`, `table`, `form`) before falling back to `list --categories` to see categories, then `list -c <name>` for a slice (or use `list` once for broad UI audits).
 > - **Topic not covered**: If no `description` matches after rephrasing, proceed without retrieving unrelated guides.
 
 ### Step 2. Retrieve Best Practices

@@ -21,7 +21,7 @@ Apply the matching rule before generic skills:
 
 | Surface | Mandatory Rule / Skill |
 | --- | --- |
-| Spec & Plan | [spec-driven-delivery](.codex/skills/spec-driven-delivery/SKILL.md) (`clarify`/`analyze`/`converge`) + [concise-planning](.codex/skills/concise-planning/SKILL.md) |
+| Spec & Plan | [spec-driven-delivery](.codex/skills/spec-driven-delivery/SKILL.md) (`clarify`/`analyze`/`converge`) + [concise-planning](.codex/skills/concise-planning/SKILL.md) + [deep-research](.codex/skills/deep-research/SKILL.md) |
 | Backend | [backend.md](.codex/rules/backend.md) |
 | Security | [security.md](.codex/rules/security.md) |
 | Pentest/QA | [penetrating-and-testing.md](.codex/rules/penetrating-and-testing.md) |

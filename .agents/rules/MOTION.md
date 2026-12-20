@@ -41,4 +41,4 @@ Pick 1 track, 1 easing grammar, 1 reveal idiom per page. Pair with [frontend.md]
   }
 }
 ```
-Verify transitions, below-fold visibility, and `prefers-reduced-motion: reduce` per `UI_Always.md#7-browser-verification-policy`.
+Verify transitions, below-fold visibility, and `prefers-reduced-motion: reduce` per `UI_Always.md#7-browser-verification-policy` (offline HTML Track A/B: add v2.6 `look.mjs --task steps.json --motion task`).

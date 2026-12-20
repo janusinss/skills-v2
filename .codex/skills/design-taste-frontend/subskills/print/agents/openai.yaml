@@ -1,0 +1,4 @@
+interface:
+  display_name: "Print"
+  short_description: "Use with print directions in Taste Skill for posters,..."
+  default_prompt: "Use $print for the relevant part of this task."

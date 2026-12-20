@@ -29,7 +29,7 @@ State the **underlying outcome** and measurable pain in 2–3 sentences without 
 - **Banned from Move 37 (high-prior set):** List the 3–4 obvious senior-engineer / best-practice answers (beyond the user's idea). Move 37 cannot be any of these or a thin reskin.
 
 ### 3. Orthogonal search & adversarial kill log
-Generate **one concrete candidate per axis** across all five axes, then kill weak ones (`Axis -> Candidate -> Verdict`, 1–2 lines each):
+Generate **one concrete candidate per axis** across all five axes, then kill weak ones (`Axis -> Candidate -> Verdict`, 1–2 lines each); use [deep-research](../deep-research/SKILL.md) when cross-domain mechanisms or primary benchmarks require verification:
 
 1. **Binding time & phase shift** — Move work across stages (compile-, write-, ingest-, deploy-time, or post-hoc audit instead of runtime—or vice versa).
 2. **Representation & substrate swap** — Change data structure, format, or substrate so the hard problem vanishes (live service -> static artifact, UI -> diffable file/URL, query -> pre-shaped log or local engine).

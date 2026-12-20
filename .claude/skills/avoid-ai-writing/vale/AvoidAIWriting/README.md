@@ -7,8 +7,8 @@ tokens. Do not edit these files by hand.
 
 ## What this is and is not
 
-The detector exposes 54 issue types. `manifest.json` gives each one a status, and these
-counts come from it: 33 verified, 8 approximation, 13 unsupported, 0 unassessed.
+The detector exposes 58 issue types. `manifest.json` gives each one a status, and these
+counts come from it: 36 verified, 8 approximation, 14 unsupported, 0 unassessed.
 
 - **verified**: the detector reports every match of the type's table, with no gating beyond
   the document-wide masking and de-duplication listed under "How alerts differ", and the rule
@@ -18,7 +18,7 @@ counts come from it: 33 verified, 8 approximation, 13 unsupported, 0 unassessed.
 - **unsupported**: not ported. Structural, stylometric, or gated on counts no built-in Vale
   check computes; listed below so the gap is visible.
 
-Ported types ship as 314 patterns across 72 rule files. `manifest.json` also records
+Ported types ship as 322 patterns across 75 rule files. `manifest.json` also records
 the schema version and a SHA-256 of the exported pattern data this style was built from.
 
 The false-positive rates published for the JS detector were measured on the JS
@@ -79,7 +79,7 @@ disclaimers, placeholders) are errors, P1 is a warning, P2 and P3 are suggestion
 | `lets-construction` | `AvoidAIWriting.LetsOpeners` | existence | suggestion | 5 |  |
 | `reasoning-artifact` | `AvoidAIWriting.ReasoningArtifacts` | existence | error | 6 |  |
 | `significance-inflation` | `AvoidAIWriting.SignificanceInflation` | existence | warning | 4 |  |
-| `vague-attribution` | `AvoidAIWriting.VagueAttribution` | existence | error | 4 |  |
+| `vague-attribution` | `AvoidAIWriting.VagueAttribution` | existence | error | 5 |  |
 | `hollow-intensifier` | `AvoidAIWriting.HollowIntensifiers` | existence | suggestion | 5 |  |
 | `emotional-flatline` | `AvoidAIWriting.StockReactions` | existence | suggestion | 6 |  |
 | `lingering-attention` | `AvoidAIWriting.LingeringAttention` | existence | suggestion | 5 |  |
@@ -99,6 +99,9 @@ disclaimers, placeholders) are errors, P1 is a warning, P2 and P3 are suggestion
 | `negation-chain` | `AvoidAIWriting.NegationChain` | existence | warning | 3 |  |
 | `negative-parallelism` | `AvoidAIWriting.NegativeParallelism` | existence | warning | 1 | approximation |
 | `dev-blog-boilerplate` | `AvoidAIWriting.DevBlogBoilerplate` | existence | suggestion | 4 |  |
+| `tradeoff-free-promise` | `AvoidAIWriting.TradeoffFreePromise` | existence | suggestion | 1 |  |
+| `less-more-reframe` | `AvoidAIWriting.LessMoreReframe` | existence | suggestion | 1 |  |
+| `trailing-significance-participle` | `AvoidAIWriting.TrailingSignificanceParticiple` | existence | suggestion | 1 |  |
 | `formulaic-opener` | `AvoidAIWriting.FormulaicOpeners` | existence | warning | 5 |  |
 | `speculative-opener` | `AvoidAIWriting.SpeculativeOpeners` | existence | warning | 1 |  |
 | `launch-intro` | `AvoidAIWriting.LaunchIntros` | existence | warning | 2 |  |
@@ -109,7 +112,7 @@ disclaimers, placeholders) are errors, P1 is a warning, P2 and P3 are suggestion
 | `tier1` | `AvoidAIWriting.Tier1Vocabulary` | substitution | warning | 33 | approximation; single words, with the catalog replacement as the fix |
 | `tier1` | `AvoidAIWriting.Tier1Phrases` | substitution | warning | 21 | approximation; phrase forms |
 | `tier1-clarity` | `AvoidAIWriting.Tier1Clarity` | substitution | suggestion | 8 | approximation; wordiness phrases; `features` omitted (needs the noun/verb check) |
-| `tier2` | `AvoidAIWriting.Tier2Vocabulary` | existence | suggestion | 45 | approximation |
+| `tier2` | `AvoidAIWriting.Tier2Vocabulary` | existence | suggestion | 49 | approximation |
 | `tier3` | `AvoidAIWriting.overuse.*` | occurrence | suggestion | 22 | approximation; one rule per word, max 2 per file |
 | `tier3-phrase` | `AvoidAIWriting.boilerplate.*` | occurrence | suggestion | 10 | approximation; one rule per phrase, max 1 per file |
 | `confidence-calibration` | `AvoidAIWriting.ConfidenceStacking` | occurrence | suggestion | 7 | approximation; max 2 per file |
@@ -123,7 +126,7 @@ disclaimers, placeholders) are errors, P1 is a warning, P2 and P3 are suggestion
 - `confidence-calibration`: The detector reports each phrase once three or more stack in one text. Shipped as `ConfidenceStacking`, an occurrence rule with the same threshold that gives one alert per file.
 - `tier3-phrase`: Density-gated at two uses. Shipped as `boilerplate/*` occurrence rules with max 1 per document.
 - `unnecessary-hyphenation`: The detector masks file paths, package names and code identifiers before matching; Vale does not. Computed fixes are not carried.
-- `negative-parallelism`: Reveal frames only. A contrast frame counts only when another frame starts within two sentences in the same paragraph, which Vale cannot check.
+- `negative-parallelism`: Reveal frames only. A contrast frame or a minimizer counts only when another frame starts within two sentences in the same paragraph (or, for minimizers, when the text holds two or more), which Vale cannot check.
 
 ## Not ported, and why
 
@@ -140,6 +143,7 @@ disclaimers, placeholders) are errors, P1 is a warning, P2 and P3 are suggestion
 - `cross-para-burstiness`: Stylometric.
 - `normalization-flag`: Pre-pass over invisible and homoglyph characters, not a prose pattern.
 - `low-ttr`: Stylometric.
+- `hard-wrap-artifact`: Line-run scan over wrapped prose, gated on a destination option Vale does not expose.
 
 Patterns dropped from otherwise ported types:
 

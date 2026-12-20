@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mascot"
+  short_description: "Draw an original SVG brand character and a small family of..."
+  default_prompt: "Use $mascot for the relevant part of this task."

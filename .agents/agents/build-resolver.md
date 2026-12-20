@@ -34,7 +34,7 @@ Detect the failing stack (TS/JS/Node, React/Next/Vite/Bun, Go, Rust, Python/Djan
 - **DO**: Fix types, null guards, imports/exports, config drift, and duplicate deps cleanly using pinned toolchains and lockfiles.
 - **DON'T**: Refactor unrelated code, delete migrations, disable linters/typecheckers, or silence errors via `@ts-ignore`, `@ts-expect-error`, `any`, `//nolint`, `#[allow]`, `unsafe`, `#pragma`, or `.unwrap()`.
 - **Escalate**: Stop after 3 failed attempts on the same error, if errors rise, or if architecture changes are required -> [architect](architect.md).
-- **Handoffs**: Architecture -> [architect](architect.md); review -> [code-reviewer](code-reviewer.md); CI E2E -> [e2e-runner](e2e-runner.md); Harness TDD/security -> `tdd-guide`/`security-auditor`.
+- **Handoffs**: Architecture -> [architect](architect.md); review -> [code-reviewer](code-reviewer.md); CI E2E -> [e2e-runner](e2e-runner.md); Harness Mode TDD/security -> `tdd-guide`/`security-auditor`.
 
 ## 3. Output Format
 

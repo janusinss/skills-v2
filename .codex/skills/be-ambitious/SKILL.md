@@ -28,7 +28,7 @@ Keep the user's goal and scope. Depth means a higher standard for the same outco
 Name the field first (e.g., "SRE incident response", "clinical pharmacology"), then answer all four questions concretely—name the actual artifact or tool, not the category:
 
 1. **What a top professional would do that wasn't asked for.** Two or three moves separating expert work from competent work here (e.g., stating the decision served, checking base rates, reproducing before fixing, writing the counter-argument).
-2. **The rawest material.** Primary sources instead of summaries: the dataset over the chart, the filing over the article, logs and source over the bug report, the methods section over the abstract. State where it lives if known.
+2. **The rawest material.** Primary sources instead of summaries: the dataset over the chart, the filing over the article, logs and source over the bug report, the methods section over the abstract. State where it lives if known. For multi-angle surveys, competitive landscapes, or unfamiliar primary docs, invoke [deep-research](../deep-research/SKILL.md) before rewriting or executing.
 3. **Specific methods and tools.** Named techniques, instruments, libraries, commands, or frameworks, and why each fits.
 4. **What, other than the user or the model, would show it is right.** An external check—test suite, benchmark, reproduction, ground-truth dataset, measurement, domain reviewer, or real user behavior—with explicit pass and fail criteria.
 

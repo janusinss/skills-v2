@@ -13,7 +13,7 @@ Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sou
 | :--- | ---: | :--- | :--- |
 | [`sickn33/antigravity-awesome-skills`](https://github.com/sickn33/antigravity-awesome-skills) | 36 | MIT | Representative active skills: `api-patterns`, `architecture-patterns`, `database-design`, `docker-expert`, `python-patterns`, `react-patterns`, `tailwind-patterns`, `top-web-vulnerabilities`, `seo-audit` |
 | `original` ([`janusinss/skills-v2`](https://github.com/janusinss/skills-v2)) | 9 | MIT | `anti-ai-slop`, `learn`, `nano-banana-assets`, `performance-profiling`, `prompt-enhancer`, `prompt-enhancer-backend`, `prompt-enhancer-frontend`, `spec-driven-delivery`, `web-accessibility` |
-| [`usestrix/strix`](https://github.com/usestrix/strix) | 4 | Apache-2.0 | `application-security-testing`, `ci-security-scanning-with-strix`, `fix-security-vulnerabilities-with-strix`, `penetration-testing-with-strix` |
+| [`usestrix/strix`](https://github.com/usestrix/strix) | 3 | Apache-2.0 | `ci-security-scanning-with-strix`, `fix-security-vulnerabilities-with-strix`, `penetration-testing-with-strix` |
 | [`nextlevelbuilder/ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | 1 | MIT | `ui-styling` (derived from `mrgoonie/claudekit-skills`) |
 | [`DannyMac180/skills`](https://github.com/DannyMac180/skills) | 3 | MIT | `be-ambitious`, `be-delusional`, `move-37` |
 | [`Leonxlnx/imagegen-skills`](https://github.com/Leonxlnx/imagegen-skills) | 3 | MIT | `brandkit`, `image-to-code`, `imagegen-frontend-web` |
@@ -26,7 +26,7 @@ Per-skill provenance lives in [provenance.json](provenance.json) (`source`, `sou
 | [`basementstudio/scrollytelling`](https://github.com/basementstudio/scrollytelling) | 1 | MIT | `scrollytelling` |
 | [`conorbronsdon/avoid-ai-writing`](https://github.com/conorbronsdon/avoid-ai-writing) | 1 | MIT | `avoid-ai-writing` |
 | [`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill) | 1 | MIT | `security-audit` |
-| [`google-gemini/demolab`](https://github.com/google-gemini/demolab) | 1 | Apache-2.0 | `nano-banana-parallax` (AGY-only, pinned `482f4ef68d6faf4daca4443aca7a63d073f8f21d`; Gemini-4 design patterns also acknowledged in AGY `frontend.md`) |
+| [`google-gemini/demolab`](https://github.com/google-gemini/demolab) | 2 | Apache-2.0 | `deep-research` (shared), `nano-banana-parallax` (AGY-only, pinned `482f4ef68d6faf4daca4443aca7a63d073f8f21d`; Gemini-4 design patterns also acknowledged in AGY `frontend.md`) |
 | [`heydamir/unslop`](https://github.com/heydamir/unslop) | 1 | CC-BY-4.0 | `unslop` (Damir Sokolovsky `@heydamir`) |
 | [`ibelick/skills`](https://github.com/ibelick/skills) | 1 | MIT | `extract-taste` |
 | [`lackeyjb/playwright-skill`](https://github.com/lackeyjb/playwright-skill) | 1 | MIT | `playwright-skill` |

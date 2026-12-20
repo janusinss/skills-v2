@@ -1,0 +1,4 @@
+interface:
+  display_name: "Space"
+  short_description: "Frame architecture, venues and routes in Taste Skill."
+  default_prompt: "Use $space for the relevant part of this task."

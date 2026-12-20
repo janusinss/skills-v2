@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image Direction"
+  short_description: "Compose local photographs into an editorial sequence for a..."
+  default_prompt: "Use $image-direction for the relevant part of this task."

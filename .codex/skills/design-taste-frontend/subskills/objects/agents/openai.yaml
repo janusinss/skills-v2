@@ -1,0 +1,4 @@
+interface:
+  display_name: "Objects"
+  short_description: "Use with object directions in Taste Skill for a product,..."
+  default_prompt: "Use $objects for the relevant part of this task."

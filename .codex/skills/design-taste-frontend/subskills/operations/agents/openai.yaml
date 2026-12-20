@@ -1,0 +1,4 @@
+interface:
+  display_name: "Operations"
+  short_description: "Use with Taste Skill operations directions for scheduling,..."
+  default_prompt: "Use $operations for the relevant part of this task."

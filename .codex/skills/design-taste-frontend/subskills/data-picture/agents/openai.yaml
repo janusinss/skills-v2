@@ -1,0 +1,4 @@
+interface:
+  display_name: "Data Picture"
+  short_description: "Make a page claim visible as a time trace, comparison,..."
+  default_prompt: "Use $data-picture for the relevant part of this task."

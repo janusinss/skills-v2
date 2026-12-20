@@ -1,0 +1,4 @@
+interface:
+  display_name: "Index"
+  short_description: "Use with index directions in Taste Skill for a portfolio,..."
+  default_prompt: "Use $index for the relevant part of this task."

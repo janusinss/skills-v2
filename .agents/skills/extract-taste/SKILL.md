@@ -6,7 +6,7 @@ license: MIT
 
 # Extract Taste
 
-**Examples of taste, not words about it.** Turn one source (URL, image, video, app, PDF, object, or code) into a Shadow DOM canvas (`taste/<slug>/index.html` + verbatim `canvas.js`) holding `:root` tokens, rules, specimens, signature, elements, and one novel application. Update in place; put temp captures in `scratch/taste-tmp` (git-ignored).
+**Examples of taste, not words about it.** Turn one source (URL, image, video, app, PDF, object, or code) into a Shadow DOM canvas (`taste/<slug>/index.html` + verbatim `canvas.js` & `annotate.js`) holding `:root` tokens, rules, specimens, signature, elements, and one novel application. Update in place; put temp captures in `scratch/taste-tmp` (git-ignored).
 
 `M` = `node <skill-dir>/measure.mjs` (Node 22+, zero deps; discovers Chrome/Edge/Brave/Playwright Chromium or `CHROME_PATH`). Pass `--cdp <url>` (or `PW_CDP_URL`) to reuse a warm CDP browser via isolated tabs; `--wait <ms>` overrides smart-wait (`fonts.ready` + 2× rAF + 250ms). Without Chrome, use [Without Chrome](#without-chrome) and mark eyed values `≈`.
 
@@ -63,7 +63,7 @@ For light + dark sources, show both modes in `Palette` and render at least one p
 
 ## 4. Build and IP Boundaries
 
-Copy `canvas/index.html` and `canvas/canvas.js` into `taste/<slug>/`, replace examples, and fill `<title>`, `:root`, and header.
+Copy `canvas/index.html`, `canvas/canvas.js`, and `canvas/annotate.js` into `taste/<slug>/`, replace examples, and fill `<title>`, `:root`, and header (`canvas.js` persists pan/zoom in a shared view across versions and saves moved pieces per version; `annotate.js` adds canvas comments).
 
 - **Shadow DOM & a11y**: scope `<style>` per `<template>` with `:host` painting ground; load fonts in `<head>` (shadow `@font-face` is ignored). Use `--taste-*` tokens, `:hover`/`:active`/`:focus-visible`, Pause + `prefers-reduced-motion` end states, and `clientWidth`/`clientHeight` + `ResizeObserver` on `<canvas>`. Put raw captions only on Palette/Fonts/Type scale; omit `data-h` to auto-fit.
 - **IP / anti-plagiarism**: original copy, invented names, drawn CSS/SVG/`<canvas>` visuals; never ship source logos, names, photos, icons, or text.

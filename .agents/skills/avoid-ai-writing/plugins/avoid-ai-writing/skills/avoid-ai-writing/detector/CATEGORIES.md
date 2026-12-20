@@ -120,6 +120,7 @@ mistake their absence for a coverage gap:
 - Consequence-free "This matters because" / "here's why that matters" restatements (concrete consequences pass)
 - Repeated empty concession pairs under Manufactured punchlines (P2; meaningful concessions and isolated intentional pairs pass)
 - Synonym cycling
+- Significance inflation's hedge-then-puff, wider history, and influence-on-discussions forms *(keep factual follow-through and claims of importance or influence supported by the source)*
 - Superficial -ing analyses *(`tier1` flags listed words such as "showcasing" inside a participle string, and `trailing-significance-participle` flags a single trailing participle whose object is a listed abstract noun; any other participle tail, the string itself and the "this represents a broader shift" gloss need reading; `emotional-flatline` matches stock reaction openers only)*
 - Copula avoidance *(`tier1-clarity` replaces some listed inflated verbs, such as "serves as"; telling a copula substitute from its literal sense needs reading, see §D)*
 - Promotional language *(`tier1` flags listed brochure words such as "nestled"; whether the rest of a sentence is promotion needs reading)*
@@ -132,7 +133,7 @@ mistake their absence for a coverage gap:
 - Hyphenated modifier stacking
 - Unnecessary hyphenation outside the detector's curated subclasses
 - False ranges
-- Notability name-dropping
+- Notability name-dropping *(including online-presence padding and coverage described by outlet type; keep checkable facts, measured presence, and press kits)*
 - Vague third-party validation
 - Self-labeling significance
 - Wall-of-text replies (missing line breaks) *(tried as a detector — "reply-length, >=4 sentences, zero newlines" — and reverted; it fires on any ordinary short paragraph, not just conversational-reply register, so it stayed judgment-only. See the NOTE in `patterns.js` near the bullet-NP-list block)*
@@ -219,6 +220,7 @@ the rule applies.
 | False agency | | | judgment |
 | Synonym cycling | `ec-stable-terms` | | judgment |
 | Vague attributions | `ec-attribution-gap` | `vague-attribution` | detector |
+| Vague connection | | | judgment |
 | Filler phrases | | `filler` | detector |
 | Generic conclusions (P2) | | `generic-conclusion`, `tier1`, `formulaic-opener` | detector |
 | Chatbot artifacts | | `chatbot` | detector |

@@ -154,7 +154,7 @@ changing any surrounding layout or grid**:
    (or Path 2 Flow `+ Add ingredients`, `2K / High / x2`, `0` credits) and run
    the exact pixel-aligned **8-Bit Greyscale Depth Map** + **OpenGL
    Tangent-Space RGB Normal Map** prompts from Section 2E of
-   [../nano-banana-parallax/references/prompt-recipes.md](../nano-banana-parallax/references/prompt-recipes.md).
+   [../../nano-banana-parallax/references/prompt-recipes.md](../../nano-banana-parallax/references/prompt-recipes.md).
 3. Drop `<RelightCanvas>` strictly inside the existing hero media container
    (`position: relative; overflow: hidden`), keeping its static `<img>` fallback
    active for `prefers-reduced-motion: reduce` and non-WebGL browsers.

@@ -1658,6 +1658,274 @@ async function runGate1(opts, { formatAgyPolicy }) {
       : `exit=${writingRes.status} out=${(writingRes.stderr || writingRes.stdout).trim().slice(0, 240)}`
   );
 
+  // 1.6 AGY Neon+Helium 5-rung routing hygiene
+  const agySwarmRel = '.agents/rules/swarm.md';
+  const agyStopGuardRel = '.agents/scripts/swarm-stop-guard.cjs';
+  const agySwarmPath = path.join(repoRoot, agySwarmRel);
+  const agyStopGuardPath = path.join(repoRoot, agyStopGuardRel);
+  const rawSwarm = fs.existsSync(agySwarmPath) ? fs.readFileSync(agySwarmPath, 'utf8') : null;
+  const rawStopGuard = fs.existsSync(agyStopGuardPath) ? fs.readFileSync(agyStopGuardPath, 'utf8') : null;
+  const routingFailures = [];
+  if (rawSwarm === null) routingFailures.push(`${agySwarmRel} missing`);
+  if (rawStopGuard === null) routingFailures.push(`${agyStopGuardRel} missing`);
+
+  const deadModels = ['gemini-4-argon', 'gemini-pro-orchestrator-argon', 'gemini-3.8-flash', 'gpt-oss'];
+  const routingSources = [
+    [agySwarmRel, rawSwarm],
+    ['AGENTS.md', rawAgents],
+    [agyStopGuardRel, rawStopGuard],
+  ];
+  for (const [rel, text] of routingSources) {
+    if (text === null) continue;
+    for (const dead of deadModels) {
+      if (text.includes(dead)) {
+        routingFailures.push(`${rel} contains dead model "${dead}"`);
+      }
+    }
+  }
+
+  const requiredSwarmModels = [
+    'gemini-4-neon-xhigh',
+    'gemini-4-neon-high',
+    'gemini-helium-xhigh',
+    'gemini-helium-high',
+    'gemini-helium-medium',
+  ];
+  if (rawSwarm !== null) {
+    for (const model of requiredSwarmModels) {
+      if (!rawSwarm.includes(model)) {
+        routingFailures.push(`${agySwarmRel} missing active model "${model}"`);
+      }
+    }
+  }
+  if (rawStopGuard !== null) {
+    if (!rawStopGuard.includes('gemini-helium-medium')) {
+      routingFailures.push(`${agyStopGuardRel} missing "gemini-helium-medium"`);
+    }
+    if (rawStopGuard.includes('gemini-4-hydrogen-medium')) {
+      routingFailures.push(`${agyStopGuardRel} still contains "gemini-4-hydrogen-medium"`);
+    }
+  }
+
+  const routingBlockMatch = rawAgents.match(/<!--\s*edition-routing-start\s*-->([\s\S]*?)<!--\s*edition-routing-end\s*-->/);
+  if (!routingBlockMatch) {
+    routingFailures.push('AGENTS.md missing <!-- edition-routing-start/end --> block');
+  } else {
+    const routingBlock = routingBlockMatch[1];
+    if (routingBlock.includes('gemini-4-carbon')) {
+      routingFailures.push('AGENTS.md §4 routing block contains "gemini-4-carbon"');
+    }
+    if (routingBlock.includes('gemini-4-hydrogen')) {
+      routingFailures.push('AGENTS.md §4 routing block contains "gemini-4-hydrogen"');
+    }
+    if (/gemini-pro-orchestrator(?!-neon)/.test(routingBlock)) {
+      routingFailures.push('AGENTS.md §4 routing block contains bare "gemini-pro-orchestrator" (expected -neon)');
+    }
+  }
+
+  if (rawSwarm !== null) {
+    const swarmLines = rawSwarm.split(/\r?\n/);
+    const disallowedLineRe = /^\s*(?:#{1,6}\s+|[-*]\s*\*\*|\|\s*\*?\*?)coordinator\s+lock\b|^\s*[-*]\s*\*\*rung\s+[1-5]\b|^\|\s*\*?\*?rung\s+[1-5]\b|\brung\s+[1-5]\s*\(/i;
+    const legacyContextRe = /\b(?:ban(?:ned|s)?|pool|quota|hard\s+stop|role\s+caps?|never|exclude[sd]?|retired|deprecated|disallowed|forbidden|not\s+used|not\s+allowed|do\s+not)\b/i;
+    let parentBullet = '';
+    for (let i = 0; i < swarmLines.length; i++) {
+      const line = swarmLines[i];
+      if (/^#{1,6}\s/.test(line)) {
+        parentBullet = '';
+      } else if (/^[-*]\s/.test(line)) {
+        parentBullet = line;
+      }
+      if (!/gemini-4-(?:carbon|hydrogen)/.test(line)) continue;
+      const isIndented = /^\s+/.test(line);
+      const context = isIndented && parentBullet ? `${parentBullet}\n${line}` : line;
+      const hitsDisallowed = disallowedLineRe.test(line) || (isIndented && disallowedLineRe.test(parentBullet));
+      if (hitsDisallowed || !legacyContextRe.test(context)) {
+        routingFailures.push(`${agySwarmRel}:${i + 1} references Carbon/Hydrogen outside Ban/Pool/Stop context`);
+      }
+    }
+  }
+
+  gate.check(
+    'AGY Neon+Helium 5-rung routing hygiene',
+    routingFailures.length === 0,
+    routingFailures.length === 0
+      ? `3 files clean, ${requiredSwarmModels.length} active models verified`
+      : routingFailures.join('; ')
+  );
+
+  // 1.7 Source link, mode-boundary, ghost-agent & profile-parity hygiene
+  const sourceHygieneFailures = [];
+  const collectMdFiles = (dir, out = []) => {
+    if (!fs.existsSync(dir)) return out;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules') continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) collectMdFiles(full, out);
+      else if (entry.isFile() && entry.name.endsWith('.md')) out.push(full);
+    }
+    return out;
+  };
+  const stripCodeFences = text => text.replace(/```[\s\S]*?```/g, m => m.replace(/[^\n]/g, ''));
+  const relLinkRe = /(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+
+  // 1.7a: Zero relative markdown links from shared skills/rules/agents to mode-only items
+  const modeOnlyRules = new Set([
+    ...(modes.rules?.harnessOnly || []),
+    ...(modes.rules?.designerOnly || []),
+    ...(modes.editionExtraRules?.agy?.harnessOnly || []),
+    ...(modes.editionExtraRules?.agy?.designerOnly || []),
+  ]);
+  const modeOnlySkills = new Set([
+    ...(modes.skills?.harnessOnly || []),
+    ...(modes.skills?.designerOnly || []),
+    ...(modes.editionExtraSkills?.agy?.harnessOnly || []),
+    ...(modes.editionExtraSkills?.agy?.designerOnly || []),
+  ]);
+  const modeOnlyAgents = new Set([
+    ...(modes.agents?.harnessOnly || []),
+    ...(modes.agents?.designerOnly || []),
+  ]);
+  const agentsBaseDir = path.join(repoRoot, '.agents');
+  const sharedDocFiles = [
+    ...(modes.rules?.shared || []).map(r => path.join(agentsBaseDir, 'rules', r)),
+    ...(modes.agents?.shared || []).map(a => path.join(agentsBaseDir, 'agents', `${a}.md`)),
+  ];
+  for (const skill of modes.skills?.shared || []) {
+    collectMdFiles(path.join(agentsBaseDir, 'skills', skill), sharedDocFiles);
+  }
+  for (const filePath of sharedDocFiles) {
+    if (!fs.existsSync(filePath)) continue;
+    const stripped = stripCodeFences(fs.readFileSync(filePath, 'utf8'));
+    relLinkRe.lastIndex = 0;
+    let m;
+    while ((m = relLinkRe.exec(stripped)) !== null) {
+      const target = m[1];
+      if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(target)) continue;
+      const bare = target.split('#')[0].split('?')[0];
+      if (!bare) continue;
+      const resolved = path.resolve(path.dirname(filePath), bare);
+      const relFromAgents = path.relative(agentsBaseDir, resolved).replace(/\\/g, '/');
+      const ruleHit = /^rules\/([^/]+)$/.exec(relFromAgents);
+      const skillHit = /^skills\/([^/]+)(?:\/|$)/.exec(relFromAgents);
+      const agentHit = /^agents\/([^/]+)\.md$/.exec(relFromAgents);
+      if (
+        (ruleHit && modeOnlyRules.has(ruleHit[1])) ||
+        (skillHit && modeOnlySkills.has(skillHit[1])) ||
+        (agentHit && modeOnlyAgents.has(agentHit[1]))
+      ) {
+        const srcRel = path.relative(repoRoot, filePath).replace(/\\/g, '/');
+        sourceHygieneFailures.push(`shared->mode-only link: ${srcRel} -> ${target} (${relFromAgents})`);
+      }
+    }
+  }
+
+  // 1.7b: Every backticked agent slug in .agents/rules/swarm.md exists in .agents/agents/
+  const agentsDir = path.join(agentsBaseDir, 'agents');
+  const existingAgents = new Set(
+    fs.existsSync(agentsDir)
+      ? fs.readdirSync(agentsDir).filter(f => f.endsWith('.md')).map(f => f.slice(0, -3))
+      : []
+  );
+  const retiredAgents = new Set(modes.retiredAgents || []);
+  const swarmRoleNonAgents = new Set(['brain', 'builder', 'reflex', 'agent-browser', 'monitor', 'brief', 'status']);
+  if (rawSwarm !== null) {
+    const swarmLines = rawSwarm.split(/\r?\n/);
+    for (let i = 0; i < swarmLines.length; i++) {
+      const line = swarmLines[i];
+      const isRoleLine = /Rung\s+[1-5]|High-Risk\s+`builder`|`brain`\s+Review/i.test(line);
+      for (const bt of line.matchAll(/`([^`]+)`/g)) {
+        const token = bt[1].trim();
+        if (retiredAgents.has(token)) {
+          sourceHygieneFailures.push(`${agySwarmRel}:${i + 1} references retired agent "${token}"`);
+        }
+        if (token.endsWith('.md') && /^[a-z0-9-]+\.md$/.test(token)) {
+          const slug = token.slice(0, -3);
+          if (slug !== 'swarm' && slug !== 'install' && !slug.includes('/') && /agents\//.test(line) && !existingAgents.has(slug)) {
+            sourceHygieneFailures.push(`${agySwarmRel}:${i + 1} references missing agent file "${token}"`);
+          }
+          continue;
+        }
+        if (!isRoleLine) continue;
+        if (
+          !/^[a-z][a-z0-9-]*$/.test(token) ||
+          /^(?:gemini|claude|gpt)-/.test(token) ||
+          swarmRoleNonAgents.has(token)
+        ) {
+          continue;
+        }
+        if (!existingAgents.has(token)) {
+          sourceHygieneFailures.push(`${agySwarmRel}:${i + 1} lists unknown agent "${token}"`);
+        }
+      }
+      for (const ref of line.matchAll(/\.\.\/agents\/([a-z0-9-]+)\.md\b/g)) {
+        if (!existingAgents.has(ref[1])) {
+          sourceHygieneFailures.push(`${agySwarmRel}:${i + 1} links missing agent "${ref[1]}.md"`);
+        }
+      }
+    }
+  }
+
+  // 1.7c: Every relative markdown link inside original skills (SKILL.md + references/*.md) resolves on disk
+  const originalSkills = Object.entries(prov.skills || {})
+    .filter(([, meta]) => meta?.source === 'original')
+    .map(([skill]) => skill);
+  for (const skill of originalSkills) {
+    const skillDir = path.join(agentsBaseDir, 'skills', skill);
+    const docsToCheck = [
+      path.join(skillDir, 'SKILL.md'),
+      ...collectMdFiles(path.join(skillDir, 'references')),
+    ];
+    for (const filePath of docsToCheck) {
+      if (!fs.existsSync(filePath)) continue;
+      const stripped = stripCodeFences(fs.readFileSync(filePath, 'utf8'));
+      relLinkRe.lastIndex = 0;
+      let m;
+      while ((m = relLinkRe.exec(stripped)) !== null) {
+        const target = m[1];
+        if (/^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(target)) continue;
+        const bare = target.split('#')[0].split('?')[0];
+        if (!bare) continue;
+        const resolved = path.resolve(path.dirname(filePath), bare);
+        if (!fs.existsSync(resolved)) {
+          const srcRel = path.relative(repoRoot, filePath).replace(/\\/g, '/');
+          sourceHygieneFailures.push(`broken original-skill link: ${srcRel} -> ${target}`);
+        }
+      }
+    }
+  }
+
+  // 1.7d: .codex/profiles.json equals tools/claude/profiles.json across all 4 profiles (minus Codex-only swarm)
+  const expectedProfiles = ['minimal', 'frontend', 'backend', 'security'];
+  const codexProfiles = JSON.parse(fs.readFileSync(path.join(repoRoot, '.codex', 'profiles.json'), 'utf8'));
+  const claudeProfiles = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tools', 'claude', 'profiles.json'), 'utf8'));
+  const codexProfileKeys = Object.keys(codexProfiles).sort().join(',');
+  const claudeProfileKeys = Object.keys(claudeProfiles).sort().join(',');
+  const expectedProfileKeys = [...expectedProfiles].sort().join(',');
+  if (codexProfileKeys !== expectedProfileKeys || claudeProfileKeys !== expectedProfileKeys) {
+    sourceHygieneFailures.push(`profile key mismatch: codex=[${codexProfileKeys}] claude=[${claudeProfileKeys}] expected=[${expectedProfileKeys}]`);
+  }
+  for (const profile of expectedProfiles) {
+    const codexList = (codexProfiles[profile] || []).filter(s => s !== 'swarm');
+    const claudeList = claudeProfiles[profile] || [];
+    const codexSet = new Set(codexList);
+    const claudeSet = new Set(claudeList);
+    if (codexSet.size !== codexList.length) sourceHygieneFailures.push(`.codex/profiles.json "${profile}" has duplicate skills`);
+    if (claudeSet.size !== claudeList.length) sourceHygieneFailures.push(`tools/claude/profiles.json "${profile}" has duplicate skills`);
+    const onlyCodex = [...codexSet].filter(s => !claudeSet.has(s));
+    const onlyClaude = [...claudeSet].filter(s => !codexSet.has(s));
+    if (onlyCodex.length > 0 || onlyClaude.length > 0) {
+      sourceHygieneFailures.push(`profile parity "${profile}": onlyCodex=[${onlyCodex.join(', ')}] onlyClaude=[${onlyClaude.join(', ')}]`);
+    }
+  }
+
+  gate.check(
+    'source links, mode boundaries, swarm agents & profile parity',
+    sourceHygieneFailures.length === 0,
+    sourceHygieneFailures.length === 0
+      ? `${sharedDocFiles.length} shared docs, ${existingAgents.size} agents, ${originalSkills.length} original skills, ${expectedProfiles.length} profiles aligned`
+      : sourceHygieneFailures.join('; ')
+  );
+
   return gate.finish({ checkAllMs: checkAllJson?.totalMs ?? null, policySizes });
 }
 
@@ -1788,6 +2056,7 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
         'skills/backend/SKILL.md',
         'skills/frontend/SKILL.md',
       ] : []),
+      'skills/application-security-testing/SKILL.md',
       'skills/awesome-design-md/SKILL.md',
       'skills/design/SKILL.md',
       'skills/design-system/SKILL.md',
@@ -2701,6 +2970,7 @@ async function runGate3(tmpRoot, opts) {
         'skills/frontend/SKILL.md',
         'skills/backend/SKILL.md',
       ] : []),
+      'skills/application-security-testing/SKILL.md',
       'skills/awesome-design-md/SKILL.md',
       'skills/design/SKILL.md',
       'skills/design-system/SKILL.md',
@@ -2741,9 +3011,23 @@ async function runGate3(tmpRoot, opts) {
     const ruleMdFiles = fs.existsSync(rulesDir)
       ? fs.readdirSync(rulesDir).filter(f => f.endsWith('.md')).map(f => path.join(rulesDir, f))
       : [];
+    const skillMdFiles = [];
+    if (!expectAgyOnly) {
+      const walkSkillsMd = dir => {
+        if (!fs.existsSync(dir)) return;
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          if (entry.name === 'node_modules') continue;
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) walkSkillsMd(full);
+          else if (entry.isFile() && entry.name.endsWith('.md')) skillMdFiles.push(full);
+        }
+      };
+      walkSkillsMd(path.join(dotDir, 'skills'));
+    }
     const filesToCheck = [
       ...(fs.existsSync(policyPath) ? [policyPath] : []),
       ...ruleMdFiles,
+      ...skillMdFiles,
     ];
     for (const filePath of filesToCheck) {
       const relLabel = path.relative(rootDir, filePath).replace(/\\/g, '/');

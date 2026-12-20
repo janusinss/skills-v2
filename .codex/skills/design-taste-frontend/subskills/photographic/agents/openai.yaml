@@ -1,0 +1,4 @@
+interface:
+  display_name: "Photographic"
+  short_description: "Frame photos or film for Taste Skill on phones and desktops."
+  default_prompt: "Use $photographic for the relevant part of this task."

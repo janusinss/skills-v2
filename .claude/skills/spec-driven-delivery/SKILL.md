@@ -23,7 +23,7 @@ Run all four phases inline in the main context—never with `context: fork`. For
    - **Domain & state boundaries**: Valid transitions, idempotency, concurrency, empty/edge inputs.
    - **Error behavior**: Exact status codes, error IDs, retry/rollback expectations.
    - **Non-functional budgets**: Latency, payload limits, retention, rate limits, accessibility targets.
-   - **External boundaries**: Third-party contracts, webhook verification, feature flags, fallbacks.
+   - **External boundaries**: Third-party contracts, webhook verification, feature flags, fallbacks (run [deep-research](../deep-research/SKILL.md) for unfamiliar external APIs, protocols, or competitor contracts before locking specs).
 2. Skip questions already answered by code, repo rules, or defaults. Ask **at most 5** highest-impact ambiguities with A/B or multiple-choice options and a recommended default.
 3. Write confirmed answers inline into affected `### Requirement:` / `### Invariant:` blocks and append a dated `## Clarifications` record:
 ```markdown
@@ -105,6 +105,6 @@ Write only to `openspec/specs/<capability>/spec.md`:
 - Leaving `clarify` answers in chat; editing app files during `analyze` or extraction; using type chapters instead of flat blocks; skipping `converge`; setting `context: fork` on verbose spec audits.
 
 ## References
-- Shared: [concise-planning](../concise-planning/SKILL.md)
+- Shared: [concise-planning](../concise-planning/SKILL.md), [deep-research](../deep-research/SKILL.md)
 - Harness Mode: `test-driven-development`, `continuous-agent-loop` (`harness.mjs contract init`)
 - Designer Mode: `prompt-enhancer-frontend`, `frontend.md` (`PRODUCT.md` / `DESIGN.md`)
