@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "node skills/continuous-agent-loop/scripts/harness.mjs memory brief --hook antigravity",
+        "command": "node scripts/agy-hook-runner.cjs memory-brief",
         "timeout": 10
       }
     ],
@@ -25,12 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node skills/continuous-agent-loop/scripts/harness.mjs sensor check-file --hook antigravity",
-            "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "node skills/continuous-agent-loop/scripts/harness-code-gate.cjs --hook antigravity --phase post-edit",
+            "command": "node scripts/agy-hook-runner.cjs harness-post-edit-bundle",
             "timeout": 5
           }
         ]
@@ -39,17 +34,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "node scripts/swarm-stop-guard.cjs",
-        "timeout": 10
-      },
-      {
-        "type": "command",
-        "command": "node skills/continuous-agent-loop/scripts/harness.mjs verify status-check --hook antigravity",
-        "timeout": 10
-      },
-      {
-        "type": "command",
-        "command": "node skills/continuous-agent-loop/scripts/harness-code-gate.cjs --hook antigravity --phase stop",
+        "command": "node scripts/agy-hook-runner.cjs harness-stop-bundle",
         "timeout": 15
       }
     ]

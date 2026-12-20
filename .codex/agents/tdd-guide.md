@@ -31,4 +31,4 @@ Enforce test-first delivery across unit, integration, and E2E suites. Delegate t
 - **Harness Verify**: Keep edits in `allowed_paths` (`harness.mjs sensor check-file`), pass `16-check harness-code-gate.cjs`, run `harness.mjs verify run --task <id> --parallel`, and report `pass@1`/`pass@3` (target `pass^3` on release-critical paths).
 
 ## Ref
-[test-fixing](../skills/test-fixing/SKILL.md) · [python-testing-patterns](../skills/python-testing-patterns/SKILL.md) · [e2e-testing-patterns](../skills/e2e-testing-patterns/SKILL.md) · [backend.md](../rules/backend.md) · [security.md](../rules/security.md) · [learned-invariants.md](../rules/learned-invariants.md)
+[python-testing-patterns](../skills/python-testing-patterns/SKILL.md) · [e2e-testing-patterns](../skills/e2e-testing-patterns/SKILL.md) · [backend.md](../rules/backend.md) · [security.md](../rules/security.md) · [learned-invariants.md](../rules/learned-invariants.md)

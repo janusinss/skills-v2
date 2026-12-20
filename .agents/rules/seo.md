@@ -7,7 +7,7 @@ description: Technical SEO, metadata, JSON-LD, Open Graph, programmatic/comparis
 
 Apply on indexed marketing, docs, editorial, programmatic, and storefront routes (skip private apps). Pair with [frontend.md](./frontend.md) & [UI_Always.md](./UI_Always.md#7-browser-verification-policy).
 
-## Lazy Skills (`0–1` on demand)
+## Lazy Skills (`0-1` on demand)
 [seo-audit](../skills/seo-audit/SKILL.md) · [programmatic-seo](../skills/programmatic-seo/SKILL.md) · [competitor-alternatives](../skills/competitor-alternatives/SKILL.md) · [deep-research](../skills/deep-research/SKILL.md) · [content-creator](../skills/content-creator/SKILL.md) · [avoid-ai-writing](../skills/avoid-ai-writing/SKILL.md)
 
 ## 1. Technical SEO & Crawlability

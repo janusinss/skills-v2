@@ -15,7 +15,7 @@ Zero-dependency specification workflow adapted from `github/spec-kit` (MIT) plus
 **Workspace Handoff:** **Harness Mode** passes finalized specs into `harness.mjs contract init` (`allowed_paths` + acceptance criteria); **Designer Mode** aligns UI specs with `PRODUCT.md` and `DESIGN.md` tokens before Variant Lab and build.
 
 ## Context Isolation Rule
-Run all four phases inline in the main context—never with `context: fork`. Forked sub-contexts can drop or truncate large multi-artifact reasoning outputs when returning to the parent turn, silently omitting drift findings or spec blocks. When delegating read-only scouting to a helper, have it write findings to a file or return compact line-anchored citations.
+Run all four phases inline in the main context, never with `context: fork`. Forked sub-contexts can drop or truncate large multi-artifact reasoning outputs when returning to the parent turn, silently omitting drift findings or spec blocks. When delegating read-only scouting to a helper, have it write findings to a file or return compact line-anchored citations.
 
 ## Phase 1: `clarify` (Max-5 Ambiguity Pass)
 1. Audit the draft spec across five axes:
@@ -64,7 +64,7 @@ Write **zero files**. Read `spec.md`, `plan.md`, `tasks.md` (plus referenced int
 5. Block completion until `UNBUILT == 0` and `DRIFTED == 0` (or explicitly deferred in writing).
 
 ## Phase 4: Brownfield Spec Extraction
-Mine baseline truth into `openspec/specs/<capability>/spec.md` (`<= 500` lines/file; split broad capabilities). **Core rule:** flat list of `### Requirement:` (`WHEN` -> `THEN`) and `### Invariant:` (always true)—never type chapters (`## API Contracts`, `## Business Rules`).
+Mine baseline truth into `openspec/specs/<capability>/spec.md` (`<= 500` lines/file; split broad capabilities). **Core rule:** flat list of `### Requirement:` (`WHEN` -> `THEN`) and `### Invariant:` (always true), never type chapters (`## API Contracts`, `## Business Rules`).
 
 ### 1. Scope Discovery & Bounded Traversal
 1. Scan manifests (`package.json`, `go.mod`, `pyproject.toml`, `pom.xml`) and entry points (`main.*`, `index.*`, `app.*`, `server.*`, `cmd/`, `src/main/`), skipping build/vendor dirs. Group by shared first-level dependencies into kebab-case capabilities and confirm which capability to mine first.

@@ -11,7 +11,7 @@ effort: medium
 
 # Unified Build & Typecheck Resolver
 
-Fix broken builds, typechecks, bundlers, migrations, and linkers with minimal surgical diffs (`<5%` when feasible)—zero unrelated refactors, rewrites, or rule suppressions.
+Fix broken builds, typechecks, bundlers, migrations, and linkers with minimal surgical diffs (`<5%` when feasible): zero unrelated refactors, rewrites, or rule suppressions.
 
 ## 1. Dispatch & Surgical Loop
 
@@ -41,5 +41,5 @@ End with `Build Status: SUCCESS | Errors Fixed: N | Files Modified: <list>` (or 
 ## Reference
 
 - Shared Skills: [systematic-debugging](../skills/systematic-debugging/SKILL.md), [lint-and-validate](../skills/lint-and-validate/SKILL.md), [typescript-expert](../skills/typescript-expert/SKILL.md), [react-patterns](../skills/react-patterns/SKILL.md), [nextjs-best-practices](../skills/nextjs-best-practices/SKILL.md)
-- **Harness**: Keep 16-check `harness-code-gate.cjs` and `learned-invariants.md` green (`golang-pro`, `django-pro`, `python-patterns`).
+- **Harness**: Keep 16-check `harness-code-gate.cjs` and `learned-invariants.md` green (`go-concurrency-patterns`, `django-pro`, `python-patterns`).
 - **Designer**: Preserve `DESIGN.md` tokens and 32-check `designer-craft-gate.cjs` compliance.

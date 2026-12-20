@@ -12,6 +12,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
@@ -195,15 +196,67 @@ function extractEditTargets(stdinObj, workspaceRoot) {
   return { effectiveCwd, files };
 }
 
-function invokeImpeccableOnce(scriptPath, workspaceRoot, payload) {
+function resolveDirectImpeccableBin(baseDir) {
+  if (process.platform !== 'win32' || process.env.IMPECCABLE_BIN) return null;
+  const scriptsDir = path.join(baseDir, 'skills', 'impeccable', 'scripts');
+  const versionPath = path.join(scriptsDir, 'VERSION');
+  const manifestPath = path.join(scriptsDir, 'engine-checksums.txt');
+  if (!fs.existsSync(versionPath) || !fs.existsSync(manifestPath)) return null;
+  try {
+    const version = fs.readFileSync(versionPath, 'utf8').trim();
+    if (!version) return null;
+    const arch = (/^ARM64$/i.test(process.env.PROCESSOR_ARCHITECTURE || '') || process.arch === 'arm64') ? 'arm64' : 'x64';
+    const home = process.env.IMPECCABLE_HOME || path.join(os.homedir(), '.impeccable');
+    const exePath = path.join(home, 'bin', version, 'impeccable.exe');
+    const stampPath = `${exePath}.verified`;
+    const exeStat = fs.statSync(exePath);
+    const stampStat = fs.statSync(stampPath);
+    if (!exeStat.isFile() || !stampStat.isFile() || stampStat.mtimeMs < exeStat.mtimeMs) return null;
+    const stampMatch = /^([0-9a-f]{64})\s+(\d+)/i.exec(fs.readFileSync(stampPath, 'utf8').trim());
+    if (!stampMatch || Number(stampMatch[2]) !== exeStat.size) return null;
+    const stampDigest = stampMatch[1].toLowerCase();
+    const wantedAssets = arch === 'arm64'
+      ? ['impeccable-windows-arm64.exe', 'impeccable-windows-x64.exe']
+      : ['impeccable-windows-x64.exe'];
+    const manifestLines = fs.readFileSync(manifestPath, 'utf8').split(/\r?\n/);
+    const matched = manifestLines.some(line => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) return false;
+      const parts = trimmed.split(/\s+/);
+      return parts.length >= 3 && parts[0] === version && wantedAssets.includes(parts[1]) && parts[2].toLowerCase() === stampDigest;
+    });
+    return matched ? exePath : null;
+  } catch {
+    return null;
+  }
+}
+
+function invokeImpeccableOnce(baseDir, workspaceRoot, payload) {
   const isWin = process.platform === 'win32';
+  const skillDir = path.join(baseDir, 'skills', 'impeccable');
+  const scriptPath = path.join(skillDir, 'scripts', isWin ? 'impeccable.cmd' : 'impeccable');
+  const directExe = isWin ? resolveDirectImpeccableBin(baseDir) : null;
   let res;
-  if (isWin) {
+  if (directExe) {
+    res = spawnSync(directExe, ['hook'], {
+      cwd: workspaceRoot,
+      input: payload,
+      encoding: 'utf8',
+      windowsHide: true,
+      maxBuffer: 5 * 1024 * 1024,
+      env: {
+        ...process.env,
+        IMPECCABLE_SKILL_DIR: process.env.IMPECCABLE_SKILL_DIR || skillDir,
+        IMPECCABLE_SELF: process.env.IMPECCABLE_SELF || scriptPath,
+      },
+    });
+  } else if (isWin) {
     const comspec = process.env.ComSpec || 'cmd.exe';
     res = spawnSync(comspec, ['/d', '/s', '/c', `""${scriptPath}" hook"`], {
       cwd: workspaceRoot,
       input: payload,
       encoding: 'utf8',
+      windowsHide: true,
       windowsVerbatimArguments: true,
       maxBuffer: 5 * 1024 * 1024,
     });
@@ -212,6 +265,7 @@ function invokeImpeccableOnce(scriptPath, workspaceRoot, payload) {
       cwd: workspaceRoot,
       input: payload,
       encoding: 'utf8',
+      windowsHide: true,
       maxBuffer: 5 * 1024 * 1024,
     });
   }
@@ -262,7 +316,7 @@ function runImpeccable(claudeDir, workspaceRoot, rawStdin, stdinObj) {
     if (uiFiles.length === 0) return;
     const chunks = uiFiles.map(absPath =>
       invokeImpeccableOnce(
-        scriptPath,
+        claudeDir,
         effectiveCwd,
         JSON.stringify({ ...stdinObj, tool_name: 'Edit', tool_input: { file_path: absPath }, cwd: effectiveCwd })
       )
@@ -272,7 +326,7 @@ function runImpeccable(claudeDir, workspaceRoot, rawStdin, stdinObj) {
     return;
   }
 
-  const out = invokeImpeccableOnce(scriptPath, workspaceRoot, rawStdin);
+  const out = invokeImpeccableOnce(claudeDir, workspaceRoot, rawStdin);
   if (out) process.stdout.write(out);
 }
 
@@ -282,10 +336,24 @@ function runCraftGate(claudeDir, workspaceRoot, rawStdin, stdinObj, phase) {
   const gatePath = path.join(claudeDir, 'skills', 'anti-ai-slop', 'scripts', 'designer-craft-gate.cjs');
   if (!fs.existsSync(gatePath)) return;
 
+  try {
+    const gate = require(gatePath);
+    if (typeof gate?.runGate === 'function') {
+      const outcome = gate.runGate({ hook: HOOK_NAME, phase, files: [], json: false }, stdinObj, workspaceRoot);
+      if (outcome && typeof outcome === 'object') {
+        if (outcome.stdout) process.stdout.write(outcome.stdout);
+        return;
+      }
+    }
+  } catch {
+    // Fall back to subprocess invocation below
+  }
+
   const res = spawnSync(process.execPath, [gatePath, '--hook', HOOK_NAME, '--phase', phase], {
     cwd: workspaceRoot,
     input: rawStdin,
     encoding: 'utf8',
+    windowsHide: true,
     maxBuffer: 5 * 1024 * 1024,
   });
   if (res.stdout) process.stdout.write(res.stdout);
@@ -300,6 +368,7 @@ function runTasteskillGate(claudeDir, workspaceRoot, rawStdin, stdinObj) {
     cwd: workspaceRoot,
     input: rawStdin,
     encoding: 'utf8',
+    windowsHide: true,
     maxBuffer: 10 * 1024 * 1024,
   });
   if (res.stdout) process.stdout.write(res.stdout);
@@ -353,7 +422,7 @@ function runAvoidAiWriting(claudeDir, workspaceRoot, stdinObj) {
       '--',
       ...files,
     ],
-    { cwd: repoRoot, encoding: 'utf8', maxBuffer: 5 * 1024 * 1024 }
+    { cwd: repoRoot, encoding: 'utf8', windowsHide: true, maxBuffer: 5 * 1024 * 1024 }
   );
   if (res.status === 0) return;
 

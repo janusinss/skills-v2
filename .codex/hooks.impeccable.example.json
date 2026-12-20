@@ -3,7 +3,7 @@
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Edit|Write|apply_patch|.*apply_edits",
+        "matcher": "Edit|Write|apply_patch|.*apply_edits|call_mcp_tool",
         "hooks": [
           {
             "type": "command",

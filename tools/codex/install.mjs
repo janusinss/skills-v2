@@ -270,7 +270,7 @@ export function parseArgs(args) {
 
 async function resolveInteractiveCliOptions(options) {
   if (!process.stdin.isTTY || !process.stdout.isTTY) return options;
-  const needMode = !options.mode && !options.resume && options.includeHooks !== false;
+  const needMode = !options.mode && !options.resume;
   const needTarget = !options.target;
   if (!needMode && !needTarget) return options;
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });

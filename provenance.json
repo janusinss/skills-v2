@@ -257,14 +257,6 @@
       "modified": "description rewritten (skills-v2 phase 4)",
       "contentHash": "7f3a2f26738b8b3787ec97a037ce1f48b7041b25a7ca6b1e85941c8a19889aa1"
     },
-    "frontend-security-coder": {
-      "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "commit": "03be34ae9e08822f6ba5b3df3daf4198945129b0",
-      "license": "MIT",
-      "modified": "description/references updated in skills-v2",
-      "contentHash": "e1d50191928c8b84255e2d893c91ce4f006ca42c8e3afec7f7dacc9b1522867c"
-    },
     "git-pushing": {
       "source": "sickn33/antigravity-awesome-skills",
       "sourceType": "github",
@@ -280,14 +272,6 @@
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
       "contentHash": "8f544dad5e0df554549e09e389ecab39de8a142804f1c175287bbe14d7b3941d"
-    },
-    "golang-pro": {
-      "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "commit": "03be34ae9e08822f6ba5b3df3daf4198945129b0",
-      "license": "MIT",
-      "modified": "description/references updated in skills-v2",
-      "contentHash": "074a8de681054737ee682dcd46fb3bce615a3579a9f0559526250af4a29c9aaf"
     },
     "image-to-code": {
       "source": "Leonxlnx/imagegen-skills",
@@ -319,7 +303,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "cd02f5cbe55792cdd23b0852818eaa16f5926e95e19b03fb72e98b7bbb015331"
+      "contentHash": "5969444fa67db05c2984af5789e761abbc3b73c9d4dc7490b1f70fc9810dfbb0"
     },
     "lint-and-validate": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -367,7 +351,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "0af3af9d31f873140e772098461d917e8903703756ecf2e6e530c361c304c2c2"
+      "contentHash": "24a62b2771af0a0bd1d9a59b0744c32caf35e50f941c02b8cefe103cd57c893c"
     },
     "nano-banana-parallax": {
       "source": "google-gemini/demolab",
@@ -535,7 +519,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "f182345ad03e9497349fc0e2c90a161438976bae5848ddc5643c0f471bd82cb8"
+      "contentHash": "338b5efe16704308dbc28c4a876b6c5db247ba7a449081afd059303f3ef7be68"
     },
     "systematic-debugging": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -560,14 +544,6 @@
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4)",
       "contentHash": "53d8f6be9aee0a43af7f4a6a3c76ed9036917031ae07a72574c91d25efb5ba61"
-    },
-    "test-fixing": {
-      "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "commit": "03be34ae9e08822f6ba5b3df3daf4198945129b0",
-      "license": "MIT",
-      "modified": "description/references updated in skills-v2",
-      "contentHash": "f60a161e498d66ffea375cc23c6350e3b815b2bbf29fb762393b59d7d7fbe91e"
     },
     "top-web-vulnerabilities": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -615,7 +591,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "c880648fffbfa1dc80ca777731077ebb552d0e6a6f6cbddc5c7e5a32d1e0c52e"
+      "contentHash": "d3bd54cd7276903e72d975f7cb3cc66dd09e2437711e3d1e460e3a3ee3302421"
     }
   }
 }

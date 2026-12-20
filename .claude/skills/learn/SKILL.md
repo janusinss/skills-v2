@@ -9,7 +9,7 @@ license: MIT
 Harness Mode workflow for capturing verified winning playbooks (`exemplar`) and root-cause guardrails (`regression`) without bloating root policy files. Pairs [learned-invariants.md](../../rules/learned-invariants.md) with `continuous-agent-loop` (`node .claude/skills/continuous-agent-loop/scripts/harness.mjs`) and [agent-self-evaluation](../agent-self-evaluation/SKILL.md).
 
 ## Core Guards
-- **Evidence Only**: Extract lessons from raw `.harness/receipts/<task_id>.json`, `git diff`, test logs, Skeptic JSON, `evaluate.py --json`, or explicit user corrections—never chat recaps.
+- **Evidence Only**: Extract lessons from raw `.harness/receipts/<task_id>.json`, `git diff`, test logs, Skeptic JSON, `evaluate.py --json`, or explicit user corrections, never chat recaps.
 - **Zero Auto-Bloat**: Never append reflections to `AGENTS.md` or `CLAUDE.md`; stage locally and promote via gates.
 - **Dual Polarity & Repo Scope**: Record both `regression` (failure guardrail) and `exemplar` (verified winning pattern / `>= 4.5/5` outcome). Keep project lessons and `project-*` skills local to target repos.
 

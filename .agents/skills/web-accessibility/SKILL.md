@@ -33,7 +33,7 @@ Designer Mode WCAG 2.2 AA/AAA standard for Web (HTML/WAI-ARIA) and Native UI (Sw
 
 ### 4. Compatibility & Status (4.1)
 - **Name, Role, Value (4.1.2)**: Accurate roles, names, and states (`aria-expanded`, `aria-selected`, `aria-checked`, `aria-pressed`).
-- **Status messages (4.1.3)**: Non-focus-stealing live regions—`role="status"` / `aria-live="polite"` for updates, `role="alert"` / `aria-live="assertive"` for urgent errors.
+- **Status messages (4.1.3)**: Non-focus-stealing live regions: `role="status"` / `aria-live="polite"` for updates, `role="alert"` / `aria-live="assertive"` for urgent errors.
 
 ## Core Patterns
 ```html

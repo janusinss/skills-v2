@@ -13,13 +13,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
+const HOOK_NAME = 'codex';
 const STDIN_TIMEOUT_MS = 1500;
 const MAX_STDIN_BYTES = 1024 * 1024;
 const ACTION_SPECS = {
-  sensor: { script: 'harness.mjs', args: ['sensor', 'check-file'] },
-  verify: { script: 'harness.mjs', args: ['verify', 'status-check', '--hook', 'codex'] },
-  'code-gate-edit': { script: 'harness-code-gate.cjs', args: ['--hook', 'codex', '--phase', 'post-edit'] },
-  'code-gate-stop': { script: 'harness-code-gate.cjs', args: ['--hook', 'codex', '--phase', 'stop'], stopGate: true },
+  sensor: { script: 'harness.mjs', args: ['sensor', 'check-file', '--hook', HOOK_NAME] },
+  verify: { script: 'harness.mjs', args: ['verify', 'status-check', '--hook', HOOK_NAME] },
+  'code-gate-edit': { script: 'harness-code-gate.cjs', phase: 'post-edit', args: ['--hook', HOOK_NAME, '--phase', 'post-edit'] },
+  'code-gate-stop': { script: 'harness-code-gate.cjs', phase: 'stop', args: ['--hook', HOOK_NAME, '--phase', 'stop'], stopGate: true },
 };
 
 function readStdin(timeoutMs = STDIN_TIMEOUT_MS) {
@@ -124,6 +125,22 @@ async function main() {
 
     const scriptPath = path.join(codexDir, 'skills', 'continuous-agent-loop', 'scripts', spec.script);
     if (!fs.existsSync(scriptPath)) process.exit(0);
+
+    if (spec.phase) {
+      let outcome = null;
+      try {
+        const gate = require(scriptPath);
+        if (typeof gate?.runGate === 'function') {
+          outcome = gate.runGate({ hook: HOOK_NAME, phase: spec.phase, files: [], json: false }, stdinObj, workspaceRoot);
+        }
+      } catch {
+        outcome = null;
+      }
+      if (outcome && typeof outcome === 'object') {
+        if (outcome.stdout) process.stdout.write(outcome.stdout);
+        process.exit(outcome.exitCode ?? 0);
+      }
+    }
 
     const res = spawnSync(process.execPath, [scriptPath, ...spec.args], {
       cwd: workspaceRoot,

@@ -108,7 +108,7 @@ function buildCodexHooks({ designer = false } = {}) {
       hooks: {
         PostToolUse: [
           {
-            matcher: 'Edit|Write|apply_patch|.*apply_edits',
+            matcher: 'Edit|Write|apply_patch|.*apply_edits|call_mcp_tool',
             hooks: [
               {
                 type: 'command',
@@ -170,7 +170,7 @@ function buildCodexHooks({ designer = false } = {}) {
     hooks: {
       PreToolUse: [
         {
-          matcher: 'Edit|Write|apply_patch|.*apply_edits',
+          matcher: 'Edit|Write|apply_patch|.*apply_edits|call_mcp_tool',
           hooks: [
             {
               type: 'command',
@@ -184,7 +184,7 @@ function buildCodexHooks({ designer = false } = {}) {
       ],
       PostToolUse: [
         {
-          matcher: 'Edit|Write|apply_patch|.*apply_edits',
+          matcher: 'Edit|Write|apply_patch|.*apply_edits|call_mcp_tool',
           hooks: [
             {
               type: 'command',

@@ -63,6 +63,12 @@ function checkHookFile(hookFile, label, dataRoot, partialProfile, errors, warnin
       if (!Array.isArray(groups)) continue;
       for (const group of groups) {
         if (!group || !Array.isArray(group.hooks)) continue;
+        if (
+          (event === 'PreToolUse' || event === 'PostToolUse') &&
+          !(typeof group.matcher === 'string' && group.matcher.includes('call_mcp_tool'))
+        ) {
+          errors.push(`${label} (${event}): matcher must include "call_mcp_tool"`);
+        }
         for (const entry of group.hooks) {
           for (const field of ['command', 'commandWindows']) {
             const cmd = entry?.[field];

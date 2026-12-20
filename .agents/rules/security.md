@@ -7,7 +7,7 @@ description: Application security standards and exploit defense. Activate when i
 
 Apply to auth, routing, APIs, uploads, headers, configs. Mesh: [backend.md](./backend.md), [learned-invariants.md](./learned-invariants.md), [penetrating-and-testing.md](./penetrating-and-testing.md). Mechanical checks: **16-check `harness-code-gate.cjs`**; agents: `AGENTS.md` §4.
 
-**Skills (`0-1` on demand):** [audit](../skills/security-audit/SKILL.md), [api-sec](../skills/api-security-best-practices/SKILL.md), [vulns](../skills/top-web-vulnerabilities/SKILL.md), [auth](../skills/auth-implementation-patterns/SKILL.md), [fe-sec](../skills/frontend-security-coder/SKILL.md), [web-api](../skills/modern-web-guidance/SKILL.md), [research](../skills/deep-research/SKILL.md) (CVE/advisory/OWASP verification)
+**Skills (`0-1` on demand):** [audit](../skills/security-audit/SKILL.md), [api-sec](../skills/api-security-best-practices/SKILL.md), [vulns](../skills/top-web-vulnerabilities/SKILL.md), [auth](../skills/auth-implementation-patterns/SKILL.md), [web-api](../skills/modern-web-guidance/SKILL.md), [research](../skills/deep-research/SKILL.md) (CVE/advisory/OWASP verification)
 
 ## 1. Surface, Parsing & Injection
 - **Static Root & Banners**: Serve static files from dedicated public roots; disable listing (`Options -Indexes`/`autoindex off`); block `.git/`, `.env*`, `.htaccess`, lockfiles, `*.sql`/`*.sqlite`/`*.db`, logs, backups, configs. Strip banners (`ServerTokens Prod`, `expose_php = Off`, `poweredByHeader: false`).

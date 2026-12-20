@@ -278,7 +278,7 @@ export function parseArgs(args) {
 
 async function resolveInteractiveCliOptions(options) {
   if (!process.stdin.isTTY || !process.stdout.isTTY) return options;
-  const needMode = !options.mode && !options.resume && options.includeHooks !== false;
+  const needMode = !options.mode && !options.resume;
   const needTarget = !options.target;
   if (!needMode && !needTarget) return options;
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -286,8 +286,8 @@ async function resolveInteractiveCliOptions(options) {
     const resolved = { ...options };
     if (needMode) {
       console.error('\nSelect hook mode:');
-      console.error('  1) HARNESS MODE (default) - Pure engineering harness (Harness hooks, .git/hooks/pre-commit receipt gate, 10 lean agents, 10 commands, Harness CLAUDE.md)');
-      console.error('  2) DESIGNER MODE          - Pure creative UI/UX design (Impeccable, design-taste-frontend, avoid-ai-writing + SubagentStop, 6 lean agents, 4 commands, Designer CLAUDE.md)');
+      console.error('  1) HARNESS MODE (default) - Pure engineering harness (Harness hooks, .git/hooks/pre-commit receipt gate, 10 lean agents, 13 commands, Harness CLAUDE.md)');
+      console.error('  2) DESIGNER MODE          - Pure creative UI/UX design (Impeccable, design-taste-frontend, avoid-ai-writing + SubagentStop, 6 lean agents, 10 commands, Designer CLAUDE.md)');
       for (;;) {
         const answer = (await rl.question('Enter choice [1-2 or harness/designer, default: harness]: ')).trim().toLowerCase();
         if (!answer || answer === '1' || answer === 'harness') { resolved.mode = 'harness'; break; }

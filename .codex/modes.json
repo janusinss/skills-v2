@@ -75,9 +75,7 @@
       "e2e-testing-patterns",
       "fastapi-templates",
       "fix-security-vulnerabilities-with-strix",
-      "frontend-security-coder",
       "go-concurrency-patterns",
-      "golang-pro",
       "learn",
       "mcp-builder",
       "nodejs-best-practices",
@@ -89,7 +87,6 @@
       "python-testing-patterns",
       "security-audit",
       "test-driven-development",
-      "test-fixing",
       "top-web-vulnerabilities",
       "untangle-codebase"
     ],

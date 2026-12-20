@@ -54,6 +54,7 @@ const isAgyBundleExcluded = relative =>
   relative === 'hooks.json'
   || relative === 'agy-install.json'
   || relative.startsWith('skills/impeccable/scripts/bin/')
+  || relative.startsWith('skills/design-taste-frontend/assets/photos/img/')
   || /(^|\/)evals\//.test(relative)
   || /\.test\.(?:js|mjs|cjs)$/.test(relative);
 
@@ -312,11 +313,11 @@ function installAgyGitPreCommitHook(execute, target, manifest) {
     if (existing.includes('pre-commit-check')) return 'active';
     if (!existing.includes('# Installed by Self-Improving Agent Harness')) {
       const normalized = existing.replace(/^\uFEFF/, '').replaceAll('\r\n', '\n');
-      const shebangMatch = /^(#![^\n]*\n)/.exec(normalized);
-      const shebang = shebangMatch ? shebangMatch[1] : '#!/bin/sh\n';
-      const existingBody = (shebangMatch ? normalized.slice(shebang.length) : normalized).trimEnd();
-      const wrappedExisting = existingBody ? `(\n${existingBody}\n) || exit $?\n\n` : '';
-      const chained = `${shebang}${wrappedExisting}# Installed by Self-Improving Agent Harness (harness.mjs install-git-hook)\nHARNESS_ROOT=$(cd "$(dirname "$0")/../.." 2>/dev/null && pwd || pwd)\nnode "$HARNESS_ROOT/${agyHarnessRunner}" pre-commit-check\n`;
+      const shebangMatch = /^(#![^\n]*)\n?/.exec(normalized);
+      const shebang = shebangMatch ? shebangMatch[1] : '#!/bin/sh';
+      const existingBody = (shebangMatch ? normalized.slice(shebangMatch[0].length) : normalized).trimEnd();
+      const prefix = existingBody.trim() ? `${shebang}\n(\n${existingBody}\n) || exit $?\n\n` : `${shebang}\n\n`;
+      const chained = `${prefix}# Installed by Self-Improving Agent Harness (harness.mjs install-git-hook)\nHARNESS_ROOT=$(cd "$(dirname "$0")/../.." 2>/dev/null && pwd || pwd)\nnode "$HARNESS_ROOT/${agyHarnessRunner}" pre-commit-check\n`;
       fs.writeFileSync(preCommitPath, chained, { encoding: 'utf8', mode: 0o755 });
       return 'chained';
     }
@@ -669,7 +670,7 @@ async function resolveInteractiveCliOptions(options) {
   const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY);
   if (!interactive) return options;
   const needEdition = !options.edition;
-  const needMode = !options.mode && !options.resume && options.includeHooks !== false;
+  const needMode = !options.mode && !options.resume;
   const needTarget = !options.target;
   if (!needEdition && !needMode && !needTarget) return options;
 

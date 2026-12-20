@@ -1606,8 +1606,8 @@ async function runGate1(opts, { formatAgyPolicy }) {
   const agyDesignerPolicy = formatAgyPolicy(rawAgents, 'designer');
   policySizes['AGY(harness)'] = Buffer.byteLength(agyHarnessPolicy, 'utf8');
   policySizes['AGY(designer)'] = Buffer.byteLength(agyDesignerPolicy, 'utf8');
-  if (policySizes['AGY(harness)'] > POLICY_MAX_BYTES) oversized.push(`AGY(harness) (${policySizes['AGY(harness)']} B)`);
-  if (policySizes['AGY(designer)'] > POLICY_MAX_BYTES) oversized.push(`AGY(designer) (${policySizes['AGY(designer)']} B)`);
+  if (policySizes['AGY(harness)'] === 0 || policySizes['AGY(harness)'] > POLICY_MAX_BYTES) oversized.push(`AGY(harness) (${policySizes['AGY(harness)']} B)`);
+  if (policySizes['AGY(designer)'] === 0 || policySizes['AGY(designer)'] > POLICY_MAX_BYTES) oversized.push(`AGY(designer) (${policySizes['AGY(designer)']} B)`);
   gate.check(
     `all built policies <= ${POLICY_MAX_BYTES} bytes`,
     oversized.length === 0,
@@ -1926,6 +1926,37 @@ async function runGate1(opts, { formatAgyPolicy }) {
       : sourceHygieneFailures.join('; ')
   );
 
+  // 1.8 .agents/hooks.json cross-platform hygiene (zero legacy POSIX/cmd shell chains)
+  const localAgyHooksPath = path.join(repoRoot, '.agents', 'hooks.json');
+  const localHooksFailures = [];
+  if (!fs.existsSync(localAgyHooksPath)) {
+    localHooksFailures.push('.agents/hooks.json missing');
+  } else {
+    const localHooksRaw = fs.readFileSync(localAgyHooksPath, 'utf8');
+    if (/\[\s*!\s*-f\b/.test(localHooksRaw)) localHooksFailures.push('contains legacy POSIX "[ ! -f" guard');
+    if (/&\s*exit\s*\/b\b/i.test(localHooksRaw)) localHooksFailures.push('contains legacy "& exit /b" guard');
+    if (/\bnode\s+-e\b/.test(localHooksRaw)) localHooksFailures.push('contains inline "node -e" shell chain');
+    const localHooksJson = parseJsonSafe(localHooksRaw);
+    if (!localHooksJson || typeof localHooksJson.hooks !== 'object' || !localHooksJson.hooks) {
+      localHooksFailures.push('invalid JSON or missing top-level "hooks" object');
+    } else {
+      for (const evt of ['PreToolUse', 'PostToolUse']) {
+        const groups = Array.isArray(localHooksJson.hooks[evt]) ? localHooksJson.hooks[evt] : [];
+        if (groups.length === 0) localHooksFailures.push(`${evt} missing matcher groups`);
+        for (const group of groups) {
+          if (typeof group?.matcher !== 'string' || !group.matcher.includes('call_mcp_tool')) {
+            localHooksFailures.push(`${evt} matcher missing call_mcp_tool`);
+          }
+        }
+      }
+    }
+  }
+  gate.check(
+    '.agents/hooks.json zero legacy shell guards & valid matchers',
+    localHooksFailures.length === 0,
+    localHooksFailures.length === 0 ? 'JSON valid, zero [ ! -f / & exit /b / node -e, call_mcp_tool matched' : localHooksFailures.join('; ')
+  );
+
   return gate.finish({ checkAllMs: checkAllJson?.totalMs ?? null, policySizes });
 }
 
@@ -2062,8 +2093,11 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
       'skills/design-system/SKILL.md',
       'skills/ethical-hacking-methodology/SKILL.md',
       'skills/frontend-developer/SKILL.md',
+      'skills/frontend-security-coder/SKILL.md',
+      'skills/golang-pro/SKILL.md',
       'skills/javascript-pro/SKILL.md',
       'skills/scroll-experience/SKILL.md',
+      'skills/test-fixing/SKILL.md',
       'skills/ui-ux-pro-max/SKILL.md',
       'skills/be-delusional/SKILL.md',
       'skills/extract-taste/SKILL.md',
@@ -2111,13 +2145,21 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
   };
   const hookWiringFailures = [];
   const agyHooksJson = parseJsonSafe(agyHooksRaw);
+  const agySessionCmds = extractCommands(agyHooksJson?.['skills-v2-harness']?.SessionStart);
+  const agyPreCmds = extractCommands(agyHooksJson?.['skills-v2-harness']?.PreToolUse);
   const agyPostCmds = extractCommands(agyHooksJson?.['skills-v2-harness']?.PostToolUse);
   const agyStopCmds = extractCommands(agyHooksJson?.['skills-v2-harness']?.Stop);
-  if (!agyPostCmds.some(c => c.includes('harness-code-gate.cjs') && c.includes('--phase post-edit'))) {
-    hookWiringFailures.push('AGY .agents/hooks.json PostToolUse missing harness-code-gate.cjs --phase post-edit');
+  if (!agySessionCmds.some(c => c.includes('agy-hook-runner.cjs') && c.includes('memory-brief'))) {
+    hookWiringFailures.push('AGY .agents/hooks.json SessionStart missing agy-hook-runner.cjs memory-brief');
   }
-  if (!agyStopCmds.some(c => c.includes('harness-code-gate.cjs') && c.includes('--phase stop'))) {
-    hookWiringFailures.push('AGY .agents/hooks.json Stop missing harness-code-gate.cjs --phase stop');
+  if (!agyPreCmds.some(c => c.includes('harness.mjs') && c.includes('sensor check-file') && c.includes('--hook antigravity'))) {
+    hookWiringFailures.push('AGY .agents/hooks.json PreToolUse missing harness.mjs sensor check-file --hook antigravity');
+  }
+  if (!agyPostCmds.some(c => c.includes('agy-hook-runner.cjs') && c.includes('harness-post-edit-bundle'))) {
+    hookWiringFailures.push('AGY .agents/hooks.json PostToolUse missing agy-hook-runner.cjs harness-post-edit-bundle');
+  }
+  if (!agyStopCmds.some(c => c.includes('agy-hook-runner.cjs') && c.includes('harness-stop-bundle'))) {
+    hookWiringFailures.push('AGY .agents/hooks.json Stop missing agy-hook-runner.cjs harness-stop-bundle');
   }
 
   const claudeSettingsPath = path.join(claudeDir, '.claude', 'settings.json');
@@ -2163,7 +2205,7 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
   gate.check(
     'harness-code-gate.cjs wired in staged Harness hooks (AGY + Claude + Codex) & absent from Designer templates',
     hookWiringFailures.length === 0,
-    hookWiringFailures.length === 0 ? 'AGY PostToolUse+Stop, Claude settings.json, Codex hooks.json verified' : hookWiringFailures.join('; ')
+    hookWiringFailures.length === 0 ? 'AGY SessionStart+Pre+Post+Stop (agy-hook-runner.cjs), Claude settings.json, Codex hooks.json verified' : hookWiringFailures.join('; ')
   );
 
   // 2.3 Live Cross-Edition Harness Hook Matrix (space paths, shell exec, fail-open, open-stdin latency)
@@ -2918,6 +2960,122 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     `${codeGateOpenStdinRes.durationMs}ms (exit=${codeGateOpenStdinRes.status})`
   );
 
+  // 2.6 Installer --dry-run, --no-hooks & --resume assertions across AGY, Codex, and Claude
+  const flagsRoot = path.join(tmpRoot, 'installer-flags');
+  const dryAgyDir = path.join(flagsRoot, 'dry-agy');
+  const dryCodexDir = path.join(flagsRoot, 'dry-codex');
+  const dryClaudeDir = path.join(flagsRoot, 'dry-claude');
+  const noHooksAgyDir = path.join(flagsRoot, 'nohooks-agy');
+  const noHooksCodexDir = path.join(flagsRoot, 'nohooks-codex');
+  const noHooksClaudeDir = path.join(flagsRoot, 'nohooks-claude');
+  fs.mkdirSync(flagsRoot, { recursive: true });
+  for (const d of [noHooksAgyDir, noHooksCodexDir, noHooksClaudeDir]) {
+    fs.mkdirSync(path.join(d, '.git', 'hooks'), { recursive: true });
+  }
+
+  const installerFlagsScript = `
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const root = process.env.VERIFY_REPO_ROOT;
+const ed = process.env.VERIFY_EDITION;
+const target = process.env.VERIFY_TARGET;
+const origErr = console.error;
+console.error = () => {};
+const fastExec = (command, args = []) => {
+  const joined = command + ' ' + args.join(' ');
+  if (joined.includes('PLAYWRIGHT_VERIFIED_OK')) return { status: 0, stdout: 'PLAYWRIGHT_VERIFIED_OK\\n', stderr: '', error: null };
+  return { status: 0, stdout: '', stderr: '', error: null };
+};
+try {
+  let run;
+  if (ed === 'agy') {
+    const mod = await import(pathToFileURL(path.join(root, 'install.mjs')).href);
+    run = opts => mod.installAgy(opts, fastExec);
+  } else if (ed === 'codex') {
+    const mod = await import(pathToFileURL(path.join(root, 'tools/codex/install.mjs')).href);
+    run = opts => mod.installBundle(opts, path.join(root, '.codex'), fastExec);
+  } else {
+    const mod = await import(pathToFileURL(path.join(root, 'tools/claude/install.mjs')).href);
+    run = opts => mod.installBundle(opts, path.join(root, '.claude'), fastExec);
+  }
+  const installed = run({ target, mode: 'harness', profile: 'all', includeHooks: false });
+  const resumed = run({ target, resume: true });
+  let mismatchRejected = false;
+  try {
+    run({ target, resume: true, mode: 'designer' });
+  } catch (err) {
+    mismatchRejected = String(err.message || '').includes('--resume uses the installed');
+  }
+  console.log(JSON.stringify({ installed, resumed, mismatchRejected }));
+} finally {
+  console.error = origErr;
+}
+`;
+
+  const [dryAgyRes, dryCodexRes, dryClaudeRes, flagAgyRes, flagCodexRes, flagClaudeRes] = await Promise.all([
+    spawnAsync(process.execPath, [path.join(repoRoot, 'install.mjs'), '--edition', 'agy', '--mode', 'harness', '--dry-run', '--target', dryAgyDir], { cwd: repoRoot, env: noCacheEnv }),
+    spawnAsync(process.execPath, [path.join(repoRoot, 'tools/codex/install.mjs'), '--mode', 'harness', '--dry-run', '--target', dryCodexDir], { cwd: repoRoot, env: noCacheEnv }),
+    spawnAsync(process.execPath, [path.join(repoRoot, 'tools/claude/install.mjs'), '--mode', 'harness', '--dry-run', '--target', dryClaudeDir], { cwd: repoRoot, env: noCacheEnv }),
+    spawnAsync(process.execPath, ['--input-type=module', '-e', installerFlagsScript], { cwd: repoRoot, env: { ...noCacheEnv, VERIFY_REPO_ROOT: repoRoot, VERIFY_EDITION: 'agy', VERIFY_TARGET: noHooksAgyDir }, timeoutMs: 90000 }),
+    spawnAsync(process.execPath, ['--input-type=module', '-e', installerFlagsScript], { cwd: repoRoot, env: { ...noCacheEnv, VERIFY_REPO_ROOT: repoRoot, VERIFY_EDITION: 'codex', VERIFY_TARGET: noHooksCodexDir }, timeoutMs: 90000 }),
+    spawnAsync(process.execPath, ['--input-type=module', '-e', installerFlagsScript], { cwd: repoRoot, env: { ...noCacheEnv, VERIFY_REPO_ROOT: repoRoot, VERIFY_EDITION: 'claude', VERIFY_TARGET: noHooksClaudeDir }, timeoutMs: 90000 }),
+  ]);
+
+  const dryFailures = [];
+  for (const [label, res, dir] of [
+    ['agy', dryAgyRes, dryAgyDir],
+    ['codex', dryCodexRes, dryCodexDir],
+    ['claude', dryClaudeRes, dryClaudeDir],
+  ]) {
+    const parsed = parseJsonSafe(res.stdout);
+    if (res.status !== 0 || parsed?.dryRun !== true || parsed?.mode !== 'harness' || fs.existsSync(dir)) {
+      dryFailures.push(`${label}(exit=${res.status},dryRun=${parsed?.dryRun},exists=${fs.existsSync(dir)},err=${res.stderr.trim().slice(0, 80)})`);
+    }
+  }
+  gate.check(
+    'installers --dry-run (AGY + Codex + Claude: dryRun=true, zero writes)',
+    dryFailures.length === 0,
+    dryFailures.length === 0 ? '3/3 installers previewed without creating targets' : dryFailures.join('; ')
+  );
+
+  const flagFailures = [];
+  for (const [label, res, dir, dotDir, activeHooksRel] of [
+    ['agy', flagAgyRes, noHooksAgyDir, '.agents', '.agents/hooks.json'],
+    ['codex', flagCodexRes, noHooksCodexDir, '.codex', '.codex/hooks.json'],
+    ['claude', flagClaudeRes, noHooksClaudeDir, '.claude', '.claude/hooks.json'],
+  ]) {
+    const parsed = parseJsonSafe(res.stdout);
+    if (res.status !== 0 || !parsed) {
+      flagFailures.push(`${label}(exit=${res.status},err=${res.stderr.trim().slice(0, 120)})`);
+      continue;
+    }
+    if (parsed.installed?.hookSet !== 'none' || parsed.installed?.setup?.hooks !== 'disabled' || parsed.installed?.setup?.gitHook !== 'disabled') {
+      flagFailures.push(`${label}(hookSet=${parsed.installed?.hookSet},hooks=${parsed.installed?.setup?.hooks},gitHook=${parsed.installed?.setup?.gitHook})`);
+    }
+    if (fs.existsSync(path.join(dir, activeHooksRel))) {
+      flagFailures.push(`${label}(unexpected ${activeHooksRel})`);
+    }
+    if (fs.existsSync(path.join(dir, '.git', 'hooks', 'pre-commit'))) {
+      flagFailures.push(`${label}(unexpected .git/hooks/pre-commit)`);
+    }
+    if (label === 'claude' && fs.existsSync(path.join(dir, dotDir, 'settings.json'))) {
+      const settings = parseJsonSafe(fs.readFileSync(path.join(dir, dotDir, 'settings.json'), 'utf8'));
+      if (settings?.hooks) flagFailures.push('claude(unexpected settings.json hooks)');
+    }
+    if (parsed.resumed?.setup !== 'complete' || parsed.resumed?.hookSet !== 'none') {
+      flagFailures.push(`${label}(resume setup=${parsed.resumed?.setup},hookSet=${parsed.resumed?.hookSet})`);
+    }
+    if (parsed.mismatchRejected !== true) {
+      flagFailures.push(`${label}(mismatched --resume was not rejected)`);
+    }
+  }
+  gate.check(
+    'installers --no-hooks & --resume (AGY + Codex + Claude)',
+    flagFailures.length === 0,
+    flagFailures.length === 0 ? '3/3 no-hooks clean, resume idempotent, mismatch rejected' : flagFailures.join('; ')
+  );
+
   return gate.finish({
     openStdinMs: openStdinRes.durationMs,
     harnessCodeGateRecall: `${cliHits}/${HARNESS_CODE_GATE_EXPECTATIONS.length}`,
@@ -3090,8 +3248,11 @@ async function runGate3(tmpRoot, opts) {
       'skills/design-system/SKILL.md',
       'skills/ethical-hacking-methodology/SKILL.md',
       'skills/frontend-developer/SKILL.md',
+      'skills/frontend-security-coder/SKILL.md',
+      'skills/golang-pro/SKILL.md',
       'skills/javascript-pro/SKILL.md',
       'skills/scroll-experience/SKILL.md',
+      'skills/test-fixing/SKILL.md',
       'skills/ui-ux-pro-max/SKILL.md',
       'skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md',
       ...(!expectAgyOnly ? [

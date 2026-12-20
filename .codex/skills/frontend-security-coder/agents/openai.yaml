@@ -1,4 +1,0 @@
-interface:
-  display_name: "Frontend Security Coder"
-  short_description: "Block XSS, CSRF, clickjacking, and DOM injection via CSP...."
-  default_prompt: "Use $frontend-security-coder for the relevant part of this task."
