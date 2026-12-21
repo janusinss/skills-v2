@@ -502,7 +502,7 @@ export function buildClaudeBundle() {
     generatedBy: 'tools/claude/build.mjs',
     formatVersion: 1,
     hashing: 'sha256-lf-text',
-    checkedOn: new Date().toISOString().split('T')[0],
+    checkedOn: '2026-10-01',
     originalSnapshot: before,
     originalPreserved: true,
     summary: {

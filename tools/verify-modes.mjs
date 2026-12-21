@@ -1926,35 +1926,48 @@ async function runGate1(opts, { formatAgyPolicy }) {
       : sourceHygieneFailures.join('; ')
   );
 
-  // 1.8 .agents/hooks.json cross-platform hygiene (zero legacy POSIX/cmd shell chains)
-  const localAgyHooksPath = path.join(repoRoot, '.agents', 'hooks.json');
+  // 1.8 AGY hook configs cross-platform hygiene (zero legacy POSIX/cmd shell chains)
+  // Tracked templates must always exist and pass; gitignored local .agents/hooks.json is validated when present.
+  const agyHookTargets = [
+    { rel: '.agents/hooks.example.json', required: true, rootKey: 'skills-v2-harness', events: ['PreToolUse', 'PostToolUse'] },
+    { rel: '.agents/hooks.impeccable.example.json', required: true, rootKey: 'skills-v2-designer', events: ['PostToolUse'] },
+    { rel: '.agents/hooks.json', required: false, rootKey: 'hooks', events: ['PreToolUse', 'PostToolUse'] }
+  ];
   const localHooksFailures = [];
-  if (!fs.existsSync(localAgyHooksPath)) {
-    localHooksFailures.push('.agents/hooks.json missing');
-  } else {
-    const localHooksRaw = fs.readFileSync(localAgyHooksPath, 'utf8');
-    if (/\[\s*!\s*-f\b/.test(localHooksRaw)) localHooksFailures.push('contains legacy POSIX "[ ! -f" guard');
-    if (/&\s*exit\s*\/b\b/i.test(localHooksRaw)) localHooksFailures.push('contains legacy "& exit /b" guard');
-    if (/\bnode\s+-e\b/.test(localHooksRaw)) localHooksFailures.push('contains inline "node -e" shell chain');
-    const localHooksJson = parseJsonSafe(localHooksRaw);
-    if (!localHooksJson || typeof localHooksJson.hooks !== 'object' || !localHooksJson.hooks) {
-      localHooksFailures.push('invalid JSON or missing top-level "hooks" object');
+  const checkedHookFiles = [];
+  for (const target of agyHookTargets) {
+    const absPath = path.join(repoRoot, target.rel);
+    if (!fs.existsSync(absPath)) {
+      if (target.required) localHooksFailures.push(`${target.rel} missing`);
+      continue;
+    }
+    checkedHookFiles.push(target.rel);
+    const raw = fs.readFileSync(absPath, 'utf8');
+    if (/\[\s*!\s*-f\b/.test(raw)) localHooksFailures.push(`${target.rel}: contains legacy POSIX "[ ! -f" guard`);
+    if (/&\s*exit\s*\/b\b/i.test(raw)) localHooksFailures.push(`${target.rel}: contains legacy "& exit /b" guard`);
+    if (/\bnode\s+-e\b/.test(raw)) localHooksFailures.push(`${target.rel}: contains inline "node -e" shell chain`);
+    const parsed = parseJsonSafe(raw);
+    const hookMap = parsed && typeof parsed[target.rootKey] === 'object' ? parsed[target.rootKey] : null;
+    if (!hookMap) {
+      localHooksFailures.push(`${target.rel}: invalid JSON or missing top-level "${target.rootKey}" object`);
     } else {
-      for (const evt of ['PreToolUse', 'PostToolUse']) {
-        const groups = Array.isArray(localHooksJson.hooks[evt]) ? localHooksJson.hooks[evt] : [];
-        if (groups.length === 0) localHooksFailures.push(`${evt} missing matcher groups`);
+      for (const evt of target.events) {
+        const groups = Array.isArray(hookMap[evt]) ? hookMap[evt] : [];
+        if (groups.length === 0) localHooksFailures.push(`${target.rel}: ${evt} missing matcher groups`);
         for (const group of groups) {
           if (typeof group?.matcher !== 'string' || !group.matcher.includes('call_mcp_tool')) {
-            localHooksFailures.push(`${evt} matcher missing call_mcp_tool`);
+            localHooksFailures.push(`${target.rel}: ${evt} matcher missing call_mcp_tool`);
           }
         }
       }
     }
   }
   gate.check(
-    '.agents/hooks.json zero legacy shell guards & valid matchers',
+    'AGY hooks zero legacy shell guards & valid matchers',
     localHooksFailures.length === 0,
-    localHooksFailures.length === 0 ? 'JSON valid, zero [ ! -f / & exit /b / node -e, call_mcp_tool matched' : localHooksFailures.join('; ')
+    localHooksFailures.length === 0
+      ? `${checkedHookFiles.join(', ')} valid (zero [ ! -f / & exit /b / node -e, call_mcp_tool matched)`
+      : localHooksFailures.join('; ')
   );
 
   return gate.finish({ checkAllMs: checkAllJson?.totalMs ?? null, policySizes });
@@ -3113,13 +3126,13 @@ async function runGate3(tmpRoot, opts) {
     const exp = await spawnAsync(
       process.execPath,
       [path.join(repoRoot, 'tools', 'claude', 'export.mjs'), '--profile', 'all', '--mode', 'designer', '--target', claudeDesDir],
-      { cwd: repoRoot, env: exportEnv }
+      { cwd: repoRoot, env: exportEnv, timeoutMs: 90000 }
     );
     if (exp.status !== 0) return { exp, val: null };
     const val = await spawnAsync(
       process.execPath,
       [path.join(repoRoot, 'tools', 'claude', 'validate.mjs'), '--target', claudeDesDir],
-      { cwd: repoRoot, env: noCacheEnv }
+      { cwd: repoRoot, env: noCacheEnv, timeoutMs: 90000 }
     );
     return { exp, val };
   };
@@ -3128,13 +3141,13 @@ async function runGate3(tmpRoot, opts) {
     const exp = await spawnAsync(
       process.execPath,
       [path.join(repoRoot, 'tools', 'codex', 'export.mjs'), '--profile', 'all', '--mode', 'designer', '--target', codexDesDir],
-      { cwd: repoRoot, env: exportEnv }
+      { cwd: repoRoot, env: exportEnv, timeoutMs: 90000 }
     );
     if (exp.status !== 0) return { exp, val: null };
     const val = await spawnAsync(
       process.execPath,
       [path.join(repoRoot, 'tools', 'codex', 'validate.mjs'), '--target', codexDesDir],
-      { cwd: repoRoot, env: noCacheEnv }
+      { cwd: repoRoot, env: noCacheEnv, timeoutMs: 90000 }
     );
     return { exp, val };
   };
@@ -3819,17 +3832,12 @@ async function runGate3(tmpRoot, opts) {
 
   const [
     craftMcpSlopRes,
-    craftMcpSearchRes,
     bundleEditCleanRes,
     bundleEditSlopRes,
-    bundleEditSearchRes,
     bundleStopCleanRes,
   ] = await Promise.all([
     spawnAsync(process.execPath, [craftGateScript, '--hook', 'antigravity', '--phase', 'post-edit'], {
       cwd: bundleSlopDir, input: mcpApplySlopPayload, timeoutMs: 10000,
-    }),
-    spawnAsync(process.execPath, [craftGateScript, '--hook', 'antigravity', '--phase', 'post-edit'], {
-      cwd: bundleSlopDir, input: mcpSearchDesPayload, timeoutMs: 10000,
     }),
     spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-edit-bundle', {
       cwd: path.join(agyDesDir, '.agents'), input: mcpApplyCleanPayload, timeoutMs: 10000,
@@ -3837,13 +3845,18 @@ async function runGate3(tmpRoot, opts) {
     spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-edit-bundle', {
       cwd: path.join(agyDesDir, '.agents'), input: mcpApplySlopPayload, timeoutMs: 10000,
     }),
-    spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-edit-bundle', {
-      cwd: path.join(agyDesDir, '.agents'), input: mcpSearchDesPayload, timeoutMs: 10000,
-    }),
     spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-stop-bundle', {
       cwd: path.join(agyDesDir, '.agents'), input: bundleStopPayload, timeoutMs: 15000,
     }),
   ]);
+
+  // Measure CLI fast-exit latency uncontended outside the heavy hook fan-out
+  const craftMcpSearchRes = await spawnAsync(process.execPath, [craftGateScript, '--hook', 'antigravity', '--phase', 'post-edit'], {
+    cwd: bundleSlopDir, input: mcpSearchDesPayload, timeoutMs: 10000,
+  });
+  const bundleEditSearchRes = await spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-edit-bundle', {
+    cwd: path.join(agyDesDir, '.agents'), input: mcpSearchDesPayload, timeoutMs: 10000,
+  });
 
   const craftMcpSlopJson = parseJsonSafe(craftMcpSlopRes.stdout);
   const craftMcpSearchJson = parseJsonSafe(craftMcpSearchRes.stdout);

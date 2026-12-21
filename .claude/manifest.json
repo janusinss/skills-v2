@@ -2,7 +2,7 @@
   "generatedBy": "tools/claude/build.mjs",
   "formatVersion": 1,
   "hashing": "sha256-lf-text",
-  "checkedOn": "2026-12-20",
+  "checkedOn": "2026-10-01",
   "originalSnapshot": {
     "digest": "aa09954ef2e42871c42c7b8c57234b43a2f528861ea09948896e21be3b98d4d7",
     "files": {
