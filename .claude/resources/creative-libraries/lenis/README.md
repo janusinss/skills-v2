@@ -49,11 +49,9 @@ If you’ve used Lenis and it made your site feel just a little more alive, cons
 
 Your support helps us smooth out the internet one library at a time—and lets us keep building tools that care about the details most folks overlook.
 
-<!-- sponsors -->
 <a href="https://www.contentarchitecture.dev/?utm_source=lenis&utm_medium=github"><img src="https://darkroom-lenis-showcase.s3.us-east-1.amazonaws.com/pbc_3665759510/23raiqpdg8nej3m/word_49x1dnfo22.svg" height="96" alt="The Content Architecture"/></a>
 
 <a href="https://glauber.org/?utm_source=lenis&utm_medium=github"><img src="https://github.com/glauber-sampaio.png?size=64" width="64" height="64" alt="Glauber"/></a> <a href="https://smsunarto.com/?utm_source=lenis&utm_medium=github"><img src="https://github.com/smsunarto.png?size=64" width="64" height="64" alt="Scott"/></a> <a href="https://bizar.ro/?utm_source=lenis&utm_medium=github"><img src="https://github.com/bizarro.png?size=64" width="64" height="64" alt="Luis Bizarro"/></a> <a href="https://www.edoardolunardi.dev/?utm_source=lenis&utm_medium=github"><img src="https://github.com/edoardolunardi.png?size=64" width="64" height="64" alt="Edoardo Lunardi"/></a> <a href="https://www.cachet.studio/?utm_source=lenis&utm_medium=github"><img src="https://github.com/cachet-studio.png?size=64" width="64" height="64" alt="cachet.studio"/></a> <a href="https://good-fella.com/?utm_source=lenis&utm_medium=github"><img src="https://github.com/GoodFellaStudio.png?size=64" width="64" height="64" alt="Julian Fella"/></a> <a href="https://oho.design/?utm_source=lenis&utm_medium=github"><img src="https://github.com/OHO-Design.png?size=64" width="64" height="64" alt="OHO Design"/></a> <a href="https://itsoffbrand.com/?utm_source=lenis&utm_medium=github"><img src="https://github.com/itsoffbrand.png?size=64" width="64" height="64" alt="OFF+BRAND."/></a>
-<!-- sponsors -->
 
 <br/>
 
@@ -213,22 +211,6 @@ That's it, your page now has smooth scrolling and should handle most of the usua
 | `wheelMultiplier`       | `number`                   | `1`                                                | The multiplier to use for mouse wheel events.                                                                                                                                                                                                                                        |
 | `wrapper`               | `HTMLElement, Window`      | `window`                                           | The element that will be used as the scroll container.                                                                                                                                                                                                                               |
 <br/>
-
-<!-- `target`: goal to reach
-- `number`: value to scroll in pixels
-- `string`: CSS selector or keyword (`top`, `left`, `start`, `bottom`, `right`, `end`)
-- `HTMLElement`: DOM element
-
-<br/>
-
-`options`:
-- `offset`(`number`): equivalent to [`scroll-padding-top`](https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-padding-top)
-- `lerp`(`number`): animation lerp intensity
-- `duration`(`number`): animation duration (in seconds)
-- `easing`(`function`): animation easing
-- `immediate`(`boolean`): ignore duration, easing and lerp
-- `lock`(`boolean`): whether or not to prevent user from scrolling until target reached
-- `onComplete`(`function`): called when target is reached -->
 
 ## Properties
 

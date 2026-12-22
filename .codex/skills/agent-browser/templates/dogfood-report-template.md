@@ -19,8 +19,6 @@
 
 ## Issues
 
-<!-- Copy this block for each issue found. Interactive issues need video + step-by-step screenshots. Static issues (typos, visual glitches) only need a single screenshot -- set Repro Video to N/A. -->
-
 ### ISSUE-001: {Short title}
 
 | Field | Value |
@@ -35,8 +33,6 @@
 {What is wrong, what was expected, and what actually happened.}
 
 **Repro Steps**
-
-<!-- Each step has a screenshot. A reader should be able to follow along visually. -->
 
 1. Navigate to {URL}
    ![Step 1](screenshots/issue-001-step-1.png)

@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "aa09954ef2e42871c42c7b8c57234b43a2f528861ea09948896e21be3b98d4d7",
+    "digest": "52b32948f3d74c3346085d6eb86326ce6ca6b35503a1ab5a38fb50c1f33b3c92",
     "files": {
       ".agents/agents/agent-evaluator.md": "65ce419473586cfacdfb9b4acd1a7b59225a7fb262da2e85fabf529ef6a7162b",
       ".agents/agents/architect.md": "1e27b78b569ab23dfa684b1a2982f8b21cbf80bea18bd46769c7df855d3996cf",
@@ -16,7 +16,7 @@
       ".agents/agents/security-auditor.md": "5501bd75b94e206e2f9b6155e9b6b65849735a78b94356d9e301241c7b37bddb",
       ".agents/agents/skeptic.md": "a0807fb64b3384e3bf6c27a7fd2b6b7bb73776b6cc892dd2c2cd9536523335bf",
       ".agents/agents/tdd-guide.md": "c8964bc04d78caf742c03c12dfea9f6ad47ce3d719f126ba212a99b9da28dc6e",
-      ".agents/hooks.example.json": "b67f7ee6a59cfc242ab767aa1b36d88a2b44f5ad007a784075de251539af2878",
+      ".agents/hooks.example.json": "abede512c2cc4fefbccae8507a7a418e2f3c76ca1f50f7d0cde3c318e55ce132",
       ".agents/hooks.impeccable.example.json": "6e03acf41f218f47a643a80cb10038a4cd2bb8efd20b736491910bde3ed62d01",
       ".agents/resources/creative-libraries/README.md": "91d1df3bad28f7c31eedf7ecf662fd8821c43e474f97a800783ac25a4c382408",
       ".agents/resources/creative-libraries/components/LenisGsapBridge.tsx": "7379da0ae3e85143881bba6930393fb4542e66e600bc486dbf27a741caa317dd",
@@ -311,21 +311,21 @@
       ".agents/resources/creative-libraries/lenis/tsdown.config.ts": "2d3ea315b14f3b3f46577168b12254c3e4a4a37476bdd7ba42e46dbe7389c16d",
       ".agents/resources/creative-libraries/tsconfig.json": "ff331833ca0f95a77afd8b7fd134bd65f2340b8e0e79de7ab8d64910aef7af80",
       ".agents/resources/creative-libraries/types/ambient.d.ts": "b05fa40bf9480db9fb90530b833eaca137c6373313af1440d531b61d9cb48b6a",
-      ".agents/rules/MOTION.md": "de0475306775ff8c533c3973158bc846364e0b01679116c052dba79ebd2e5ed6",
-      ".agents/rules/UI_Always.md": "efe4b46f1220e36059a8ef719a106b02e18dfe3a4fb9acfd9f958d5bb58efcc4",
-      ".agents/rules/backend.md": "78f2b63fb491b999534298188829f48f7642b4e72102b11904cc2dcd37de0473",
-      ".agents/rules/frontend.md": "2fa2700814ef096ffbc4af63337f74d7ddec1648313478b4366d37f311073474",
+      ".agents/rules/MOTION.md": "c0f00faa4e2f494be6565609022104c738da05e934f0c29e6c5e4a4724050030",
+      ".agents/rules/UI_Always.md": "a033d3ef136b756723882c0ec4f493ddfb011a4e6830997fae1c252d3c9a27bc",
+      ".agents/rules/backend.md": "e3bea62a15a967354460a40fd0e19def0a1cb0cb0ef20deb72eacabb387a54ef",
+      ".agents/rules/frontend.md": "287553524568757317d33836d5a973c75504ba395450bbe9f26e6e792e30b8ca",
       ".agents/rules/install.md": "f7f51ee7403aede4c3433759de98d5ed0ad34814240e068cd3593f60e1ebbeb7",
-      ".agents/rules/learned-invariants.md": "521cb6d56be13f506f072ff3df3280a310c160865053a2b8afe6cb9ac3ec794f",
-      ".agents/rules/nano-banana.md": "9df668b020e6a552e71039f29b2e32dfb484b73cd19b489e282b7280e651d007",
-      ".agents/rules/penetrating-and-testing.md": "fcd75b368353fd4889f14036f16ab0d4d83e8f69c3f5a4cbfaa46f1110b3432f",
-      ".agents/rules/security.md": "b877c0dddf03b08d7c370ea59eb17ede9f23b5c1280d5e5d588ec3b62b024543",
-      ".agents/rules/seo.md": "ad641da80f2afc0fb7e256706c105ed5176e1cf4eb3f6c3a4448c7bd0aa43111",
-      ".agents/rules/starting-brandnew.md": "03a025b577d62284c87b153d70bab5ebd4e1a2b2df83d34129f6efbbf26a41e8",
-      ".agents/rules/starting-existing.md": "2dc47d78c6d93198f4c6baef6056d0b515bc41a40e6bf901f1542b4593f47581",
-      ".agents/rules/swarm.md": "e091abe3c54a81711427abba5e8e8b990eda53bb02906e7f200c4676846e0959",
-      ".agents/scripts/agy-hook-runner.cjs": "474e07ab3dd895ad236955d23ad376d81854e7eef21e6a7fb4d0a6881895d4d7",
-      ".agents/scripts/swarm-stop-guard.cjs": "cb912e7f29b39f68b1b006a90f13f40f90249a3b0c857b0c3d90054d1dcbc636",
+      ".agents/rules/learned-invariants.md": "47b8aeabdb1190fb9ea9b97869b0e55495f321d333a09a464a439ac3260fd632",
+      ".agents/rules/nano-banana.md": "1ebe223bd1075530e2f10f0a8ba566457a21806974640abaa2a5d9af2b6f4d12",
+      ".agents/rules/penetrating-and-testing.md": "fd660caa36b2d28d0f0a6794666a63d43d5e451010b37d0ab4672652dbff8091",
+      ".agents/rules/security.md": "ca34388c8b4c04622ed271cd6dd000c8fd79e0ee73cf1e58b40e7a8f1e96a97d",
+      ".agents/rules/seo.md": "e93866d56d68e342a7b56fb2b6ff2dbd377f91a014c0baff33d37d0baf0500d1",
+      ".agents/rules/starting-brandnew.md": "b3224c8040fb6a143750c72b23fab0658663b96a533443be416639016a9c8c99",
+      ".agents/rules/starting-existing.md": "ebdaa4fda70ad97a8c33bdbf6e26453cac1b9c7911bee110e72afabeec4bb56e",
+      ".agents/rules/swarm.md": "d9cd2f015e2919f066ca5d11ecb1037e44f391208a463f068bc8fcf24061bf93",
+      ".agents/scripts/agy-hook-runner.cjs": "fbbe8cb093e6400adc02f9865d89f3b01588ef3614a456738f46a62de94056a0",
+      ".agents/scripts/swarm-stop-guard.cjs": "5669c2531149390236b67a1f334999337d158f2b9c9c5df31ddbb13a2c5e9c32",
       ".agents/skills/3d-web-experience/SKILL.md": "fa288c9568f016465391dc8dc4c9e52fa8498ba5ee8ee4d645e56a26c89ad71a",
       ".agents/skills/3d-web-experience/references/realtime-graphics-vocabulary.md": "3b9ab29e81bbfbfee93ee03a4c05d4a501abac9b68ffbd1972bc6eb2c7db9954",
       ".agents/skills/agent-browser/SKILL.md": "b4c46be6d46f222ba33ac4f96d0b2d47a4b2d06e2e0a18878d80e91debbae5ee",
@@ -353,7 +353,7 @@
       ".agents/skills/agent-self-evaluation/scripts/evaluate.py": "78b5e19d160cc24d92bf1bcc2c1c9130523f0886fe326108abb6147a8a86891b",
       ".agents/skills/agent-self-evaluation/templates/evaluation-report.md": "5fc8a0820de9bc74e0a1470e55aaa50b3957aa1b0f947c4b458213b8e39fedbe",
       ".agents/skills/anti-ai-slop/SKILL.md": "eda64548ed866aee29d4af58772e2c4b000fb5793805dc69673a56f47317f93b",
-      ".agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs": "fcbcd59abbb0fccfcfc3113e1bb6329642e330037da40b3589949757439ce785",
+      ".agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs": "2637c60d8a1224e47a93110ad18f8d98634e5d4aafb694dad5f68e835546b8cb",
       ".agents/skills/api-patterns/SKILL.md": "4a37e3b16509305f69082487649ac83acc3d652a69a90c9529ea4adf81cc99e7",
       ".agents/skills/api-patterns/api-style.md": "0396e3a3ae3b4b5c09b0baed6377fb67b04512902a3c6ccdcfc5d7c5f760e32a",
       ".agents/skills/api-patterns/auth.md": "42c631775342d39221ee1a15aa6aa85eaa42cdd88eea308b1cfe4f245d5e21ca",
@@ -1965,9 +1965,9 @@
       ".agents/skills/content-creator/references/social_media_optimization.md": "a8033474058faeb8f1bfefd82143fad0fdb9869977b92b65ca3689f2554b44cb",
       ".agents/skills/content-creator/scripts/brand_voice_analyzer.py": "348d601b18d72160f30f7afac74ca0886a7ba1b6d9d5b36da82763f2c6e1426c",
       ".agents/skills/content-creator/scripts/seo_optimizer.py": "f677277baf9aedad02f8784f9938472cdd31401f0b3bce0927530e819425a0b3",
-      ".agents/skills/continuous-agent-loop/SKILL.md": "077763cc28da3532e8185bc3402d4fce471ce53c9939df22578927c119f7117b",
-      ".agents/skills/continuous-agent-loop/scripts/harness-code-gate.cjs": "511ffeed3b763237edbf9bb69b1055592f74767b709a6be162b58eba076d6ab7",
-      ".agents/skills/continuous-agent-loop/scripts/harness.mjs": "0fd541cb7d39f9b99f197183650d5cd9a8aad904438e2c5acdc21ea3726c1abd",
+      ".agents/skills/continuous-agent-loop/SKILL.md": "d06dff7e4b1d41501bfe4b4d562bb4e8b48685a511c7db51459626474fcc646f",
+      ".agents/skills/continuous-agent-loop/scripts/harness-code-gate.cjs": "2b45e23ff17ab79ccd896ec5ccdb2663604597dcfdde3fe927fc64d3d8593722",
+      ".agents/skills/continuous-agent-loop/scripts/harness.mjs": "5b2d257c3e8c2c150f41602537211bca10f4eea2a1596555f80e00445a4c85f7",
       ".agents/skills/database-design/SKILL.md": "a57d46bdb5ed703aba3ace8451651410d7ca9a0256ffd444f1a4229aaba878ad",
       ".agents/skills/database-design/database-selection.md": "6517da101e8eacc02e485444d8a8520c27249f3b2b02b01b5b02e4f7886b260c",
       ".agents/skills/database-design/indexing.md": "eec8ce01e7c1c8ec2aed7a96d260a52b12d90c2996288e32814a8d9cf29cc22a",
@@ -5600,7 +5600,7 @@
       ".agents/skills/impeccable/scripts/live-browser-session.js": "e042339a54d4521fc47555b602013ed5b51410ec9d7d8878d99a526f5f237f68",
       ".agents/skills/impeccable/scripts/live-browser.js": "0f85488fa680d40dc6274fa64efeadac9281928526fa7136127efee644e46081",
       ".agents/skills/impeccable/scripts/modern-screenshot.umd.js": "bb36665889124a0b6e15f16045265737449c3bdcf2712cdb08af3cfa01563e2b",
-      ".agents/skills/learn/SKILL.md": "2df52ba18968c234cd32e6a12d534537d5805ff06dcece81a1e096e08639adb4",
+      ".agents/skills/learn/SKILL.md": "fa8d0774f542e13461c6e3198c0d658c6705f1a8cd27cc9cf0d1090ebec0f79a",
       ".agents/skills/lint-and-validate/SKILL.md": "5a0830fcd82eff07fc04e2436110440ff7fdffba2f011d00881b6932fd84e363",
       ".agents/skills/lint-and-validate/scripts/lint_runner.py": "fe1230c95c7a38c11fd330b8b2ba57ab4e2744dc423e84637d3ca31c4562a20d",
       ".agents/skills/lint-and-validate/scripts/type_coverage.py": "e77b76f87e56ccdc805fb6a042828bd83fcb7f9f06c2fe19742ea829d6158a55",
@@ -5932,7 +5932,7 @@
       ".agents/skills/untangle-codebase/SKILL.md": "696fdd0a28f510467429356e2977637d36547f999f2de0987cf2a5ba185b9c79",
       ".agents/skills/web-accessibility/SKILL.md": "f4e462d6ff5128378084014e12a1496335a0fbc7f91f79f29a0b37e08c7a117c",
       ".gitignore": "437566c35b8056e4e452090fca9c39431b6943ef1ed77dde57f81388bed79fbe",
-      "AGENTS.md": "97a5107426c39419b10befc9f8dd68616095115b43e38f66dc36681ec9340001",
+      "AGENTS.md": "c9a4e1cf8bda1d1a09504a576f31b9a80a03f53f18bd28a26ce75ec4c6684b83",
       "skills-lock.json": "69a8793057d0eb1f50f1a27d953df3a1d65e71c72ae244eff27122374a9fe85c",
       "tools/modes.json": "4cfe6aa6a70cb18abb1ee8a5c09365c84d68f136307dcd284f4e7c44584ad06f"
     }
@@ -7479,7 +7479,7 @@
     "resources/creative-libraries/lenis/README.md": {
       "source": ".agents/resources/creative-libraries/lenis/README.md",
       "sourceHash": "445683f4a825acd3c827d6cb6dd931559a47ffe3283183ad55f1fdd1e22bd23f",
-      "outputHash": "2ca4b6640dd9965dfb2dc2ffeae8ccd9f0ceeae24ec50ef90dc4514ec6eefc4a"
+      "outputHash": "a98131eee5f7fe8f223a64fc03ca285f1bcb969ae066bf24e43e2e53590c86e8"
     },
     "resources/creative-libraries/lenis/scripts/update-readme.js": {
       "source": ".agents/resources/creative-libraries/lenis/scripts/update-readme.js",
@@ -7614,7 +7614,7 @@
     "skills/agent-browser/templates/dogfood-report-template.md": {
       "source": ".agents/skills/agent-browser/templates/dogfood-report-template.md",
       "sourceHash": "55eef9286e32e595dcfca30db76352e9f1d149a78b60b54644eb701072364f35",
-      "outputHash": "55eef9286e32e595dcfca30db76352e9f1d149a78b60b54644eb701072364f35"
+      "outputHash": "852dc09f3417fe23b5628040ab25e35ddbb8cded500749f4450f65948e108f5b"
     },
     "skills/agent-browser/templates/form-automation.sh": {
       "source": ".agents/skills/agent-browser/templates/form-automation.sh",
@@ -7663,8 +7663,8 @@
     },
     "skills/anti-ai-slop/scripts/designer-craft-gate.cjs": {
       "source": ".agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs",
-      "sourceHash": "fcbcd59abbb0fccfcfc3113e1bb6329642e330037da40b3589949757439ce785",
-      "outputHash": "fcbcd59abbb0fccfcfc3113e1bb6329642e330037da40b3589949757439ce785"
+      "sourceHash": "2637c60d8a1224e47a93110ad18f8d98634e5d4aafb694dad5f68e835546b8cb",
+      "outputHash": "2637c60d8a1224e47a93110ad18f8d98634e5d4aafb694dad5f68e835546b8cb"
     },
     "skills/anti-ai-slop/SKILL.md": {
       "source": ".agents/skills/anti-ai-slop/SKILL.md",
@@ -11364,7 +11364,7 @@
     "skills/avoid-ai-writing/.github/PULL_REQUEST_TEMPLATE.md": {
       "source": ".agents/skills/avoid-ai-writing/.github/PULL_REQUEST_TEMPLATE.md",
       "sourceHash": "5c27f62aa4803a9ab2bbaef7bcb7494fd28d6f8c66cd81d7497ee91945467390",
-      "outputHash": "5c27f62aa4803a9ab2bbaef7bcb7494fd28d6f8c66cd81d7497ee91945467390"
+      "outputHash": "93cdbb83e0515ad418c6e27d873c8a465655db303df2699979189466529b1568"
     },
     "skills/avoid-ai-writing/.github/workflows/corpus-fetch.yml": {
       "source": ".agents/skills/avoid-ai-writing/.github/workflows/corpus-fetch.yml",
@@ -11459,7 +11459,7 @@
     "skills/avoid-ai-writing/CLAUDE.md": {
       "source": ".agents/skills/avoid-ai-writing/CLAUDE.md",
       "sourceHash": "65b68df6a16379501be3f6ff3db4096fd496c1b139310454c867625f1f4ecf82",
-      "outputHash": "65b68df6a16379501be3f6ff3db4096fd496c1b139310454c867625f1f4ecf82"
+      "outputHash": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
     },
     "skills/avoid-ai-writing/CONTRIBUTING.md": {
       "source": ".agents/skills/avoid-ai-writing/CONTRIBUTING.md",
@@ -11534,7 +11534,7 @@
     "skills/avoid-ai-writing/dist/avoid-ai-writing.md": {
       "source": ".agents/skills/avoid-ai-writing/dist/avoid-ai-writing.md",
       "sourceHash": "8ea0ceec19ae0fba733114da6c091974e321ae8dfe1c47efe9e05a8cb55fb6e3",
-      "outputHash": "8ea0ceec19ae0fba733114da6c091974e321ae8dfe1c47efe9e05a8cb55fb6e3"
+      "outputHash": "d7156974d4cd4a700e39225eb80511473cbf97ab23b630029bd4f5fb36fbcda8"
     },
     "skills/avoid-ai-writing/docs/claude-plugin.md": {
       "source": ".agents/skills/avoid-ai-writing/docs/claude-plugin.md",
@@ -12194,7 +12194,7 @@
     "skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/routing-matrix.md": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/routing-matrix.md",
       "sourceHash": "9a33237126272b32afbc23ca3fc0f8eb7364ec89a40f6b3aedc64659dc3e1d6b",
-      "outputHash": "9a33237126272b32afbc23ca3fc0f8eb7364ec89a40f6b3aedc64659dc3e1d6b"
+      "outputHash": "977218e98d8e0905b2df95851c30c9b41be184851c3da406afc2e66e50f6e12e"
     },
     "skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/skill-graph.json": {
       "source": ".agents/skills/avoid-ai-writing/skills/avoid-ai-writing-router/references/skill-graph.json",
@@ -13029,7 +13029,7 @@
     "skills/content-creator/references/content_frameworks.md": {
       "source": ".agents/skills/content-creator/references/content_frameworks.md",
       "sourceHash": "a7f53ac1fd323a4a0ec76bc0e446168312329287b5bdc65781464fe7eeb84846",
-      "outputHash": "a7f53ac1fd323a4a0ec76bc0e446168312329287b5bdc65781464fe7eeb84846"
+      "outputHash": "7c43cbe9864acf66fc1171fe427a822d3c70b4f5f0c09b75239e7c4cd73035e4"
     },
     "skills/content-creator/references/social_media_optimization.md": {
       "source": ".agents/skills/content-creator/references/social_media_optimization.md",
@@ -13058,22 +13058,22 @@
     },
     "skills/continuous-agent-loop/scripts/harness-code-gate.cjs": {
       "source": ".agents/skills/continuous-agent-loop/scripts/harness-code-gate.cjs",
-      "sourceHash": "511ffeed3b763237edbf9bb69b1055592f74767b709a6be162b58eba076d6ab7",
-      "outputHash": "511ffeed3b763237edbf9bb69b1055592f74767b709a6be162b58eba076d6ab7"
+      "sourceHash": "2b45e23ff17ab79ccd896ec5ccdb2663604597dcfdde3fe927fc64d3d8593722",
+      "outputHash": "2b45e23ff17ab79ccd896ec5ccdb2663604597dcfdde3fe927fc64d3d8593722"
     },
     "skills/continuous-agent-loop/scripts/harness.mjs": {
       "source": ".agents/skills/continuous-agent-loop/scripts/harness.mjs",
-      "sourceHash": "0fd541cb7d39f9b99f197183650d5cd9a8aad904438e2c5acdc21ea3726c1abd",
-      "outputHash": "0fd541cb7d39f9b99f197183650d5cd9a8aad904438e2c5acdc21ea3726c1abd"
+      "sourceHash": "5b2d257c3e8c2c150f41602537211bca10f4eea2a1596555f80e00445a4c85f7",
+      "outputHash": "5b2d257c3e8c2c150f41602537211bca10f4eea2a1596555f80e00445a4c85f7"
     },
     "skills/continuous-agent-loop/SKILL.md": {
       "source": ".agents/skills/continuous-agent-loop/SKILL.md",
-      "sourceHash": "077763cc28da3532e8185bc3402d4fce471ce53c9939df22578927c119f7117b",
-      "outputHash": "d74e516569ce6f9842a5c463ab9a9b6a80e2581199e1bf8192e54a46161e2712"
+      "sourceHash": "d06dff7e4b1d41501bfe4b4d562bb4e8b48685a511c7db51459626474fcc646f",
+      "outputHash": "c795379c9f3724c570da859cd376caf8f20bc38b3192eb3301b770014425d77b"
     },
     "skills/continuous-agent-loop/agents/openai.yaml": {
       "source": ".agents/skills/continuous-agent-loop/SKILL.md",
-      "sourceHash": "077763cc28da3532e8185bc3402d4fce471ce53c9939df22578927c119f7117b",
+      "sourceHash": "d06dff7e4b1d41501bfe4b4d562bb4e8b48685a511c7db51459626474fcc646f",
       "outputHash": "da68f503fbc943a8d5981ee68e44987c13076bce83b66cd55385682489c9d452"
     },
     "skills/database-design/database-selection.md": {
@@ -26539,7 +26539,7 @@
     "skills/design-taste-frontend/references/sections-library.md": {
       "source": ".agents/skills/design-taste-frontend/references/sections-library.md",
       "sourceHash": "71a64035d9bc73ed3dd05066579f001fdcd9b53cd56d78ef98fc199e68a1ca97",
-      "outputHash": "71a64035d9bc73ed3dd05066579f001fdcd9b53cd56d78ef98fc199e68a1ca97"
+      "outputHash": "ab8cd26ce08a31b8d85a0ac34cfc4169d9d0e82617ebce5dc8e7eeb03c40efea"
     },
     "skills/design-taste-frontend/references/sections.md": {
       "source": ".agents/skills/design-taste-frontend/references/sections.md",
@@ -28449,27 +28449,27 @@
     "skills/impeccable/reference/degraded/asset-producer.md": {
       "source": ".agents/skills/impeccable/reference/degraded/asset-producer.md",
       "sourceHash": "cf726ce0c7dd1005078fbf560745d4114afe363319648cc9de42d1536370d117",
-      "outputHash": "68594abddaceeb8471584e60f15c83124173b3a985a0e54f329abd78c7f5ed11"
+      "outputHash": "cb60395053901d400898c6e8d527e0516d14cba03bd5ef8b8f7ae0116607b48f"
     },
     "skills/impeccable/reference/degraded/documenter.md": {
       "source": ".agents/skills/impeccable/reference/degraded/documenter.md",
       "sourceHash": "5a175082e1357b20cbf25c965e18b520700aa441d9fdb76757cc43fc590b9305",
-      "outputHash": "5a175082e1357b20cbf25c965e18b520700aa441d9fdb76757cc43fc590b9305"
+      "outputHash": "9b772e9dd0e999370c7a2c433e9e666bc19ef5e312edb4cd8f3e5c9343a5ef69"
     },
     "skills/impeccable/reference/degraded/finish-reviewer.md": {
       "source": ".agents/skills/impeccable/reference/degraded/finish-reviewer.md",
       "sourceHash": "905e318d3664baae7ac01afa8d52446e8e9aff92ed549a582cd71f6569411ae9",
-      "outputHash": "905e318d3664baae7ac01afa8d52446e8e9aff92ed549a582cd71f6569411ae9"
+      "outputHash": "4dde3111315e7baf93d4eefa1575926cf3dada198db89e514041815bf210542a"
     },
     "skills/impeccable/reference/degraded/manual-edit-applier.md": {
       "source": ".agents/skills/impeccable/reference/degraded/manual-edit-applier.md",
       "sourceHash": "4e377450509b555420c94d7c63e4273c4cf304c8aa8825766d1c945e24f09a3a",
-      "outputHash": "4e377450509b555420c94d7c63e4273c4cf304c8aa8825766d1c945e24f09a3a"
+      "outputHash": "0c982402d41628c95e6fc6f1a5480ff7cf609629a23dad9b2e2eb15436781dda"
     },
     "skills/impeccable/reference/degraded/motion-reviewer.md": {
       "source": ".agents/skills/impeccable/reference/degraded/motion-reviewer.md",
       "sourceHash": "363003cd992724abdec08c30d54e79e33829d1938b5f875a7770be98d15e043f",
-      "outputHash": "363003cd992724abdec08c30d54e79e33829d1938b5f875a7770be98d15e043f"
+      "outputHash": "22f9f0cd882e452fa684c8623b572ed3333c9edb2218d076cb8a543f331b12b5"
     },
     "skills/impeccable/reference/delight.md": {
       "source": ".agents/skills/impeccable/reference/delight.md",
@@ -28693,12 +28693,12 @@
     },
     "skills/learn/SKILL.md": {
       "source": ".agents/skills/learn/SKILL.md",
-      "sourceHash": "2df52ba18968c234cd32e6a12d534537d5805ff06dcece81a1e096e08639adb4",
-      "outputHash": "525866be2572dbf7ec349a21f62512ae81e890004766eec450f49cd98dd55b45"
+      "sourceHash": "fa8d0774f542e13461c6e3198c0d658c6705f1a8cd27cc9cf0d1090ebec0f79a",
+      "outputHash": "db72461ff86831c694edb91d05ae9fe0a45ffd5727661a1efca6702212626c67"
     },
     "skills/learn/agents/openai.yaml": {
       "source": ".agents/skills/learn/SKILL.md",
-      "sourceHash": "2df52ba18968c234cd32e6a12d534537d5805ff06dcece81a1e096e08639adb4",
+      "sourceHash": "fa8d0774f542e13461c6e3198c0d658c6705f1a8cd27cc9cf0d1090ebec0f79a",
       "outputHash": "9089ddd3556f7b6416571b25396e7b72c554880329ecd31ba563007bb1338d52"
     },
     "skills/lint-and-validate/scripts/lint_runner.py": {
@@ -29779,7 +29779,7 @@
     "skills/security-audit/diff-review/instructions.host.md": {
       "source": ".agents/skills/security-audit/diff-review/instructions.host.md",
       "sourceHash": "78533ee9927fd2c8322f8cd4e9f68100e976d7c58184ba2116eac0a51f13a46e",
-      "outputHash": "78533ee9927fd2c8322f8cd4e9f68100e976d7c58184ba2116eac0a51f13a46e"
+      "outputHash": "cd06f3f4cb241c3ae044c82460195e70cba8bc0111a9f0bffdf86f86f8c4049c"
     },
     "skills/security-audit/diff-review/instructions.md": {
       "source": ".agents/skills/security-audit/diff-review/instructions.md",
@@ -29824,7 +29824,7 @@
     "skills/security-audit/FRAMEWORK-DEFAULTS.md": {
       "source": ".agents/skills/security-audit/FRAMEWORK-DEFAULTS.md",
       "sourceHash": "f06078c701b67ac345e48033e026fa3b1d25ad4e5b42f4b706a5b54dac1bc667",
-      "outputHash": "f06078c701b67ac345e48033e026fa3b1d25ad4e5b42f4b706a5b54dac1bc667"
+      "outputHash": "d941b2500336002dbeaf68cb027624f380a4538f1520f60edc1ff96d2c36567a"
     },
     "skills/security-audit/HUNTING.md": {
       "source": ".agents/skills/security-audit/HUNTING.md",
@@ -29839,7 +29839,7 @@
     "skills/security-audit/ORG-CONTEXT-TEMPLATE.md": {
       "source": ".agents/skills/security-audit/ORG-CONTEXT-TEMPLATE.md",
       "sourceHash": "009d2887fa2289d36cfeb5890f24cba8361f70e92aebb185b462cae09418504e",
-      "outputHash": "009d2887fa2289d36cfeb5890f24cba8361f70e92aebb185b462cae09418504e"
+      "outputHash": "667da2f8527ea6e7316229d75e545f01b496ccb9f422b553e176760ab89ed49b"
     },
     "skills/security-audit/org-context.cjs": {
       "source": ".agents/skills/security-audit/org-context.cjs",
@@ -30373,13 +30373,13 @@
     },
     "rules/backend.md": {
       "source": ".agents/rules/backend.md",
-      "sourceHash": "78f2b63fb491b999534298188829f48f7642b4e72102b11904cc2dcd37de0473",
-      "outputHash": "17c3e3eae894f0aec855ae60585d0061f37e4b7a4b3b7497ee3ce638561c80bd"
+      "sourceHash": "e3bea62a15a967354460a40fd0e19def0a1cb0cb0ef20deb72eacabb387a54ef",
+      "outputHash": "61a525b68a1833ad5f03ca780c0d3c54e7435dfb70163c66fdb81e85c878fef1"
     },
     "rules/frontend.md": {
       "source": ".agents/rules/frontend.md",
-      "sourceHash": "2fa2700814ef096ffbc4af63337f74d7ddec1648313478b4366d37f311073474",
-      "outputHash": "a1dd75f8cee31083bd581414444502fefbc7113949c05afa9f3f122bab512505"
+      "sourceHash": "287553524568757317d33836d5a973c75504ba395450bbe9f26e6e792e30b8ca",
+      "outputHash": "83695c4f1385f4fad44aaa7e64dcdc6b2c23bf42d1e204489ecb727afaa8f657"
     },
     "rules/install.md": {
       "source": "tools/codex/templates/rules/install.md",
@@ -30388,43 +30388,43 @@
     },
     "rules/learned-invariants.md": {
       "source": ".agents/rules/learned-invariants.md",
-      "sourceHash": "521cb6d56be13f506f072ff3df3280a310c160865053a2b8afe6cb9ac3ec794f",
-      "outputHash": "867325d481bc6d79e586ed21d1bc36961e23b3cd64d6bcb1de1a47ef7b8c5d37"
+      "sourceHash": "47b8aeabdb1190fb9ea9b97869b0e55495f321d333a09a464a439ac3260fd632",
+      "outputHash": "93ff1b0df3e3d284be841495ba266143616feea95a6b7bc5f6215664121550fe"
     },
     "rules/MOTION.md": {
       "source": ".agents/rules/MOTION.md",
-      "sourceHash": "de0475306775ff8c533c3973158bc846364e0b01679116c052dba79ebd2e5ed6",
-      "outputHash": "8be1e97663ac0a0d18755580210b7230c3a04657e92a25c01e0441d4b0c53c13"
+      "sourceHash": "c0f00faa4e2f494be6565609022104c738da05e934f0c29e6c5e4a4724050030",
+      "outputHash": "5462a67f51fd7e59e0dec857c762b19e204063c59dc210085b24ae984a6fb343"
     },
     "rules/penetrating-and-testing.md": {
       "source": ".agents/rules/penetrating-and-testing.md",
-      "sourceHash": "fcd75b368353fd4889f14036f16ab0d4d83e8f69c3f5a4cbfaa46f1110b3432f",
-      "outputHash": "ccb58f48806ae82a00512beb106e84260b4d0715d9b9915132c1f5d6ce7f9fd5"
+      "sourceHash": "fd660caa36b2d28d0f0a6794666a63d43d5e451010b37d0ab4672652dbff8091",
+      "outputHash": "05a48aca9ec35e5525e85efcb6ea4f2cd970c40bf11166a279296ea9b9b5d6c4"
     },
     "rules/security.md": {
       "source": ".agents/rules/security.md",
-      "sourceHash": "b877c0dddf03b08d7c370ea59eb17ede9f23b5c1280d5e5d588ec3b62b024543",
-      "outputHash": "a668f13e733f0201be145bb83bfcc4423eaf37b12014b71c9300f8ff44a7be8a"
+      "sourceHash": "ca34388c8b4c04622ed271cd6dd000c8fd79e0ee73cf1e58b40e7a8f1e96a97d",
+      "outputHash": "fb2c9dbf52da4d16b511f3ae8bc992bacc8e3d227c856511bed4ac30aba6f53a"
     },
     "rules/seo.md": {
       "source": ".agents/rules/seo.md",
-      "sourceHash": "ad641da80f2afc0fb7e256706c105ed5176e1cf4eb3f6c3a4448c7bd0aa43111",
-      "outputHash": "200bc1012f532c319438a734e2e1a3087eb6daac5fb93760d2df7a58dcc07b21"
+      "sourceHash": "e93866d56d68e342a7b56fb2b6ff2dbd377f91a014c0baff33d37d0baf0500d1",
+      "outputHash": "1f3a7d819a9f18c6bd827b01f24c2e446fd53635537f8f15217f7a1f307b9f2a"
     },
     "rules/starting-brandnew.md": {
       "source": ".agents/rules/starting-brandnew.md",
-      "sourceHash": "03a025b577d62284c87b153d70bab5ebd4e1a2b2df83d34129f6efbbf26a41e8",
-      "outputHash": "e24f70d63ac463ee1e1850ed507baabdd3b739312ec52f58c5b43d56823b3440"
+      "sourceHash": "b3224c8040fb6a143750c72b23fab0658663b96a533443be416639016a9c8c99",
+      "outputHash": "b900e1fe64b38d7dbea647661d292e6d94ebdf6501148d90779c96f221f484db"
     },
     "rules/starting-existing.md": {
       "source": ".agents/rules/starting-existing.md",
-      "sourceHash": "2dc47d78c6d93198f4c6baef6056d0b515bc41a40e6bf901f1542b4593f47581",
-      "outputHash": "1c596f50587724d499574c26dd2cdfc119698813d967a55079a273c31b48e8ac"
+      "sourceHash": "ebdaa4fda70ad97a8c33bdbf6e26453cac1b9c7911bee110e72afabeec4bb56e",
+      "outputHash": "a09737913e1a1c3161e023ac7919edce91a4e29b38c3e612e84767488ee6c690"
     },
     "rules/UI_Always.md": {
       "source": ".agents/rules/UI_Always.md",
-      "sourceHash": "efe4b46f1220e36059a8ef719a106b02e18dfe3a4fb9acfd9f958d5bb58efcc4",
-      "outputHash": "c1f655d9c186e17e11ea1e86b9f12f6b4eb1b0b780af3195fc81d7209bbbc3ae"
+      "sourceHash": "a033d3ef136b756723882c0ec4f493ddfb011a4e6830997fae1c252d3c9a27bc",
+      "outputHash": "f2f02ed08d15e912a357865b39c11f7783edc11c6a8aad4839ac0b99c97d05c6"
     },
     "rules/swarm.md": {
       "source": "tools/codex/templates/rules/swarm.md",
@@ -30434,7 +30434,7 @@
     "swarm.designer.md": {
       "source": "tools/codex/templates/rules/swarm.md",
       "sourceHash": "78f0726bccca66fd3659da0f0b4072bd3ae665e7b74acdaafafe98a861d0e765",
-      "outputHash": "932521d70b94ffbf3b4562ca5b7ef9f729ac0bf0ca38095e8022db5b44688af1"
+      "outputHash": "9696ad10ba156bc5764f738be4d89d12e76a909c6d7c43e9778a8c957db803fe"
     },
     "skills/swarm/SKILL.md": {
       "source": "tools/codex/templates/skills/swarm/SKILL.md",
@@ -30448,92 +30448,92 @@
     },
     "skills/frontend/SKILL.md": {
       "source": ".agents/rules/frontend.md",
-      "sourceHash": "2fa2700814ef096ffbc4af63337f74d7ddec1648313478b4366d37f311073474",
+      "sourceHash": "287553524568757317d33836d5a973c75504ba395450bbe9f26e6e792e30b8ca",
       "outputHash": "a5c91f46e2a3aec8361011f15c95e24e70a8096b20ed7c903013327d93930a67"
     },
     "skills/frontend/agents/openai.yaml": {
       "source": ".agents/rules/frontend.md",
-      "sourceHash": "2fa2700814ef096ffbc4af63337f74d7ddec1648313478b4366d37f311073474",
+      "sourceHash": "287553524568757317d33836d5a973c75504ba395450bbe9f26e6e792e30b8ca",
       "outputHash": "10beea4f4b3351a2823c08126e6f56c34ee74a03f388fd23a63397e7f66ddaa6"
     },
     "skills/ui-always/SKILL.md": {
       "source": ".agents/rules/UI_Always.md",
-      "sourceHash": "efe4b46f1220e36059a8ef719a106b02e18dfe3a4fb9acfd9f958d5bb58efcc4",
+      "sourceHash": "a033d3ef136b756723882c0ec4f493ddfb011a4e6830997fae1c252d3c9a27bc",
       "outputHash": "e668dc50b91fc1517e054095fa04faecb55bb176311194f184fa26ad015651b3"
     },
     "skills/ui-always/agents/openai.yaml": {
       "source": ".agents/rules/UI_Always.md",
-      "sourceHash": "efe4b46f1220e36059a8ef719a106b02e18dfe3a4fb9acfd9f958d5bb58efcc4",
+      "sourceHash": "a033d3ef136b756723882c0ec4f493ddfb011a4e6830997fae1c252d3c9a27bc",
       "outputHash": "4de36773e5e7cf7f40d26150a94c991c80ef8ae7ec205051d9f7f0b4a2b9b6cb"
     },
     "skills/motion/SKILL.md": {
       "source": ".agents/rules/MOTION.md",
-      "sourceHash": "de0475306775ff8c533c3973158bc846364e0b01679116c052dba79ebd2e5ed6",
+      "sourceHash": "c0f00faa4e2f494be6565609022104c738da05e934f0c29e6c5e4a4724050030",
       "outputHash": "e3851822cc9ce5c0eda02c88e5322e71e528f5ceed77dc1e1163cdf61d749d5b"
     },
     "skills/motion/agents/openai.yaml": {
       "source": ".agents/rules/MOTION.md",
-      "sourceHash": "de0475306775ff8c533c3973158bc846364e0b01679116c052dba79ebd2e5ed6",
+      "sourceHash": "c0f00faa4e2f494be6565609022104c738da05e934f0c29e6c5e4a4724050030",
       "outputHash": "80efacf149545df2ef6fb721fec3a121fbeba4e6cca154b37c9724bb80a29a2b"
     },
     "skills/seo/SKILL.md": {
       "source": ".agents/rules/seo.md",
-      "sourceHash": "ad641da80f2afc0fb7e256706c105ed5176e1cf4eb3f6c3a4448c7bd0aa43111",
+      "sourceHash": "e93866d56d68e342a7b56fb2b6ff2dbd377f91a014c0baff33d37d0baf0500d1",
       "outputHash": "05333487f2d4d4eaf27ab3120745b81640f07c7a6e4ada24f98d347dc0bdd209"
     },
     "skills/seo/agents/openai.yaml": {
       "source": ".agents/rules/seo.md",
-      "sourceHash": "ad641da80f2afc0fb7e256706c105ed5176e1cf4eb3f6c3a4448c7bd0aa43111",
+      "sourceHash": "e93866d56d68e342a7b56fb2b6ff2dbd377f91a014c0baff33d37d0baf0500d1",
       "outputHash": "230c3110763acffa9067aed19b82cf6a765775643b9a7d94b7150176dad3857e"
     },
     "skills/starting-brandnew/SKILL.md": {
       "source": ".agents/rules/starting-brandnew.md",
-      "sourceHash": "03a025b577d62284c87b153d70bab5ebd4e1a2b2df83d34129f6efbbf26a41e8",
+      "sourceHash": "b3224c8040fb6a143750c72b23fab0658663b96a533443be416639016a9c8c99",
       "outputHash": "7b54903eed011d505018d6b7bb543fec373f9c828e8f85ad959959efaada4efb"
     },
     "skills/starting-brandnew/agents/openai.yaml": {
       "source": ".agents/rules/starting-brandnew.md",
-      "sourceHash": "03a025b577d62284c87b153d70bab5ebd4e1a2b2df83d34129f6efbbf26a41e8",
+      "sourceHash": "b3224c8040fb6a143750c72b23fab0658663b96a533443be416639016a9c8c99",
       "outputHash": "9a683487556077d724fd52bf4987dee6ec670a47056545001be4a13e204168a2"
     },
     "skills/starting-existing/SKILL.md": {
       "source": ".agents/rules/starting-existing.md",
-      "sourceHash": "2dc47d78c6d93198f4c6baef6056d0b515bc41a40e6bf901f1542b4593f47581",
+      "sourceHash": "ebdaa4fda70ad97a8c33bdbf6e26453cac1b9c7911bee110e72afabeec4bb56e",
       "outputHash": "acf3ad0ed44462c1ece6a4eb77e86bca9fda740cd2c49a0b8a774a5702d614f5"
     },
     "skills/starting-existing/agents/openai.yaml": {
       "source": ".agents/rules/starting-existing.md",
-      "sourceHash": "2dc47d78c6d93198f4c6baef6056d0b515bc41a40e6bf901f1542b4593f47581",
+      "sourceHash": "ebdaa4fda70ad97a8c33bdbf6e26453cac1b9c7911bee110e72afabeec4bb56e",
       "outputHash": "2729e065a9b4ec15727dcf82c244fe009671fa6ac9f8b49515ddab8cb93bcbd5"
     },
     "skills/backend/SKILL.md": {
       "source": ".agents/rules/backend.md",
-      "sourceHash": "78f2b63fb491b999534298188829f48f7642b4e72102b11904cc2dcd37de0473",
+      "sourceHash": "e3bea62a15a967354460a40fd0e19def0a1cb0cb0ef20deb72eacabb387a54ef",
       "outputHash": "965ac78ab4ae8d6cb9008e5a224cfef8bf8c96334a7e9344da482bafb0894a86"
     },
     "skills/backend/agents/openai.yaml": {
       "source": ".agents/rules/backend.md",
-      "sourceHash": "78f2b63fb491b999534298188829f48f7642b4e72102b11904cc2dcd37de0473",
+      "sourceHash": "e3bea62a15a967354460a40fd0e19def0a1cb0cb0ef20deb72eacabb387a54ef",
       "outputHash": "a3c827013d86277eb282667c096bcb0819c42c902e3c1ad63c8ab5249c22dec3"
     },
     "skills/security/SKILL.md": {
       "source": ".agents/rules/security.md",
-      "sourceHash": "b877c0dddf03b08d7c370ea59eb17ede9f23b5c1280d5e5d588ec3b62b024543",
+      "sourceHash": "ca34388c8b4c04622ed271cd6dd000c8fd79e0ee73cf1e58b40e7a8f1e96a97d",
       "outputHash": "dd0a662789bb5dba21fb1a9ae55146fed7771ac70d82faeade1de660280f8829"
     },
     "skills/security/agents/openai.yaml": {
       "source": ".agents/rules/security.md",
-      "sourceHash": "b877c0dddf03b08d7c370ea59eb17ede9f23b5c1280d5e5d588ec3b62b024543",
+      "sourceHash": "ca34388c8b4c04622ed271cd6dd000c8fd79e0ee73cf1e58b40e7a8f1e96a97d",
       "outputHash": "58e69570d1776dd84bcb8a5c326058a4718b7e6fdc6dc2bcd3357cab863cafd2"
     },
     "skills/pentest/SKILL.md": {
       "source": ".agents/rules/penetrating-and-testing.md",
-      "sourceHash": "fcd75b368353fd4889f14036f16ab0d4d83e8f69c3f5a4cbfaa46f1110b3432f",
+      "sourceHash": "fd660caa36b2d28d0f0a6794666a63d43d5e451010b37d0ab4672652dbff8091",
       "outputHash": "51a31b7202ac0d0593bf71778a34071242f5564fefce5ab764e796afd7c5dadc"
     },
     "skills/pentest/agents/openai.yaml": {
       "source": ".agents/rules/penetrating-and-testing.md",
-      "sourceHash": "fcd75b368353fd4889f14036f16ab0d4d83e8f69c3f5a4cbfaa46f1110b3432f",
+      "sourceHash": "fd660caa36b2d28d0f0a6794666a63d43d5e451010b37d0ab4672652dbff8091",
       "outputHash": "8c1c85f6c486710ab59e8f05103267be4679a9d866397fbe9ab73b43d4d4ecf1"
     },
     "config.example.toml": {
@@ -30543,8 +30543,8 @@
     },
     "scripts/designer-hook.cjs": {
       "source": "tools/codex/templates/scripts/designer-hook.cjs",
-      "sourceHash": "75c135a3f8131863d122ed963819239a6edacf13ef9f7e632c52c0e9a01d7c45",
-      "outputHash": "75c135a3f8131863d122ed963819239a6edacf13ef9f7e632c52c0e9a01d7c45"
+      "sourceHash": "537d348708af735712c65a2a775c40d51b01722b0984104ef75e576a0882b15b",
+      "outputHash": "537d348708af735712c65a2a775c40d51b01722b0984104ef75e576a0882b15b"
     },
     "scripts/harness-hook.cjs": {
       "source": "tools/codex/templates/scripts/harness-hook.cjs",
@@ -30558,13 +30558,13 @@
     },
     "AGENTS.md": {
       "source": "AGENTS.md",
-      "sourceHash": "97a5107426c39419b10befc9f8dd68616095115b43e38f66dc36681ec9340001",
-      "outputHash": "367386c624a0695882ae479133c889a45cb4b6ff40122d22451e9876ea25344b"
+      "sourceHash": "c9a4e1cf8bda1d1a09504a576f31b9a80a03f53f18bd28a26ce75ec4c6684b83",
+      "outputHash": "737f73fdd12bbe3cafe3543aafa15a40beeedfec50695e3d748cacfc20aa1bed"
     },
     "AGENTS.designer.md": {
       "source": "AGENTS.md",
-      "sourceHash": "97a5107426c39419b10befc9f8dd68616095115b43e38f66dc36681ec9340001",
-      "outputHash": "3ae0c4c3f28f24614d741e27bdcb993ffb7e87e1376c13c849e2c081a1ec6f51"
+      "sourceHash": "c9a4e1cf8bda1d1a09504a576f31b9a80a03f53f18bd28a26ce75ec4c6684b83",
+      "outputHash": "5a23e21350b65acba7af72cb62b07839cb9a60b1eac364bba636fe568d96fcf0"
     },
     "project.gitignore": {
       "source": ".gitignore",
@@ -30573,12 +30573,12 @@
     },
     "hooks.example.json": {
       "source": ".agents/hooks.example.json",
-      "sourceHash": "b67f7ee6a59cfc242ab767aa1b36d88a2b44f5ad007a784075de251539af2878",
+      "sourceHash": "abede512c2cc4fefbccae8507a7a418e2f3c76ca1f50f7d0cde3c318e55ce132",
       "outputHash": "f602816a9e4c90ba43d57e95ae4b2d36dcb06ab644d1e00ff14250e51a146a15"
     },
     "hooks.impeccable.example.json": {
       "source": ".agents/hooks.example.json",
-      "sourceHash": "b67f7ee6a59cfc242ab767aa1b36d88a2b44f5ad007a784075de251539af2878",
+      "sourceHash": "abede512c2cc4fefbccae8507a7a418e2f3c76ca1f50f7d0cde3c318e55ce132",
       "outputHash": "19d81548d1377aa3828668550ad729e82960a4bc778f23c6d0b57fb6a6c0d686"
     }
   }

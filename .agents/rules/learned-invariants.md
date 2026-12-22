@@ -15,7 +15,7 @@ Read before planning, edits, or gates. Mesh: [backend.md](./backend.md), [securi
 | **Tier 2** | This file (§3-§5) | Soft: `<= 20` invariants, `<= 8` exemplars, `12 KB` (`12,288 B`). Hard: `24 KB` (`24,000 B`) fail-closed. Promotion needs `cue >= 12`, `rule >= 20`, non-confounded attribution, `harmful <= helpful`, and `flywheel test` PASS (or `--force-manual --evidence`). |
 | **Tier 3** | `.agents/skills/project-<domain>/SKILL.md` | Graduate at `>= 3` hits or near `12 KB`; prune superseded rules. Keep project items local to target repos; commit only universal invariants here. |
 
-CLI (`flywheel record|test|promote|feedback|digest|prune`, `memory brief --max-bytes 600`, `verify run --parallel`, `ab prepare|resolve`, `surface check`) lives in `continuous-agent-loop`; gates run via `harness.mjs` + 16-check `harness-code-gate.cjs`.
+CLI (`flywheel record|test|promote|feedback|digest|prune`, `probe --task <id> --candidates 2 --model gemini-helium-high`, `memory brief --max-bytes 600`, `verify run [--serial]`, `ab prepare|resolve`, `surface check`) lives in `continuous-agent-loop`; gates run via `harness.mjs` + 16-check `harness-code-gate.cjs`. Shift-Left: `1.` deterministic check -> `2.` on-demand skill -> `3.` `<1`-line invariant (`<!-- why | repro | expires -->`). Keep §§3-5 clean in base H0.
 
 ## 2. Core Baseline Invariants
 - **[Harness-Skeptic]**: Pass only `.harness/context/<task_id>-brief.json` (Contract, raw `git diff`, Receipt) to `skeptic.md`; zero prose/chat (`baseline-cold-skeptic`).

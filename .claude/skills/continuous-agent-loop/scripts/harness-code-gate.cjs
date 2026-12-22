@@ -350,14 +350,20 @@ function discoverFiles(opts, stdinObj, workspaceRoot) {
   const repoRoot = findGitRootFast(workspaceRoot);
   if (!repoRoot) return out;
 
-  const st = spawnSync(
-    'git',
-    ['-c', 'core.quotepath=false', 'status', '--porcelain', '--untracked-files=all'],
-    { cwd: repoRoot, encoding: 'utf8', windowsHide: true }
-  );
-  if (st.status !== 0) return out;
+  let statusLines = null;
+  if (Array.isArray(opts.statusLines)) {
+    statusLines = opts.statusLines;
+  } else {
+    const st = spawnSync(
+      'git',
+      ['-c', 'core.quotepath=false', 'status', '--porcelain', '--untracked-files=all'],
+      { cwd: repoRoot, encoding: 'utf8', windowsHide: true }
+    );
+    if (st.status !== 0) return out;
+    statusLines = String(st.stdout || '').split(/\r?\n/);
+  }
 
-  for (const line of String(st.stdout || '').split(/\r?\n/)) {
+  for (const line of statusLines) {
     if (line.length < 4) continue;
     const status = line.slice(0, 2);
     if (status.includes('D')) continue;
@@ -1466,12 +1472,61 @@ function formatCleanOutput(opts) {
   return '';
 }
 
+const _memScanCache = new Map();
+let _cachedRuleHash = null;
+
+function getRuleHash() {
+  if (_cachedRuleHash) return _cachedRuleHash;
+  try {
+    const crypto = require('node:crypto');
+    _cachedRuleHash = crypto.createHash('sha256').update(fs.readFileSync(__filename)).digest('hex').slice(0, 16);
+  } catch {
+    _cachedRuleHash = 'unknown';
+  }
+  return _cachedRuleHash;
+}
+
+function loadDiskScanCache(workspaceRoot) {
+  const harnessDir = path.join(workspaceRoot, '.harness');
+  if (!fs.existsSync(harnessDir)) return { cachePath: null, data: {} };
+  const cachePath = path.join(harnessDir, '.code-gate-cache.json');
+  try {
+    if (!fs.existsSync(cachePath)) return { cachePath, data: {} };
+    const parsed = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+    if (parsed && typeof parsed === 'object' && parsed.ruleHash === getRuleHash() && parsed.entries && typeof parsed.entries === 'object') {
+      return { cachePath, data: parsed.entries };
+    }
+  } catch {
+    // Ignore corrupt cache
+  }
+  return { cachePath, data: {} };
+}
+
+function saveDiskScanCache(cachePath, entries) {
+  if (!cachePath) return;
+  try {
+    const pruned = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(entries)) {
+      if (count >= 500) break;
+      if (v && Array.isArray(v.rules)) {
+        pruned[k] = v;
+        count++;
+      }
+    }
+    fs.writeFileSync(cachePath, JSON.stringify({ ruleHash: getRuleHash(), entries: pruned }) + '\n', 'utf8');
+  } catch {
+    // Non-fatal cache write
+  }
+}
+
 function runGate(rawOpts, stdinObj = null, workspaceRootOverride = null) {
   const opts = {
     hook: rawOpts?.hook ?? null,
     phase: rawOpts?.phase ?? 'stop',
     files: Array.isArray(rawOpts?.files) ? rawOpts.files : [],
     json: Boolean(rawOpts?.json),
+    statusLines: Array.isArray(rawOpts?.statusLines) ? rawOpts.statusLines : null,
   };
   try {
     if (opts.phase === 'stop' && opts.files.length === 0 && shouldBypassStop(stdinObj)) {
@@ -1493,18 +1548,50 @@ function runGate(rawOpts, stdinObj = null, workspaceRootOverride = null) {
     const targets = discoverFiles(opts, stdinObj, workspaceRoot);
 
     const fileFindings = [];
+    const ruleHash = targets.length > 0 ? getRuleHash() : null;
+    const diskCache = targets.length > 0 ? loadDiskScanCache(workspaceRoot) : { cachePath: null, data: {} };
+    let diskCacheDirty = false;
+
     for (const target of targets) {
-      let content;
+      let stat;
       try {
-        content = fs.readFileSync(target.abs, 'utf8');
+        stat = fs.statSync(target.abs);
       } catch {
         continue;
       }
-      const ext = path.extname(target.abs).toLowerCase();
-      const rules = scanFileContent(content, ext, target.testHint);
+      const cacheKey = `${process.platform === 'win32' ? target.abs.toLowerCase() : target.abs}|${target.testHint}`;
+      const memHit = _memScanCache.get(cacheKey);
+      let rules = null;
+      if (memHit && memHit.ruleHash === ruleHash && memHit.mtimeMs === stat.mtimeMs && memHit.size === stat.size) {
+        rules = memHit.rules;
+      } else {
+        const diskHit = diskCache.data[cacheKey];
+        if (diskHit && diskHit.mtimeMs === stat.mtimeMs && diskHit.size === stat.size && Array.isArray(diskHit.rules)) {
+          rules = diskHit.rules;
+          _memScanCache.set(cacheKey, { ruleHash, mtimeMs: stat.mtimeMs, size: stat.size, rules });
+        }
+      }
+      if (!rules) {
+        let content;
+        try {
+          content = fs.readFileSync(target.abs, 'utf8');
+        } catch {
+          continue;
+        }
+        const ext = path.extname(target.abs).toLowerCase();
+        rules = scanFileContent(content, ext, target.testHint);
+        _memScanCache.set(cacheKey, { ruleHash, mtimeMs: stat.mtimeMs, size: stat.size, rules });
+        if (diskCache.cachePath) {
+          diskCache.data[cacheKey] = { mtimeMs: stat.mtimeMs, size: stat.size, rules };
+          diskCacheDirty = true;
+        }
+      }
       if (rules.length > 0) {
         fileFindings.push({ file: target.display, rules });
       }
+    }
+    if (diskCacheDirty && diskCache.cachePath) {
+      saveDiskScanCache(diskCache.cachePath, diskCache.data);
     }
 
     const result = {

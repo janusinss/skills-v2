@@ -308,19 +308,20 @@ function appendSwarmMetricIfHarnessExists(input, record) {
   }
 }
 
-/** Decide whether a Stop event requires forcing a continuation re-check. */
-function evaluateStop(input) {
-  if (!input || typeof input !== 'object') return null;
-  if (input.continuationActive === true) return null;
-  if (STOP_BYPASS_REASONS.has(input.terminationReason)) return null;
+/** Evaluate Stop hook with structured metadata (`{ verdict, isWaitPark }`). */
+function evaluateStopWithMeta(input) {
+  if (!input || typeof input !== 'object') return { verdict: null, isWaitPark: false };
+  if (input.continuationActive === true || input.stop_hook_active === true) return { verdict: null, isWaitPark: false };
+  const terminationReason = input.terminationReason || input.stop_reason || input.stopReason;
+  if (STOP_BYPASS_REASONS.has(terminationReason)) return { verdict: null, isWaitPark: false };
 
   const transcriptPath = input.transcriptPath || input.transcript_path;
   if (!transcriptPath || typeof transcriptPath !== 'string' || !fs.existsSync(transcriptPath)) {
-    return null;
+    return { verdict: null, isWaitPark: false };
   }
 
   const state = analyzeTranscript(transcriptPath);
-  if (!state) return null;
+  if (!state) return { verdict: null, isWaitPark: false };
   if (state.activeWorkers.length === 0) {
     if (state.turnHadDone) {
       appendSwarmMetricIfHarnessExists(input, {
@@ -332,7 +333,7 @@ function evaluateStop(input) {
         outcome: 'ok',
       });
     }
-    return null;
+    return { verdict: null, isWaitPark: false };
   }
 
   const workerList = state.activeWorkers.slice(0, 5).join(', ');
@@ -353,14 +354,14 @@ function evaluateStop(input) {
         outcome: 'fail',
         active_workers: state.activeWorkers.length,
       });
-      return verdict;
+      return { verdict, isWaitPark: false };
     }
-    return null;
+    return { verdict: null, isWaitPark: true };
   }
 
   // Turn 1 spawns workers before post_message/read_board/swarm_wait exist in the toolset; allow clean turn end without forcing a polling monitor.
   if (state.turnHadAdd && !state.seenBoardToolsInWave) {
-    return null;
+    return { verdict: null, isWaitPark: false };
   }
 
   const verdict = {
@@ -376,7 +377,22 @@ function evaluateStop(input) {
     outcome: 'fail',
     active_workers: state.activeWorkers.length,
   });
-  return verdict;
+  return { verdict, isWaitPark: false };
+}
+
+/** Decide whether a Stop event requires forcing a continuation re-check. */
+function evaluateStop(input) {
+  return evaluateStopWithMeta(input).verdict;
+}
+
+/** Return true iff the latest transcript turn is a legitimate active swarm_wait park. */
+function isLegitimateSwarmWaitPark(transcriptPath) {
+  if (!transcriptPath || typeof transcriptPath !== 'string' || !fs.existsSync(transcriptPath)) {
+    return false;
+  }
+  const state = analyzeTranscript(transcriptPath);
+  if (!state || state.activeWorkers.length === 0 || !state.lastWaitCall) return false;
+  return state.lastWaitCall.mentionsOnly === false || state.monitors.length > 0;
 }
 
 async function main() {
@@ -395,4 +411,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { analyzeTranscript, evaluateStop, decodeArg, expandAddedMembers, main };
+module.exports = { analyzeTranscript, evaluateStop, evaluateStopWithMeta, isLegitimateSwarmWaitPark, decodeArg, expandAddedMembers, main };

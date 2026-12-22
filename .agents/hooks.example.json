@@ -13,7 +13,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node skills/continuous-agent-loop/scripts/harness.mjs sensor check-file --hook antigravity",
+            "command": "node scripts/agy-hook-runner.cjs harness-pre-edit-bundle",
             "timeout": 5
           }
         ]

@@ -2,62 +2,33 @@
 
 Instructions, operating rules, and workspace routing for OpenAI Codex.
 
----
+## 1. Rules
+- **Action First**: Tool call, path, or diff on Line 1; zero intros/recaps/hedges. Max 5 items/list. Errors: **Location**, **Cause**, **Fix**.
+- **Risk Gate**: **Fast Path** (1 file, `<20` lines, style/copy) runs `PostToolUse`/`Stop` craft hooks, zero subagents, skip Variant Lab. **Full 4-Stage** (new page/section, redesign, motion/3D, brand) runs `DESIGN.md` -> Variant Lab -> 32-check gate -> 5-viewport audit.
+- **Strike Breaker**: Strike 2 (2 failed visual/a11y checks) -> `brain` (`architect`). Strike 3 -> STOP, ask before revert, give **Invalid Assumption** + **Diagnostic Check**.
 
-## 1. Operating Rules (ADHD Mode & Action-First)
+## 2. Routing
+- **Start**: [brandnew](.codex/rules/starting-brandnew.md) · [existing](.codex/rules/starting-existing.md) · [unslop](.codex/skills/unslop/SKILL.md) · [spec](.codex/skills/spec-driven-delivery/SKILL.md) · [pe-ui](.codex/skills/prompt-enhancer-frontend/SKILL.md)
+- **Direction & UI**: [frontend](.codex/rules/frontend.md) · [UI](.codex/rules/UI_Always.md) · [MOTION](.codex/rules/MOTION.md) · [taste](.codex/skills/design-taste-frontend/SKILL.md) · [extract](.codex/skills/extract-taste/SKILL.md) · [brand](.codex/skills/brandkit/SKILL.md) · [impeccable](.codex/skills/impeccable/SKILL.md)
+- **Media & Copy**: [imggen](.codex/skills/imagegen-frontend-web/SKILL.md) · [img2code](.codex/skills/image-to-code/SKILL.md) · [seo](.codex/rules/seo.md) · [slop](.codex/skills/anti-ai-slop/SKILL.md) · [copy](.codex/skills/avoid-ai-writing/SKILL.md) · [a11y](.codex/skills/web-accessibility/SKILL.md) · [swarm](.codex/rules/swarm.md)
 
-- **Action First**: Command, path, diff, or tool call on Line 1; zero intros/restatement.
-- **Bounded Steps**: Atomic single-verb steps; concrete units ("~10 min", "2 files"); max 5 items/list.
-- **Tool Autonomy & Errors**: Run tools directly; show verification results; report errors as **Location**, **Cause**, **Fix**.
-- **2/3-Strike Breaker**: Strike 2 (2 failed visual/browser/a11y checks) -> escalate `builder` to `brain` (`architect`). Strike 3 -> STOP editing, ask before reverting, output (1) **Invalid Assumption** (1 sentence) and (2) **Diagnostic Check** (1 question or A/B).
-- **Zero Filler**: Ban openers ("Sure!", "Let me...", "I'll..."), closers ("Hope this helps!"), diff recaps, and hedges ("perhaps", "might").
+## 3. Browser & CLI
+- **Visual Audits**: [UI_Always §7](.codex/rules/UI_Always.md#7-browser-verification-policy) (`320/375/768/1280/1440px`) via [pw](.codex/skills/playwright-skill/SKILL.md) + [ab](.codex/skills/agent-browser/SKILL.md). No scratch `.js`; shots in `scratch/`; `e2e-runner` owns CI.
+- **CLI**: `agy-fast-mcp --cli` (`outline --skeleton`, `batch_search`, `run_checks` fail-fast).
 
----
+## 4. `/swarm` & Model Routing
+- **Scope Lock (`$swarm`)**: Spawn all 6 Designer roles (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) from `.codex/agents/<role>.toml` (`fork_turns: "none"`, `wait` `30000ms`) with pointer-only refs (`scratch/` + `Screenshot: <abs-path> | <10 words>`); follow [.codex/rules/swarm.md](.codex/rules/swarm.md).
+- **Coordinator**: Preserve user-selected `gpt-6.2-astra` or `gpt-6.2-sol` (`xhigh`/`max`); never auto-escalate.
 
-## 2. Mandatory Workspace Rule Routing
-
-Apply the matching rule before generic skills:
-
-| Surface | Mandatory Rule / Skill |
-| --- | --- |
-| Brand New App | [starting-brandnew.md](.codex/rules/starting-brandnew.md) + [prompt-enhancer-frontend](.codex/skills/prompt-enhancer-frontend/SKILL.md) + [spec-driven-delivery](.codex/skills/spec-driven-delivery/SKILL.md) |
-| Existing App | [starting-existing.md](.codex/rules/starting-existing.md) + [unslop](.codex/skills/unslop/SKILL.md) |
-| Direction & Brand | [frontend.md](.codex/rules/frontend.md) + [design-taste-frontend](.codex/skills/design-taste-frontend/SKILL.md) + [extract-taste](.codex/skills/extract-taste/SKILL.md) + [be-delusional](.codex/skills/be-delusional/SKILL.md) + [brandkit](.codex/skills/brandkit/SKILL.md) |
-| Layout, UI & CSS | [UI_Always.md](.codex/rules/UI_Always.md) + [impeccable](.codex/skills/impeccable/SKILL.md) + [ui-styling](.codex/skills/ui-styling/SKILL.md) + [tailwind-patterns](.codex/skills/tailwind-patterns/SKILL.md) |
-| APIs & A11y | [modern-web-guidance](.codex/skills/modern-web-guidance/SKILL.md) + [web-accessibility](.codex/skills/web-accessibility/SKILL.md) |
-| Motion & 3D | [MOTION.md](.codex/rules/MOTION.md) + [interaction-catalog.md](.codex/resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder](.codex/skills/motionsites-web-builder/SKILL.md) + [3d-web-experience](.codex/skills/3d-web-experience/SKILL.md) + [scrollytelling](.codex/skills/scrollytelling/SKILL.md) |
-| Visual Media | [imagegen-frontend-web](.codex/skills/imagegen-frontend-web/SKILL.md) + [image-to-code](.codex/skills/image-to-code/SKILL.md) |
-| SEO & Content | [seo.md](.codex/rules/seo.md) + [seo-audit](.codex/skills/seo-audit/SKILL.md) + [programmatic-seo](.codex/skills/programmatic-seo/SKILL.md) + [competitor-alternatives](.codex/skills/competitor-alternatives/SKILL.md) + [content-creator](.codex/skills/content-creator/SKILL.md) + [deep-research](.codex/skills/deep-research/SKILL.md) |
-| Anti-Slop & Copy | [anti-ai-slop](.codex/skills/anti-ai-slop/SKILL.md) + [avoid-ai-writing](.codex/skills/avoid-ai-writing/SKILL.md) |
-| Swarm | [swarm.md](.codex/rules/swarm.md) |
-
----
-
-## 3. Browser Verification Policy
-
-- **Visual Audits**: Follow [UI_Always.md](.codex/rules/UI_Always.md#7-browser-verification-policy) with [playwright-skill](.codex/skills/playwright-skill/SKILL.md) and [agent-browser](.codex/skills/agent-browser/SKILL.md) over one warm CDP browser (`320/375/768/1280/1440px` final pass). Zero scratch `.js`; screenshots in `scratch/`. Main agent runs ad-hoc checks; `e2e-runner` owns CI.
-
----
-
-## 4. Subagents & Skills-First Cognitive Routing
-
-- **Skills-First & Multi-Agent V2 (`$swarm`)**: Default to Skills for creative workflows; spawn lean specialists from `.codex/agents/<role>.toml` (`[features.multi_agent_v2]` in `.codex/config.toml`) with `fork_turns: "none"` and native parent `wait` (`default_wait_timeout_ms = 30000`). Follow [.codex/rules/swarm.md](.codex/rules/swarm.md) and `$swarm` for parallel waves.
-- **Coordinator**: Preserve user-selected `gpt-6.2-astra` (`xhigh`/`max`) or `gpt-6.2-sol` (`xhigh`/`max`) in UI/config; never auto-escalate.
-
-| Rung / Tier | GPT / Codex Routing | Agents ([.codex/agents/](.codex/agents)) |
+| Rung | Model / Effort / Sandbox | Agents ([.codex/agents/](.codex/agents)) |
 | :--- | :--- | :--- |
-| **Rung 1** (`brain` architect) | `gpt-6.2-sol` (`high`; `xhigh` for complex layouts/architecture), `read-only` (`model_tier: reasoning`) | `architect` |
-| **Rung 2** (`brain` reviewers) | `gpt-6.2-sol` (`high`), `read-only` (`model_tier: reasoning`) | `code-reviewer`, `agent-evaluator` |
-| **Rung 3** (`builder`) | `gpt-6.2-sol` (`medium`), `workspace-write` (`model_tier: codex`) | `build-resolver`, `e2e-runner` |
-| **Rung 4** (`reflex` recon) | `gpt-6.2-sol` (`medium`), `read-only` (`model_tier: mini`) | `explorer` (fast read-only recon; never plans or edits) |
+| **1** | `gpt-6.2-sol` (`high`/`xhigh`), `read-only` | `architect` |
+| **2** | `gpt-6.2-sol` (`high`), `read-only` | `code-reviewer`, `agent-evaluator` |
+| **3** | `gpt-6.2-sol` (`medium`), `workspace-write` | `build-resolver`, `e2e-runner` |
+| **4** | `gpt-6.2-sol` (`medium`), `read-only` | `explorer` |
 
-- **Creative Triggers**: `explorer` (`>= 3` files) -> `architect` + `frontend.md` / `MOTION.md` (direction & layout architecture) -> build + `build-resolver` -> visual/a11y browser audit + `code-reviewer` / `agent-evaluator` (before delivery).
-
----
-
-## 5. 4-Stage Creative Web Delivery Loop
-
-1. **Direction, Brand & Remix**: Pick Track A/B/C, identity, type, and `DESIGN.md` tokens via `design-taste-frontend`, `extract-taste` (single-source or `Ref A + Ref B` remix), `be-delusional`, and `prompt-enhancer-frontend`/`spec-driven-delivery`.
-2. **Variant Lab, Build & Motion**: Prototype 3–5 working mechanics for the 1 signature moment (`motionsites-web-builder`), then ship UI, Tailwind/React components, motion/3D scenes, and a11y via `frontend.md`, `MOTION.md`, `interaction-catalog.md`, `ui-styling`, `tailwind-patterns`, `3d-web-experience`, `scrollytelling`, and `web-accessibility`.
-3. **Craft Gate & Polish**: Run **32-check `designer-craft-gate.cjs`**, `anti-ai-slop`, `impeccable`, `unslop`, `avoid-ai-writing`, and [seo.md](.codex/rules/seo.md).
-4. **Visual Audit & Eval**: Verify `320/375/768/1280/1440px` layouts, targets, reduced-motion, and a11y via [playwright-skill](.codex/skills/playwright-skill/SKILL.md) + [agent-browser](.codex/skills/agent-browser/SKILL.md), then score via `agent-evaluator` ([agent-self-evaluation](.codex/skills/agent-self-evaluation/SKILL.md)).
+## 5. 4-Stage Creative Loop
+1. **Direction**: Track A/B/C + `DESIGN.md` (`taste`/`extract`/`be-delusional`).
+2. **Lab & Build**: 3-5 mechanics + pairwise A/B (`scratch/variant-lab.html`), ship UI/motion/3D/a11y.
+3. **Craft Gate**: 32-check `designer-craft-gate.cjs`, `impeccable`, `avoid-ai-writing`, [seo](.codex/rules/seo.md).
+4. **3-Axis QA & Eval**: §3 5-viewport + `agent-evaluator` ([eval](.codex/skills/agent-self-evaluation/SKILL.md)).

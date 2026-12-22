@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { isUtf8 } from 'node:buffer';
@@ -13,7 +14,11 @@ const skippedDirectories = new Set(['.git', 'node_modules', '__pycache__', '.ven
 const enCollator = new Intl.Collator('en');
 const repoRootWithSep = repoRoot.endsWith(path.sep) ? repoRoot : repoRoot + path.sep;
 const isWin = process.platform === 'win32';
+const repoRootLower = isWin ? repoRoot.toLowerCase() : repoRoot;
 const repoRootWithSepLower = isWin ? repoRootWithSep.toLowerCase() : repoRootWithSep;
+const tmpDirResolved = path.resolve(os.tmpdir());
+const tmpDirPrefix = tmpDirResolved.endsWith(path.sep) ? tmpDirResolved : tmpDirResolved + path.sep;
+const tmpDirPrefixLower = isWin ? tmpDirPrefix.toLowerCase() : tmpDirPrefix;
 
 export const slash = value => (value.includes('\\') ? value.replaceAll('\\', '/') : value);
 export const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
@@ -58,21 +63,78 @@ function createEmptyCache() {
   };
 }
 
-function normalizeCacheKey(filePath) {
-  const resolved = path.isAbsolute(filePath) ? filePath : path.resolve(filePath);
+function isInsideTmpDir(absPath) {
+  const normalized = isWin ? absPath.toLowerCase() : absPath;
+  const tmpRoot = isWin ? tmpDirResolved.toLowerCase() : tmpDirResolved;
+  return normalized === tmpRoot || normalized.startsWith(tmpDirPrefixLower);
+}
+
+function isRepoRelativeKey(key) {
+  if (typeof key !== 'string' || !key.length) return false;
+  if (key.startsWith('/') || key.startsWith('\\') || /^[A-Za-z]:[\\/]/.test(key)) return false;
+  if (key === '..' || key.startsWith('../') || key.startsWith('..\\') || key.includes('/../')) return false;
+  return true;
+}
+
+function tryNormalizeRepoKey(filePath) {
+  const resolved = path.isAbsolute(filePath) ? path.resolve(filePath) : path.resolve(filePath);
   if (isWin) {
-    if (resolved.length > repoRootWithSepLower.length && resolved.slice(0, repoRootWithSepLower.length).toLowerCase() === repoRootWithSepLower) {
-      return slash(resolved.slice(repoRootWithSep.length));
+    const resolvedLower = resolved.toLowerCase();
+    if (resolvedLower === repoRootLower) return '';
+    if (resolvedLower.length > repoRootWithSepLower.length && resolvedLower.startsWith(repoRootWithSepLower)) {
+      const rel = slash(resolved.slice(repoRootWithSep.length));
+      return isRepoRelativeKey(rel) ? rel : null;
     }
-  } else if (resolved.startsWith(repoRootWithSep)) {
-    return resolved.slice(repoRootWithSep.length);
+  } else {
+    if (resolved === repoRoot) return '';
+    if (resolved.startsWith(repoRootWithSep)) {
+      const rel = resolved.slice(repoRootWithSep.length);
+      return isRepoRelativeKey(rel) ? rel : null;
+    }
   }
-  const canonical = path.resolve(resolved);
-  const rel = path.relative(repoRoot, canonical);
-  if (rel && !path.isAbsolute(rel) && !rel.startsWith('..' + path.sep) && rel !== '..') {
-    return slash(rel);
+  if (isInsideTmpDir(resolved)) return null;
+  return null;
+}
+
+function normalizeCacheKey(filePath) {
+  const repoKey = tryNormalizeRepoKey(filePath);
+  if (repoKey !== null) return repoKey;
+  return slash(path.resolve(filePath));
+}
+
+function pruneStoreEntries(store) {
+  let pruned = false;
+  if (store.entries && typeof store.entries === 'object') {
+    for (const key of Object.keys(store.entries)) {
+      if (!isRepoRelativeKey(key)) {
+        delete store.entries[key];
+        pruned = true;
+        continue;
+      }
+      const abs = path.join(repoRoot, key);
+      if (isInsideTmpDir(abs) || !fs.existsSync(abs)) {
+        delete store.entries[key];
+        pruned = true;
+      }
+    }
   }
-  return slash(canonical);
+  const pruneBucket = (bucket) => {
+    if (!bucket || typeof bucket !== 'object') return;
+    for (const key of Object.keys(bucket)) {
+      if (!isRepoRelativeKey(key)) {
+        delete bucket[key];
+        pruned = true;
+      }
+    }
+  };
+  pruneBucket(store.scan?.entries);
+  pruneBucket(store.lint?.entries);
+  if (store.validate && typeof store.validate === 'object') {
+    for (const bucketName of ['codexSkill', 'codexOpenai', 'codexAgent', 'claudeSkill', 'claudeAgent', 'claudeCommand', 'readmeAgent', 'provenance']) {
+      pruneBucket(store.validate[bucketName]);
+    }
+  }
+  return pruned;
 }
 
 function registerExitFlush() {
@@ -100,6 +162,9 @@ function loadCacheStore() {
           lint: parsed.lint && typeof parsed.lint === 'object' ? parsed.lint : null,
           validate: parsed.validate && typeof parsed.validate === 'object' ? parsed.validate : null,
         };
+        if (pruneStoreEntries(cacheStore)) {
+          cacheDirty = true;
+        }
         return cacheStore;
       }
     }
@@ -362,6 +427,7 @@ export function filesInCached(directory) {
 // Compact tuple entry format: [mtimeMs, size, payloadHash] or [mtimeMs, size, payloadHash, rawHash]
 // when rawHash differs from payloadHash (CRLF files). Halves JSON size & parse time.
 function lookupCompactEntry(store, key, mtimeMs, size) {
+  if (!key || !isRepoRelativeKey(key)) return null;
   const entry = store.entries[key];
   if (Array.isArray(entry) && entry[0] === mtimeMs && entry[1] === size && typeof entry[2] === 'string') {
     return entry;
@@ -370,6 +436,7 @@ function lookupCompactEntry(store, key, mtimeMs, size) {
 }
 
 function storeCompactEntry(store, key, mtimeMs, size, ph, rh) {
+  if (!key || !isRepoRelativeKey(key)) return;
   store.entries[key] = rh === ph ? [mtimeMs, size, ph] : [mtimeMs, size, ph, rh];
   cacheDirty = true;
 }
@@ -377,8 +444,9 @@ function storeCompactEntry(store, key, mtimeMs, size, ph, rh) {
 export function hashEntryCached(filePath, stat = null, precomputedKey = null) {
   const st = stat || statCached(filePath);
   const store = loadCacheStore();
-  const key = store ? (precomputedKey || normalizeCacheKey(filePath)) : null;
-  if (store) {
+  const rawKey = store ? (precomputedKey ?? tryNormalizeRepoKey(filePath)) : null;
+  const key = rawKey && isRepoRelativeKey(rawKey) ? rawKey : null;
+  if (store && key) {
     const entry = lookupCompactEntry(store, key, st.mtimeMs, st.size);
     if (entry) {
       return { m: entry[0], s: entry[1], ph: entry[2], rh: entry[3] ?? entry[2] };
@@ -388,7 +456,7 @@ export function hashEntryCached(filePath, stat = null, precomputedKey = null) {
   const normalized = payloadDataFast(buf);
   const ph = sha256(normalized);
   const rh = normalized === buf ? ph : sha256(buf);
-  if (store) {
+  if (store && key) {
     storeCompactEntry(store, key, st.mtimeMs, st.size, ph, rh);
   }
   return { m: st.mtimeMs, s: st.size, ph, rh };
@@ -397,8 +465,9 @@ export function hashEntryCached(filePath, stat = null, precomputedKey = null) {
 export function payloadHashCached(filePath, stat = null, precomputedKey = null) {
   const st = stat || statCached(filePath);
   const store = loadCacheStore();
-  const key = store ? (precomputedKey || normalizeCacheKey(filePath)) : null;
-  if (store) {
+  const rawKey = store ? (precomputedKey ?? tryNormalizeRepoKey(filePath)) : null;
+  const key = rawKey && isRepoRelativeKey(rawKey) ? rawKey : null;
+  if (store && key) {
     const entry = lookupCompactEntry(store, key, st.mtimeMs, st.size);
     if (entry) return entry[2];
   }
@@ -406,7 +475,7 @@ export function payloadHashCached(filePath, stat = null, precomputedKey = null) 
   const normalized = payloadDataFast(buf);
   const ph = sha256(normalized);
   const rh = normalized === buf ? ph : sha256(buf);
-  if (store) {
+  if (store && key) {
     storeCompactEntry(store, key, st.mtimeMs, st.size, ph, rh);
   }
   return ph;
@@ -415,8 +484,9 @@ export function payloadHashCached(filePath, stat = null, precomputedKey = null) 
 export function rawHashCached(filePath, stat = null, precomputedKey = null) {
   const st = stat || statCached(filePath);
   const store = loadCacheStore();
-  const key = store ? (precomputedKey || normalizeCacheKey(filePath)) : null;
-  if (store) {
+  const rawKey = store ? (precomputedKey ?? tryNormalizeRepoKey(filePath)) : null;
+  const key = rawKey && isRepoRelativeKey(rawKey) ? rawKey : null;
+  if (store && key) {
     const entry = lookupCompactEntry(store, key, st.mtimeMs, st.size);
     if (entry) return entry[3] ?? entry[2];
   }
@@ -424,7 +494,7 @@ export function rawHashCached(filePath, stat = null, precomputedKey = null) {
   const normalized = payloadDataFast(buf);
   const ph = sha256(normalized);
   const rh = normalized === buf ? ph : sha256(buf);
-  if (store) {
+  if (store && key) {
     storeCompactEntry(store, key, st.mtimeMs, st.size, ph, rh);
   }
   return rh;
@@ -542,7 +612,8 @@ export function verifyBundleFilesFast(root, records, options = {}) {
   const store = loadCacheStore();
   const resolvedRoot = path.resolve(root);
   const rootPrefix = resolvedRoot.endsWith(path.sep) ? resolvedRoot : resolvedRoot + path.sep;
-  const rootKey = store ? normalizeCacheKey(resolvedRoot) : '';
+  const rootKey = store ? tryNormalizeRepoKey(resolvedRoot) : null;
+  const rootInRepo = rootKey !== null;
   const rootKeyPrefix = rootKey ? `${rootKey}/` : '';
   const checkedDirs = new Set();
 
@@ -585,10 +656,12 @@ export function verifyBundleFilesFast(root, records, options = {}) {
       continue;
     }
 
-    const preKey = (store && isSimpleRel && rootKeyPrefix) ? (rootKeyPrefix + relative) : null;
+    const preKey = (store && rootInRepo && isSimpleRel) ? (rootKeyPrefix + relative) : null;
 
     if (!loadBuffers) {
-      const actualHash = useLfHashing ? payloadHashCached(absolute, st, preKey) : rawHashCached(absolute, st, preKey);
+      const actualHash = rootInRepo
+        ? (useLfHashing ? payloadHashCached(absolute, st, preKey) : rawHashCached(absolute, st, preKey))
+        : sha256(useLfHashing ? payloadDataFast(fs.readFileSync(absolute)) : fs.readFileSync(absolute));
       if (actualHash !== hashExpected) {
         errors.push(`Generated file differs from manifest: ${relative}`);
       } else {
@@ -601,8 +674,8 @@ export function verifyBundleFilesFast(root, records, options = {}) {
     const data = fs.readFileSync(absolute);
     const checked = useLfHashing ? payloadDataFast(data) : data;
     let matched = false;
-    const key = store ? (preKey || normalizeCacheKey(absolute)) : null;
-    if (store) {
+    const key = (store && rootInRepo) ? (preKey || tryNormalizeRepoKey(absolute)) : null;
+    if (store && key) {
       const cached = lookupCompactEntry(store, key, st.mtimeMs, st.size);
       if (cached) {
         const cachedHash = useLfHashing ? cached[2] : (cached[3] ?? cached[2]);
@@ -613,7 +686,7 @@ export function verifyBundleFilesFast(root, records, options = {}) {
     }
     if (!matched) {
       const actualHash = sha256(checked);
-      if (store) {
+      if (store && key) {
         const ph = useLfHashing ? actualHash : sha256(payloadDataFast(data));
         const rh = useLfHashing ? (checked === data ? actualHash : sha256(data)) : actualHash;
         storeCompactEntry(store, key, st.mtimeMs, st.size, ph, rh);

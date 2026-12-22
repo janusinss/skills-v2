@@ -2,63 +2,35 @@
 
 Instructions, operating rules, and creative UI/UX workspace routing for Anthropic Claude Code.
 
----
+## 1. Rules
+- **Action First**: Tool call, path, or diff on Line 1; zero intros/recaps/hedges. Max 5 items/list. Errors: **Location**, **Cause**, **Fix**.
+- **Risk Gate**: **Fast Path** (1 file, `<20` lines, style/copy) runs `PostToolUse`/`Stop` craft hooks, zero subagents, skip Variant Lab. **Full 4-Stage** (new page/section, redesign, motion/3D, brand) runs `DESIGN.md` -> Variant Lab -> 32-check gate -> 5-viewport audit.
+- **Strike Breaker**: Strike 2 (2 failed visual/a11y checks) -> `brain` (`architect`). Strike 3 -> STOP, ask before revert, give **Invalid Assumption** + **Diagnostic Check**.
 
-## 1. Operating Rules (ADHD Mode & Action-First)
+## 2. Routing
+- **Start**: [brandnew](.claude/rules/starting-brandnew.md) · [existing](.claude/rules/starting-existing.md) · [unslop](.claude/skills/unslop/SKILL.md) · [spec](.claude/skills/spec-driven-delivery/SKILL.md) · [pe-ui](.claude/skills/prompt-enhancer-frontend/SKILL.md)
+- **Direction & UI**: [frontend](.claude/rules/frontend.md) · [UI](.claude/rules/UI_Always.md) · [MOTION](.claude/rules/MOTION.md) · [taste](.claude/skills/design-taste-frontend/SKILL.md) · [extract](.claude/skills/extract-taste/SKILL.md) · [brand](.claude/skills/brandkit/SKILL.md) · [impeccable](.claude/skills/impeccable/SKILL.md)
+- **Media & Copy**: [imggen](.claude/skills/imagegen-frontend-web/SKILL.md) · [img2code](.claude/skills/image-to-code/SKILL.md) · [seo](.claude/rules/seo.md) · [slop](.claude/skills/anti-ai-slop/SKILL.md) · [copy](.claude/skills/avoid-ai-writing/SKILL.md) · [a11y](.claude/skills/web-accessibility/SKILL.md) · [swarm](.claude/rules/swarm.md)
 
-- **Action First**: Command, path, diff, or tool call on Line 1; zero intros/restatement.
-- **Bounded Steps**: Atomic single-verb steps; concrete units ("~10 min", "2 files"); max 5 items/list.
-- **Tool Autonomy & Errors**: Run tools directly; show verification results; report errors as **Location**, **Cause**, **Fix**.
-- **2/3-Strike Breaker**: Strike 2 (2 failed visual/browser/a11y checks) -> escalate `builder` to `brain` (`architect`). Strike 3 -> STOP editing, ask before reverting, output (1) **Invalid Assumption** (1 sentence) and (2) **Diagnostic Check** (1 question or A/B).
-- **Zero Filler**: Ban openers ("Sure!", "Let me...", "I'll..."), closers ("Hope this helps!"), diff recaps, and hedges ("perhaps", "might").
+## 3. Browser & CLI
+- **Visual Audits**: [UI_Always §7](.claude/rules/UI_Always.md#7-browser-verification-policy) (`320/375/768/1280/1440px`) via [pw](.claude/skills/playwright-skill/SKILL.md) + [ab](.claude/skills/agent-browser/SKILL.md). No scratch `.js`; shots in `scratch/`; `e2e-runner` owns CI.
+- **CLI**: `agy-fast-mcp --cli` (`outline --skeleton`, `batch_search`, `run_checks` fail-fast).
 
----
+## 4. `/swarm` & Model Routing
+- **Scope Lock (`/swarm`)**: Spawn all 6 Designer roles (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via native `Agent` (`isolation: "worktree"` for writers) with pointer-only refs (`scratch/` + `Screenshot: <abs-path> | <10 words>`); follow [.claude/rules/swarm.md](.claude/rules/swarm.md).
+- **Coordinator**: Run `/swarm` on `sonnet` (omit command `model:`) + user-global `"advisorModel": "opus"`; reserve `Agent(model: "opus")` for Strike-2 after 2 advisor fails.
 
-## 2. Mandatory Workspace Rule Routing
-
-Apply the matching rule before generic skills:
-
-| Surface | Mandatory Rule / Skill |
-| --- | --- |
-| Brand New App | [starting-brandnew.md](.claude/rules/starting-brandnew.md) + [prompt-enhancer-frontend](.claude/skills/prompt-enhancer-frontend/SKILL.md) + [spec-driven-delivery](.claude/skills/spec-driven-delivery/SKILL.md) |
-| Existing App | [starting-existing.md](.claude/rules/starting-existing.md) + [unslop](.claude/skills/unslop/SKILL.md) |
-| Direction & Brand | [frontend.md](.claude/rules/frontend.md) + [design-taste-frontend](.claude/skills/design-taste-frontend/SKILL.md) + [extract-taste](.claude/skills/extract-taste/SKILL.md) + [be-delusional](.claude/skills/be-delusional/SKILL.md) + [brandkit](.claude/skills/brandkit/SKILL.md) |
-| Layout, UI & CSS | [UI_Always.md](.claude/rules/UI_Always.md) + [impeccable](.claude/skills/impeccable/SKILL.md) + [ui-styling](.claude/skills/ui-styling/SKILL.md) + [tailwind-patterns](.claude/skills/tailwind-patterns/SKILL.md) |
-| APIs & A11y | [modern-web-guidance](.claude/skills/modern-web-guidance/SKILL.md) + [web-accessibility](.claude/skills/web-accessibility/SKILL.md) |
-| Motion & 3D | [MOTION.md](.claude/rules/MOTION.md) + [interaction-catalog.md](.claude/resources/creative-libraries/interaction-catalog.md) + [motionsites-web-builder](.claude/skills/motionsites-web-builder/SKILL.md) + [3d-web-experience](.claude/skills/3d-web-experience/SKILL.md) + [scrollytelling](.claude/skills/scrollytelling/SKILL.md) |
-| Visual Media | [imagegen-frontend-web](.claude/skills/imagegen-frontend-web/SKILL.md) + [image-to-code](.claude/skills/image-to-code/SKILL.md) |
-| SEO & Content | [seo.md](.claude/rules/seo.md) + [seo-audit](.claude/skills/seo-audit/SKILL.md) + [programmatic-seo](.claude/skills/programmatic-seo/SKILL.md) + [competitor-alternatives](.claude/skills/competitor-alternatives/SKILL.md) + [content-creator](.claude/skills/content-creator/SKILL.md) + [deep-research](.claude/skills/deep-research/SKILL.md) |
-| Anti-Slop & Copy | [anti-ai-slop](.claude/skills/anti-ai-slop/SKILL.md) + [avoid-ai-writing](.claude/skills/avoid-ai-writing/SKILL.md) |
-| Swarm | [swarm.md](.claude/rules/swarm.md) |
-
----
-
-## 3. Browser Verification Policy
-
-- **Visual Audits**: Follow [UI_Always.md](.claude/rules/UI_Always.md#7-browser-verification-policy) with [playwright-skill](.claude/skills/playwright-skill/SKILL.md) and [agent-browser](.claude/skills/agent-browser/SKILL.md) over one warm CDP browser (`320/375/768/1280/1440px` final pass). Zero scratch `.js`; screenshots in `scratch/`. Main agent runs ad-hoc checks; `e2e-runner` owns CI.
-
----
-
-## 4. Subagents & Skills-First Cognitive Routing
-
-- **Skills-First & Advisor-First Routing**: Default to Skills for creative direction and craft checklists; delegate specialized work to [.claude/agents/](.claude/agents/) via `@<agent>` or slash commands (`/swarm`, `/plan`, `/review`, `/eval`), or coordinate parallel `Agent` subagents (`isolation: "worktree"` for writers) via `/swarm` per [.claude/rules/swarm.md](.claude/rules/swarm.md).
-- **Coordinator (UI Lead)**: Run `/swarm` on `sonnet` (preserving user UI effort; omit command `model:` frontmatter to protect prompt cache) with user-global `"advisorModel": "opus"` in `~/.claude/settings.json`. Zero `model: opus` frontmatter; reserve `Agent(model: "opus")` strictly for Strike-2 escalations after Opus advisor fails twice.
-
-| Rung | Claude Code Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
+| Rung | Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
 | :--- | :--- | :--- |
-| **Rung 1** *(Architects)* | `model: sonnet`, `effort: high` (+ Opus advisor) | `architect` |
-| **Rung 2** *(Review & Evaluation)* | `model: sonnet`, `effort: high` (+ Opus advisor) | `code-reviewer`, `agent-evaluator` |
-| **Rung 3** *(Routine Builders)* | `model: sonnet`, `effort: medium` (+ Opus advisor) | `build-resolver`, `e2e-runner` |
-| **Rung 4** *(Recon)* | `model: haiku`, `effort: high` | `explorer` (fast read-only recon; never plans or edits) |
+| **1** | `sonnet`, `high` (+ Opus advisor) | `architect` |
+| **2** | `sonnet`, `high` (+ Opus advisor) | `code-reviewer`, `agent-evaluator` |
+| **3** | `sonnet`, `medium` (+ Opus advisor) | `build-resolver`, `e2e-runner` |
+| **4** | `haiku`, `high` (read-only) | `explorer` |
 
-- **Closure Guard**: Native `SubagentStop` hook (`node .claude/scripts/swarm-subagent-guard.cjs`) verifies every subagent reports modified files or verified findings before closing.
-- **Creative Triggers**: `@explorer` (`>= 3` files) -> `@architect` + `frontend.md` / `MOTION.md` (direction & layout architecture) -> build + `@build-resolver` -> visual/a11y browser audit + `@code-reviewer` / `@agent-evaluator` (before delivery).
+- **Guard**: `SubagentStop` runs `node .claude/scripts/swarm-subagent-guard.cjs`.
 
----
-
-## 5. 4-Stage Creative Web Delivery Loop
-
-1. **Direction, Brand & Remix**: Pick Track A/B/C, identity, type, and `DESIGN.md` tokens via `design-taste-frontend`, `extract-taste` (single-source or `Ref A + Ref B` remix), `be-delusional`, and `prompt-enhancer-frontend`/`spec-driven-delivery`.
-2. **Variant Lab, Build & Motion**: Prototype 3–5 working mechanics for the 1 signature moment (`motionsites-web-builder`), then ship UI, Tailwind/React components, motion/3D scenes, and a11y via `frontend.md`, `MOTION.md`, `interaction-catalog.md`, `ui-styling`, `tailwind-patterns`, `3d-web-experience`, `scrollytelling`, and `web-accessibility`.
-3. **Craft Gate & Polish**: Run **32-check `designer-craft-gate.cjs`**, `anti-ai-slop`, `impeccable`, `unslop`, `avoid-ai-writing`, and [seo.md](.claude/rules/seo.md).
-4. **Visual Audit & Eval**: Verify `320/375/768/1280/1440px` layouts, targets, reduced-motion, and a11y via [playwright-skill](.claude/skills/playwright-skill/SKILL.md) + [agent-browser](.claude/skills/agent-browser/SKILL.md), then score via `agent-evaluator` ([agent-self-evaluation](.claude/skills/agent-self-evaluation/SKILL.md)).
+## 5. 4-Stage Creative Loop
+1. **Direction**: Track A/B/C + `DESIGN.md` (`taste`/`extract`/`be-delusional`).
+2. **Lab & Build**: 3-5 mechanics + pairwise A/B (`scratch/variant-lab.html`), ship UI/motion/3D/a11y.
+3. **Craft Gate**: 32-check `designer-craft-gate.cjs`, `impeccable`, `avoid-ai-writing`, [seo](.claude/rules/seo.md).
+4. **3-Axis QA & Eval**: §3 5-viewport + `agent-evaluator` ([eval](.claude/skills/agent-self-evaluation/SKILL.md)).

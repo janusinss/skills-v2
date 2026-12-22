@@ -1,4 +1,3 @@
-<!-- Templates are drafting prompts, not authorization to send or publish. -->
 # Content Creation Frameworks
 
 All metrics, quotes, deadlines, ratios, durations and examples below are placeholders.

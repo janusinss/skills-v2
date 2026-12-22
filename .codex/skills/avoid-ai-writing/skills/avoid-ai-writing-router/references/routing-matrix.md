@@ -2,8 +2,6 @@
 
 `skill-graph.json` is the machine-readable source of truth. This table explains the same routes for human review. Cross-stage state follows `handoff-contract.md`.
 
-<!-- BEGIN GENERATED GRAPH ROUTES -->
-<!-- skill-graph-sha256: b11d8b01f321bbb3204cebb6c04a4f6c0f7a2d5db9416fd6f82ad5a52e5dbba1 -->
 | Type | From | To | When | Max reentries |
 | --- | --- | --- | --- | --- |
 | ROUTE | `avoid-ai-writing-router` | `avoid-ai-writing` | `structure_audit` |  |
@@ -20,7 +18,6 @@
 | REPAIR | `preservation-verifier` | `voice-preserving-rewriter` | `returned_text_failed_preservation_and_shared_editing_budget_remains` | 1 |
 | REPAIR | `preservation-verifier` | `file-edit-in-place` | `named_file_failed_preservation_and_shared_editing_budget_remains` | 1 |
 | RECHECK | `preservation-verifier` | `ai-writing-detector` | `convergence_or_residual_audit_requested` | 1 |
-<!-- END GENERATED GRAPH ROUTES -->
 
 | Intent | Primary owner | Allowed follow-up | Stop condition |
 | --- | --- | --- | --- |

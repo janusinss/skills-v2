@@ -1,7 +1,5 @@
 ## Summary
 
-<!-- What does this change and why? -->
-
 ## Checklist
 
 - [ ] `npm test` passes (engine fixtures + `CATEGORIES.md` contract check)

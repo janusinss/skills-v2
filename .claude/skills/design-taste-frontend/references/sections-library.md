@@ -2,9 +2,7 @@
 
 Read `compose.md` before the first page. Look up a recipe here when it fits the section's content. Each gives its job, markup and sizes at 1440 and 390. For place pages see `sections.md` section 4.
 
-<!-- recipe index -->
 [Navigation](#navigation) · [Heroes](#heroes) · [Proof](#proof) · [Features](#features) · [Photographs, rooms, services and people](#photographs-rooms-services-and-people) · [Sections for a kind of content](#sections-for-a-kind-of-content) · [Price and questions](#price-and-questions) · [Closes](#closes) · [Compositions](#compositions) · [Footers](#footers) · [Page plans](#page-plans) · [Worked families](#worked-families)
-<!-- end recipe index -->
 
 ## What every recipe assumes
 
@@ -751,8 +749,8 @@ gets a frame that reads finished now and takes the client's file later with one 
 pages (software, gaming, hardware) and a product's CAD frame use this recipe. Fill the frame with the client's file, or a built view of the same subject. See `photos.md` for stand-ins. Record the replacement in the report.
 
 **The comment.** Every slot opens with one comment the client's team can search for:
-`<!-- CLIENT FILE trailer: assets/client/trailer.mp4 (1920x1080, H.264, the 60 s trailer) and
-assets/client/trailer.jpg (its poster); stand-in poster: <spec>-<view>.webp -->`. The report lists
+`
+`. The report lists
 each slot: its name, file, ratio and stand-in.
 
 **Trailer or motion video frame.** Its own section after the hero (or the world's section), the

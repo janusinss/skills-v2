@@ -39,6 +39,128 @@ function rewritePathsToClaude(text, { preserveInvocationLine = false } = {}) {
     .join('');
 }
 
+const PRESERVED_HTML_COMMENT_RE = /^<!--\s*(?:flywheel-(?:promoted-rules|exemplars|staged-rules)-(?:start|end)|reference-loading:(?:start|end)|patterns:(?:catalog|profiles)|contents:(?:start|end)|avoid-ai-writing:ignore-(?:start|end))\s*-->$/i;
+
+function stripHtmlComments(text) {
+  if (!text.includes('<!--')) return text;
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const out = [];
+  let fence = null;
+  let inComment = false;
+  let commentLineRemoved = false;
+
+  const stripLineOutsideCode = (line) => {
+    let res = '';
+    let i = 0;
+    let changed = false;
+    while (i < line.length) {
+      if (inComment) {
+        const endIdx = line.indexOf('-->', i);
+        if (endIdx === -1) return { text: res, changed: true };
+        inComment = false;
+        changed = true;
+        i = endIdx + 3;
+        continue;
+      }
+      const ch = line[i];
+      if (ch === '`') {
+        let tickEnd = i;
+        while (tickEnd < line.length && line[tickEnd] === '`') tickEnd++;
+        const tickLen = tickEnd - i;
+        const delim = '`'.repeat(tickLen);
+        let closeIdx = tickEnd;
+        while (closeIdx < line.length) {
+          const found = line.indexOf(delim, closeIdx);
+          if (found === -1) { closeIdx = -1; break; }
+          if (line[found - 1] !== '`' && line[found + tickLen] !== '`') {
+            closeIdx = found;
+            break;
+          }
+          closeIdx = found + tickLen;
+        }
+        if (closeIdx !== -1) {
+          res += line.slice(i, closeIdx + tickLen);
+          i = closeIdx + tickLen;
+          continue;
+        }
+        res += line.slice(i, tickEnd);
+        i = tickEnd;
+        continue;
+      }
+      if (ch === '<' && line.startsWith('<!--', i)) {
+        const endIdx = line.indexOf('-->', i + 4);
+        if (endIdx === -1) {
+          inComment = true;
+          return { text: res, changed: true };
+        }
+        const token = line.slice(i, endIdx + 3);
+        if (PRESERVED_HTML_COMMENT_RE.test(token)) {
+          res += token;
+          i = endIdx + 3;
+          continue;
+        }
+        changed = true;
+        const beforeSpace = res.length > 0 && (res.endsWith(' ') || res.endsWith('\t'));
+        const after = line.slice(endIdx + 3);
+        const afterSpace = after.startsWith(' ') || after.startsWith('\t');
+        const beforePunct = after.length > 0 && /^[,.;:!?)\]]/.test(after);
+        if (beforeSpace && beforePunct) {
+          res = res.replace(/[ \t]+$/, '');
+        } else if (beforeSpace && afterSpace) {
+          i = endIdx + 3 + (after.match(/^[ \t]+/)?.[0].length || 0);
+          continue;
+        }
+        i = endIdx + 3;
+        continue;
+      }
+      res += ch;
+      i++;
+    }
+    return { text: res, changed };
+  };
+
+  for (const line of lines) {
+    if (!inComment) {
+      const fenceMatch = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+      if (fenceMatch) {
+        const ch = fenceMatch[1][0];
+        const len = fenceMatch[1].length;
+        if (!fence) {
+          fence = { char: ch, len };
+        } else if (fence.char === ch && len >= fence.len && /^ {0,3}(?:`{3,}|~{3,})[ \t]*$/.test(line)) {
+          fence = null;
+        }
+        out.push(line);
+        commentLineRemoved = false;
+        continue;
+      }
+    }
+    if (fence) {
+      out.push(line);
+      continue;
+    }
+    const wasInComment = inComment;
+    const { text: stripped, changed } = stripLineOutsideCode(line);
+    if (changed) {
+      if (stripped.trim() === '') {
+        commentLineRemoved = true;
+        continue;
+      }
+      out.push(wasInComment ? stripped : stripped.replace(/[ \t]+$/, ''));
+      commentLineRemoved = false;
+      continue;
+    }
+    if (commentLineRemoved && line === '' && out.length > 0 && out[out.length - 1] === '') {
+      continue;
+    }
+    out.push(line);
+    commentLineRemoved = false;
+  }
+
+  return out.join(eol);
+}
+
 function stripAgyOnlyBlocks(text) {
   if (!text.includes('edition-agy-only')) return text;
   const result = text.replace(
@@ -64,6 +186,11 @@ export function adaptMarkdown(text, sourceFile) {
 
   // Strip edition marker HTML comments if present
   result = result.replace(/<!--\s*edition-[^>]*-->\r?\n?/g, '');
+
+  // Strip non-structural HTML comments from markdown files (after edition marker filtering)
+  if (!sourceFile || /\.(?:md|markdown)$/i.test(sourceFile)) {
+    result = stripHtmlComments(result);
+  }
 
   // Rewrite AGY/Codex tool names to Claude Code native tools
   result = result
@@ -249,18 +376,17 @@ const claudeHarnessRoutingBlock = `- **Skills-First & Advisor-First Routing**: D
 - **Closure Guard**: Native \`SubagentStop\` hook (\`node .claude/scripts/swarm-subagent-guard.cjs\`) verifies every subagent reports modified files or verified findings before closing.
 - **Mandatory Triggers**: \`@explorer\` (\`>= 3\` files) -> \`@architect\` (non-trivial design/plan) -> \`@tdd-guide\` / \`@build-resolver\` / \`@e2e-runner\` (TDD, build repair, CI E2E) -> \`@code-reviewer\` + \`@security-auditor\` (+ \`@penetration-tester\` on auth/API/input) -> \`@skeptic\` / \`@agent-evaluator\` (cold verification before delivery).`;
 
-const claudeDesignerRoutingBlock = `- **Skills-First & Advisor-First Routing**: Default to Skills for creative direction and craft checklists; delegate specialized work to [.claude/agents/](.claude/agents/) via \`@<agent>\` or slash commands (\`/swarm\`, \`/plan\`, \`/review\`, \`/eval\`), or coordinate parallel \`Agent\` subagents (\`isolation: "worktree"\` for writers) via \`/swarm\` per [.claude/rules/swarm.md](.claude/rules/swarm.md).
-- **Coordinator (UI Lead)**: Run \`/swarm\` on \`sonnet\` (preserving user UI effort; omit command \`model:\` frontmatter to protect prompt cache) with user-global \`"advisorModel": "opus"\` in \`~/.claude/settings.json\`. Zero \`model: opus\` frontmatter; reserve \`Agent(model: "opus")\` strictly for Strike-2 escalations after Opus advisor fails twice.
+const claudeDesignerRoutingBlock = `- **Scope Lock (\`/swarm\`)**: Spawn all 6 Designer roles (\`explorer\`, \`build-resolver\`, \`e2e-runner\`, \`architect\`, \`code-reviewer\`, \`agent-evaluator\`) via native \`Agent\` (\`isolation: "worktree"\` for writers) with pointer-only refs (\`scratch/\` + \`Screenshot: <abs-path> | <10 words>\`); follow [.claude/rules/swarm.md](.claude/rules/swarm.md).
+- **Coordinator**: Run \`/swarm\` on \`sonnet\` (omit command \`model:\`) + user-global \`"advisorModel": "opus"\`; reserve \`Agent(model: "opus")\` for Strike-2 after 2 advisor fails.
 
-| Rung | Claude Code Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
+| Rung | Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
 | :--- | :--- | :--- |
-| **Rung 1** *(Architects)* | \`model: sonnet\`, \`effort: high\` (+ Opus advisor) | \`architect\` |
-| **Rung 2** *(Review & Evaluation)* | \`model: sonnet\`, \`effort: high\` (+ Opus advisor) | \`code-reviewer\`, \`agent-evaluator\` |
-| **Rung 3** *(Routine Builders)* | \`model: sonnet\`, \`effort: medium\` (+ Opus advisor) | \`build-resolver\`, \`e2e-runner\` |
-| **Rung 4** *(Recon)* | \`model: haiku\`, \`effort: high\` | \`explorer\` (fast read-only recon; never plans or edits) |
+| **1** | \`sonnet\`, \`high\` (+ Opus advisor) | \`architect\` |
+| **2** | \`sonnet\`, \`high\` (+ Opus advisor) | \`code-reviewer\`, \`agent-evaluator\` |
+| **3** | \`sonnet\`, \`medium\` (+ Opus advisor) | \`build-resolver\`, \`e2e-runner\` |
+| **4** | \`haiku\`, \`high\` (read-only) | \`explorer\` |
 
-- **Closure Guard**: Native \`SubagentStop\` hook (\`node .claude/scripts/swarm-subagent-guard.cjs\`) verifies every subagent reports modified files or verified findings before closing.
-- **Creative Triggers**: \`@explorer\` (\`>= 3\` files) -> \`@architect\` + \`frontend.md\` / \`MOTION.md\` (direction & layout architecture) -> build + \`@build-resolver\` -> visual/a11y browser audit + \`@code-reviewer\` / \`@agent-evaluator\` (before delivery).`;
+- **Guard**: \`SubagentStop\` runs \`node .claude/scripts/swarm-subagent-guard.cjs\`.`;
 
 export function generateClaudeMd(agentsMdText, mode = 'harness') {
   const resolvedMode = typeof mode === 'string' && mode.trim().toLowerCase() === 'designer' ? 'designer' : 'harness';
@@ -296,6 +422,9 @@ export function generateClaudeMd(agentsMdText, mode = 'harness') {
   // Strip remaining mode and edition marker comments
   result = result.replace(/<!--\s*(?:mode|edition)-[^>]*-->\n?/g, '');
 
+  // Strip non-structural HTML comments (e.g. latent-reasoning annotations) after mode/edition filtering
+  result = stripHtmlComments(result);
+
   // Rewrite .agents/ and .codex/ paths to .claude/
   result = rewritePathsToClaude(result);
 
@@ -320,6 +449,9 @@ export function formatDesignerSwarmRule(text) {
       .replace(new RegExp(`,\\s*\`${agent}\``, 'g'), '')
       .replace(new RegExp(`\`${agent}\`,\\s*`, 'g'), '')
       .replace(new RegExp(`\\s*\`${agent}\``, 'g'), '');
+  }
+  if (!result.includes('Screenshot:')) {
+    result = result.trimEnd() + '\n\n## 5. Designer Scope Lock & Pointer Refs\n\n- **6 Designer Roles Only**: Inside `/swarm`, spawn all roles (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via native `Agent` (`isolation: "worktree"` for writers) with zero untracked spawns.\n- **Pointer-Only Reports**: Write long notes to `scratch/<topic>.md` and flag visuals as `Screenshot: <abs-path> | <10 words>`.\n';
   }
   return result.trimEnd() + '\n';
 }

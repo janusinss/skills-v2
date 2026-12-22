@@ -113,7 +113,6 @@ Imports: static_resources, listeners, envoy.
 
 ## Cloudflare Workers (wrangler)
 Files: wrangler.toml, wrangler.json, wrangler.jsonc, wrangler.*.toml, wrangler.*.json, wrangler.*.jsonc
-<!-- Sources: https://developers.cloudflare.com/workers/configuration/routing/workers-dev/ https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/ https://developers.cloudflare.com/workers/wrangler/configuration/ https://developers.cloudflare.com/workers/configuration/secrets/ https://developers.cloudflare.com/workers/configuration/compatibility-flags/ https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/rpc/ https://developers.cloudflare.com/workers/static-assets/routing/worker-script/ https://developers.cloudflare.com/workers/configuration/cloudflare-access/ -->
 
 - Hosts: each route, custom domain, `workers.dev` URL, and Preview URL runs the same code. `workers_dev` is on when no `routes` are set. `workers_dev = false` leaves Preview URLs on; `preview_urls = false` turns them off. Access, WAF rules, and headers set in front must cover each host.
 - Secrets: a value in `vars` or in the file is in the repository. Secrets come from `wrangler secret put`. `.dev.vars` and `.env` must not be committed.
@@ -124,7 +123,6 @@ Files: wrangler.toml, wrangler.json, wrangler.jsonc, wrangler.*.toml, wrangler.*
 
 ## Cloudflare Pages and static assets
 Files: _headers, _redirects, _routes.json
-<!-- Sources: https://developers.cloudflare.com/workers/static-assets/headers/ https://developers.cloudflare.com/pages/configuration/headers/ https://developers.cloudflare.com/pages/configuration/redirects/ https://developers.cloudflare.com/pages/functions/routing/ https://developers.cloudflare.com/pages/configuration/preview-deployments/ -->
 
 - Scope: `_headers` and `_redirects` do not apply to responses of Worker code, Pages Functions, or `_worker.js`. The code sets those headers.
 - `_headers`: the rules that match a path merge; `! Name` removes a header; a rule with an absolute URL matches only that host. CSP, HSTS, and frame rules must cover each path and host.
@@ -135,7 +133,6 @@ Files: _headers, _redirects, _routes.json
 
 ## Other serverless and static-hosting platforms
 Files: vercel.json, netlify.toml, firebase.json, fly.toml, serverless.yml, serverless.yaml, amplify.yml, render.yaml, staticwebapp.config.json
-<!-- Generic questions for platforms without a section of their own. They state no default: read the platform documentation for the version in use. -->
 
 - Hosts: which names does the platform publish besides the configured domains (a default subdomain, preview or branch URLs, version URLs)? The access policy must cover each one.
 - Bindings and environments: which resources and secrets does each environment get? A preview or test environment must not reach production data.
@@ -145,7 +142,6 @@ Files: vercel.json, netlify.toml, firebase.json, fly.toml, serverless.yml, serve
 ## cloudflared
 Files: config.yml, config.yaml, cloudflared*.yml, cloudflared*.yaml, cloudflared/*.yml, cloudflared/*.yaml
 Imports: ingress:, credentials-file:, tunnel:
-<!-- Sources: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/configure-tunnels/local-management/configuration-file/ https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/configure-tunnels/cloudflared-parameters/origin-parameters/ -->
 
 - Ingress: rules match from first to last; the last is a catch-all. A catch-all to a service, not `http_status:404`, serves it for each hostname routed to the tunnel.
 - Paths: `path` is a regular expression; without `^` and `$` it matches anywhere. The origin gets the full path; normalization before the match is off by default.
@@ -157,7 +153,6 @@ Imports: ingress:, credentials-file:, tunnel:
 ## Terraform (cloudflare provider)
 Files: *.tf, *.tf.json
 Imports: cloudflare/cloudflare, cloudflare_
-<!-- Sources: https://developers.cloudflare.com/cloudflare-one/access-controls/policies/ https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/flexible/ https://developers.cloudflare.com/fundamentals/reference/http-headers/ https://developers.cloudflare.com/fundamentals/api/get-started/keys/ https://developers.cloudflare.com/terraform/ -->
 
 - Access policies: `bypass` turns off authentication and logs. `everyone`, a broad `email_domain`, one-time PIN alone, and `any_valid_service_token` admit too much. Include is OR, require is AND.
 - Access applications: the domains and paths must cover each host of the app, also `workers.dev` and preview hosts.
@@ -169,7 +164,6 @@ Imports: cloudflare/cloudflare, cloudflare_
 ## Durable Objects
 Files: *.js, *.mjs, *.cjs, *.ts, *.mts, *.cts
 Imports: DurableObject, idFromName, getByName
-<!-- Sources: https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/ -->
 
 - Identity: `idFromName(name)` and `getByName(name)` give one object for one name. A name from request input reaches the object of another user; make it from the authenticated user and tenant.
 - Reach: code with the binding reaches any object, and each public method is an RPC method. The object trusts its caller: the Worker must authenticate first and pass an identity, not a client header.
@@ -180,7 +174,6 @@ Imports: DurableObject, idFromName, getByName
 ## Workers AI and AI Gateway
 Files: *.js, *.mjs, *.cjs, *.ts, *.mts, *.cts
 Imports: env.AI, @cf/, workers-ai-provider, gateway.ai.cloudflare.com, AIChatAgent, McpAgent, routeAgentRequest, from "agents, from 'agents
-<!-- Sources: https://developers.cloudflare.com/agents/model-context-protocol/protocol/authorization/ https://developers.cloudflare.com/agents/api-reference/routing/ https://developers.cloudflare.com/ai-gateway/configuration/authentication/ -->
 
 - Injection: user text, fetched pages, mail, files, and tool results reach the model. A tool call from the model is untrusted input.
 - Tools: a tool runs with the bindings of the Worker, not the rights of the user. Each tool checks the user and tenant.
@@ -192,7 +185,6 @@ Imports: env.AI, @cf/, workers-ai-provider, gateway.ai.cloudflare.com, AIChatAge
 ## Cloudflare Workers services
 Files: *.js, *.mjs, *.cjs, *.ts, *.mts, *.cts
 Imports: MessageBatch, WorkflowEntrypoint, ForwardableEmailMessage, cloudflare:email, @cloudflare/puppeteer, @cloudflare/playwright, Hyperdrive, HYPERDRIVE, @cloudflare/containers
-<!-- Sources: https://developers.cloudflare.com/queues/reference/delivery-guarantees/ https://developers.cloudflare.com/email-service/api/route-emails/email-handler/ https://developers.cloudflare.com/hyperdrive/configuration/connect-to-private-database/ -->
 
 - Queues: delivery is at least once; any Worker with the producer binding can send. The consumer validates each message, checks identity in the body, and is idempotent.
 - Workflows: instance parameters are input; a step can run again. An instance ID from the user can reach the instance of another user.
@@ -204,7 +196,6 @@ Imports: MessageBatch, WorkflowEntrypoint, ForwardableEmailMessage, cloudflare:e
 ## Cloudflare Workers runtime
 Files: *.js, *.mjs, *.cjs, *.ts, *.mts, *.cts
 Imports: cloudflare:workers, @cloudflare/workers-types, ExportedHandler, PagesFunction, export const onRequest, export async function onRequest, export function onRequest, c.env., caches.default, ctx.waitUntil, hono/cloudflare-workers
-<!-- Sources: https://developers.cloudflare.com/fundamentals/reference/http-headers/ https://developers.cloudflare.com/cloudflare-one/identity/authorization-cookie/validating-json/ https://developers.cloudflare.com/workers/configuration/cloudflare-access/ https://developers.cloudflare.com/turnstile/get-started/server-side-validation/ https://developers.cloudflare.com/workers/best-practices/workers-best-practices/ https://developers.cloudflare.com/workers/runtime-apis/cache/ https://developers.cloudflare.com/workers/runtime-apis/request/ https://developers.cloudflare.com/d1/worker-api/prepared-statements/ https://developers.cloudflare.com/workers/runtime-apis/context/ -->
 
 - Identity: the edge sets `CF-Connecting-IP`, `CF-IPCountry`, and `Cf-Access-Jwt-Assertion` for internet requests. A service binding, a Durable Object stub, or another Worker can send any value.
 - Access: the header or cookie alone proves nothing. Verify the signature with the team certificates (`/cdn-cgi/access/certs`), and check `aud` and `iss`. `ctx.access` does not cross a service binding.
@@ -217,7 +208,6 @@ Imports: cloudflare:workers, @cloudflare/workers-types, ExportedHandler, PagesFu
 ## Cloudflare API in CI
 Files: .github/workflows/*.yml, .github/workflows/*.yaml, .gitlab-ci.yml, .gitlab-ci.yaml
 Imports: api.cloudflare.com, wrangler-action, CLOUDFLARE_API_TOKEN, CLOUDFLARE_API_KEY, wrangler deploy
-<!-- Sources: https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/ https://developers.cloudflare.com/fundamentals/api/get-started/create-token/ https://developers.cloudflare.com/fundamentals/api/get-started/keys/ -->
 
 - Token scope: the API token has only the permissions, accounts, and zones of the job, with expiry and client IP filtering. The Global API Key (`CLOUDFLARE_API_KEY` with an email) has all permissions of the user.
 - Triggers: a job that runs code from a fork or a pull request must not get the token.

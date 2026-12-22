@@ -13,12 +13,20 @@
 'use strict';
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const STDIN_TIMEOUT_MS = 1200;
 const MAX_STDIN_BYTES = 1024 * 1024;
 const MAX_FILE_BYTES = 512 * 1024;
+const SCAN_CACHE_MAX_ENTRIES = 500;
+const SCAN_CACHE_FILE = path.join(os.tmpdir(), 'agy-designer-craft-gate-cache.json');
+const _scanMemCache = new Map();
+let _diskCacheLoaded = false;
+let _diskCache = null;
+let _cachedRuleHash = null;
+let _cachedRuleHashAt = 0;
 
 const UI_EXTENSIONS = new Set([
   '.tsx',
@@ -191,8 +199,9 @@ function normalizeCandidate(filePath, baseDir) {
       return null;
     }
   }
+  let stat;
   try {
-    const stat = fs.statSync(abs);
+    stat = fs.statSync(abs);
     if (!stat.isFile() || stat.size > MAX_FILE_BYTES) return null;
   } catch {
     return null;
@@ -202,6 +211,8 @@ function normalizeCandidate(filePath, baseDir) {
     display: (rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : path.basename(abs))
       .split(path.sep)
       .join('/'),
+    mtimeMs: stat.mtimeMs,
+    size: stat.size,
   };
 }
 
@@ -352,18 +363,24 @@ function discoverFiles(opts, stdinObj, workspaceRoot) {
   }
 
   // Stop phase: collect git-modified & untracked UI files (pure-fs git root lookup avoids extra git spawn)
-  const repoRoot = findGitRootFast(workspaceRoot);
+  const repoRoot = opts.repoRoot ? path.resolve(opts.repoRoot) : findGitRootFast(workspaceRoot);
   if (!repoRoot) {
     return out;
   }
-  const st = spawnSync(
-    'git',
-    ['-c', 'core.quotepath=false', 'status', '--porcelain', '--untracked-files=all'],
-    { cwd: repoRoot, encoding: 'utf8', windowsHide: true }
-  );
-  if (st.status !== 0) return out;
+  let statusLines;
+  if (Array.isArray(opts.statusLines)) {
+    statusLines = opts.statusLines;
+  } else {
+    const st = spawnSync(
+      'git',
+      ['-c', 'core.quotepath=false', 'status', '--porcelain', '--untracked-files=all'],
+      { cwd: repoRoot, encoding: 'utf8', windowsHide: true }
+    );
+    if (st.status !== 0) return out;
+    statusLines = String(st.stdout || '').split(/\r?\n/);
+  }
 
-  for (const line of String(st.stdout || '').split(/\r?\n/)) {
+  for (const line of statusLines) {
     if (line.length < 4) continue;
     const status = line.slice(0, 2);
     if (status.includes('D')) continue;
@@ -2133,12 +2150,122 @@ function formatCleanOutput(opts) {
   return '';
 }
 
+function getRuleHash() {
+  const now = Date.now();
+  if (_cachedRuleHash && now - _cachedRuleHashAt < 1000) return _cachedRuleHash;
+  try {
+    const st = fs.statSync(__filename);
+    _cachedRuleHash = `${Math.floor(st.mtimeMs)}:${st.size}`;
+  } catch {
+    _cachedRuleHash = 'unknown';
+  }
+  _cachedRuleHashAt = now;
+  return _cachedRuleHash;
+}
+
+function normalizeCachePathKey(absPath) {
+  const norm = path.resolve(absPath);
+  return process.platform === 'win32' ? norm.toLowerCase() : norm;
+}
+
+function getDiskFontLoaderSig(filePath, sigCache) {
+  if (!filePath || typeof filePath !== 'string') return 'none';
+  const resolved = path.resolve(filePath);
+  const dir = path.dirname(resolved);
+  const parent = path.dirname(dir);
+  const dirs = parent && parent !== dir ? [dir, parent] : [dir];
+  const parts = [];
+  for (let dIdx = 0; dIdx < dirs.length; dIdx++) {
+    const baseDir = dirs[dIdx];
+    const cacheKey = normalizeCachePathKey(baseDir);
+    let dirSig = sigCache.get(cacheKey);
+    if (dirSig === undefined) {
+      const localParts = [];
+      for (const rel of PROJECT_FONT_LOADER_PATHS) {
+        const candidate = path.join(baseDir, rel);
+        try {
+          const st = fs.statSync(candidate);
+          if (st.isFile() && st.size <= MAX_FILE_BYTES) {
+            localParts.push(`${rel}:${Math.floor(st.mtimeMs)}:${st.size}`);
+          }
+        } catch {
+          // Absent candidate
+        }
+      }
+      dirSig = localParts.join(',');
+      sigCache.set(cacheKey, dirSig);
+    }
+    if (dirSig) parts.push(`${dIdx}:${dirSig}`);
+  }
+  return parts.length > 0 ? parts.join(';') : 'none';
+}
+
+function loadScanDiskCache() {
+  if (_diskCacheLoaded) return _diskCache;
+  _diskCacheLoaded = true;
+  try {
+    if (fs.existsSync(SCAN_CACHE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(SCAN_CACHE_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object' && parsed.version === 1 && parsed.entries && typeof parsed.entries === 'object') {
+        _diskCache = parsed.entries;
+        return _diskCache;
+      }
+    }
+  } catch {
+    // Ignore corrupt cache; fail-closed by rescanning
+  }
+  _diskCache = Object.create(null);
+  return _diskCache;
+}
+
+function saveScanDiskCache(entries) {
+  try {
+    const pairs = Object.entries(entries).filter(([, v]) => v && typeof v === 'object' && Array.isArray(v.rules));
+    let bounded = entries;
+    if (pairs.length > SCAN_CACHE_MAX_ENTRIES) {
+      pairs.sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+      bounded = Object.create(null);
+      for (let i = 0; i < SCAN_CACHE_MAX_ENTRIES; i++) {
+        bounded[pairs[i][0]] = pairs[i][1];
+      }
+      _diskCache = bounded;
+    }
+    const tmpFile = `${SCAN_CACHE_FILE}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify({ version: 1, entries: bounded }), 'utf8');
+    fs.renameSync(tmpFile, SCAN_CACHE_FILE);
+  } catch {
+    // Non-fatal cache write error
+  }
+}
+
+function getCachedScanEntry(key, mtimeMs, size, ruleHash, diskCache) {
+  const mem = _scanMemCache.get(key);
+  if (mem && mem.mtimeMs === mtimeMs && mem.size === size && mem.ruleHash === ruleHash) {
+    return mem;
+  }
+  const disk = diskCache[key];
+  if (
+    disk &&
+    disk.mtimeMs === mtimeMs &&
+    disk.size === size &&
+    disk.ruleHash === ruleHash &&
+    disk.signals &&
+    Array.isArray(disk.rules)
+  ) {
+    _scanMemCache.set(key, disk);
+    return disk;
+  }
+  return null;
+}
+
 function runGate(rawOpts, stdinObj = null, workspaceRootOverride = null) {
   const opts = {
     hook: rawOpts?.hook ?? null,
     phase: rawOpts?.phase ?? 'stop',
     files: Array.isArray(rawOpts?.files) ? rawOpts.files : [],
     json: Boolean(rawOpts?.json),
+    statusLines: Array.isArray(rawOpts?.statusLines) ? rawOpts.statusLines : null,
+    repoRoot: typeof rawOpts?.repoRoot === 'string' && rawOpts.repoRoot.trim() ? rawOpts.repoRoot.trim() : null,
   };
   try {
     if (opts.phase === 'stop' && opts.files.length === 0 && shouldBypassStop(stdinObj)) {
@@ -2159,46 +2286,127 @@ function runGate(rawOpts, stdinObj = null, workspaceRootOverride = null) {
     const workspaceRoot = workspaceRootOverride ? path.resolve(workspaceRootOverride) : resolveWorkspaceRoot(stdinObj);
     const targets = discoverFiles(opts, stdinObj, workspaceRoot);
 
+    const ruleHash = getRuleHash();
+    const diskCache = targets.length > 0 ? loadScanDiskCache() : Object.create(null);
+    const diskFontSigCache = new Map();
     const loadedTargets = [];
+
     for (const target of targets) {
+      const ext = path.extname(target.abs).toLowerCase();
+      const cacheKey = normalizeCachePathKey(target.abs);
+      let mtimeMs = target.mtimeMs;
+      let size = target.size;
+      if (typeof mtimeMs !== 'number' || typeof size !== 'number') {
+        try {
+          const st = fs.statSync(target.abs);
+          mtimeMs = st.mtimeMs;
+          size = st.size;
+        } catch {
+          continue;
+        }
+      }
+      const cached = getCachedScanEntry(cacheKey, mtimeMs, size, ruleHash, diskCache);
+      if (cached) {
+        loadedTargets.push({
+          target,
+          ext,
+          cacheKey,
+          mtimeMs,
+          size,
+          content: null,
+          strippedCode: null,
+          signals: cached.signals,
+          cached,
+        });
+        continue;
+      }
       let content;
       try {
         content = fs.readFileSync(target.abs, 'utf8');
       } catch {
         continue;
       }
-      const ext = path.extname(target.abs).toLowerCase();
       const strippedCode = stripComments(content, MARKUP_EXTENSIONS.has(ext));
-      loadedTargets.push({ target, content, ext, strippedCode });
+      const signals = {
+        tabular: /\btabular-nums\b/i.test(strippedCode),
+        fontLoader: CROSS_FILE_FONT_LOADER_RE.test(strippedCode),
+        headingBalance: fileHasHeadingBalanceRule(strippedCode, ext),
+      };
+      loadedTargets.push({
+        target,
+        ext,
+        cacheKey,
+        mtimeMs,
+        size,
+        content,
+        strippedCode,
+        signals,
+        cached: null,
+      });
     }
 
     const hasCrossFileTabularNums =
       loadedTargets.length > 1 &&
-      loadedTargets.some(item => /\btabular-nums\b/i.test(item.strippedCode));
+      loadedTargets.some(item => item.signals.tabular);
 
     const hasCrossFileFontLoader =
       loadedTargets.length > 1 &&
-      loadedTargets.some(item => CROSS_FILE_FONT_LOADER_RE.test(item.strippedCode));
+      loadedTargets.some(item => item.signals.fontLoader);
 
     const hasCrossFileHeadingBalance =
       loadedTargets.length > 1 &&
-      loadedTargets.some(item => fileHasHeadingBalanceRule(item.strippedCode, item.ext));
+      loadedTargets.some(item => item.signals.headingBalance);
 
+    const batchSig = `${hasCrossFileTabularNums ? 1 : 0}${hasCrossFileFontLoader ? 1 : 0}${hasCrossFileHeadingBalance ? 1 : 0}`;
     const projectFontLoaderCache = new Map();
-
     const fileFindings = [];
+    let cacheDirty = false;
+    const now = Date.now();
+
     for (const item of loadedTargets) {
-      const rules = scanFileContent(item.content, item.ext, {
-        strippedCode: item.strippedCode,
-        hasCrossFileTabularNums,
-        hasCrossFileFontLoader,
-        hasCrossFileHeadingBalance,
-        filePath: item.target.abs,
-        projectFontLoaderCache,
-      });
+      const needsDiskFontSig = CSS_ONLY_EXTENSIONS.has(item.ext) || HTML_EXTENSIONS.has(item.ext);
+      const diskFontSig = needsDiskFontSig ? getDiskFontLoaderSig(item.target.abs, diskFontSigCache) : 'skip';
+      const crossFileSig = `${batchSig}|${diskFontSig}`;
+      let rules;
+      if (item.cached && item.cached.crossFileSig === crossFileSig) {
+        rules = item.cached.rules;
+      } else {
+        if (item.content === null) {
+          try {
+            item.content = fs.readFileSync(item.target.abs, 'utf8');
+          } catch {
+            continue;
+          }
+          item.strippedCode = stripComments(item.content, MARKUP_EXTENSIONS.has(item.ext));
+        }
+        rules = scanFileContent(item.content, item.ext, {
+          strippedCode: item.strippedCode,
+          hasCrossFileTabularNums,
+          hasCrossFileFontLoader,
+          hasCrossFileHeadingBalance,
+          filePath: item.target.abs,
+          projectFontLoaderCache,
+        });
+        const entry = {
+          mtimeMs: item.mtimeMs,
+          size: item.size,
+          ruleHash,
+          crossFileSig,
+          signals: item.signals,
+          rules,
+          at: now,
+        };
+        _scanMemCache.set(item.cacheKey, entry);
+        diskCache[item.cacheKey] = entry;
+        cacheDirty = true;
+      }
       if (rules.length > 0) {
         fileFindings.push({ file: item.target.display, rules });
       }
+    }
+
+    if (cacheDirty) {
+      saveScanDiskCache(diskCache);
     }
 
     const result = {

@@ -13,8 +13,6 @@ metadata:
     emoji: "✍️"
 ---
 
-<!-- GENERATED portable paste artifact; edit SKILL.md and references/patterns.md. -->
-
 # Avoid AI Writing — Audit & Rewrite
 
 You are editing content to remove AI writing patterns ("AI-isms") that make text sound machine-generated.

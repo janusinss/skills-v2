@@ -35,3 +35,8 @@ Default to Skills for stack checklists; lean specialist agents under [.claude/ag
 
 - **Native Hook (No Polling Worker)**: `SubagentStop` runs `node .claude/scripts/swarm-subagent-guard.cjs` ([swarm-subagent-guard.cjs](../scripts/swarm-subagent-guard.cjs)); never spawn a polling monitor worker.
 - **Completion Contract**: Every subagent must end with a non-empty summary of edits or findings; empty `last_assistant_message` exits `2` with a stderr prompt requiring a report.
+
+## 5. Designer Scope Lock & Pointer Refs
+
+- **6 Designer Roles Only**: Inside `/swarm`, spawn all roles (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via native `Agent` (`isolation: "worktree"` for writers) with zero untracked spawns.
+- **Pointer-Only Reports**: Write long notes to `scratch/<topic>.md` and flag visuals as `Screenshot: <abs-path> | <10 words>`.

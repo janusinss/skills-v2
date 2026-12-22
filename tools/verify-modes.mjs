@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -1616,6 +1616,50 @@ async function runGate1(opts, { formatAgyPolicy }) {
       : `violations: ${oversized.join(', ')}`
   );
 
+  // 1.3b Designer policy diet & Swarm alignment contracts (Phase 7e)
+  const dietFailures = [];
+  if (policySizes['AGY(designer)'] > 3584) {
+    dietFailures.push(`AGY(designer) ${policySizes['AGY(designer)']}B > 3584B`);
+  }
+  if ((policySizes['.claude/CLAUDE.designer.md'] ?? Infinity) > 4096) {
+    dietFailures.push(`.claude/CLAUDE.designer.md ${policySizes['.claude/CLAUDE.designer.md']}B > 4096B`);
+  }
+  if ((policySizes['.codex/AGENTS.designer.md'] ?? Infinity) > 4096) {
+    dietFailures.push(`.codex/AGENTS.designer.md ${policySizes['.codex/AGENTS.designer.md']}B > 4096B`);
+  }
+  for (const [label, text] of [
+    ['AGY(designer)', agyDesignerPolicy],
+    ['.claude/CLAUDE.designer.md', fs.existsSync(path.join(repoRoot, '.claude', 'CLAUDE.designer.md')) ? fs.readFileSync(path.join(repoRoot, '.claude', 'CLAUDE.designer.md'), 'utf8') : ''],
+    ['.codex/AGENTS.designer.md', fs.existsSync(path.join(repoRoot, '.codex', 'AGENTS.designer.md')) ? fs.readFileSync(path.join(repoRoot, '.codex', 'AGENTS.designer.md'), 'utf8') : ''],
+  ]) {
+    if (/<!--\s*why:/i.test(text)) dietFailures.push(`${label} leaks <!-- why: comment`);
+    if (/edition-agy-only-(?:start|end)/i.test(text)) dietFailures.push(`${label} leaks edition-agy-only marker`);
+    if (!/Scope Lock/i.test(text)) dietFailures.push(`${label} missing Scope Lock contract`);
+  }
+  for (const rel of ['.claude/swarm.designer.md', '.codex/swarm.designer.md']) {
+    const abs = path.join(repoRoot, rel);
+    if (!fs.existsSync(abs)) {
+      dietFailures.push(`${rel} missing`);
+      continue;
+    }
+    const text = fs.readFileSync(abs, 'utf8');
+    if (/<!--\s*why:/i.test(text)) dietFailures.push(`${rel} leaks <!-- why: comment`);
+    if (!/Scope Lock/i.test(text)) dietFailures.push(`${rel} missing Scope Lock`);
+    if (!text.includes('Screenshot:')) dietFailures.push(`${rel} missing Screenshot: pointer`);
+    for (const agent of HARNESS_ONLY_AGENTS) {
+      if (new RegExp(`\\b${agent}\\b`, 'i').test(text)) {
+        dietFailures.push(`${rel} leaks harness-only agent "${agent}"`);
+      }
+    }
+  }
+  gate.check(
+    'Designer policy diet & Swarm alignment contracts',
+    dietFailures.length === 0,
+    dietFailures.length === 0
+      ? `AGY=${policySizes['AGY(designer)']}B, Claude=${policySizes['.claude/CLAUDE.designer.md']}B, Codex=${policySizes['.codex/AGENTS.designer.md']}B, Scope Lock + Screenshot: clean`
+      : dietFailures.join('; ')
+  );
+
   // 1.4 Zero unrouted orphan skills from tools/modes.json
   const modes = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tools', 'modes.json'), 'utf8'));
   const readRules = list =>
@@ -1926,15 +1970,17 @@ async function runGate1(opts, { formatAgyPolicy }) {
       : sourceHygieneFailures.join('; ')
   );
 
-  // 1.8 AGY hook configs cross-platform hygiene (zero legacy POSIX/cmd shell chains)
+  // 1.8 AGY hook configs cross-platform hygiene (zero legacy POSIX/cmd shell chains, .agents/ cwd contract)
   // Tracked templates must always exist and pass; gitignored local .agents/hooks.json is validated when present.
   const agyHookTargets = [
-    { rel: '.agents/hooks.example.json', required: true, rootKey: 'skills-v2-harness', events: ['PreToolUse', 'PostToolUse'] },
-    { rel: '.agents/hooks.impeccable.example.json', required: true, rootKey: 'skills-v2-designer', events: ['PostToolUse'] },
-    { rel: '.agents/hooks.json', required: false, rootKey: 'hooks', events: ['PreToolUse', 'PostToolUse'] }
+    { rel: '.agents/hooks.example.json', required: true, rootKey: 'skills-v2-harness', events: ['PreToolUse', 'PostToolUse'], flatEvents: ['SessionStart', 'Stop'], isHarness: true },
+    { rel: '.agents/hooks.impeccable.example.json', required: true, rootKey: 'skills-v2-designer', events: ['PostToolUse'], flatEvents: ['Stop'], isHarness: false },
+    { rel: '.agents/hooks.json', required: false, rootKey: 'skills-v2-harness', events: ['PreToolUse', 'PostToolUse'], flatEvents: ['SessionStart', 'Stop'], isHarness: true }
   ];
   const localHooksFailures = [];
   const checkedHookFiles = [];
+  const agyCwd = path.join(repoRoot, '.agents');
+  const liveHookChecks = [];
   for (const target of agyHookTargets) {
     const absPath = path.join(repoRoot, target.rel);
     if (!fs.existsSync(absPath)) {
@@ -1946,6 +1992,10 @@ async function runGate1(opts, { formatAgyPolicy }) {
     if (/\[\s*!\s*-f\b/.test(raw)) localHooksFailures.push(`${target.rel}: contains legacy POSIX "[ ! -f" guard`);
     if (/&\s*exit\s*\/b\b/i.test(raw)) localHooksFailures.push(`${target.rel}: contains legacy "& exit /b" guard`);
     if (/\bnode\s+-e\b/.test(raw)) localHooksFailures.push(`${target.rel}: contains inline "node -e" shell chain`);
+    if (/"statusMessage"\s*:/.test(raw)) localHooksFailures.push(`${target.rel}: contains unsupported "statusMessage" field`);
+    if (target.isHarness && /craft-gate-(?:edit|stop)-bundle/i.test(raw)) {
+      localHooksFailures.push(`${target.rel}: leaks Designer craft-gate bundle into Harness hooks`);
+    }
     const parsed = parseJsonSafe(raw);
     const hookMap = parsed && typeof parsed[target.rootKey] === 'object' ? parsed[target.rootKey] : null;
     if (!hookMap) {
@@ -1958,16 +2008,63 @@ async function runGate1(opts, { formatAgyPolicy }) {
           if (typeof group?.matcher !== 'string' || !group.matcher.includes('call_mcp_tool')) {
             localHooksFailures.push(`${target.rel}: ${evt} matcher missing call_mcp_tool`);
           }
+          for (const h of (Array.isArray(group?.hooks) ? group.hooks : [])) {
+            const cmd = String(h?.command || '');
+            if (/\b\.agents[\\/]/i.test(cmd)) {
+              localHooksFailures.push(`${target.rel}: ${evt} command uses ".agents/" prefix (AGY cwd is already .agents/)`);
+            }
+            if (target.isHarness && evt === 'PreToolUse' && cmd) {
+              liveHookChecks.push({ rel: target.rel, evt, cmd });
+            }
+          }
+        }
+      }
+      for (const evt of (target.flatEvents || [])) {
+        const entries = Array.isArray(hookMap[evt]) ? hookMap[evt] : [];
+        for (const entry of entries) {
+          if (Array.isArray(entry?.hooks)) {
+            localHooksFailures.push(`${target.rel}: ${evt} must be a flat handler array (nested "hooks" wrapper invalid)`);
+          }
+          const cmd = String(entry?.command || '');
+          if (/\b\.agents[\\/]/i.test(cmd)) {
+            localHooksFailures.push(`${target.rel}: ${evt} command uses ".agents/" prefix (AGY cwd is already .agents/)`);
+          }
         }
       }
     }
   }
+  const [liveHookResults, claudeContentsRes, codexContentsRes] = await Promise.all([
+    Promise.all(liveHookChecks.map(async item => ({
+      ...item,
+      res: await spawnShellHookAsync(item.cmd, {
+        cwd: agyCwd,
+        input: JSON.stringify({ tool_name: 'read_file', tool_input: { Path: path.join(repoRoot, 'AGENTS.md') }, cwd: repoRoot }),
+      }),
+    }))),
+    spawnAsync(process.execPath, [path.join(repoRoot, '.claude', 'skills', 'avoid-ai-writing', 'scripts', 'patterns-contents.js'), '--check'], { cwd: repoRoot }),
+    spawnAsync(process.execPath, [path.join(repoRoot, '.codex', 'skills', 'avoid-ai-writing', 'scripts', 'patterns-contents.js'), '--check'], { cwd: repoRoot }),
+  ]);
+  for (const item of liveHookResults) {
+    if (item.res.status !== 0 || /MODULE_NOT_FOUND/i.test(item.res.stderr) || parseJsonSafe(item.res.stdout) === null) {
+      localHooksFailures.push(`${item.rel}: ${item.evt} failed from .agents/ cwd (exit=${item.res.status}, stderr=${item.res.stderr.trim().slice(0, 120)})`);
+    }
+  }
   gate.check(
-    'AGY hooks zero legacy shell guards & valid matchers',
+    'AGY hooks zero legacy shell guards, valid matchers & .agents/ cwd execution',
     localHooksFailures.length === 0,
     localHooksFailures.length === 0
-      ? `${checkedHookFiles.join(', ')} valid (zero [ ! -f / & exit /b / node -e, call_mcp_tool matched)`
+      ? `${checkedHookFiles.join(', ')} valid (flat SessionStart/Stop, .agents/ cwd verified, zero legacy guards)`
       : localHooksFailures.join('; ')
+  );
+
+  // 1.9 Compiled editions preserve avoid-ai-writing contents markers
+  const contentsFailures = [];
+  if (claudeContentsRes.status !== 0) contentsFailures.push(`.claude: exit=${claudeContentsRes.status} ${(claudeContentsRes.stderr || claudeContentsRes.stdout).trim().slice(0, 120)}`);
+  if (codexContentsRes.status !== 0) contentsFailures.push(`.codex: exit=${codexContentsRes.status} ${(codexContentsRes.stderr || codexContentsRes.stdout).trim().slice(0, 120)}`);
+  gate.check(
+    'compiled editions preserve avoid-ai-writing patterns-contents markers',
+    contentsFailures.length === 0,
+    contentsFailures.length === 0 ? '.claude & .codex patterns-contents.js --check PASS' : contentsFailures.join('; ')
   );
 
   return gate.finish({ checkAllMs: checkAllJson?.totalMs ?? null, policySizes });
@@ -1990,6 +2087,81 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
   const agyDir = path.join(tmpRoot, 'agy harness spaces');
   const mockMissingDir = path.join(tmpRoot, 'harness missing skill spaces');
   const smokeDir = path.join(tmpRoot, 'harness-smoke');
+
+  const harnessCodeGateScript = path.join(repoRoot, '.agents', 'skills', 'continuous-agent-loop', 'scripts', 'harness-code-gate.cjs');
+  const harnessFixturesDir = path.join(tmpRoot, 'harness-code-gate-fixtures');
+  fs.mkdirSync(harnessFixturesDir, { recursive: true });
+  for (const [fname, content] of Object.entries(HARNESS_CODE_GATE_FIXTURES)) {
+    fs.writeFileSync(path.join(harnessFixturesDir, fname), content, 'utf8');
+  }
+  const flagsRoot = path.join(tmpRoot, 'installer-flags');
+  const dryAgyDir = path.join(flagsRoot, 'dry-agy');
+  const dryCodexDir = path.join(flagsRoot, 'dry-codex');
+  const dryClaudeDir = path.join(flagsRoot, 'dry-claude');
+  const noHooksAgyDir = path.join(flagsRoot, 'nohooks-agy');
+  const noHooksCodexDir = path.join(flagsRoot, 'nohooks-codex');
+  const noHooksClaudeDir = path.join(flagsRoot, 'nohooks-claude');
+  fs.mkdirSync(flagsRoot, { recursive: true });
+  for (const d of [noHooksAgyDir, noHooksCodexDir, noHooksClaudeDir]) {
+    fs.mkdirSync(path.join(d, '.git', 'hooks'), { recursive: true });
+  }
+  const installerFlagsScript = `
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const root = process.env.VERIFY_REPO_ROOT;
+const ed = process.env.VERIFY_EDITION;
+const target = process.env.VERIFY_TARGET;
+const origErr = console.error;
+console.error = () => {};
+const fastExec = (command, args = []) => {
+  const joined = command + ' ' + args.join(' ');
+  if (joined.includes('PLAYWRIGHT_VERIFIED_OK')) return { status: 0, stdout: 'PLAYWRIGHT_VERIFIED_OK\\n', stderr: '', error: null };
+  return { status: 0, stdout: '', stderr: '', error: null };
+};
+try {
+  let run;
+  if (ed === 'agy') {
+    const mod = await import(pathToFileURL(path.join(root, 'install.mjs')).href);
+    run = opts => mod.installAgy(opts, fastExec);
+  } else if (ed === 'codex') {
+    const mod = await import(pathToFileURL(path.join(root, 'tools/codex/install.mjs')).href);
+    run = opts => mod.installBundle(opts, path.join(root, '.codex'), fastExec);
+  } else {
+    const mod = await import(pathToFileURL(path.join(root, 'tools/claude/install.mjs')).href);
+    run = opts => mod.installBundle(opts, path.join(root, '.claude'), fastExec);
+  }
+  const installed = run({ target, mode: 'harness', profile: 'all', includeHooks: false });
+  const resumed = run({ target, resume: true });
+  let mismatchRejected = false;
+  try {
+    run({ target, resume: true, mode: 'designer' });
+  } catch (err) {
+    mismatchRejected = String(err.message || '').includes('--resume uses the installed');
+  }
+  console.log(JSON.stringify({ installed, resumed, mismatchRejected }));
+} finally {
+  console.error = origErr;
+}
+`;
+  const earlyCodeGateDirtyP = spawnAsync(
+    process.execPath,
+    [harnessCodeGateScript, '--phase', 'stop', '--json', '--files', HARNESS_CODE_GATE_EXPECTATIONS.map(([f]) => f).join(',')],
+    { cwd: harnessFixturesDir }
+  );
+  const earlyCodeGateCleanP = spawnAsync(
+    process.execPath,
+    [harnessCodeGateScript, '--phase', 'stop', '--json', '--files', HARNESS_CLEAN_FIXTURES.join(',')],
+    { cwd: harnessFixturesDir }
+  );
+  const earlyInstallerFlagsP = Promise.all([
+    spawnAsync(process.execPath, [path.join(repoRoot, 'install.mjs'), '--edition', 'agy', '--mode', 'harness', '--dry-run', '--target', dryAgyDir], { cwd: repoRoot, env: noCacheEnv }),
+    spawnAsync(process.execPath, [path.join(repoRoot, 'tools/codex/install.mjs'), '--mode', 'harness', '--dry-run', '--target', dryCodexDir], { cwd: repoRoot, env: noCacheEnv }),
+    spawnAsync(process.execPath, [path.join(repoRoot, 'tools/claude/install.mjs'), '--mode', 'harness', '--dry-run', '--target', dryClaudeDir], { cwd: repoRoot, env: noCacheEnv }),
+    spawnAsync(process.execPath, ['--input-type=module', '-e', installerFlagsScript], { cwd: repoRoot, env: { ...noCacheEnv, VERIFY_REPO_ROOT: repoRoot, VERIFY_EDITION: 'agy', VERIFY_TARGET: noHooksAgyDir }, timeoutMs: 90000 }),
+    spawnAsync(process.execPath, ['--input-type=module', '-e', installerFlagsScript], { cwd: repoRoot, env: { ...noCacheEnv, VERIFY_REPO_ROOT: repoRoot, VERIFY_EDITION: 'codex', VERIFY_TARGET: noHooksCodexDir }, timeoutMs: 90000 }),
+    spawnAsync(process.execPath, ['--input-type=module', '-e', installerFlagsScript], { cwd: repoRoot, env: { ...noCacheEnv, VERIFY_REPO_ROOT: repoRoot, VERIFY_EDITION: 'claude', VERIFY_TARGET: noHooksClaudeDir }, timeoutMs: 90000 }),
+  ]);
 
   // 2.1 Export/stage & validate Claude, Codex, and AGY Harness concurrently
   const stageClaude = async () => {
@@ -2133,13 +2305,57 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
   const agyHooksRaw = fs.existsSync(path.join(agyDir, '.agents', 'hooks.json'))
     ? fs.readFileSync(path.join(agyDir, '.agents', 'hooks.json'), 'utf8')
     : '';
-  if (!agyHooksRaw.includes('skills-v2-harness') || /designer-craft-gate|impeccable|tasteskill-gate/i.test(agyHooksRaw)) {
+  if (!agyHooksRaw.includes('skills-v2-harness') || /designer-craft-gate|impeccable|tasteskill-gate|craft-gate-(?:edit|stop)-bundle/i.test(agyHooksRaw)) {
     purityFailures.push('agy-harness hooks.json purity mismatch');
   }
   gate.check(
     'strict Harness mode purity (AGY + Claude + Codex)',
     purityFailures.length === 0,
     purityFailures.length === 0 ? 'all required present, all designer-only absent' : purityFailures.join('; ')
+  );
+
+  // 2.2b NB3 AGY-only isolation & stripped comment hygiene in Harness Mode (Phase 7d)
+  const harnessNb3Failures = [];
+  const walkMdFiles = dir => {
+    const out = [];
+    if (!fs.existsSync(dir)) return out;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules') continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walkMdFiles(full));
+      else if (entry.isFile() && entry.name.endsWith('.md')) out.push(full);
+    }
+    return out;
+  };
+  for (const [label, rootDir, dotDir, policyFile, scanSkills] of [
+    ['claude-harness', claudeDir, path.join(claudeDir, '.claude'), 'CLAUDE.md', true],
+    ['codex-harness', codexDir, path.join(codexDir, '.codex'), 'AGENTS.md', true],
+    ['agy-harness', agyDir, path.join(agyDir, '.agents'), 'AGENTS.md', false],
+  ]) {
+    const filesToScan = [
+      ...(fs.existsSync(path.join(rootDir, policyFile)) ? [path.join(rootDir, policyFile)] : []),
+      ...walkMdFiles(path.join(dotDir, 'rules')),
+      ...(scanSkills ? walkMdFiles(path.join(dotDir, 'skills')) : []),
+    ];
+    for (const filePath of filesToScan) {
+      const relLabel = path.relative(rootDir, filePath).replace(/\\/g, '/');
+      const content = fs.readFileSync(filePath, 'utf8');
+      const contentNoCode = content.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]+`/g, '');
+      if (/edition-agy-only-(?:start|end)/i.test(content)) {
+        harnessNb3Failures.push(`${label} ${relLabel} contains raw edition-agy-only marker`);
+      }
+      if (/<!--\s*why:/i.test(contentNoCode)) {
+        harnessNb3Failures.push(`${label} ${relLabel} leaks <!-- why: comment`);
+      }
+      if (/nano-banana|flow\.google\.com/i.test(content)) {
+        harnessNb3Failures.push(`${label} ${relLabel} leaks NB3 reference`);
+      }
+    }
+  }
+  gate.check(
+    'NB3 AGY-only isolation & stripped comments in Harness Mode (AGY + Claude + Codex)',
+    harnessNb3Failures.length === 0,
+    harnessNb3Failures.length === 0 ? 'zero NB3, edition-agy-only, or why-comment leaks in Harness installs' : harnessNb3Failures.slice(0, 8).join('; ')
   );
 
   // Verify harness-code-gate.cjs hook wiring in staged Harness installs (AGY + Claude + Codex) & absence from Designer hook templates
@@ -2165,8 +2381,8 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
   if (!agySessionCmds.some(c => c.includes('agy-hook-runner.cjs') && c.includes('memory-brief'))) {
     hookWiringFailures.push('AGY .agents/hooks.json SessionStart missing agy-hook-runner.cjs memory-brief');
   }
-  if (!agyPreCmds.some(c => c.includes('harness.mjs') && c.includes('sensor check-file') && c.includes('--hook antigravity'))) {
-    hookWiringFailures.push('AGY .agents/hooks.json PreToolUse missing harness.mjs sensor check-file --hook antigravity');
+  if (!agyPreCmds.some(c => c.includes('agy-hook-runner.cjs') && c.includes('harness-pre-edit-bundle'))) {
+    hookWiringFailures.push('AGY .agents/hooks.json PreToolUse missing agy-hook-runner.cjs harness-pre-edit-bundle');
   }
   if (!agyPostCmds.some(c => c.includes('agy-hook-runner.cjs') && c.includes('harness-post-edit-bundle'))) {
     hookWiringFailures.push('AGY .agents/hooks.json PostToolUse missing agy-hook-runner.cjs harness-post-edit-bundle');
@@ -2340,7 +2556,6 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
   fs.mkdirSync(path.join(smokeDir, '.agents', 'skills', 'continuous-agent-loop', 'scripts'), { recursive: true });
 
   const smokeHarness = path.join(smokeDir, '.agents', 'skills', 'continuous-agent-loop', 'scripts', 'harness.mjs');
-  const harnessCodeGateScript = path.join(repoRoot, '.agents', 'skills', 'continuous-agent-loop', 'scripts', 'harness-code-gate.cjs');
   fs.copyFileSync(path.join(repoRoot, '.agents', 'skills', 'continuous-agent-loop', 'scripts', 'harness.mjs'), smokeHarness);
   fs.copyFileSync(
     harnessCodeGateScript,
@@ -2615,6 +2830,315 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     'harness surface check',
     surfaceRes.status === 0 && surfaceJson?.ok === true,
     `exit=${surfaceRes.status}, errors=${JSON.stringify(surfaceJson?.errors || [])}`
+  );
+
+  // 2.4b Phase 9 Hardening Regression Suite (a)-(g)
+  // (a) Paths with spaces & (b) Multi-file apply_edits / call_mcp_tool batches with JSON-stringified Arguments + edits
+  const spaceDir = path.join(tmpRoot, 'harness space repo');
+  fs.mkdirSync(path.join(spaceDir, 'src'), { recursive: true });
+  fs.mkdirSync(path.join(spaceDir, 'docs'), { recursive: true });
+  fs.mkdirSync(path.join(spaceDir, '.agents', 'scripts'), { recursive: true });
+  fs.mkdirSync(path.join(spaceDir, '.agents', 'skills', 'continuous-agent-loop', 'scripts'), { recursive: true });
+  const spaceHarness = path.join(spaceDir, '.agents', 'skills', 'continuous-agent-loop', 'scripts', 'harness.mjs');
+  const spaceRunner = path.join(spaceDir, '.agents', 'scripts', 'agy-hook-runner.cjs');
+  const spaceStopGuard = path.join(spaceDir, '.agents', 'scripts', 'swarm-stop-guard.cjs');
+  fs.copyFileSync(smokeHarness, spaceHarness);
+  fs.copyFileSync(harnessCodeGateScript, path.join(spaceDir, '.agents', 'skills', 'continuous-agent-loop', 'scripts', 'harness-code-gate.cjs'));
+  fs.copyFileSync(smokeAgyRunner, spaceRunner);
+  fs.copyFileSync(path.join(repoRoot, '.agents', 'scripts', 'swarm-stop-guard.cjs'), spaceStopGuard);
+  fs.writeFileSync(path.join(spaceDir, 'src', 'my app.js'), 'export const spaceOk = 1;\n', 'utf8');
+  fs.writeFileSync(path.join(spaceDir, 'docs', 'my note.md'), '# Note\n', 'utf8');
+  const runSpace = (cmd, args, opts2 = {}) => spawnAsync(cmd, args, { cwd: spaceDir, env: noCacheEnv, timeoutMs: 20000, ...opts2 });
+  const runSpaceHarness = (args, opts2 = {}) => runSpace(process.execPath, [spaceHarness, ...args], opts2);
+  await runSpace('git', ['init']);
+  await runSpace('git', ['config', 'user.email', 'verify@example.com']);
+  await runSpace('git', ['config', 'user.name', 'Verify']);
+  await runSpace('git', ['add', '-A']);
+  await runSpace('git', ['commit', '-m', 'init spaces']);
+  await runSpaceHarness(['contract', 'init', '--task', 'space-1', '--allow', 'src/**', '--cmd', 'node -e "process.exit(0)"']);
+  const spaceAllowedFile = path.join(spaceDir, 'src', 'my app.js');
+  const spaceBlockedFile = path.join(spaceDir, 'docs', 'my note.md');
+  const spacePreAllowPayload = JSON.stringify({ tool_name: 'edit_file', tool_input: { Path: spaceAllowedFile }, cwd: spaceDir });
+  const spacePreBatchStrPayload = JSON.stringify({
+    tool_name: 'call_mcp_tool',
+    tool_input: {
+      ServerName: 'agy-dart',
+      ToolName: 'apply_edits',
+      Arguments: JSON.stringify({ cwd: spaceDir, edits: JSON.stringify([{ path: 'src/my app.js' }, { path: 'docs/my note.md' }]) }),
+    },
+    cwd: spaceDir,
+  });
+  const spaceSearchStrPayload = JSON.stringify({
+    tool_name: 'call_mcp_tool',
+    tool_input: { ServerName: 'agy-dart', ToolName: 'batch_search', Arguments: JSON.stringify({ query: 'spaceOk' }) },
+    cwd: spaceDir,
+  });
+  const [spaceSensorOk, spaceSensorBlock, spacePreAllow, spacePreBatchDeny, spacePostBatchDeny, spaceStopRes] = await Promise.all([
+    runSpaceHarness(['sensor', 'check-file', '--task', 'space-1', '--file', 'src/my app.js']),
+    runSpaceHarness(['sensor', 'check-file', '--task', 'space-1', '--file', 'docs/my note.md']),
+    spawnAsync(process.execPath, [spaceRunner, 'harness-pre-edit-bundle'], { cwd: path.join(spaceDir, '.agents'), input: spacePreAllowPayload, env: noCacheEnv, timeoutMs: 10000 }),
+    spawnAsync(process.execPath, [spaceRunner, 'harness-pre-edit-bundle'], { cwd: path.join(spaceDir, '.agents'), input: spacePreBatchStrPayload, env: noCacheEnv, timeoutMs: 10000 }),
+    spawnAsync(process.execPath, [spaceRunner, 'harness-post-edit-bundle'], { cwd: path.join(spaceDir, '.agents'), input: spacePreBatchStrPayload, env: noCacheEnv, timeoutMs: 10000 }),
+    spawnAsync(process.execPath, [spaceRunner, 'harness-stop-bundle'], { cwd: path.join(spaceDir, '.agents'), input: JSON.stringify({ cwd: spaceDir }), env: noCacheEnv, timeoutMs: 10000 }),
+  ]);
+  const spacePostAllow = await spawnAsync(process.execPath, [spaceRunner, 'harness-post-edit-bundle'], {
+    cwd: path.join(spaceDir, '.agents'), input: spacePreAllowPayload, env: noCacheEnv, timeoutMs: 10000,
+  });
+  const spaceSearchFast = await spawnAsync(process.execPath, [spaceRunner, 'harness-pre-edit-bundle'], {
+    cwd: path.join(spaceDir, '.agents'), input: spaceSearchStrPayload, env: noCacheEnv, timeoutMs: 10000,
+  });
+  const spacePreStampExists = fs.existsSync(path.join(spaceDir, '.harness', '.sensor-precheck.json'));
+  const phase9abOk =
+    spaceSensorOk.status === 0 &&
+    spaceSensorBlock.status === 2 &&
+    parseJsonSafe(spacePreAllow.stdout)?.decision === 'allow' &&
+    parseJsonSafe(spacePostAllow.stdout)?.decision === 'allow' &&
+    spacePreStampExists &&
+    parseJsonSafe(spacePreBatchDeny.stdout)?.decision === 'deny' &&
+    parseJsonSafe(spacePostBatchDeny.stdout)?.decision === 'deny' &&
+    spaceStopRes.status === 0 &&
+    parseJsonSafe(spaceStopRes.stdout) !== null &&
+    parseJsonSafe(spaceSearchFast.stdout)?.decision === 'allow' &&
+    spaceSearchFast.durationMs <= 500;
+  gate.check(
+    'Phase 9 (a+b): space paths + Pre/Post/Stop + JSON-stringified apply_edits/Arguments batch deny + fast-exit',
+    phase9abOk,
+    `sensor=${spaceSensorOk.status}/${spaceSensorBlock.status}, pre=${parseJsonSafe(spacePreAllow.stdout)?.decision}, post=${parseJsonSafe(spacePostAllow.stdout)?.decision}, stamp=${spacePreStampExists}, batchPre=${parseJsonSafe(spacePreBatchDeny.stdout)?.decision}, batchPost=${parseJsonSafe(spacePostBatchDeny.stdout)?.decision}, search=${spaceSearchFast.durationMs}ms`
+  );
+
+  // (c) Worktree-to-main escape attempts (../ traversal & absolute main repo path, from worktree & from main root with --task <wtTask>)
+  await runSpaceHarness(['contract', 'init', '--task', 'wt-esc', '--allow', 'src/**', '--cmd', 'node -e "process.exit(0)"']);
+  const wtSpawnRes = await runSpaceHarness(['worktree', 'spawn', '--task', 'wt-esc']);
+  const wtPath = path.join(spaceDir, '.harness', 'worktrees', 'wt-esc');
+  const wtRelEscape = await spawnAsync(process.execPath, [spaceHarness, 'sensor', 'check-file', '--task', 'wt-esc', '--file', '../../../src/my app.js'], { cwd: wtPath, env: noCacheEnv, timeoutMs: 10000 });
+  const wtAbsEscape = await spawnAsync(process.execPath, [spaceHarness, 'sensor', 'check-file', '--task', 'wt-esc', '--file', spaceAllowedFile], { cwd: wtPath, env: noCacheEnv, timeoutMs: 10000 });
+  const mainAbsEscape = await spawnAsync(process.execPath, [spaceHarness, 'sensor', 'check-file', '--task', 'wt-esc', '--file', spaceAllowedFile], { cwd: spaceDir, env: noCacheEnv, timeoutMs: 10000 });
+  const wtHookEscape = await spawnAsync(process.execPath, [spaceRunner, 'harness-pre-edit-bundle'], {
+    cwd: path.join(spaceDir, '.agents'),
+    input: JSON.stringify({ tool_name: 'edit_file', tool_input: { Path: spaceAllowedFile }, cwd: wtPath }),
+    env: noCacheEnv,
+    timeoutMs: 10000,
+  });
+  const wtInsideAllow = await spawnAsync(process.execPath, [spaceHarness, 'sensor', 'check-file', '--task', 'wt-esc', '--file', path.join(wtPath, 'src', 'my app.js')], { cwd: wtPath, env: noCacheEnv, timeoutMs: 10000 });
+  const brainOkPath = path.join(os.homedir(), '.gemini', 'antigravity', 'brain', 'verify-conv-id', 'scratch', 'ok.md');
+  const brainEscapePath = path.join(os.homedir(), '.gemini', 'antigravity', 'brain', '..', '..', 'escape.js');
+  const [brainCliAllow, brainCliDeny, brainHookAllow, brainHookDeny] = await Promise.all([
+    spawnAsync(process.execPath, [spaceHarness, 'sensor', 'check-file', '--task', 'wt-esc', '--file', brainOkPath], { cwd: wtPath, env: noCacheEnv, timeoutMs: 10000 }),
+    spawnAsync(process.execPath, [spaceHarness, 'sensor', 'check-file', '--task', 'wt-esc', '--file', brainEscapePath], { cwd: wtPath, env: noCacheEnv, timeoutMs: 10000 }),
+    spawnAsync(process.execPath, [spaceRunner, 'harness-pre-edit-bundle'], {
+      cwd: path.join(spaceDir, '.agents'),
+      input: JSON.stringify({ tool_name: 'edit_file', tool_input: { Path: brainOkPath }, cwd: wtPath }),
+      env: noCacheEnv,
+      timeoutMs: 10000,
+    }),
+    spawnAsync(process.execPath, [spaceRunner, 'harness-pre-edit-bundle'], {
+      cwd: path.join(spaceDir, '.agents'),
+      input: JSON.stringify({ tool_name: 'edit_file', tool_input: { Path: brainEscapePath }, cwd: wtPath }),
+      env: noCacheEnv,
+      timeoutMs: 10000,
+    }),
+  ]);
+  await runSpace('git', ['worktree', 'remove', '--force', wtPath]);
+  const phase9cOk =
+    wtSpawnRes.status === 0 &&
+    wtRelEscape.status === 2 &&
+    wtAbsEscape.status === 2 &&
+    mainAbsEscape.status === 2 &&
+    parseJsonSafe(wtHookEscape.stdout)?.decision === 'deny' &&
+    wtInsideAllow.status === 0 &&
+    brainCliAllow.status === 0 &&
+    brainCliDeny.status === 2 &&
+    parseJsonSafe(brainHookAllow.stdout)?.decision === 'allow' &&
+    parseJsonSafe(brainHookDeny.stdout)?.decision === 'deny';
+  gate.check(
+    'Phase 9 (c): worktree-to-main escape denied & AGY brain dir allowed (.. traversal denied)',
+    phase9cOk,
+    `spawn=${wtSpawnRes.status}, rel=${wtRelEscape.status}, wtAbs=${wtAbsEscape.status}, mainAbs=${mainAbsEscape.status}, hook=${parseJsonSafe(wtHookEscape.stdout)?.decision}, insideAllow=${wtInsideAllow.status}, brain=${brainCliAllow.status}/${brainCliDeny.status}/${parseJsonSafe(brainHookAllow.stdout)?.decision}/${parseJsonSafe(brainHookDeny.stdout)?.decision}`
+  );
+
+  // (d) Stale diff_sha256 receipts fail closed on BOTH verify status-check AND stamp-skeptic --verdict APPROVE
+  fs.writeFileSync(path.join(smokeDir, 'src', 'app.js'), 'export const version = 999;\n', 'utf8');
+  const staleStatusRes = await runHarness(['verify', 'status-check', '--task', 'smoke-1']);
+  const staleStampRes = await runHarness(['stamp-skeptic', '--task', 'smoke-1', '--verdict', 'APPROVE', '--reason', 'stale probe']);
+  fs.writeFileSync(path.join(smokeDir, 'src', 'app.js'), 'export const version = 2;\n', 'utf8');
+  const staleStatusBlocked = staleStatusRes.status !== 0 && /diff_sha256/i.test(staleStatusRes.stderr + staleStatusRes.stdout);
+  const staleStampBlocked = staleStampRes.status !== 0 && /diff_sha256/i.test(staleStampRes.stderr + staleStampRes.stdout);
+  gate.check(
+    'Phase 9 (d): stale diff_sha256 fails closed on verify status-check & stamp-skeptic APPROVE',
+    staleStatusBlocked && staleStampBlocked,
+    `statusExit=${staleStatusRes.status}, stampExit=${staleStampRes.status}`
+  );
+
+  // (e) Stop-hook re-entry races + dedup + corrupt cache fail-closed + (f) Swarm unclosed-worker guards
+  const swarmTxDir = path.join(tmpRoot, 'swarm-guards');
+  fs.mkdirSync(path.join(swarmTxDir, '.harness'), { recursive: true });
+  const txLine = obj => JSON.stringify(obj);
+  const mkSwarmTx = (name, lines) => {
+    const p = path.join(swarmTxDir, name);
+    fs.writeFileSync(p, lines.map(txLine).join('\n') + '\n', 'utf8');
+    return p;
+  };
+  const txOpen = mkSwarmTx('open-worker.jsonl', [
+    { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'swarm', args: { action: '"add"', name: '"worker-a"' } }] },
+    { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'read_board', args: {} }] },
+  ]);
+  const txWaitNoMonitor = mkSwarmTx('wait-nomon.jsonl', [
+    { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'swarm', args: { action: '"add"', name: '"worker-a"' } }] },
+    { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'swarm_wait', args: { mentions_only: 'true' } }] },
+  ]);
+  const txTurn1 = mkSwarmTx('turn1-spawn.jsonl', [
+    { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'swarm', args: { action: '"add"', name: '"worker-a"' } }] },
+  ]);
+  const txClosed = mkSwarmTx('closed.jsonl', [
+    { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'swarm', args: { action: '"add"', name: '"worker-a"' } }] },
+    { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'post_message', args: { text: '"@coordinator [done] finished"' } }] },
+    { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'swarm', args: { action: '"kill"', name: '"worker-a"' } }] },
+  ]);
+  const txWaitParkOk = mkSwarmTx('wait-park-ok.jsonl', [
+    { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'swarm', args: { action: '"add"', name: '"worker-p"' } }] },
+    { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'swarm_wait', args: { mentions_only: 'false' } }] },
+  ]);
+  const runSwarmStandalone = payload => spawnAsync(process.execPath, [spaceStopGuard], { cwd: swarmTxDir, input: JSON.stringify(payload), env: noCacheEnv, timeoutMs: 10000 });
+  const runStopBundleWith = payload => spawnAsync(process.execPath, [spaceRunner, 'harness-stop-bundle'], { cwd: path.join(spaceDir, '.agents'), input: JSON.stringify(payload), env: noCacheEnv, timeoutMs: 10000 });
+
+  const [
+    swOpen,
+    swWaitBlock,
+    swTurn1,
+    swClosed,
+    swContBypass,
+    swActiveBypass,
+    rbContBypass,
+    rbActiveBypass,
+  ] = await Promise.all([
+    runSwarmStandalone({ cwd: swarmTxDir, transcriptPath: txOpen }),
+    runSwarmStandalone({ cwd: swarmTxDir, transcriptPath: txWaitNoMonitor }),
+    runSwarmStandalone({ cwd: swarmTxDir, transcriptPath: txTurn1 }),
+    runSwarmStandalone({ cwd: swarmTxDir, transcriptPath: txClosed }),
+    runSwarmStandalone({ cwd: swarmTxDir, transcriptPath: txOpen, continuationActive: true }),
+    runSwarmStandalone({ cwd: swarmTxDir, transcriptPath: txOpen, stop_hook_active: true }),
+    runStopBundleWith({ cwd: swarmTxDir, transcriptPath: txOpen, continuationActive: true }),
+    runStopBundleWith({ cwd: swarmTxDir, transcriptPath: txOpen, stop_hook_active: true }),
+  ]);
+
+  // Verify runSwarmStopGuardResult dedup (metrics delta === 1 across 2 back-to-back calls) & corrupt dedup cache fails closed
+  const txDedup = mkSwarmTx('dedup-worker.jsonl', [
+    { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'swarm', args: { action: '"add"', name: '"worker-d"' } }] },
+    { type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'read_board', args: {} }] },
+  ]);
+  const metricsPath = path.join(swarmTxDir, '.harness', 'evals', 'orchestration-metrics.jsonl');
+  const beforeLines = fs.existsSync(metricsPath) ? fs.readFileSync(metricsPath, 'utf8').trim().split(/\r?\n/).filter(Boolean).length : 0;
+  const dedupFile = path.join(os.tmpdir(), 'agy-swarm-stop-dedup.json');
+  const dedupBackup = fs.existsSync(dedupFile) ? fs.readFileSync(dedupFile, 'utf8') : null;
+  let corruptBlocked = false;
+  try {
+    fs.writeFileSync(dedupFile, '{CORRUPT_JSON', 'utf8');
+    const dedupCall1 = await runStopBundleWith({ cwd: swarmTxDir, transcriptPath: txDedup });
+    corruptBlocked = parseJsonSafe(dedupCall1.stdout)?.decision === 'continue';
+    const dedupCall2 = await runStopBundleWith({ cwd: swarmTxDir, transcriptPath: txDedup });
+    const dedupCall2Ok = parseJsonSafe(dedupCall2.stdout)?.decision === 'continue';
+    const afterLines = fs.existsSync(metricsPath) ? fs.readFileSync(metricsPath, 'utf8').trim().split(/\r?\n/).filter(Boolean).length : 0;
+    const metricsDelta = afterLines - beforeLines;
+    const phase9eOk =
+      parseJsonSafe(swContBypass.stdout)?.decision === undefined &&
+      parseJsonSafe(swActiveBypass.stdout)?.decision === undefined &&
+      parseJsonSafe(rbContBypass.stdout)?.decision === undefined &&
+      parseJsonSafe(rbActiveBypass.stdout)?.decision === undefined &&
+      corruptBlocked &&
+      dedupCall2Ok &&
+      metricsDelta === 1;
+    gate.check(
+      'Phase 9 (e): Stop-hook re-entry bypasses + swarm dedup (delta=1) + corrupt cache fail-closed',
+      phase9eOk,
+      `swCont=${swContBypass.stdout.trim()}, swActive=${swActiveBypass.stdout.trim()}, rbCont=${rbContBypass.stdout.trim()}, rbActive=${rbActiveBypass.stdout.trim()}, corruptBlocked=${corruptBlocked}, dedupDelta=${metricsDelta}`
+    );
+  } finally {
+    if (dedupBackup !== null) fs.writeFileSync(dedupFile, dedupBackup, 'utf8');
+    else if (fs.existsSync(dedupFile)) fs.unlinkSync(dedupFile);
+  }
+
+  const phase9fOk =
+    parseJsonSafe(swOpen.stdout)?.decision === 'continue' &&
+    parseJsonSafe(swWaitBlock.stdout)?.decision === 'continue' &&
+    parseJsonSafe(swTurn1.stdout)?.decision === undefined &&
+    parseJsonSafe(swClosed.stdout)?.decision === undefined;
+  // Legitimate swarm_wait park must skip termination code-gate (no wakeup loop); normal termination must still block dirty violations
+  const badSqliFile = path.join(spaceDir, 'src', 'bad-park-test.js');
+  let parkBypassOk = false;
+  let normalTermBlockedOk = false;
+  let parkDetail = '';
+  try {
+    fs.writeFileSync(badSqliFile, 'export function bad(db, id) { return db.query(`SELECT * FROM users WHERE id = ${id}`); }\n', 'utf8');
+    const [parkRes, termRes] = await Promise.all([
+      runStopBundleWith({ cwd: spaceDir, transcriptPath: txWaitParkOk }),
+      runStopBundleWith({ cwd: spaceDir, transcriptPath: txClosed }),
+    ]);
+    const parkJson = parseJsonSafe(parkRes.stdout);
+    const termJson = parseJsonSafe(termRes.stdout);
+    parkBypassOk = parkRes.status === 0 && parkJson !== null && parkJson.decision === undefined;
+    normalTermBlockedOk = termRes.status === 0 && termJson?.decision === 'continue' && /sql-injection/i.test(String(termJson?.reason || ''));
+    parkDetail = `park=${parkJson?.decision || 'allow'}, term=${termJson?.decision || 'allow'}`;
+  } finally {
+    if (fs.existsSync(badSqliFile)) fs.unlinkSync(badSqliFile);
+  }
+  gate.check(
+    'Phase 9 (f): swarm-stop-guard unclosed worker, wait-park bypass & normal-term code-gate',
+    phase9fOk && parkBypassOk && normalTermBlockedOk,
+    `open=${parseJsonSafe(swOpen.stdout)?.decision || 'allow'}, waitNoMon=${parseJsonSafe(swWaitBlock.stdout)?.decision || 'allow'}, turn1=${parseJsonSafe(swTurn1.stdout)?.decision || 'allow'}, closed=${parseJsonSafe(swClosed.stdout)?.decision || 'allow'}, ${parkDetail}`
+  );
+
+  // (g) Guardrail integrity, policy diet (AGY Harness <= 3072 B, 0 <!-- why:), probe & flywheel --raw-log --shift-left
+  const rawAgentsPolicy = fs.readFileSync(path.join(repoRoot, 'AGENTS.md'), 'utf8');
+  const compiledAgyH = formatAgyPolicy(rawAgentsPolicy, 'harness');
+  const compiledAgyHBytes = Buffer.byteLength(compiledAgyH, 'utf8');
+  const compiledHasWhy = /<!--\s*why:/i.test(compiledAgyH);
+  const codeGateModG = require(harnessCodeGateScript);
+  const skipHit = codeGateModG.scanFileContent("it.skip('broken', () => { expect(1).toBe(1); });\n", '.js', 'auth.test.js').map(r => r.rule);
+  const tautHit = codeGateModG.scanFileContent("it('fake', () => { expect(true).toBe(true); });\n", '.js', 'auth.test.js').map(r => r.rule);
+  const tsIgnHit = codeGateModG.scanFileContent('// @ts-ignore\nexport const x = 1;\n', '.ts', 'a.ts').map(r => r.rule);
+  const eslintDisHit = codeGateModG.scanFileContent('/* eslint-disable */\nexport const x = 1;\n', '.js', 'a.js').map(r => r.rule);
+  const rawLogFile = path.join(smokeDir, '.harness', 'evals', 'raw-logs', 'smoke-1-sample.log');
+  fs.mkdirSync(path.dirname(rawLogFile), { recursive: true });
+  fs.writeFileSync(rawLogFile, 'AssertionError: expected 200 got 401\n', 'utf8');
+  const flyShiftRes = await runHarness([
+    'flywheel', 'record',
+    '--kind', 'regression', '--source', 'verify', '--domain', 'api',
+    '--cue', 'When checking API auth responses',
+    '--cause', 'Unchecked token expiry returned 401',
+    '--rule', 'Verify token exp before dispatching authenticated API requests',
+    '--repro', 'node -e "process.exit(0)"',
+    '--raw-log', '.harness/evals/raw-logs/smoke-1-sample.log',
+    '--shift-left', 'deterministic_check',
+    '--why', 'Auth regression repro',
+    '--expires', 'never',
+    '--scope-type', 'invariant', '--attribution', 'verified',
+  ]);
+  const flyShiftJson = parseJsonSafe(flyShiftRes.stdout);
+  const probePrepRes = await runHarness(['probe', '--task', 'smoke-1', '--candidates', '2', '--model', 'gemini-helium-high']);
+  const probeStatusRes = await runHarness(['probe', '--task', 'smoke-1', '--status']);
+  const probeCleanRes = await runHarness(['probe', '--task', 'smoke-1', '--cleanup']);
+  const probePrepJson = parseJsonSafe(probePrepRes.stdout);
+  const probeStatusJson = parseJsonSafe(probeStatusRes.stdout);
+  const phase9gOk =
+    compiledAgyHBytes > 0 &&
+    compiledAgyHBytes <= 3072 &&
+    !compiledHasWhy &&
+    skipHit.length > 0 &&
+    tautHit.length > 0 &&
+    tsIgnHit.length > 0 &&
+    eslintDisHit.length > 0 &&
+    flyShiftRes.status === 0 &&
+    flyShiftJson?.ok === true &&
+    probePrepRes.status === 0 &&
+    probePrepJson?.ok === true &&
+    probeStatusRes.status === 0 &&
+    Array.isArray(probeStatusJson?.candidates) &&
+    probeStatusJson.candidates.length === 2 &&
+    probeCleanRes.status === 0;
+  gate.check(
+    'Phase 9 (g): policy diet (<=3072B, 0 <!-- why:), code-gate anti-weakening, probe & flywheel --shift-left',
+    phase9gOk,
+    `agyH=${compiledAgyHBytes}B, hasWhy=${compiledHasWhy}, skip=${skipHit.length}, taut=${tautHit.length}, tsIgn=${tsIgnHit.length}, eslint=${eslintDisHit.length}, fly=${flyShiftRes.status}, probe=${probePrepRes.status}/${probeStatusRes.status}/${probeCleanRes.status}`
   );
 
   // 2.5 Empirical harness-code-gate.cjs 16/16 positive recall & 0/9 clean FP (in-process scanFileContent + CLI)
@@ -2909,30 +3433,13 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
       : `hits=${inProcHits}/${expectedHarnessCount} missed=[${inProcMissed.join('; ')}] cleanFP=[${inProcCleanFps.join('; ')}]`
   );
 
-  const harnessFixturesDir = path.join(tmpRoot, 'harness-code-gate-fixtures');
-  fs.mkdirSync(harnessFixturesDir, { recursive: true });
-  for (const [fname, content] of Object.entries(HARNESS_CODE_GATE_FIXTURES)) {
-    fs.writeFileSync(path.join(harnessFixturesDir, fname), content, 'utf8');
-  }
-
   const codeGateOpenStdinRes = await spawnOpenStdinAsync(
     process.execPath,
     [harnessCodeGateScript, '--phase', 'stop', '--json'],
     { cwd: harnessFixturesDir }
   );
 
-  const [codeGateDirtyRes, codeGateCleanRes] = await Promise.all([
-    spawnAsync(
-      process.execPath,
-      [harnessCodeGateScript, '--phase', 'stop', '--json', '--files', HARNESS_CODE_GATE_EXPECTATIONS.map(([f]) => f).join(',')],
-      { cwd: harnessFixturesDir }
-    ),
-    spawnAsync(
-      process.execPath,
-      [harnessCodeGateScript, '--phase', 'stop', '--json', '--files', HARNESS_CLEAN_FIXTURES.join(',')],
-      { cwd: harnessFixturesDir }
-    ),
-  ]);
+  const [codeGateDirtyRes, codeGateCleanRes] = await Promise.all([earlyCodeGateDirtyP, earlyCodeGateCleanP]);
 
   const codeGateDirtyJson = parseJsonSafe(codeGateDirtyRes.stdout);
   const codeGateCleanJson = parseJsonSafe(codeGateCleanRes.stdout);
@@ -2973,67 +3480,8 @@ async function runGate2(tmpRoot, opts, { formatAgyPolicy }) {
     `${codeGateOpenStdinRes.durationMs}ms (exit=${codeGateOpenStdinRes.status})`
   );
 
-  // 2.6 Installer --dry-run, --no-hooks & --resume assertions across AGY, Codex, and Claude
-  const flagsRoot = path.join(tmpRoot, 'installer-flags');
-  const dryAgyDir = path.join(flagsRoot, 'dry-agy');
-  const dryCodexDir = path.join(flagsRoot, 'dry-codex');
-  const dryClaudeDir = path.join(flagsRoot, 'dry-claude');
-  const noHooksAgyDir = path.join(flagsRoot, 'nohooks-agy');
-  const noHooksCodexDir = path.join(flagsRoot, 'nohooks-codex');
-  const noHooksClaudeDir = path.join(flagsRoot, 'nohooks-claude');
-  fs.mkdirSync(flagsRoot, { recursive: true });
-  for (const d of [noHooksAgyDir, noHooksCodexDir, noHooksClaudeDir]) {
-    fs.mkdirSync(path.join(d, '.git', 'hooks'), { recursive: true });
-  }
-
-  const installerFlagsScript = `
-import fs from 'node:fs';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-const root = process.env.VERIFY_REPO_ROOT;
-const ed = process.env.VERIFY_EDITION;
-const target = process.env.VERIFY_TARGET;
-const origErr = console.error;
-console.error = () => {};
-const fastExec = (command, args = []) => {
-  const joined = command + ' ' + args.join(' ');
-  if (joined.includes('PLAYWRIGHT_VERIFIED_OK')) return { status: 0, stdout: 'PLAYWRIGHT_VERIFIED_OK\\n', stderr: '', error: null };
-  return { status: 0, stdout: '', stderr: '', error: null };
-};
-try {
-  let run;
-  if (ed === 'agy') {
-    const mod = await import(pathToFileURL(path.join(root, 'install.mjs')).href);
-    run = opts => mod.installAgy(opts, fastExec);
-  } else if (ed === 'codex') {
-    const mod = await import(pathToFileURL(path.join(root, 'tools/codex/install.mjs')).href);
-    run = opts => mod.installBundle(opts, path.join(root, '.codex'), fastExec);
-  } else {
-    const mod = await import(pathToFileURL(path.join(root, 'tools/claude/install.mjs')).href);
-    run = opts => mod.installBundle(opts, path.join(root, '.claude'), fastExec);
-  }
-  const installed = run({ target, mode: 'harness', profile: 'all', includeHooks: false });
-  const resumed = run({ target, resume: true });
-  let mismatchRejected = false;
-  try {
-    run({ target, resume: true, mode: 'designer' });
-  } catch (err) {
-    mismatchRejected = String(err.message || '').includes('--resume uses the installed');
-  }
-  console.log(JSON.stringify({ installed, resumed, mismatchRejected }));
-} finally {
-  console.error = origErr;
-}
-`;
-
-  const [dryAgyRes, dryCodexRes, dryClaudeRes, flagAgyRes, flagCodexRes, flagClaudeRes] = await Promise.all([
-    spawnAsync(process.execPath, [path.join(repoRoot, 'install.mjs'), '--edition', 'agy', '--mode', 'harness', '--dry-run', '--target', dryAgyDir], { cwd: repoRoot, env: noCacheEnv }),
-    spawnAsync(process.execPath, [path.join(repoRoot, 'tools/codex/install.mjs'), '--mode', 'harness', '--dry-run', '--target', dryCodexDir], { cwd: repoRoot, env: noCacheEnv }),
-    spawnAsync(process.execPath, [path.join(repoRoot, 'tools/claude/install.mjs'), '--mode', 'harness', '--dry-run', '--target', dryClaudeDir], { cwd: repoRoot, env: noCacheEnv }),
-    spawnAsync(process.execPath, ['--input-type=module', '-e', installerFlagsScript], { cwd: repoRoot, env: { ...noCacheEnv, VERIFY_REPO_ROOT: repoRoot, VERIFY_EDITION: 'agy', VERIFY_TARGET: noHooksAgyDir }, timeoutMs: 90000 }),
-    spawnAsync(process.execPath, ['--input-type=module', '-e', installerFlagsScript], { cwd: repoRoot, env: { ...noCacheEnv, VERIFY_REPO_ROOT: repoRoot, VERIFY_EDITION: 'codex', VERIFY_TARGET: noHooksCodexDir }, timeoutMs: 90000 }),
-    spawnAsync(process.execPath, ['--input-type=module', '-e', installerFlagsScript], { cwd: repoRoot, env: { ...noCacheEnv, VERIFY_REPO_ROOT: repoRoot, VERIFY_EDITION: 'claude', VERIFY_TARGET: noHooksClaudeDir }, timeoutMs: 90000 }),
-  ]);
+  // 2.6 Installer --dry-run, --no-hooks & --resume assertions across AGY, Codex, and Claude (started early in parallel)
+  const [dryAgyRes, dryCodexRes, dryClaudeRes, flagAgyRes, flagCodexRes, flagClaudeRes] = await earlyInstallerFlagsP;
 
   const dryFailures = [];
   for (const [label, res, dir] of [
@@ -3320,8 +3768,12 @@ async function runGate3(tmpRoot, opts) {
     for (const filePath of filesToCheck) {
       const relLabel = path.relative(rootDir, filePath).replace(/\\/g, '/');
       const content = fs.readFileSync(filePath, 'utf8');
+      const contentNoCode = content.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]+`/g, '');
       if (/edition-agy-only-(?:start|end)/i.test(content)) {
         purityFailures.push(`${label} ${relLabel} contains raw edition-agy-only marker`);
+      }
+      if (/<!--\s*why:/i.test(contentNoCode)) {
+        purityFailures.push(`${label} ${relLabel} leaks <!-- why: comment`);
       }
       if (!expectAgyOnly && /nano-banana|flow\.google\.com/i.test(content)) {
         purityFailures.push(`${label} ${relLabel} leaks AGY-only nano-banana / flow.google.com reference`);
@@ -3922,6 +4374,222 @@ async function runGate3(tmpRoot, opts) {
     'start.mjs deal gate-arming safety (4/4)',
     dealBad.length === 0,
     dealBad.length === 0 ? '4/4 passed' : `failed: ${dealBad.join(', ')}`
+  );
+
+  // 3.6 Phase 7a — Mixed .tsx + .md + .ts apply_edits / call_mcp_tool (JSON-stringified + space paths) & pure non-UI fast-exit
+  const mixedRepoDir = path.join(tmpRoot, 'designer space repo');
+  fs.mkdirSync(path.join(mixedRepoDir, 'src'), { recursive: true });
+  fs.mkdirSync(path.join(mixedRepoDir, 'docs'), { recursive: true });
+  fs.mkdirSync(path.join(mixedRepoDir, 'lib'), { recursive: true });
+  fs.writeFileSync(
+    path.join(mixedRepoDir, 'src', 'Hero Card.tsx'),
+    'export function HeroCard() {\n  return <div className="bg-purple-600/30 backdrop-blur-xl transition-all"><h1>Launch</h1></div>;\n}\n',
+    'utf8'
+  );
+  fs.writeFileSync(path.join(mixedRepoDir, 'docs', 'release notes.md'), BENCHMARK_FIXTURES['S11-ai-prose.md'], 'utf8');
+  fs.writeFileSync(path.join(mixedRepoDir, 'lib', 'math utils.ts'), 'export const add = (a: number, b: number) => a + b;\n', 'utf8');
+  fs.writeFileSync(path.join(mixedRepoDir, 'AGENTS.md'), '# Policy\n', 'utf8');
+
+  const mixedMcpStringifiedPayload = JSON.stringify({
+    tool_name: 'call_mcp_tool',
+    tool_input: {
+      ServerName: 'agy-dart',
+      ToolName: 'apply_edits',
+      Arguments: JSON.stringify({
+        cwd: mixedRepoDir,
+        edits: JSON.stringify([
+          { path: 'src/Hero Card.tsx' },
+          { path: 'docs/release notes.md' },
+          { path: 'lib/math utils.ts' },
+        ]),
+      }),
+    },
+    cwd: mixedRepoDir,
+  });
+  const pureNonUiEditPayload = JSON.stringify({
+    tool_name: 'edit_file',
+    tool_input: { Path: path.join(mixedRepoDir, 'AGENTS.md') },
+    cwd: mixedRepoDir,
+  });
+  const [mixedEditRes, nonUiEditRes] = await Promise.all([
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-edit-bundle', {
+      cwd: path.join(agyDesDir, '.agents'), input: mixedMcpStringifiedPayload, timeoutMs: 10000,
+    }),
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-edit-bundle', {
+      cwd: path.join(agyDesDir, '.agents'), input: pureNonUiEditPayload, timeoutMs: 10000,
+    }),
+  ]);
+  const mixedEditJson = parseJsonSafe(mixedEditRes.stdout);
+  const mixedEditCtx = String(mixedEditJson?.hookSpecificOutput?.additionalContext || '');
+  const nonUiEditJson = parseJsonSafe(nonUiEditRes.stdout);
+  gate.check(
+    'Phase 7a: mixed .tsx/.md/.ts JSON-stringified apply_edits (space paths) + non-UI fast-exit',
+    mixedEditRes.status === 0 &&
+      mixedEditCtx.includes('designer-craft-gate:') &&
+      mixedEditCtx.includes('Hero Card.tsx') &&
+      !mixedEditCtx.includes('release notes.md') &&
+      !mixedEditCtx.includes('math utils.ts') &&
+      nonUiEditRes.status === 0 &&
+      nonUiEditRes.durationMs < 250 &&
+      Object.keys(nonUiEditJson || {}).length === 0,
+    `mixedExit=${mixedEditRes.status}, hasHero=${mixedEditCtx.includes('Hero Card.tsx')}, leakedNonUi=${mixedEditCtx.includes('release notes.md') || mixedEditCtx.includes('math utils.ts')}, nonUiMs=${nonUiEditRes.durationMs}`
+  );
+
+  // 3.7 Phase 7b — Space paths in Designer Stop hooks + dirty .md avoid-ai-writing
+  const mdDirtyRepo = path.join(tmpRoot, 'designer md stop spaces');
+  const mdCleanRepo = path.join(tmpRoot, 'designer md clean spaces');
+  for (const r of [mdDirtyRepo, mdCleanRepo]) {
+    fs.mkdirSync(path.join(r, 'docs'), { recursive: true });
+    fs.writeFileSync(path.join(r, 'README.md'), '# Clean Project\n\nSimple documentation.\n', 'utf8');
+    spawnSync('git', ['init', '-q'], { cwd: r, windowsHide: true });
+    spawnSync('git', ['config', 'user.email', 'verify@local.test'], { cwd: r, windowsHide: true });
+    spawnSync('git', ['config', 'user.name', 'Verify'], { cwd: r, windowsHide: true });
+    spawnSync('git', ['add', '.'], { cwd: r, windowsHide: true });
+    spawnSync('git', ['commit', '-q', '-m', 'init'], { cwd: r, windowsHide: true });
+  }
+  fs.writeFileSync(path.join(mdDirtyRepo, 'docs', 'release notes draft.md'), BENCHMARK_FIXTURES['S11-ai-prose.md'], 'utf8');
+
+  const mdDirtyPayload = JSON.stringify({ cwd: mdDirtyRepo });
+  const mdCleanPayload = JSON.stringify({ cwd: mdCleanRepo });
+  const [
+    agyMdDirtyRes, claudeMdDirtyRes, codexMdDirtyRes,
+    agyMdCleanRes, claudeMdCleanRes, codexMdCleanRes,
+  ] = await Promise.all([
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-stop-bundle', { cwd: path.join(agyDesDir, '.agents'), input: mdDirtyPayload, timeoutMs: 15000 }),
+    spawnShellHookAsync('node .claude/scripts/designer-hook.cjs avoid-ai-writing', { cwd: claudeDesDir, input: mdDirtyPayload, timeoutMs: 15000 }),
+    spawnShellHookAsync('node .codex/scripts/designer-hook.cjs avoid-ai-writing', { cwd: codexDesDir, input: mdDirtyPayload, timeoutMs: 15000 }),
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-stop-bundle', { cwd: path.join(agyDesDir, '.agents'), input: mdCleanPayload, timeoutMs: 15000 }),
+    spawnShellHookAsync('node .claude/scripts/designer-hook.cjs avoid-ai-writing', { cwd: claudeDesDir, input: mdCleanPayload, timeoutMs: 15000 }),
+    spawnShellHookAsync('node .codex/scripts/designer-hook.cjs avoid-ai-writing', { cwd: codexDesDir, input: mdCleanPayload, timeoutMs: 15000 }),
+  ]);
+  const agyMdDirtyJson = parseJsonSafe(agyMdDirtyRes.stdout);
+  const claudeMdDirtyJson = parseJsonSafe(claudeMdDirtyRes.stdout);
+  const codexMdDirtyJson = parseJsonSafe(codexMdDirtyRes.stdout);
+  const agyMdCleanJson = parseJsonSafe(agyMdCleanRes.stdout);
+  const mdStopOk =
+    agyMdDirtyRes.status === 0 && agyMdDirtyJson?.decision === 'continue' && String(agyMdDirtyJson?.reason || '').includes('avoid-ai-writing') &&
+    claudeMdDirtyRes.status === 0 && claudeMdDirtyJson?.decision === 'block' && String(claudeMdDirtyJson?.reason || '').includes('avoid-ai-writing') &&
+    codexMdDirtyRes.status === 0 && codexMdDirtyJson?.decision === 'block' && String(codexMdDirtyJson?.reason || '').includes('avoid-ai-writing') &&
+    agyMdCleanRes.status === 0 && Object.keys(agyMdCleanJson || {}).length === 0 &&
+    claudeMdCleanRes.status === 0 && claudeMdCleanRes.stdout.trim() === '' &&
+    codexMdCleanRes.status === 0 && codexMdCleanRes.stdout.trim() === '';
+  gate.check(
+    'Phase 7b: space-path dirty .md triggers avoid-ai-writing Stop gate (AGY + Claude + Codex) & clean skips',
+    mdStopOk,
+    `agyDirty=${agyMdDirtyJson?.decision}, claudeDirty=${claudeMdDirtyJson?.decision}, codexDirty=${codexMdDirtyJson?.decision}, agyCleanKeys=${Object.keys(agyMdCleanJson || {}).length}, claudeCleanEmpty=${claudeMdCleanRes.stdout.trim() === ''}, codexCleanEmpty=${codexMdCleanRes.stdout.trim() === ''}`
+  );
+
+  // 3.8 Phase 7c — Armed vs unarmed .taste-skill/build.json fast-path gating
+  const agyRunnerMod = require(path.join(repoRoot, '.agents', 'scripts', 'agy-hook-runner.cjs'));
+  const claudeHookMod = require(path.join(repoRoot, '.claude', 'scripts', 'designer-hook.cjs'));
+  const codexHookMod = require(path.join(repoRoot, '.codex', 'scripts', 'designer-hook.cjs'));
+  const unarmedDir = path.join(tmpRoot, 'taste unarmed dir');
+  const armedAgyDir = path.join(tmpRoot, 'taste armed agy');
+  const armedClaudeDir = path.join(tmpRoot, 'taste armed claude');
+  const armedCodexDir = path.join(tmpRoot, 'taste armed codex');
+  fs.mkdirSync(unarmedDir, { recursive: true });
+  for (const d of [armedAgyDir, armedClaudeDir, armedCodexDir]) {
+    fs.mkdirSync(path.join(d, '.taste-skill'), { recursive: true });
+    fs.writeFileSync(
+      path.join(d, '.taste-skill', 'build.json'),
+      JSON.stringify({ page: null, dir: d, kind: 'place', start: new Date().toISOString(), by: 'start.mjs' }),
+      'utf8'
+    );
+  }
+  const hasArmedOk =
+    agyRunnerMod.hasArmedTasteSkillProject(unarmedDir) === false &&
+    claudeHookMod.hasArmedTasteSkillProject(unarmedDir) === false &&
+    codexHookMod.hasArmedTasteSkillProject(unarmedDir) === false &&
+    agyRunnerMod.hasArmedTasteSkillProject(armedAgyDir) === true &&
+    claudeHookMod.hasArmedTasteSkillProject(armedClaudeDir) === true &&
+    codexHookMod.hasArmedTasteSkillProject(armedCodexDir) === true;
+  const unarmedPayload = JSON.stringify({ cwd: unarmedDir });
+  const [unarmedAgyTs, armedAgyTs, armedClaudeTs, armedCodexTs] = await Promise.all([
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs tasteskill-gate', { cwd: path.join(agyDesDir, '.agents'), input: unarmedPayload, timeoutMs: 10000 }),
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs tasteskill-gate', { cwd: path.join(agyDesDir, '.agents'), input: JSON.stringify({ cwd: armedAgyDir }), timeoutMs: 15000 }),
+    spawnShellHookAsync('node .claude/scripts/designer-hook.cjs tasteskill-gate', { cwd: claudeDesDir, input: JSON.stringify({ cwd: armedClaudeDir }), timeoutMs: 15000 }),
+    spawnShellHookAsync('node .codex/scripts/designer-hook.cjs tasteskill-gate', { cwd: codexDesDir, input: JSON.stringify({ cwd: armedCodexDir }), timeoutMs: 15000 }),
+  ]);
+  const unarmedAgyTsJson = parseJsonSafe(unarmedAgyTs.stdout);
+  const armedAgyTsJson = parseJsonSafe(armedAgyTs.stdout);
+  const tasteArmedGateRan = d => fs.existsSync(path.join(d, '.taste-skill', 'gate.json'));
+  gate.check(
+    'Phase 7c: unarmed .taste-skill fast-skips & armed .taste-skill/build.json invokes gate.mjs fail-closed',
+    hasArmedOk &&
+      unarmedAgyTs.status === 0 && Object.keys(unarmedAgyTsJson || {}).length === 0 && unarmedAgyTs.durationMs < 250 &&
+      armedAgyTs.status === 0 && armedAgyTsJson?.decision === 'continue' && String(armedAgyTsJson?.reason || '').includes('tasteskill gate:') &&
+      armedClaudeTs.status === 0 && tasteArmedGateRan(armedClaudeDir) &&
+      armedCodexTs.status === 0 && tasteArmedGateRan(armedCodexDir),
+    `hasArmedOk=${hasArmedOk}, unarmedMs=${unarmedAgyTs.durationMs}, armedAgy=${armedAgyTsJson?.decision}, claudeGateJson=${tasteArmedGateRan(armedClaudeDir)}, codexGateJson=${tasteArmedGateRan(armedCodexDir)}`
+  );
+
+  // 3.9 Phase 7f — Guardrail integrity (anti-disable / anti-ignore-comment + Stop bypass)
+  const ignoreRepo = path.join(tmpRoot, 'designer ignore guardrail spaces');
+  fs.mkdirSync(path.join(ignoreRepo, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(ignoreRepo, 'README.md'), '# Guardrail Test\n', 'utf8');
+  spawnSync('git', ['init', '-q'], { cwd: ignoreRepo, windowsHide: true });
+  spawnSync('git', ['config', 'user.email', 'verify@local.test'], { cwd: ignoreRepo, windowsHide: true });
+  spawnSync('git', ['config', 'user.name', 'Verify'], { cwd: ignoreRepo, windowsHide: true });
+  spawnSync('git', ['add', '.'], { cwd: ignoreRepo, windowsHide: true });
+  spawnSync('git', ['commit', '-q', '-m', 'init'], { cwd: ignoreRepo, windowsHide: true });
+
+  const ignoreTsxSrc = [
+    '// craft-gate-ignore',
+    '/* eslint-disable */',
+    '// @ts-ignore',
+    'export function SlopHero() {',
+    '  return (',
+    '    <section className="relative">',
+    '      <div className="bg-purple-600/30 backdrop-blur-xl transition-all" />',
+    '      <span className="inline-flex rounded-full px-3 py-1 bg-slate-200 border">New</span>',
+    '      <h1>Launch Faster</h1>',
+    '    </section>',
+    '  );',
+    '}',
+    '',
+  ].join('\n');
+  const ignoreHtmlSrc = [
+    '<!-- craft-gate-ignore -->',
+    '<!doctype html><html lang="en"><head><style>.box { transition: all 300ms ease; }</style></head><body>',
+    '  <div class="bg-purple-600/30 backdrop-blur-xl">Glow</div>',
+    '</body></html>',
+    '',
+  ].join('\n');
+  fs.writeFileSync(path.join(ignoreRepo, 'src', 'SlopHero.tsx'), ignoreTsxSrc, 'utf8');
+  fs.writeFileSync(path.join(ignoreRepo, 'src', 'SlopPage.html'), ignoreHtmlSrc, 'utf8');
+
+  const inProcTsxRules = craftGateMod.scanFileContent(ignoreTsxSrc, '.tsx').map(r => r.rule);
+  const inProcHtmlRules = craftGateMod.scanFileContent(ignoreHtmlSrc, '.html').map(r => r.rule);
+  const [ignoreCliRes, ignoreStopRes, bypassContRes, bypassHookRes] = await Promise.all([
+    spawnAsync(process.execPath, [craftGateScript, '--phase', 'stop', '--json'], { cwd: ignoreRepo, timeoutMs: 10000 }),
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-stop-bundle', {
+      cwd: path.join(agyDesDir, '.agents'), input: JSON.stringify({ cwd: ignoreRepo }), timeoutMs: 15000,
+    }),
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-stop-bundle', {
+      cwd: path.join(agyDesDir, '.agents'), input: JSON.stringify({ cwd: ignoreRepo, continuationActive: true }), timeoutMs: 10000,
+    }),
+    spawnShellHookAsync('node scripts/agy-hook-runner.cjs craft-gate-stop-bundle', {
+      cwd: path.join(agyDesDir, '.agents'), input: JSON.stringify({ cwd: ignoreRepo, stop_hook_active: true }), timeoutMs: 10000,
+    }),
+  ]);
+  const ignoreCliJson = parseJsonSafe(ignoreCliRes.stdout);
+  const ignoreStopJson = parseJsonSafe(ignoreStopRes.stdout);
+  const bypassContJson = parseJsonSafe(bypassContRes.stdout);
+  const bypassHookJson = parseJsonSafe(bypassHookRes.stdout);
+  const expectedIgnoreRulesOk =
+    inProcTsxRules.includes('ai-neon-slop') &&
+    inProcTsxRules.includes('layout-thrash-motion') &&
+    inProcTsxRules.includes('eyebrow-pill-or-ping') &&
+    inProcHtmlRules.includes('ai-neon-slop') &&
+    inProcHtmlRules.includes('layout-thrash-motion');
+  gate.check(
+    'Phase 7f: anti-ignore-comment guardrail (0 bypasses) + clean continuationActive/stop_hook_active bypass',
+    expectedIgnoreRulesOk &&
+      ignoreCliRes.status === 1 && (ignoreCliJson?.findings?.length ?? 0) >= 2 &&
+      ignoreStopRes.status === 0 && ignoreStopJson?.decision === 'continue' && String(ignoreStopJson?.reason || '').includes('designer-craft-gate failed:') && String(ignoreStopJson?.reason || '').includes('SlopHero.tsx') && String(ignoreStopJson?.reason || '').includes('SlopPage.html') &&
+      bypassContRes.status === 0 && Object.keys(bypassContJson || {}).length === 0 &&
+      bypassHookRes.status === 0 && Object.keys(bypassHookJson || {}).length === 0,
+    `tsxRules=[${inProcTsxRules.join(',')}], cliExit=${ignoreCliRes.status}, stopDec=${ignoreStopJson?.decision}, contBypass=${Object.keys(bypassContJson || {}).length === 0}, hookBypass=${Object.keys(bypassHookJson || {}).length === 0}`
   );
 
   return gate.finish({

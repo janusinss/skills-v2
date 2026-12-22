@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -746,11 +747,70 @@ function extractFilesFromStdin(stdinData) {
   return files;
 }
 
+const _fileHashCache = new Map();
+
+function writeSensorPrecheckStamp(hp, absCandidates) {
+  try {
+    if (!fs.existsSync(hp.base)) return;
+    const stampPath = path.join(hp.base, '.sensor-precheck.json');
+    let stamps = {};
+    if (fs.existsSync(stampPath)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(stampPath, 'utf8'));
+        if (parsed && typeof parsed === 'object') stamps = parsed;
+      } catch {
+        stamps = {};
+      }
+    }
+    const taskId = resolveTaskId(hp, null);
+    let contractMtime = 0;
+    if (taskId) {
+      const cPath = path.join(hp.contracts, `${taskId}.json`);
+      if (fs.existsSync(cPath)) contractMtime = fs.statSync(cPath).mtimeMs;
+    }
+    const now = Date.now();
+    const pruned = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(stamps)) {
+      if (count >= 64) break;
+      if (v && typeof v.at === 'number' && now - v.at <= 15000) {
+        pruned[k] = v;
+        count++;
+      }
+    }
+    for (const abs of absCandidates) {
+      pruned[normalizePathForHash(abs)] = { at: now, contractMtime, decision: 'allow' };
+    }
+    fs.writeFileSync(stampPath, JSON.stringify(pruned) + '\n', 'utf8');
+  } catch {
+    // Non-fatal dedup stamp
+  }
+}
+
+function isAllowedAgyBrainPath(absCandidate, root, worktreeRoot) {
+  const brainRoot = path.resolve(os.homedir(), '.gemini', 'antigravity', 'brain');
+  const normCandidate = path.resolve(absCandidate);
+  const relBrain = toPosix(path.relative(brainRoot, normCandidate));
+  if (!relBrain || relBrain === '.' || relBrain === '..' || relBrain.startsWith('../') || path.isAbsolute(relBrain)) {
+    return false;
+  }
+  const relRoot = toPosix(path.relative(path.resolve(root), normCandidate));
+  if (!path.isAbsolute(relRoot) && relRoot !== '..' && !relRoot.startsWith('../')) return false;
+  if (worktreeRoot) {
+    const relWt = toPosix(path.relative(path.resolve(worktreeRoot), normCandidate));
+    if (!path.isAbsolute(relWt) && relWt !== '..' && !relWt.startsWith('../')) return false;
+  }
+  return true;
+}
+
 function cmdSensorCheckFile(hp, flags, stdinData = null) {
   const hookHost = parseHookHost(flags.hook);
 
-  const emitAllow = payload => {
+  const emitAllow = (payload, checkedAbsPaths = null) => {
     if (hookHost === 'antigravity') {
+      if (Array.isArray(checkedAbsPaths) && checkedAbsPaths.length > 0) {
+        writeSensorPrecheckStamp(hp, checkedAbsPaths);
+      }
       console.log(JSON.stringify({ decision: 'allow' }));
       return;
     }
@@ -773,19 +833,28 @@ function cmdSensorCheckFile(hp, flags, stdinData = null) {
   }
 
   const taskId = resolveTaskId(hp, flags.task);
-  const baseDir = hp.worktreeRoot || hp.root;
-  const inWorktree = normalizePathForHash(baseDir) !== normalizePathForHash(hp.root);
+  const rawBaseDir = hp.worktreeRoot || hp.root;
+  const inWorktree = normalizePathForHash(rawBaseDir) !== normalizePathForHash(hp.root);
+  const taskWtDir = taskId ? path.join(hp.worktrees, taskId) : null;
+  const taskHasWtDir = Boolean(taskWtDir && fs.existsSync(taskWtDir));
+  const baseDir = inWorktree ? rawBaseDir : (taskHasWtDir ? taskWtDir : rawBaseDir);
+  const enforceWorktreeEscape = inWorktree || taskHasWtDir;
   const normalizedPaths = [];
+  const absChecked = [];
 
   for (const candidate of candidates) {
-    const absCandidate = path.resolve(baseDir, candidate);
+    const absCandidate = path.resolve(rawBaseDir, candidate);
+    absChecked.push(absCandidate);
+    if (isAllowedAgyBrainPath(absCandidate, hp.root, hp.worktreeRoot)) {
+      continue;
+    }
     const relFromBase = toPosix(path.relative(baseDir, absCandidate));
     const relFromRoot = toPosix(path.relative(hp.root, absCandidate));
 
     const escapesBase = path.isAbsolute(relFromBase) || relFromBase.startsWith('../') || relFromBase === '..';
     const escapesRoot = path.isAbsolute(relFromRoot) || relFromRoot.startsWith('../') || relFromRoot === '..';
 
-    if (inWorktree && escapesBase) {
+    if (enforceWorktreeEscape && escapesBase) {
       emitBlock(`[HARNESS SENSOR BLOCK] Path escapes worktree root: ${candidate}`);
       return;
     }
@@ -822,11 +891,11 @@ function cmdSensorCheckFile(hp, flags, stdinData = null) {
     emitAllow({
       ok: true,
       action: 'sensor.check-file',
-      file: normalizedPaths[0],
+      file: normalizedPaths[0] || absChecked[0],
       ...(normalizedPaths.length > 1 ? { files: normalizedPaths } : {}),
       contract: null,
       note: 'No active contract; protected path check passed',
-    });
+    }, absChecked);
     return;
   }
 
@@ -850,7 +919,7 @@ function cmdSensorCheckFile(hp, flags, stdinData = null) {
     file: normalizedPaths[0],
     ...(normalizedPaths.length > 1 ? { files: normalizedPaths } : {}),
     task_id: contract.task_id,
-  });
+  }, absChecked);
 }
 
 function getExecutionCwd(hp, contract) {
@@ -961,11 +1030,79 @@ function payloadHash(buf) {
   return crypto.createHash('sha256').update(data).digest('hex');
 }
 
-function collectGitDiffAndFiles(execCwd) {
+function loadFileHashCache(cacheRoot) {
+  if (!cacheRoot) return { cachePath: null, entries: {} };
+  const harnessDir = path.join(cacheRoot, HARNESS_DIR);
+  if (!fs.existsSync(harnessDir)) return { cachePath: null, entries: {} };
+  const cachePath = path.join(harnessDir, '.hash-cache.json');
+  try {
+    if (!fs.existsSync(cachePath)) return { cachePath, entries: {} };
+    const parsed = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+    if (parsed && typeof parsed === 'object' && parsed.entries && typeof parsed.entries === 'object') {
+      return { cachePath, entries: parsed.entries };
+    }
+  } catch {
+    // Ignore corrupt cache
+  }
+  return { cachePath, entries: {} };
+}
+
+function saveFileHashCache(cachePath, entries) {
+  if (!cachePath) return;
+  try {
+    const pruned = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(entries)) {
+      if (count >= 500) break;
+      if (v && typeof v.hash === 'string' && typeof v.mtimeMs === 'number' && typeof v.size === 'number') {
+        pruned[k] = v;
+        count++;
+      }
+    }
+    writeFileAtomic(cachePath, JSON.stringify({ version: 1, entries: pruned }) + '\n');
+  } catch {
+    // Non-fatal cache write
+  }
+}
+
+function getCachedFilePayloadHash(fullPath, diskCache, stat = null) {
+  let fileStat = stat;
+  if (!fileStat) {
+    try {
+      fileStat = fs.statSync(fullPath);
+    } catch {
+      return null;
+    }
+  }
+  if (!fileStat.isFile()) return null;
+  const key = normalizePathForHash(fullPath);
+  const memHit = _fileHashCache.get(key);
+  if (memHit && memHit.mtimeMs === fileStat.mtimeMs && memHit.size === fileStat.size) {
+    return memHit.hash;
+  }
+  const diskHit = diskCache?.entries?.[key];
+  if (diskHit && diskHit.mtimeMs === fileStat.mtimeMs && diskHit.size === fileStat.size && typeof diskHit.hash === 'string') {
+    _fileHashCache.set(key, { mtimeMs: fileStat.mtimeMs, size: fileStat.size, hash: diskHit.hash });
+    return diskHit.hash;
+  }
+  const hash = payloadHash(fs.readFileSync(fullPath));
+  _fileHashCache.set(key, { mtimeMs: fileStat.mtimeMs, size: fileStat.size, hash });
+  if (diskCache && diskCache.cachePath) {
+    diskCache.entries[key] = { mtimeMs: fileStat.mtimeMs, size: fileStat.size, hash };
+    diskCache.dirty = true;
+  }
+  return hash;
+}
+
+function collectGitDiffAndFiles(execCwd, hp = null) {
   let rawDiff = '';
   let changedFiles = [];
   let changedLines = 0;
   const untrackedFiles = new Set();
+
+  if (!findGitRootFast(execCwd)) {
+    return { rawDiff, changedFiles, changedLines, filesHash: sha256('') };
+  }
 
   try {
     rawDiff = execFileSync('git', ['diff', 'HEAD'], { cwd: execCwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -996,10 +1133,28 @@ function collectGitDiffAndFiles(execCwd) {
     changedFiles = [];
   }
 
+  const cacheRoot = hp?.root || execCwd;
+  const loadedDiskCache = loadFileHashCache(cacheRoot);
+  const diskCache = { ...loadedDiskCache, dirty: false };
+
   for (const norm of [...untrackedFiles].sort()) {
     const fullPath = path.join(execCwd, norm);
-    if (!fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) continue;
+    let stat;
+    try {
+      stat = fs.statSync(fullPath);
+    } catch {
+      continue;
+    }
+    if (!stat.isFile()) continue;
     const buf = fs.readFileSync(fullPath);
+    // Warm hash cache while we already have the buffer
+    const key = normalizePathForHash(fullPath);
+    const hash = payloadHash(buf);
+    _fileHashCache.set(key, { mtimeMs: stat.mtimeMs, size: stat.size, hash });
+    if (diskCache.cachePath) {
+      diskCache.entries[key] = { mtimeMs: stat.mtimeMs, size: stat.size, hash };
+      diskCache.dirty = true;
+    }
     if (rawDiff && !rawDiff.endsWith('\n')) rawDiff += '\n';
     if (buf.includes(0)) {
       rawDiff += `diff --git a/${norm} b/${norm}\nnew file mode 100644\nBinary files /dev/null and b/${norm} differ\n`;
@@ -1022,9 +1177,12 @@ function collectGitDiffAndFiles(execCwd) {
 
   const fileDigestEntries = changedFiles.map(norm => {
     const fullPath = path.join(execCwd, norm);
-    const existsAndFile = fs.existsSync(fullPath) && fs.statSync(fullPath).isFile();
-    return `${norm}:${existsAndFile ? payloadHash(fs.readFileSync(fullPath)) : 'DELETED'}\n`;
+    const cachedHash = getCachedFilePayloadHash(fullPath, diskCache);
+    return `${norm}:${cachedHash || 'DELETED'}\n`;
   });
+  if (diskCache.dirty && diskCache.cachePath) {
+    saveFileHashCache(diskCache.cachePath, diskCache.entries);
+  }
   const filesHash = sha256(fileDigestEntries.join(''));
 
   return { rawDiff, changedFiles, changedLines, filesHash };
@@ -1124,7 +1282,7 @@ async function cmdVerifyRun(hp, flags) {
   const execCwd = getExecutionCwd(hp, contract);
   const inWorktree = normalizePathForHash(execCwd) !== normalizePathForHash(hp.root);
 
-  const { rawDiff, changedFiles, changedLines, filesHash } = collectGitDiffAndFiles(execCwd);
+  const { rawDiff, changedFiles, changedLines, filesHash } = collectGitDiffAndFiles(execCwd, hp);
 
   const scopeViolations = changedFiles.filter(f => !matchesAnyGlob(f, contract.allowed_paths));
   const protectedViolations = changedFiles.filter(f => isProtectedPath(f));
@@ -1140,7 +1298,8 @@ async function cmdVerifyRun(hp, flags) {
     }
   }
 
-  const runParallel = (Boolean(flags.parallel) || contract.parallel_verify === true) && contract.acceptance_commands.length > 1;
+  const forceSerial = Boolean(flags.serial) || contract.parallel_verify === false || contract.serial_verify === true;
+  const runParallel = !forceSerial && contract.acceptance_commands.length > 1;
   const commandResults = runParallel
     ? await Promise.all(contract.acceptance_commands.map(cmd => runShellCommandAsync(cmd, execCwd, 120000)))
     : contract.acceptance_commands.map(cmd => runShellCommand(cmd, execCwd, 120000));
@@ -1203,8 +1362,31 @@ async function cmdVerifyRun(hp, flags) {
   });
 
   let autoStagedRegression = null;
+  let rawLogPath = null;
   if (status === 'FAIL') {
     const failedCmds = commandResults.filter(r => !r.passed);
+    if (failedCmds.length > 0 || receipt.scope_violations.length > 0) {
+      try {
+        const rawLogsDir = path.join(hp.evals, 'raw-logs');
+        ensureDirs([rawLogsDir]);
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const logFile = path.join(rawLogsDir, `${taskId}-verify-${stamp}.log`);
+        const sections = [
+          `# verify run FAIL: ${taskId} (${receipt.verified_at})`,
+          `diff_sha256=${diffHash}`,
+          `scope_violations=${JSON.stringify(receipt.scope_violations)}`,
+        ];
+        for (const cmdRes of failedCmds) {
+          sections.push(`\n## Command: ${cmdRes.command} (exit=${cmdRes.exit_code}, timed_out=${cmdRes.timed_out})`);
+          if (cmdRes.stdout_preview) sections.push(`--- stdout ---\n${cmdRes.stdout_preview}`);
+          if (cmdRes.stderr_preview) sections.push(`--- stderr ---\n${cmdRes.stderr_preview}`);
+        }
+        fs.writeFileSync(logFile, sections.join('\n').slice(0, 65536) + '\n', 'utf8');
+        rawLogPath = toPosix(path.relative(hp.root, logFile));
+      } catch {
+        // Raw log capture must never mask verify output
+      }
+    }
     const failParts = [];
     if (receipt.scope_violations.length) failParts.push(`scope violations: ${receipt.scope_violations.join(', ')}`);
     if (failedCmds.length) failParts.push(`failed commands: ${failedCmds.map(c => `${c.command} (exit ${c.exit_code})`).join(', ')}`);
@@ -1232,6 +1414,8 @@ async function cmdVerifyRun(hp, flags) {
         cause: `verify run FAIL on ${taskId}: ${failSummary}`,
         rule: autoRule,
         reproCmd: failedCmds[0]?.command || null,
+        rawLog: rawLogPath,
+        shiftLeftTier: failedCmds.length > 0 ? 'deterministic_check' : 'invariant',
         promote: false,
         updateProgress: false,
         updateRules: false,
@@ -1249,6 +1433,7 @@ async function cmdVerifyRun(hp, flags) {
     ok: status === 'PASS',
     action: 'verify.run',
     receipt_path: toPosix(path.relative(hp.root, receiptFile)),
+    ...(rawLogPath ? { raw_log: rawLogPath } : {}),
     strike: escalation.strike,
     escalation_action: escalation.escalation_action,
     ...(autoStagedRegression ? { auto_staged_regression: autoStagedRegression } : {}),
@@ -1340,7 +1525,7 @@ function cmdVerifyStatusCheck(hp, flags, stdinData = null) {
     contract = null;
   }
   const execCwd = contract ? getExecutionCwd(hp, contract) : (hp.worktreeRoot || hp.root);
-  const { rawDiff, filesHash } = collectGitDiffAndFiles(execCwd);
+  const { rawDiff, filesHash } = collectGitDiffAndFiles(execCwd, hp);
   const currentDiffHash = sha256(rawDiff);
   const diffMatches = Boolean(receipt.diff_sha256 && currentDiffHash === receipt.diff_sha256);
   const filesMatch = Boolean(receipt.files_sha256 && filesHash === receipt.files_sha256);
@@ -1777,6 +1962,7 @@ function stripInvariantSourceSuffix(text) {
   return String(text || '')
     .trim()
     .replace(/\s*\((?:Source|ID|Kind):\s*[^)]*\)\s*\.?$/i, '')
+    .replace(/\s*<!--[\s\S]*?-->\s*$/g, '')
     .replace(/\s*\((?:Source|ID|Kind):\s*[^)]*\)\s*\.?$/i, '')
     .replace(/\.\s*$/, '')
     .replace(/\s+/g, ' ')
@@ -1802,14 +1988,27 @@ function parseBulletDomainAndBody(line) {
   };
 }
 
-function upsertInvariantRule(filePath, domain, ruleText, { promote = false, kind = 'regression', entryId = null } = {}) {
+function formatMetaComment(entry) {
+  if (!entry || typeof entry !== 'object') return '';
+  const parts = [];
+  if (typeof entry.why === 'string' && entry.why.trim()) parts.push(`why: ${entry.why.trim().replace(/-->/g, '')}`);
+  const reproRef = (typeof entry.repro_ref === 'string' && entry.repro_ref.trim())
+    || (typeof entry.raw_log === 'string' && entry.raw_log.trim())
+    || '';
+  if (reproRef) parts.push(`repro: ${reproRef.replace(/-->/g, '')}`);
+  if (typeof entry.expires === 'string' && entry.expires.trim()) parts.push(`expires: ${entry.expires.trim().replace(/-->/g, '')}`);
+  return parts.length > 0 ? ` <!-- ${parts.join(' | ')} -->` : '';
+}
+
+function upsertInvariantRule(filePath, domain, ruleText, { promote = false, kind = 'regression', entryId = null, metaComment = '' } = {}) {
   ensureLearnedInvariantsFile(filePath);
   const current = fs.readFileSync(filePath, 'utf8');
   const eol = current.includes('\r\n') ? '\r\n' : '\n';
   const lines = current.split(/\r?\n/);
 
   const tag = entryId ? ` (ID: ${entryId})` : '';
-  const formattedBullet = `- **[${domain}]**: ${ruleText}${tag}`;
+  const suffix = promote && metaComment ? metaComment : '';
+  const formattedBullet = `- **[${domain}]**: ${ruleText}${tag}${suffix}`;
   const normalizedTarget = normalizeInvariantBullet(formattedBullet);
 
   const matchIndices = [];
@@ -2095,6 +2294,11 @@ function recordFlywheelEntry(hp, opts) {
   const cause = String(opts.cause || '').trim();
   const rule = String(opts.rule || '').trim();
   const reproCmd = opts.reproCmd ? String(opts.reproCmd).trim() : null;
+  const rawLog = opts.rawLog ? String(opts.rawLog).trim() : null;
+  const shiftLeftTier = opts.shiftLeftTier ? String(opts.shiftLeftTier).trim().toLowerCase() : null;
+  const whyMeta = opts.why ? String(opts.why).trim() : null;
+  const reproRef = opts.reproRef ? String(opts.reproRef).trim() : null;
+  const expiresMeta = opts.expires ? String(opts.expires).trim() : null;
   const cue = opts.cue ? String(opts.cue).trim() : null;
   const trigger = opts.trigger ? String(opts.trigger).trim() : null;
   const scopeType = String(opts.scopeType || 'domain').toLowerCase();
@@ -2120,6 +2324,9 @@ function recordFlywheelEntry(hp, opts) {
   }
   if (!['verified', 'isolated', 'confounded'].includes(attribution)) {
     throw new Error('Invalid --attribution. Expected verified, isolated, or confounded.');
+  }
+  if (shiftLeftTier && !['deterministic_check', 'skill', 'invariant'].includes(shiftLeftTier)) {
+    throw new Error('Invalid --shift-left. Expected deterministic_check, skill, or invariant.');
   }
   if (!cause || !rule) {
     throw new Error('Both --cause and --rule are required.');
@@ -2162,6 +2369,11 @@ function recordFlywheelEntry(hp, opts) {
       cause: cause || prev.cause || prev.root_cause,
       rule,
       repro_cmd: reproCmd || prev.repro_cmd || null,
+      raw_log: rawLog || prev.raw_log || null,
+      shift_left_tier: shiftLeftTier || prev.shift_left_tier || (reproCmd || prev.repro_cmd ? 'deterministic_check' : 'invariant'),
+      why: whyMeta || prev.why || null,
+      repro_ref: reproRef || prev.repro_ref || null,
+      expires: expiresMeta || prev.expires || null,
       cue: cue || prev.cue || null,
       trigger: trigger || prev.trigger || null,
       score: score !== null ? score : (prev.score ?? null),
@@ -2186,6 +2398,11 @@ function recordFlywheelEntry(hp, opts) {
       cause,
       rule,
       repro_cmd: reproCmd,
+      raw_log: rawLog,
+      shift_left_tier: shiftLeftTier || (reproCmd ? 'deterministic_check' : 'invariant'),
+      why: whyMeta,
+      repro_ref: reproRef,
+      expires: expiresMeta,
       cue,
       trigger,
       score,
@@ -2209,9 +2426,10 @@ function recordFlywheelEntry(hp, opts) {
   let advisory = null;
   if (shouldUpdateRules) {
     const ruleTargets = resolveLearnedInvariantsPaths(hp.root);
+    const metaComment = formatMetaComment(record);
     ruleUpdates = ruleTargets.map(target => ({
       path: toPosix(path.relative(hp.root, target)),
-      ...upsertInvariantRule(target, domain, rule, { promote: shouldPromote, kind, entryId: record.id }),
+      ...upsertInvariantRule(target, domain, rule, { promote: shouldPromote, kind, entryId: record.id, metaComment }),
     }));
     if (shouldPromote && kind === 'exemplar') {
       const maxExCount = Math.max(0, ...ruleUpdates.map(u => Number(u.exemplar_count) || 0));
@@ -2252,6 +2470,11 @@ function cmdFlywheelRecord(hp, flags) {
   const cause = flags.cause;
   const rule = flags.rule;
   const reproCmd = flags.repro || flags.cmd || null;
+  const rawLog = typeof flags['raw-log'] === 'string' && flags['raw-log'].trim() ? flags['raw-log'].trim() : null;
+  const shiftLeftTier = typeof flags['shift-left'] === 'string' && flags['shift-left'].trim() ? flags['shift-left'].trim() : null;
+  const whyMeta = typeof flags.why === 'string' && flags.why.trim() ? flags.why.trim() : null;
+  const reproRef = typeof flags['repro-ref'] === 'string' && flags['repro-ref'].trim() ? flags['repro-ref'].trim() : null;
+  const expiresMeta = typeof flags.expires === 'string' && flags.expires.trim() ? flags.expires.trim() : null;
   const cue = typeof flags.cue === 'string' && flags.cue.trim() ? flags.cue.trim() : null;
   const trigger = flags.trigger || null;
   const scopeType = typeof flags['scope-type'] === 'string' && flags['scope-type'].trim() ? flags['scope-type'].trim() : undefined;
@@ -2273,6 +2496,11 @@ function cmdFlywheelRecord(hp, flags) {
     cause,
     rule,
     reproCmd,
+    rawLog,
+    shiftLeftTier,
+    why: whyMeta,
+    reproRef,
+    expires: expiresMeta,
     cue,
     trigger,
     scopeType,
@@ -2358,12 +2586,14 @@ function cmdFlywheelPromote(hp, flags) {
 
   // Write learned-invariants.md first so hard 24 KB cap failure never leaves JSONL out of sync
   const ruleTargets = resolveLearnedInvariantsPaths(hp.root);
+  const metaComment = formatMetaComment(entry);
   const ruleUpdates = ruleTargets.map(target => ({
     path: toPosix(path.relative(hp.root, target)),
     ...upsertInvariantRule(target, entry.domain || 'general', entry.rule, {
       promote: true,
       kind: found.kind,
       entryId: entry.id,
+      metaComment,
     }),
   }));
 
@@ -2376,6 +2606,8 @@ function cmdFlywheelPromote(hp, flags) {
     advisory = `Promoted exemplars at ${budget.exemplar_count}/${INVARIANT_EXEMPLAR_SOFT_LIMIT} cap. Graduate a cluster with 'harness.mjs flywheel digest --graduate ${entry.domain || 'general'}' to keep context lean.`;
   } else if (found.kind === 'regression' && budget.promoted_count >= INVARIANT_PROMOTED_SOFT_LIMIT) {
     advisory = `Promoted invariants at ${budget.promoted_count}/${INVARIANT_PROMOTED_SOFT_LIMIT} soft cap. Graduate a cluster with 'harness.mjs flywheel digest --graduate ${entry.domain || 'general'}' or run 'flywheel prune'.`;
+  } else if (found.kind === 'regression' && !entry.repro_cmd) {
+    advisory = 'Shift-Left advisory: regression lacks deterministic repro_cmd. Prefer (1) harness-code-gate.cjs/linter/test, (2) on-demand skill, (3) <1-line invariant.';
   }
 
   console.log(JSON.stringify({
@@ -3010,6 +3242,7 @@ function truncateUtf8Bytes(text, maxBytes) {
 function collectGitStatusTokens(cwd) {
   const tokens = new Set();
   const untrackedFiles = [];
+  if (!findGitRootFast(cwd)) return { tokens, untrackedFiles };
   try {
     const out = execFileSync('git', ['status', '--porcelain', '-uall'], {
       cwd,
@@ -3935,7 +4168,203 @@ function validateGraduatedSkillFile(skillPath, root) {
   };
 }
 
-function cmdSurfaceCheck(hp, flags) {
+function cmdProbe(hp, flags) {
+  const taskId = typeof flags.task === 'string' && flags.task.trim()
+    ? flags.task.trim()
+    : resolveTaskId(hp, null);
+  if (!taskId) {
+    throw new Error('Usage: harness.mjs probe --task <id> [--candidates 2] [--model gemini-helium-high] [--seed <str>] [--status] [--cleanup]');
+  }
+
+  const abTaskDir = path.join(hp.ab, taskId);
+  const manifestPath = path.join(abTaskDir, 'probe-manifest.json');
+
+  if (flags.status) {
+    if (!fs.existsSync(manifestPath)) {
+      console.log(JSON.stringify({ ok: true, action: 'probe.status', task_id: taskId, manifest: null, exists: false }, null, 2));
+      return;
+    }
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const live = (manifest.candidates || []).map(c => ({
+      ...c,
+      worktree_exists: fs.existsSync(path.join(hp.root, c.worktree_path)),
+    }));
+    console.log(JSON.stringify({ ok: true, action: 'probe.status', task_id: taskId, status: manifest.status, model: manifest.model, candidates: live }, null, 2));
+    return;
+  }
+
+  if (flags.cleanup) {
+    const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : null;
+    const removed = [];
+    const list = manifest?.candidates || [];
+    for (const c of list) {
+      const wtPath = path.join(hp.root, c.worktree_path);
+      if (fs.existsSync(wtPath)) {
+        try {
+          execFileSync('git', ['worktree', 'remove', '--force', wtPath], { cwd: hp.root, stdio: 'pipe' });
+          removed.push(c.worktree_path);
+        } catch {
+          // Leave warning in manifest if still locked
+        }
+      }
+      if (c.branch) {
+        try {
+          execFileSync('git', ['branch', '-D', c.branch], { cwd: hp.root, stdio: 'pipe' });
+        } catch {
+          // Branch may already be removed
+        }
+      }
+      removeWorktreeTaskPointer(hp, wtPath);
+    }
+    if (manifest) {
+      manifest.status = 'CLEANED';
+      manifest.cleaned_at = new Date().toISOString();
+      writeFileAtomic(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+    }
+    console.log(JSON.stringify({ ok: true, action: 'probe.cleanup', task_id: taskId, removed_worktrees: removed }, null, 2));
+    return;
+  }
+
+  const contract = loadContract(hp, taskId);
+  const count = Math.max(2, Math.min(4, Number(flags.candidates || 2)));
+  const model = typeof flags.model === 'string' && flags.model.trim() ? flags.model.trim() : 'gemini-helium-high';
+  const seed = typeof flags.seed === 'string' && flags.seed.trim() ? flags.seed.trim() : `${taskId}-probe`;
+  const probeInputsDir = path.join(abTaskDir, 'probe-inputs');
+  const candidatesDir = path.join(abTaskDir, 'selector', 'candidates');
+  ensureDirs([hp.worktrees, hp.worktreeTasks, probeInputsDir, candidatesDir]);
+
+  const spawned = [];
+  for (let i = 1; i <= count; i++) {
+    const label = `probe-${i}`;
+    const wtTaskId = `${taskId}-${label}`;
+    const wtPath = path.join(hp.worktrees, wtTaskId);
+    const branchName = `agent/${wtTaskId}`;
+    let reused = false;
+    if (fs.existsSync(wtPath)) {
+      reused = true;
+    } else {
+      execFileSync('git', ['worktree', 'add', '-b', branchName, wtPath, 'HEAD'], { cwd: hp.root, stdio: 'pipe' });
+      const wtHarnessContracts = path.join(wtPath, HARNESS_DIR, 'contracts');
+      ensureDirs([wtHarnessContracts]);
+      fs.copyFileSync(path.join(hp.contracts, `${taskId}.json`), path.join(wtHarnessContracts, `${taskId}.json`));
+    }
+    writeActiveTaskPointer(hp, taskId, wtPath);
+
+    const briefPath = path.join(probeInputsDir, `${label}.md`);
+    const briefText = [
+      `# Contrastive Probe Candidate (${label})`,
+      `Task: ${taskId}`,
+      `Allowed paths: ${contract.allowed_paths.join(', ')}`,
+      `Acceptance commands: ${contract.acceptance_commands.join(' | ')}`,
+      `Model: ${model}`,
+      '',
+      'Replace this stub with the candidate hypothesis, patch summary, and raw verify output.',
+      '',
+    ].join('\n');
+    if (!fs.existsSync(briefPath)) fs.writeFileSync(briefPath, briefText, 'utf8');
+
+    spawned.push({
+      label,
+      branch: branchName,
+      worktree_path: toPosix(path.relative(hp.root, wtPath)),
+      input_path: toPosix(path.relative(hp.root, briefPath)),
+      rawContent: fs.readFileSync(briefPath, 'utf8'),
+      reused,
+    });
+  }
+
+  const shuffled = seededShuffle(spawned, seed);
+  if (fs.existsSync(candidatesDir)) fs.rmSync(candidatesDir, { recursive: true, force: true });
+  ensureDirs([candidatesDir]);
+  const slotEntries = shuffled.map((entry, idx) => {
+    const slot = slotNameForIndex(idx);
+    const sanitizedContent = stripProvenanceHeaders(entry.rawContent);
+    const outPath = path.join(candidatesDir, `${slot}.md`);
+    fs.writeFileSync(outPath, sanitizedContent.endsWith('\n') ? sanitizedContent : `${sanitizedContent}\n`, 'utf8');
+    return {
+      slot,
+      label: entry.label,
+      is_base: false,
+      source_path: entry.input_path,
+      selector_file: toPosix(path.relative(hp.root, outPath)),
+      contentHash: sha256(sanitizedContent),
+      sanitizedContent,
+    };
+  });
+  const diversity = computeCandidateDiversity(slotEntries);
+  const slotsMap = {};
+  for (const s of slotEntries) {
+    slotsMap[s.slot] = {
+      label: s.label,
+      is_base: false,
+      source_path: s.source_path,
+      selector_file: s.selector_file,
+      sha256: s.contentHash,
+    };
+  }
+  const idMapPath = path.join(abTaskDir, 'id-map.json');
+  writeFileAtomic(idMapPath, JSON.stringify({
+    schema_version: 1,
+    task_id: taskId,
+    seed,
+    created_at: new Date().toISOString(),
+    diversity,
+    slots: slotsMap,
+  }, null, 2) + '\n');
+
+  const manifest = {
+    schema_version: 1,
+    task_id: taskId,
+    model,
+    seed,
+    status: 'READY',
+    created_at: new Date().toISOString(),
+    id_map_path: toPosix(path.relative(hp.root, idMapPath)),
+    selector_dir: toPosix(path.relative(hp.root, path.join(abTaskDir, 'selector'))),
+    candidates: spawned.map(({ label, branch, worktree_path, input_path, reused }) => ({ label, branch, worktree_path, input_path, reused })),
+    slots: slotEntries.map(s => s.slot),
+    diversity,
+  };
+  writeFileAtomic(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+  console.log(JSON.stringify({ ok: true, action: 'probe.prepare', manifest_path: toPosix(path.relative(hp.root, manifestPath)), ...manifest }, null, 2));
+}
+
+function checkNodeSyntaxAsync(filePath, timeoutMs = 5000) {
+  return new Promise(resolve => {
+    let stderr = '';
+    let stdout = '';
+    let settled = false;
+    const child = spawn(process.execPath, ['--check', filePath], {
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const timer = setTimeout(() => {
+      try { child.kill('SIGTERM'); } catch { /* ignore */ }
+      if (!settled) {
+        settled = true;
+        resolve({ status: 124, stdout, stderr: 'syntax check timed out' });
+      }
+    }, timeoutMs);
+    child.stdout?.setEncoding('utf8');
+    child.stderr?.setEncoding('utf8');
+    child.stdout?.on('data', chunk => { stdout += chunk; });
+    child.stderr?.on('data', chunk => { stderr += chunk; });
+    child.on('error', err => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({ status: 1, stdout, stderr: err?.message || String(err) });
+    });
+    child.on('close', code => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({ status: typeof code === 'number' ? code : 1, stdout, stderr });
+    });
+  });
+}
+
+async function cmdSurfaceCheck(hp, flags) {
   const edition = resolveGraduationEdition(hp.root, flags.edition);
   const errors = [];
   const warnings = [];
@@ -4028,6 +4457,7 @@ function cmdSurfaceCheck(hp, flags) {
     }
     const hooksErrorsBefore = errors.length;
     const checkedScripts = new Set();
+    const pendingSyntaxChecks = [];
 
     if (parsedHooks && typeof parsedHooks === 'object') {
       const eventMaps = [];
@@ -4064,23 +4494,25 @@ function cmdSurfaceCheck(hp, flags) {
             if (!candidate || /^https?:\/\//i.test(candidate)) continue;
             const resolvedDirect = path.resolve(hp.root, candidate);
             const resolvedEdition = path.resolve(hp.root, `.${edition}`, candidate);
-            const resolved = fs.existsSync(resolvedDirect)
-              ? resolvedDirect
-              : (fs.existsSync(resolvedEdition) ? resolvedEdition : null);
+            let resolved = null;
+            if (edition === 'agents') {
+              if (/^\.?agents[\\/]/i.test(candidate)) {
+                errors.push(`${relHooks} (${eventName}): AGY hooks run with cwd=.agents/; strip leading ".agents/" from "${candidate}"`);
+                continue;
+              }
+              resolved = fs.existsSync(resolvedEdition) ? resolvedEdition : null;
+            } else {
+              resolved = fs.existsSync(resolvedDirect)
+                ? resolvedDirect
+                : (fs.existsSync(resolvedEdition) ? resolvedEdition : null);
+            }
             if (!resolved) {
               errors.push(`${relHooks} (${eventName}): referenced script not found on disk: ${candidate}`);
               continue;
             }
             if (!checkedScripts.has(resolved)) {
               checkedScripts.add(resolved);
-              const syntax = spawnSync(process.execPath, ['--check', resolved], {
-                encoding: 'utf8',
-                timeout: 5000,
-              });
-              if (syntax.status !== 0) {
-                const detail = (syntax.stderr || syntax.stdout || 'syntax error').trim().split(/\r?\n/)[0];
-                errors.push(`${relHooks} (${eventName}): script failed node --check (${toPosix(path.relative(hp.root, resolved))}): ${detail}`);
-              }
+              pendingSyntaxChecks.push({ resolved, eventName });
             }
           }
         }
@@ -4097,10 +4529,27 @@ function cmdSurfaceCheck(hp, flags) {
           for (const entry of evEntries) {
             if (!entry || typeof entry !== 'object') continue;
             if (Array.isArray(entry.hooks)) {
+              if (edition === 'agents' && (evName === 'Stop' || evName === 'SessionStart')) {
+                errors.push(`${relHooks} (${evName}): AGY requires a flat handler array (nested "hooks" wrapper is invalid)`);
+              }
               for (const h of entry.hooks) inspectHookObj(h, evName);
             } else {
               inspectHookObj(entry, evName);
             }
+          }
+        }
+      }
+
+      if (pendingSyntaxChecks.length > 0) {
+        const syntaxResults = await Promise.all(
+          pendingSyntaxChecks.map(item => checkNodeSyntaxAsync(item.resolved, 5000))
+        );
+        for (let i = 0; i < pendingSyntaxChecks.length; i++) {
+          const syntax = syntaxResults[i];
+          if (syntax.status !== 0) {
+            const { resolved, eventName } = pendingSyntaxChecks[i];
+            const detail = (syntax.stderr || syntax.stdout || 'syntax error').trim().split(/\r?\n/)[0];
+            errors.push(`${relHooks} (${eventName}): script failed node --check (${toPosix(path.relative(hp.root, resolved))}): ${detail}`);
           }
         }
       }
@@ -4187,8 +4636,9 @@ Commands:
       Verifies live diff_sha256/scope before merge and cleans up worktree task pointers.
 
   verify run --task <id> [--parallel]
-      Deterministic verifier: checks allowed_paths, runs acceptance_commands (pass --parallel to run multiple commands concurrently),
-      tracks Strike-2/3 failures, auto-stages failures in regressions.jsonl, hashes git diff HEAD, and writes .harness/receipts/<id>.json.
+      Deterministic verifier: checks allowed_paths, runs acceptance_commands concurrently by default (pass --serial to run sequentially),
+      tracks Strike-2/3 failures, captures raw failing logs to .harness/evals/raw-logs/, auto-stages failures in regressions.jsonl,
+      hashes git diff HEAD (cached by path/mtime/size), and writes .harness/receipts/<id>.json.
 
   verify status-check [--task <id>] [--hook <antigravity|codex|claude>]
       Stop-hook gate verifying PASS receipt, non-REJECT skeptic verdict, and live diff_sha256/files_sha256 freshness.
@@ -4205,6 +4655,9 @@ Commands:
       Anonymous, SHA-256-seeded Fisher-Yates A/B candidate packaging with provenance stripping, line-Jaccard diversity
       collapse detection, and unblinding to .harness/ab/<id>/selection.json.
 
+  probe --task <id> [--candidates 2] [--model gemini-helium-high] [--seed <str>] [--status] [--cleanup]
+      Spawn 2-4 isolated candidate worktrees + blind A/B manifest for Strike-2 contrastive probing; inspect with --status or remove with --cleanup.
+
   surface check [--edition <agents|claude|codex>]
       Closed-world harness surface validator: policy <= 8 KB, learned-invariants <= 24 KB + markers, hooks.json schema/scripts,
       graduated project-*/SKILL.md frontmatter, and .harness/evals/*.jsonl JSON integrity.
@@ -4213,7 +4666,8 @@ Commands:
       Ingest agent-evaluator JSON: axes <= 2 stage regressions; verified average >= 4.5 stage exemplars.
 
   flywheel record [--kind <regression|exemplar>] --source <skeptic|verify|evaluator|user|swarm> --domain <d>
-                  --cause <text> --rule <text> [--repro <cmd>] [--cue <text>] [--trigger <text>]
+                  --cause <text> --rule <text> [--repro <cmd>] [--raw-log <path>] [--shift-left <deterministic_check|skill|invariant>]
+                  [--why <text>] [--repro-ref <ref>] [--expires <date>] [--cue <text>] [--trigger <text>]
                   [--scope-type <invariant|domain>] [--attribution <verified|isolated|confounded>] [--score <n>] [--promote]
       Record failure in regressions.jsonl or winning playbook in exemplars.jsonl (staged unless --promote).
 
@@ -4294,7 +4748,8 @@ async function main() {
     if (cmd === 'skeptic-packet') return cmdSkepticPacket(hp, flags);
     if (cmd === 'stamp-skeptic') return await cmdStampSkeptic(hp, flags);
     if (cmd === 'ab') return cmdAb(hp, sub, flags);
-    if (cmd === 'surface' && (sub === 'check' || !sub)) return cmdSurfaceCheck(hp, flags);
+    if (cmd === 'probe') return cmdProbe(hp, flags);
+    if (cmd === 'surface' && (sub === 'check' || !sub)) return await cmdSurfaceCheck(hp, flags);
     if (cmd === 'eval' && sub === 'ingest') return await cmdEvalIngest(hp, flags);
     if (cmd === 'flywheel' && (sub === 'record' || !sub)) return cmdFlywheelRecord(hp, flags);
     if (cmd === 'flywheel' && sub === 'promote') return cmdFlywheelPromote(hp, flags);

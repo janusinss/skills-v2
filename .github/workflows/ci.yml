@@ -148,8 +148,8 @@ jobs:
 
           // 1. Verify real AGY target-copy installs (Harness & Designer)
           for (const [dir, mode, expectedLifecycle, forbiddenLifecycle] of [
-            ['agy-harness', 'harness', '6-Stage Self-Improving Harness Lifecycle', '4-Stage Creative Web Delivery Loop'],
-            ['agy-designer', 'designer', '4-Stage Creative Web Delivery Loop', '6-Stage Self-Improving Harness Lifecycle'],
+            ['agy-harness', 'harness', '## 5. 6-Stage Harness', '## 5. 4-Stage Creative Loop'],
+            ['agy-designer', 'designer', '## 5. 4-Stage Creative Loop', '## 5. 6-Stage Harness'],
           ]) {
             const root = p.join(t, dir);
             const policy = fs.readFileSync(p.join(root, 'AGENTS.md'), 'utf8');
@@ -178,7 +178,7 @@ jobs:
             if (j.mode !== 'harness') throw new Error(m + ' mode=' + j.mode);
             const policy = fs.readFileSync(p.join(t, r), 'utf8');
             if (Buffer.byteLength(policy, 'utf8') > 8192) throw new Error(r + ' exceeds 8,192 B');
-            if (!policy.includes('6-Stage Self-Improving Harness Lifecycle') || policy.includes('4-Stage Creative Web Delivery Loop')) throw new Error(r + ' lifecycle leak');
+            if (!policy.includes('## 5. 6-Stage Harness') || policy.includes('## 5. 4-Stage Creative Loop')) throw new Error(r + ' lifecycle leak');
             const hooks = fs.readFileSync(p.join(t, h), 'utf8');
             if (!hooks.includes('harness-hook.cjs')) throw new Error(h + ' missing harness-hook.cjs');
             if (/designer-hook\.cjs|impeccable|design-taste-frontend|designer-craft-gate|avoid-ai-writing/i.test(hooks)) throw new Error(h + ' leaked designer hook');
@@ -199,7 +199,7 @@ jobs:
             if (j.mode !== 'designer') throw new Error(m + ' mode=' + j.mode);
             const policy = fs.readFileSync(p.join(t, r), 'utf8');
             if (Buffer.byteLength(policy, 'utf8') > 8192) throw new Error(r + ' exceeds 8,192 B');
-            if (!policy.includes('4-Stage Creative Web Delivery Loop') || policy.includes('6-Stage Self-Improving Harness Lifecycle')) throw new Error(r + ' lifecycle leak');
+            if (!policy.includes('## 5. 4-Stage Creative Loop') || policy.includes('## 5. 6-Stage Harness')) throw new Error(r + ' lifecycle leak');
             const hooks = fs.readFileSync(p.join(t, h), 'utf8');
             if (!hooks.includes('designer-hook.cjs') || !/craft-gate/i.test(hooks)) throw new Error(h + ' missing designer-hook.cjs or craft-gate');
             if (/harness-hook\.cjs|harness\.mjs/i.test(hooks)) throw new Error(h + ' leaked harness hook');

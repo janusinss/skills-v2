@@ -28,3 +28,8 @@ No separate capped mode. Preserve user-selected coordinator model and effort in 
 3. **Direct Briefs**: Send concrete paths, acceptance checks, and stop conditions via `spawn_agent` or `send_input`.
 4. **Rung 2 Gate**: Collect builders via `wait`, then run Rung 2 read-only reviewers (`code-reviewer` or `agent-evaluator`) before reporting done.
 5. **Strike-2 Escalation**: After 2 failed verification passes on the same issue, route redesign to Rung 1 (`architect` at `xhigh`) or resolve in the coordinator.
+
+## 4. Designer Scope Lock & Pointer Refs
+
+6. **6 Designer Roles Only**: Inside `$swarm`, spawn all roles (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via `spawn_agent` (`fork_turns: "none"`); zero untracked spawns.
+7. **Pointer-Only Reports**: Write long notes to `scratch/<topic>.md` and flag visuals as `Screenshot: <abs-path> | <10 words>`.

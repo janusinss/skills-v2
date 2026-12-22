@@ -128,17 +128,15 @@ const codexHarnessRoutingBlock = [
 ].join('\n');
 
 const codexDesignerRoutingBlock = [
-  '- **Skills-First & Multi-Agent V2 (`$swarm`)**: Default to Skills for creative workflows; spawn lean specialists from `.codex/agents/<role>.toml` (`[features.multi_agent_v2]` in `.codex/config.toml`) with `fork_turns: "none"` and native parent `wait` (`default_wait_timeout_ms = 30000`). Follow [.codex/rules/swarm.md](.codex/rules/swarm.md) and `$swarm` for parallel waves.',
-  '- **Coordinator**: Preserve user-selected `gpt-6.2-astra` (`xhigh`/`max`) or `gpt-6.2-sol` (`xhigh`/`max`) in UI/config; never auto-escalate.',
+  '- **Scope Lock (`$swarm`)**: Spawn all 6 Designer roles (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) from `.codex/agents/<role>.toml` (`fork_turns: "none"`, `wait` `30000ms`) with pointer-only refs (`scratch/` + `Screenshot: <abs-path> | <10 words>`); follow [.codex/rules/swarm.md](.codex/rules/swarm.md).',
+  '- **Coordinator**: Preserve user-selected `gpt-6.2-astra` or `gpt-6.2-sol` (`xhigh`/`max`); never auto-escalate.',
   '',
-  '| Rung / Tier | GPT / Codex Routing | Agents ([.codex/agents/](.codex/agents/)) |',
+  '| Rung | Model / Effort / Sandbox | Agents ([.codex/agents/](.codex/agents/)) |',
   '| :--- | :--- | :--- |',
-  '| **Rung 1** (`brain` architect) | `gpt-6.2-sol` (`high`; `xhigh` for complex layouts/architecture), `read-only` (`model_tier: reasoning`) | `architect` |',
-  '| **Rung 2** (`brain` reviewers) | `gpt-6.2-sol` (`high`), `read-only` (`model_tier: reasoning`) | `code-reviewer`, `agent-evaluator` |',
-  '| **Rung 3** (`builder`) | `gpt-6.2-sol` (`medium`), `workspace-write` (`model_tier: codex`) | `build-resolver`, `e2e-runner` |',
-  '| **Rung 4** (`reflex` recon) | `gpt-6.2-sol` (`medium`), `read-only` (`model_tier: mini`) | `explorer` (fast read-only recon; never plans or edits) |',
-  '',
-  '- **Creative Triggers**: `explorer` (`>= 3` files) -> `architect` + `frontend.md` / `MOTION.md` (direction & layout architecture) -> build + `build-resolver` -> visual/a11y browser audit + `code-reviewer` / `agent-evaluator` (before delivery).',
+  '| **1** | `gpt-6.2-sol` (`high`/`xhigh`), `read-only` | `architect` |',
+  '| **2** | `gpt-6.2-sol` (`high`), `read-only` | `code-reviewer`, `agent-evaluator` |',
+  '| **3** | `gpt-6.2-sol` (`medium`), `workspace-write` | `build-resolver`, `e2e-runner` |',
+  '| **4** | `gpt-6.2-sol` (`medium`), `read-only` | `explorer` |',
 ].join('\n');
 
 function adaptCodexAgentFrontmatter(text, agentName) {
@@ -205,6 +203,128 @@ export function generateCodexAgentToml(adaptedMdText, agentName) {
   ].join('\n');
 }
 
+const PRESERVED_HTML_COMMENT_RE = /^<!--\s*(?:flywheel-(?:promoted-rules|exemplars|staged-rules)-(?:start|end)|reference-loading:(?:start|end)|patterns:(?:catalog|profiles)|contents:(?:start|end)|avoid-ai-writing:ignore-(?:start|end))\s*-->$/i;
+
+function stripHtmlComments(text) {
+  if (!text.includes('<!--')) return text;
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const out = [];
+  let fence = null;
+  let inComment = false;
+  let commentLineRemoved = false;
+
+  const stripLineOutsideCode = (line) => {
+    let res = '';
+    let i = 0;
+    let changed = false;
+    while (i < line.length) {
+      if (inComment) {
+        const endIdx = line.indexOf('-->', i);
+        if (endIdx === -1) return { text: res, changed: true };
+        inComment = false;
+        changed = true;
+        i = endIdx + 3;
+        continue;
+      }
+      const ch = line[i];
+      if (ch === '`') {
+        let tickEnd = i;
+        while (tickEnd < line.length && line[tickEnd] === '`') tickEnd++;
+        const tickLen = tickEnd - i;
+        const delim = '`'.repeat(tickLen);
+        let closeIdx = tickEnd;
+        while (closeIdx < line.length) {
+          const found = line.indexOf(delim, closeIdx);
+          if (found === -1) { closeIdx = -1; break; }
+          if (line[found - 1] !== '`' && line[found + tickLen] !== '`') {
+            closeIdx = found;
+            break;
+          }
+          closeIdx = found + tickLen;
+        }
+        if (closeIdx !== -1) {
+          res += line.slice(i, closeIdx + tickLen);
+          i = closeIdx + tickLen;
+          continue;
+        }
+        res += line.slice(i, tickEnd);
+        i = tickEnd;
+        continue;
+      }
+      if (ch === '<' && line.startsWith('<!--', i)) {
+        const endIdx = line.indexOf('-->', i + 4);
+        if (endIdx === -1) {
+          inComment = true;
+          return { text: res, changed: true };
+        }
+        const token = line.slice(i, endIdx + 3);
+        if (PRESERVED_HTML_COMMENT_RE.test(token)) {
+          res += token;
+          i = endIdx + 3;
+          continue;
+        }
+        changed = true;
+        const beforeSpace = res.length > 0 && (res.endsWith(' ') || res.endsWith('\t'));
+        const after = line.slice(endIdx + 3);
+        const afterSpace = after.startsWith(' ') || after.startsWith('\t');
+        const beforePunct = after.length > 0 && /^[,.;:!?)\]]/.test(after);
+        if (beforeSpace && beforePunct) {
+          res = res.replace(/[ \t]+$/, '');
+        } else if (beforeSpace && afterSpace) {
+          i = endIdx + 3 + (after.match(/^[ \t]+/)?.[0].length || 0);
+          continue;
+        }
+        i = endIdx + 3;
+        continue;
+      }
+      res += ch;
+      i++;
+    }
+    return { text: res, changed };
+  };
+
+  for (const line of lines) {
+    if (!inComment) {
+      const fenceMatch = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+      if (fenceMatch) {
+        const ch = fenceMatch[1][0];
+        const len = fenceMatch[1].length;
+        if (!fence) {
+          fence = { char: ch, len };
+        } else if (fence.char === ch && len >= fence.len && /^ {0,3}(?:`{3,}|~{3,})[ \t]*$/.test(line)) {
+          fence = null;
+        }
+        out.push(line);
+        commentLineRemoved = false;
+        continue;
+      }
+    }
+    if (fence) {
+      out.push(line);
+      continue;
+    }
+    const wasInComment = inComment;
+    const { text: stripped, changed } = stripLineOutsideCode(line);
+    if (changed) {
+      if (stripped.trim() === '') {
+        commentLineRemoved = true;
+        continue;
+      }
+      out.push(wasInComment ? stripped : stripped.replace(/[ \t]+$/, ''));
+      commentLineRemoved = false;
+      continue;
+    }
+    if (commentLineRemoved && line === '' && out.length > 0 && out[out.length - 1] === '') {
+      continue;
+    }
+    out.push(line);
+    commentLineRemoved = false;
+  }
+
+  return out.join(eol);
+}
+
 function stripAgyOnlyBlocks(text) {
   if (!text.includes('edition-agy-only')) return text;
   const result = text.replace(
@@ -244,6 +364,7 @@ function adaptCodexPolicy(text, mode = 'harness') {
     ''
   );
   result = result.replace(/<!--\s*(?:mode|edition)-[a-z0-9_-]+\s*-->\r?\n?/gi, '');
+  result = stripHtmlComments(result);
   result = result.replace(/`\/learn`/g, '`$learn`');
   return result.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
 }
@@ -323,7 +444,11 @@ export function adaptMarkdown(text, sourceFile, duplicatePaths = new Map(), opti
     result = adaptCodexPolicy(result, options.mode || 'harness');
   }
   result = result.replace(/via bidirectional `\/learn`/g, 'via bidirectional `$learn`');
-  return result.replace(/<!--\s*(?:mode|edition)-[a-z0-9_-]+\s*-->\r?\n?/gi, '');
+  result = result.replace(/<!--\s*(?:mode|edition)-[a-z0-9_-]+\s*-->\r?\n?/gi, '');
+  if (!sourceFile || /\.(?:md|markdown)$/i.test(sourceFile)) {
+    result = stripHtmlComments(result);
+  }
+  return result;
 }
 
 export function compileCodexPolicy(rawPolicyText, { mode = 'harness', sourceFile = path.join(path.dirname(sourceRoot), 'AGENTS.md'), duplicatePaths = new Map() } = {}) {
@@ -363,6 +488,9 @@ export function formatDesignerSwarmRule(text) {
     .replace(/`(?:security-auditor|skeptic|tdd-guide|penetration-tester)`\s*,\s*/g, '')
     .replace(/\s+or\s+`(?:security-auditor|skeptic|tdd-guide|penetration-tester)`/g, '')
     .replace(/\b(?:security-auditor|skeptic|tdd-guide|penetration-tester)\b/g, '');
+  if (!result.includes('Screenshot:')) {
+    result = result.trimEnd() + '\n\n## 4. Designer Scope Lock & Pointer Refs\n\n6. **6 Designer Roles Only**: Inside `$swarm`, spawn all roles (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via `spawn_agent` (`fork_turns: "none"`); zero untracked spawns.\n7. **Pointer-Only Reports**: Write long notes to `scratch/<topic>.md` and flag visuals as `Screenshot: <abs-path> | <10 words>`.\n';
+  }
   return result.replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
 }
 

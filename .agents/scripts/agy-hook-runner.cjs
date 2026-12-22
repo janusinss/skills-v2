@@ -14,15 +14,62 @@
  *   memory-brief             - Runs `harness.mjs memory brief --hook antigravity` (fails open if absent)
  *   craft-gate-edit-bundle   - Runs `impeccable` + in-process `craft-gate-edit` in 1 Node process
  *   craft-gate-stop-bundle   - Runs `impeccable` + `craft-gate-stop` + `tasteskill-gate` + `avoid-ai-writing` + `swarm-stop-guard.cjs` in 1 Node process
- *   harness-post-edit-bundle - Runs `harness.mjs sensor check-file` + in-process `harness-code-gate.cjs` (`post-edit`)
- *   harness-stop-bundle      - Runs in-process `swarm-stop-guard.cjs` + `harness.mjs verify status-check` + in-process `harness-code-gate.cjs` (`stop`)
+ *   harness-pre-edit-bundle  - In-process `sensor check-file` (scope/protected/worktree-escape) with Pre->Post dedup stamp
+ *   harness-post-edit-bundle - Deduplicated in-process `sensor check-file` + in-process `harness-code-gate.cjs` (`post-edit`)
+ *   harness-stop-bundle      - Deduplicated `swarm-stop-guard.cjs` + fast `verify status-check` + cached `harness-code-gate.cjs` (`stop`)
  */
 'use strict';
 
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
+
+let _os = null;
+let _crypto = null;
+let _spawnSync = null;
+function getOs() { return _os || (_os = require('node:os')); }
+function getCrypto() { return _crypto || (_crypto = require('node:crypto')); }
+function getSpawnSync() { return _spawnSync || (_spawnSync = require('node:child_process').spawnSync); }
+
+const HARNESS_DIR = '.harness';
+const PRECHECK_STAMP_FILE = '.sensor-precheck.json';
+const PRECHECK_TTL_MS = 15000;
+const SWARM_DEDUP_TTL_MS = 1500;
+const PROTECTED_GLOBS = [
+  '.harness/receipts/**',
+  '.harness/contracts/**',
+  '.git/hooks/**',
+  '.git/config',
+];
+const _globRegexCache = new Map();
+const _swarmGuardMemCache = new WeakMap();
+
+const KNOWN_EDIT_TOOLS = new Set([
+  'edit_file',
+  'write_file',
+  'replace_file_content',
+  'multi_replace_file_content',
+  'write_to_file',
+  'apply_patch',
+  'edit',
+  'write',
+  'multiedit',
+  'notebookedit',
+  'call_mcp_tool',
+]);
+
+const CODE_EXTENSIONS = new Set([
+  '.js',
+  '.mjs',
+  '.cjs',
+  '.ts',
+  '.tsx',
+  '.jsx',
+  '.py',
+  '.go',
+  '.rs',
+  '.php',
+  '.sql',
+]);
 
 const UI_EXTENSIONS = new Set([
   '.tsx',
@@ -179,6 +226,350 @@ function isNonApplyEditsMcpCall(stdinObj) {
   return !/apply_edits$/i.test(getWrappedMcpToolName(stdinObj));
 }
 
+function isNonMatchingEditTool(stdinObj) {
+  const toolName = getHookToolName(stdinObj);
+  if (!toolName) return false;
+  if (toolName === 'call_mcp_tool') return isNonApplyEditsMcpCall(stdinObj);
+  const lower = toolName.toLowerCase();
+  if (KNOWN_EDIT_TOOLS.has(lower)) return false;
+  if (/apply_edits$/i.test(toolName)) return false;
+  return true;
+}
+
+function toPosix(p) {
+  return String(p || '').replace(/\\/g, '/').replace(/^\.\//, '');
+}
+
+function normalizePathForKey(p) {
+  const norm = toPosix(path.resolve(p)).replace(/\/+$/, '');
+  return process.platform === 'win32' ? norm.toLowerCase() : norm;
+}
+
+function globToRegex(globPattern, caseInsensitive = false) {
+  const cacheKey = `${caseInsensitive ? 'i' : 's'}:${globPattern}`;
+  const cached = _globRegexCache.get(cacheKey);
+  if (cached) return cached;
+  const norm = toPosix(String(globPattern || '').trim());
+  let regexStr = '^';
+  let i = 0;
+  while (i < norm.length) {
+    const ch = norm[i];
+    if (ch === '*') {
+      if (norm[i + 1] === '*') {
+        if (norm[i + 2] === '/') {
+          regexStr += '(?:.+/)?';
+          i += 3;
+          continue;
+        }
+        regexStr += '.*';
+        i += 2;
+        continue;
+      }
+      regexStr += '[^/]*';
+      i++;
+    } else if (ch === '?') {
+      regexStr += '[^/]';
+      i++;
+    } else if ('.+^${}()|[]\\'.includes(ch)) {
+      regexStr += '\\' + ch;
+      i++;
+    } else {
+      regexStr += ch;
+      i++;
+    }
+  }
+  regexStr += '$';
+  const flags = (caseInsensitive || process.platform === 'win32') ? 'i' : '';
+  const re = new RegExp(regexStr, flags);
+  _globRegexCache.set(cacheKey, re);
+  return re;
+}
+
+function matchesAnyGlob(filePath, globs, caseInsensitive = false) {
+  const norm = toPosix(filePath);
+  return Array.isArray(globs) && globs.some(g => globToRegex(g, caseInsensitive).test(norm));
+}
+
+function isProtectedPath(filePath) {
+  return matchesAnyGlob(filePath, PROTECTED_GLOBS, true);
+}
+
+function findGitRootFast(startDir) {
+  let curr = path.resolve(startDir);
+  for (;;) {
+    if (path.basename(curr) !== '.git' && fs.existsSync(path.join(curr, '.git'))) {
+      return curr;
+    }
+    const parent = path.dirname(curr);
+    if (parent === curr) return null;
+    curr = parent;
+  }
+}
+
+function resolveHarnessWorkspaceRoot(cwd) {
+  let curr = path.resolve(cwd);
+  for (;;) {
+    const gitPath = path.join(curr, '.git');
+    if (path.basename(curr) !== '.git' && fs.existsSync(gitPath)) {
+      try {
+        if (fs.statSync(gitPath).isFile()) {
+          const rawPtr = fs.readFileSync(gitPath, 'utf8');
+          const ptrMatch = /^gitdir:\s*(.+)$/im.exec(rawPtr);
+          if (ptrMatch) {
+            const gitDir = path.resolve(curr, ptrMatch[1].trim());
+            const commonDirFile = path.join(gitDir, 'commondir');
+            if (fs.existsSync(commonDirFile)) {
+              const commonDir = path.resolve(gitDir, fs.readFileSync(commonDirFile, 'utf8').trim());
+              if (path.basename(commonDir) === '.git') {
+                return path.dirname(commonDir);
+              }
+            }
+          }
+          const res = getSpawnSync()('git', ['rev-parse', '--git-common-dir'], {
+            cwd: curr,
+            encoding: 'utf8',
+            windowsHide: true,
+            stdio: ['ignore', 'pipe', 'ignore'],
+          });
+          const rawCommon = res.status === 0 ? String(res.stdout || '').trim() : '';
+          if (rawCommon) {
+            const commonDir = path.resolve(curr, rawCommon);
+            if (path.basename(commonDir) === '.git') {
+              return path.dirname(commonDir);
+            }
+          }
+        }
+      } catch {
+        // Fallback to curr
+      }
+      return curr;
+    }
+    if (fs.existsSync(path.join(curr, HARNESS_DIR))) {
+      return curr;
+    }
+    const parent = path.dirname(curr);
+    if (parent === curr) break;
+    curr = parent;
+  }
+  return path.resolve(cwd);
+}
+
+function resolveHarnessRoots(absRawCwd) {
+  const worktreeRoot = findGitRootFast(absRawCwd) || resolveHarnessWorkspaceRoot(absRawCwd);
+  const root = resolveHarnessWorkspaceRoot(absRawCwd);
+  return { root, worktreeRoot };
+}
+
+function extractPatchFiles(patchText) {
+  if (!patchText || typeof patchText !== 'string') return [];
+  const files = [];
+  for (const line of patchText.split(/\r?\n/)) {
+    const fileMatch = line.match(/^\*\*\*\s+(?:Add|Update|Delete)\s+File:\s+(.+?)\s*$/);
+    if (fileMatch && fileMatch[1]) {
+      files.push(fileMatch[1]);
+      continue;
+    }
+    const moveMatch = line.match(/^\*\*\*\s+Move to:\s+(.+?)\s*$/);
+    if (moveMatch && moveMatch[1]) {
+      files.push(moveMatch[1]);
+    }
+  }
+  return files;
+}
+
+function resolveActiveTaskIdInProc(harnessBase, worktreeRoot, contractsDir, explicitTask) {
+  if (typeof explicitTask === 'string' && explicitTask.trim()) {
+    const candidate = explicitTask.trim();
+    if (fs.existsSync(path.join(contractsDir, `${candidate}.json`))) return candidate;
+    return null;
+  }
+  const wtHash = getCrypto().createHash('sha256').update(normalizePathForKey(worktreeRoot), 'utf8').digest('hex').slice(0, 16);
+  const wtPointer = path.join(harnessBase, 'worktree-tasks', `${wtHash}.json`);
+  for (const ptr of [wtPointer, path.join(harnessBase, 'active-task.json')]) {
+    if (!fs.existsSync(ptr)) continue;
+    try {
+      const data = JSON.parse(fs.readFileSync(ptr, 'utf8'));
+      const id = typeof data?.task_id === 'string' ? data.task_id.trim() : '';
+      if (id && fs.existsSync(path.join(contractsDir, `${id}.json`))) return id;
+    } catch {
+      // Ignore malformed pointer
+    }
+  }
+  return null;
+}
+
+function readPrecheckStamps(stampPath) {
+  try {
+    if (!fs.existsSync(stampPath)) return {};
+    const parsed = JSON.parse(fs.readFileSync(stampPath, 'utf8'));
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writePrecheckStamps(stampPath, stamps) {
+  try {
+    const now = Date.now();
+    const pruned = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(stamps)) {
+      if (count >= 64) break;
+      if (v && typeof v.at === 'number' && now - v.at <= PRECHECK_TTL_MS) {
+        pruned[k] = v;
+        count++;
+      }
+    }
+    fs.writeFileSync(stampPath, JSON.stringify(pruned) + '\n', 'utf8');
+  } catch {
+    // Non-fatal dedup cache write
+  }
+}
+
+function isAllowedAgyBrainPath(absCandidate, root, worktreeRoot) {
+  const brainRoot = path.resolve(getOs().homedir(), '.gemini', 'antigravity', 'brain');
+  const normCandidate = path.resolve(absCandidate);
+  const relBrain = toPosix(path.relative(brainRoot, normCandidate));
+  if (!relBrain || relBrain === '.' || relBrain === '..' || relBrain.startsWith('../') || path.isAbsolute(relBrain)) {
+    return false;
+  }
+  const relRoot = toPosix(path.relative(path.resolve(root), normCandidate));
+  if (!path.isAbsolute(relRoot) && relRoot !== '..' && !relRoot.startsWith('../')) return false;
+  if (worktreeRoot) {
+    const relWt = toPosix(path.relative(path.resolve(worktreeRoot), normCandidate));
+    if (!path.isAbsolute(relWt) && relWt !== '..' && !relWt.startsWith('../')) return false;
+  }
+  return true;
+}
+
+function runSensorCheckFileFast(workspaceRoot, stdinObj, { phase = 'pre-edit' } = {}) {
+  if (!stdinObj || typeof stdinObj !== 'object') return { decision: 'allow' };
+  if (isNonMatchingEditTool(stdinObj)) return { decision: 'allow' };
+
+  const targets = extractHookEditTargets(stdinObj, workspaceRoot);
+  const files = [...targets.files];
+  const tcArgs = parseMaybeJsonObject(stdinObj.toolCall?.args) || parseMaybeJsonObject(stdinObj.toolCall?.arguments);
+  const toolInput = parseMaybeJsonObject(stdinObj.tool_input);
+  const inputObj = parseMaybeJsonObject(stdinObj.input);
+  const patchSources = [
+    tcArgs?.patch, tcArgs?.input,
+    toolInput?.patch, toolInput?.input,
+    inputObj?.patch, inputObj?.input,
+    stdinObj.patch,
+    typeof stdinObj.tool_input === 'string' ? stdinObj.tool_input : null,
+    typeof stdinObj.input === 'string' ? stdinObj.input : null,
+  ];
+  const seenPatch = new Set(files.map(f => normalizePathForKey(f)));
+  for (const patchText of patchSources) {
+    for (const p of extractPatchFiles(patchText)) {
+      const abs = path.isAbsolute(p) ? path.resolve(p) : path.resolve(targets.effectiveCwd || workspaceRoot, p);
+      const key = normalizePathForKey(abs);
+      if (!seenPatch.has(key)) {
+        seenPatch.add(key);
+        files.push(abs);
+      }
+    }
+  }
+  if (files.length === 0) return { decision: 'allow' };
+
+  const probeDir = targets.effectiveCwd || workspaceRoot;
+  const { root, worktreeRoot } = resolveHarnessRoots(probeDir);
+  const harnessBase = path.join(root, HARNESS_DIR);
+  const hasHarness = fs.existsSync(harnessBase);
+  const contractsDir = path.join(harnessBase, 'contracts');
+  const taskId = hasHarness ? resolveActiveTaskIdInProc(harnessBase, worktreeRoot, contractsDir, null) : null;
+  let contract = null;
+  let contractMtime = 0;
+  if (taskId) {
+    try {
+      const cPath = path.join(contractsDir, `${taskId}.json`);
+      contractMtime = fs.statSync(cPath).mtimeMs;
+      contract = JSON.parse(fs.readFileSync(cPath, 'utf8'));
+    } catch {
+      contract = null;
+    }
+  }
+
+  // Post-edit dedup: if PreToolUse already allowed these exact normalized paths for the same contract mtime within TTL, skip re-running sensor checks
+  const stampPath = path.join(harnessBase, PRECHECK_STAMP_FILE);
+  if (phase === 'post-edit' && hasHarness && fs.existsSync(stampPath)) {
+    const stamps = readPrecheckStamps(stampPath);
+    const now = Date.now();
+    const allFresh = files.every(f => {
+      const rec = stamps[normalizePathForKey(f)];
+      return rec && rec.decision === 'allow' && rec.contractMtime === contractMtime && now - rec.at <= PRECHECK_TTL_MS;
+    });
+    if (allFresh) return { decision: 'allow' };
+  }
+
+  const inWorktree = normalizePathForKey(worktreeRoot) !== normalizePathForKey(root);
+  const taskWtDir = taskId ? path.join(harnessBase, 'worktrees', taskId) : null;
+  const taskHasWtDir = Boolean(taskWtDir && fs.existsSync(taskWtDir));
+  const effectiveWtBase = inWorktree ? worktreeRoot : (taskHasWtDir ? taskWtDir : worktreeRoot);
+  const enforceWorktreeEscape = inWorktree || taskHasWtDir;
+  const normalizedPaths = [];
+
+  for (const absCandidate of files) {
+    if (isAllowedAgyBrainPath(absCandidate, root, worktreeRoot)) {
+      continue;
+    }
+    const relFromBase = toPosix(path.relative(effectiveWtBase, absCandidate));
+    const relFromRoot = toPosix(path.relative(root, absCandidate));
+    const escapesBase = path.isAbsolute(relFromBase) || relFromBase.startsWith('../') || relFromBase === '..';
+    const escapesRoot = path.isAbsolute(relFromRoot) || relFromRoot.startsWith('../') || relFromRoot === '..';
+
+    if (enforceWorktreeEscape && escapesBase) {
+      return { decision: 'deny', reason: `[HARNESS SENSOR BLOCK] Path escapes worktree root: ${absCandidate}` };
+    }
+    if (escapesBase && escapesRoot) {
+      return { decision: 'deny', reason: `[HARNESS SENSOR BLOCK] Path escapes workspace root: ${absCandidate}` };
+    }
+
+    let relPath = !escapesBase ? relFromBase : relFromRoot;
+    if (isProtectedPath(relPath) || (!escapesRoot && isProtectedPath(relFromRoot))) {
+      return {
+        decision: 'deny',
+        reason: `[HARNESS SENSOR BLOCK] Direct agent tampering with protected harness/git path is forbidden: ${relPath}`,
+      };
+    }
+
+    if (taskId) {
+      const wtPrefix = `.harness/worktrees/${taskId}/`;
+      const matchesPrefix = process.platform === 'win32'
+        ? relPath.toLowerCase().startsWith(wtPrefix.toLowerCase())
+        : relPath.startsWith(wtPrefix);
+      if (matchesPrefix) relPath = relPath.slice(wtPrefix.length);
+    }
+    normalizedPaths.push(relPath);
+  }
+
+  if (contract && Array.isArray(contract.allowed_paths)) {
+    for (const relPath of normalizedPaths) {
+      const isProgressFile = process.platform === 'win32'
+        ? relPath.toLowerCase() === '.harness/progress.md'
+        : relPath === '.harness/PROGRESS.md';
+      if (isProgressFile) continue;
+      if (!matchesAnyGlob(relPath, contract.allowed_paths)) {
+        return {
+          decision: 'deny',
+          reason: `[HARNESS SENSOR BLOCK] File "${relPath}" is outside contract "${contract.task_id}" allowed_paths: [${contract.allowed_paths.join(', ')}]`,
+        };
+      }
+    }
+  }
+
+  if (phase === 'pre-edit' && hasHarness) {
+    const stamps = readPrecheckStamps(stampPath);
+    const now = Date.now();
+    for (const absCandidate of files) {
+      stamps[normalizePathForKey(absCandidate)] = { at: now, contractMtime, decision: 'allow' };
+    }
+    writePrecheckStamps(stampPath, stamps);
+  }
+
+  return { decision: 'allow' };
+}
+
 function isApplyEditsCall(stdinObj) {
   const toolName = getHookToolName(stdinObj);
   if (/apply_edits$/i.test(toolName)) return true;
@@ -319,7 +710,7 @@ function resolveDirectImpeccableBin(agentsDir) {
   const version = fs.readFileSync(versionPath, 'utf8').trim();
   if (!version) return null;
   const arch = (/^ARM64$/i.test(process.env.PROCESSOR_ARCHITECTURE || '') || process.arch === 'arm64') ? 'arm64' : 'x64';
-  const home = process.env.IMPECCABLE_HOME || path.join(os.homedir(), '.impeccable');
+  const home = process.env.IMPECCABLE_HOME || path.join(getOs().homedir(), '.impeccable');
   const exePath = path.join(home, 'bin', version, 'impeccable.exe');
   const stampPath = `${exePath}.verified`;
   let exeStat;
@@ -356,7 +747,7 @@ function invokeImpeccableOnce(agentsDir, workspaceRoot, effectiveStdin) {
   const directExe = isWin ? resolveDirectImpeccableBin(agentsDir) : null;
   let res;
   if (directExe) {
-    res = spawnSync(directExe, ['hook'], {
+    res = getSpawnSync()(directExe, ['hook'], {
       cwd: workspaceRoot,
       input: effectiveStdin,
       encoding: 'utf8',
@@ -370,7 +761,7 @@ function invokeImpeccableOnce(agentsDir, workspaceRoot, effectiveStdin) {
     });
   } else if (isWin) {
     const comspec = process.env.ComSpec || 'cmd.exe';
-    res = spawnSync(comspec, ['/d', '/s', '/c', `""${scriptPath}" hook"`], {
+    res = getSpawnSync()(comspec, ['/d', '/s', '/c', `""${scriptPath}" hook"`], {
       cwd: workspaceRoot,
       input: effectiveStdin,
       encoding: 'utf8',
@@ -378,7 +769,7 @@ function invokeImpeccableOnce(agentsDir, workspaceRoot, effectiveStdin) {
       maxBuffer: 5 * 1024 * 1024,
     });
   } else {
-    res = spawnSync('sh', [scriptPath, 'hook'], {
+    res = getSpawnSync()('sh', [scriptPath, 'hook'], {
       cwd: workspaceRoot,
       input: effectiveStdin,
       encoding: 'utf8',
@@ -411,23 +802,115 @@ function normalizeImpeccableStdin(rawStdin, stdinObj) {
   return changed ? JSON.stringify(normalized) : rawStdin;
 }
 
-function runImpeccableResult(agentsDir, workspaceRoot, rawStdin, stdinObj, { isStop = false } = {}) {
-  if (isStop && shouldBypassStop(stdinObj)) return {};
-  if (!isStop && isNonApplyEditsMcpCall(stdinObj)) return {};
+const TASTESKILL_SKIP_DIR = /^(node_modules|\.git|\.taste-skill|\.next|\.astro|\.svelte-kit|\.cache)$/;
 
-  const targets = !isStop ? extractHookEditTargets(stdinObj, workspaceRoot) : null;
-  if (targets && targets.isApplyEdits) {
-    const uiFiles = targets.files.filter(f => UI_EXTENSIONS.has(path.extname(f).toLowerCase()));
-    if (uiFiles.length === 0) return {};
-    const outputs = uiFiles.map(absPath =>
+function hasDirtyMatchingFile(lines, extSet) {
+  if (!Array.isArray(lines)) return true;
+  for (const line of lines) {
+    if (!line || line.length < 4) continue;
+    const st = line.slice(0, 2);
+    if (st.includes('D')) continue;
+    const rel = line.slice(3).split(' -> ').pop().trim().replace(/^"|"$/g, '');
+    if (rel && extSet.has(path.extname(rel).toLowerCase())) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function hasTasteSkillMarkerIn(dir) {
+  const dot = path.join(dir, '.taste-skill');
+  try {
+    if (!fs.existsSync(dot)) return false;
+    return fs.existsSync(path.join(dot, 'build.json')) || fs.existsSync(path.join(dot, 'gate.json'));
+  } catch {
+    return true;
+  }
+}
+
+function hasArmedTasteSkillProject(workspaceRoot) {
+  const base = path.resolve(workspaceRoot);
+  if (hasTasteSkillMarkerIn(base)) return true;
+  let level = [base];
+  for (let i = 0; i < 2; i++) {
+    const next = [];
+    for (const d of level) {
+      let entries;
+      try {
+        entries = fs.readdirSync(d, { withFileTypes: true });
+      } catch {
+        continue;
+      }
+      for (const e of entries) {
+        if (!e.isDirectory()) continue;
+        if (TASTESKILL_SKIP_DIR.test(e.name)) continue;
+        if (i > 0 && e.name.startsWith('.')) continue;
+        if (next.length >= 400) break;
+        const child = path.join(d, e.name);
+        if (hasTasteSkillMarkerIn(child)) return true;
+        next.push(child);
+      }
+    }
+    level = next;
+    if (level.length === 0) break;
+  }
+  return false;
+}
+
+function extractPatchEditTargets(stdinObj, baseRoot) {
+  const tcArgs = parseMaybeJsonObject(stdinObj?.toolCall?.args) || parseMaybeJsonObject(stdinObj?.toolCall?.arguments);
+  const toolInput = parseMaybeJsonObject(stdinObj?.tool_input);
+  const inputObj = parseMaybeJsonObject(stdinObj?.input);
+  const patchSources = [
+    tcArgs?.patch, tcArgs?.input,
+    toolInput?.patch, toolInput?.input,
+    inputObj?.patch, inputObj?.input,
+    stdinObj?.patch,
+    typeof stdinObj?.tool_input === 'string' ? stdinObj.tool_input : null,
+    typeof stdinObj?.input === 'string' ? stdinObj.input : null,
+  ];
+  const out = [];
+  for (const patchText of patchSources) {
+    for (const p of extractPatchFiles(patchText)) {
+      out.push(path.isAbsolute(p) ? path.resolve(p) : path.resolve(baseRoot, p));
+    }
+  }
+  return out;
+}
+
+function resolveUiEditTargets(stdinObj, workspaceRoot) {
+  const targets = extractHookEditTargets(stdinObj, workspaceRoot);
+  if (targets.isMcpSkip) return { skip: true, effectiveCwd: targets.effectiveCwd, isApplyEdits: false, uiFiles: [] };
+  const allFiles = targets.files.length > 0
+    ? targets.files
+    : extractPatchEditTargets(stdinObj, targets.effectiveCwd || workspaceRoot);
+  const uiFiles = allFiles.filter(f => UI_EXTENSIONS.has(path.extname(f).toLowerCase()));
+  if (targets.isApplyEdits && uiFiles.length === 0) {
+    return { skip: true, effectiveCwd: targets.effectiveCwd, isApplyEdits: true, uiFiles: [] };
+  }
+  if (allFiles.length > 0 && uiFiles.length === 0) {
+    return { skip: true, effectiveCwd: targets.effectiveCwd, isApplyEdits: targets.isApplyEdits, uiFiles: [] };
+  }
+  return { skip: false, effectiveCwd: targets.effectiveCwd, isApplyEdits: targets.isApplyEdits, uiFiles };
+}
+
+function runImpeccableResult(agentsDir, workspaceRoot, rawStdin, stdinObj, { isStop = false, uiTargetInfo = null } = {}) {
+  if (isStop && shouldBypassStop(stdinObj)) return {};
+  if (!isStop && isNonMatchingEditTool(stdinObj)) return {};
+
+  const info = !isStop ? (uiTargetInfo || resolveUiEditTargets(stdinObj, workspaceRoot)) : null;
+  if (info && info.skip) return {};
+  if (info && info.isApplyEdits) {
+    if (info.uiFiles.length === 0) return {};
+    const outputs = info.uiFiles.map(absPath =>
       invokeImpeccableOnce(
         agentsDir,
-        targets.effectiveCwd,
+        info.effectiveCwd,
         JSON.stringify({
           ...stdinObj,
           tool_name: 'Edit',
           tool_input: { file_path: absPath },
-          cwd: targets.effectiveCwd,
+          cwd: info.effectiveCwd,
         })
       )
     );
@@ -439,48 +922,199 @@ function runImpeccableResult(agentsDir, workspaceRoot, rawStdin, stdinObj, { isS
 }
 
 function runImpeccable(agentsDir, workspaceRoot, rawStdin, stdinObj) {
-  const isStop = !getHookToolName(stdinObj);
+  const isStop = !getHookToolName(stdinObj) || stdinObj?.hook_event_name === 'Stop';
+  if (isStop && shouldBypassStop(stdinObj)) {
+    process.stdout.write('{}\n');
+    return;
+  }
   const result = runImpeccableResult(agentsDir, workspaceRoot, rawStdin, stdinObj, { isStop });
   process.stdout.write(JSON.stringify(result) + '\n');
 }
 
-function runCraftGateResult(agentsDir, workspaceRoot, stdinObj, phase) {
+function runCraftGateResult(agentsDir, workspaceRoot, stdinObj, phase, optsExtra = {}) {
   if (phase === 'stop' && shouldBypassStop(stdinObj)) return {};
-  if (phase === 'post-edit' && isNonApplyEditsMcpCall(stdinObj)) return {};
+  if (phase === 'post-edit' && isNonMatchingEditTool(stdinObj)) return {};
+  let files = [];
+  if (phase === 'post-edit') {
+    const info = optsExtra.uiTargetInfo || resolveUiEditTargets(stdinObj, workspaceRoot);
+    if (info.skip) return {};
+    if (info.uiFiles.length > 0) files = info.uiFiles;
+  } else if (phase === 'stop' && optsExtra.statusInfo && optsExtra.statusInfo.ok) {
+    if (!hasDirtyMatchingFile(optsExtra.statusInfo.lines, UI_EXTENSIONS)) return {};
+  }
   const gatePath = path.join(agentsDir, 'skills', 'anti-ai-slop', 'scripts', 'designer-craft-gate.cjs');
   if (!fs.existsSync(gatePath)) return {};
   const gate = require(gatePath);
-  const outcome = gate.runGate({ hook: 'antigravity', phase, files: [], json: false }, stdinObj, workspaceRoot);
+  const gateOpts = { hook: 'antigravity', phase, files, json: false };
+  if (phase === 'stop' && optsExtra.statusInfo && optsExtra.statusInfo.ok) {
+    gateOpts.statusLines = optsExtra.statusInfo.lines;
+    gateOpts.repoRoot = optsExtra.statusInfo.repoRoot;
+  }
+  const outcome = gate.runGate(gateOpts, stdinObj, workspaceRoot);
   return parseJsonSafe(outcome.stdout) || {};
 }
 
 function runCraftGate(agentsDir, workspaceRoot, _rawStdin, stdinObj, phase) {
-  const result = runCraftGateResult(agentsDir, workspaceRoot, stdinObj, phase);
+  const statusInfo = phase === 'stop' ? collectGitStatusLinesOnce(workspaceRoot) : null;
+  const result = runCraftGateResult(agentsDir, workspaceRoot, stdinObj, phase, { statusInfo });
   process.stdout.write(JSON.stringify(result) + '\n');
 }
 
-function runHarnessCodeGateResult(agentsDir, workspaceRoot, stdinObj, phase) {
+function runHarnessCodeGateResult(agentsDir, workspaceRoot, stdinObj, phase, statusLines = null) {
   if (phase === 'stop' && shouldBypassStop(stdinObj)) return {};
-  if (phase === 'post-edit' && isNonApplyEditsMcpCall(stdinObj)) return {};
+  if (phase === 'post-edit' && isNonMatchingEditTool(stdinObj)) return {};
+  if (phase === 'post-edit') {
+    const targets = extractHookEditTargets(stdinObj, workspaceRoot);
+    if (targets.files.length > 0 && !targets.files.some(f => CODE_EXTENSIONS.has(path.extname(f).toLowerCase()))) {
+      return {};
+    }
+  } else if (phase === 'stop' && Array.isArray(statusLines)) {
+    const hasCodeFile = statusLines.some(line => {
+      if (!line || line.length < 4) return false;
+      const st = line.slice(0, 2);
+      if (st.includes('D')) return false;
+      const rel = line.slice(3).split(' -> ').pop().trim().replace(/^"|"$/g, '');
+      return Boolean(rel) && CODE_EXTENSIONS.has(path.extname(rel).toLowerCase());
+    });
+    if (!hasCodeFile) return {};
+  }
   const gatePath = path.join(agentsDir, 'skills', 'continuous-agent-loop', 'scripts', 'harness-code-gate.cjs');
   if (!fs.existsSync(gatePath)) return {};
   const gate = require(gatePath);
-  const outcome = gate.runGate({ hook: 'antigravity', phase, files: [], json: false }, stdinObj, workspaceRoot);
+  const opts = { hook: 'antigravity', phase, files: [], json: false };
+  if (Array.isArray(statusLines)) opts.statusLines = statusLines;
+  const outcome = gate.runGate(opts, stdinObj, workspaceRoot);
   return parseJsonSafe(outcome.stdout) || {};
 }
 
-function runSwarmStopGuardResult(agentsDir, stdinObj) {
-  if (shouldBypassStop(stdinObj)) return {};
+function getSwarmDedupFile() {
+  return path.join(getOs().tmpdir(), 'agy-swarm-stop-dedup.json');
+}
+
+function runSwarmStopGuardMeta(agentsDir, stdinObj) {
+  if (shouldBypassStop(stdinObj)) return { verdict: {}, isWaitPark: false };
+  const transcriptPath = stdinObj?.transcriptPath || stdinObj?.transcript_path;
+  if (!transcriptPath || typeof transcriptPath !== 'string') return { verdict: {}, isWaitPark: false };
+  if (stdinObj && typeof stdinObj === 'object' && _swarmGuardMemCache.has(stdinObj)) {
+    return _swarmGuardMemCache.get(stdinObj);
+  }
+  let dedupKey = null;
+  let dedupStore = null;
+  try {
+    const st = fs.statSync(transcriptPath);
+    dedupKey = `${normalizePathForKey(transcriptPath)}|${Math.floor(st.mtimeMs)}|${st.size}`;
+  } catch {
+    // Missing transcript: skip swarm guard without loading module
+    return { verdict: {}, isWaitPark: false };
+  }
+  try {
+    const dedupFile = getSwarmDedupFile();
+    if (fs.existsSync(dedupFile)) {
+      dedupStore = JSON.parse(fs.readFileSync(dedupFile, 'utf8'));
+      const cached = dedupStore && dedupStore[dedupKey];
+      if (cached && typeof cached.at === 'number' && Date.now() - cached.at <= SWARM_DEDUP_TTL_MS) {
+        const meta = { verdict: cached.verdict || {}, isWaitPark: Boolean(cached.isWaitPark) };
+        if (stdinObj && typeof stdinObj === 'object') _swarmGuardMemCache.set(stdinObj, meta);
+        return meta;
+      }
+    }
+  } catch {
+    // Corrupt/unreadable dedup cache: ignore cache and evaluate guard fail-closed
+    dedupStore = null;
+  }
   const guardPath = path.join(agentsDir, 'scripts', 'swarm-stop-guard.cjs');
-  if (!fs.existsSync(guardPath)) return {};
+  if (!fs.existsSync(guardPath)) return { verdict: {}, isWaitPark: false };
   const guard = require(guardPath);
-  return guard.evaluateStop(stdinObj) || {};
+  const rawRes = typeof guard.evaluateStopWithMeta === 'function'
+    ? guard.evaluateStopWithMeta(stdinObj)
+    : { verdict: guard.evaluateStop(stdinObj), isWaitPark: false };
+  const meta = { verdict: rawRes?.verdict || {}, isWaitPark: Boolean(rawRes?.isWaitPark) };
+  if (stdinObj && typeof stdinObj === 'object') _swarmGuardMemCache.set(stdinObj, meta);
+  if (dedupKey) {
+    try {
+      const now = Date.now();
+      const next = {};
+      let count = 0;
+      if (dedupStore && typeof dedupStore === 'object') {
+        for (const [k, v] of Object.entries(dedupStore)) {
+          if (count >= 31) break;
+          if (v && typeof v.at === 'number' && now - v.at <= SWARM_DEDUP_TTL_MS) {
+            next[k] = v;
+            count++;
+          }
+        }
+      }
+      next[dedupKey] = { at: now, verdict: meta.verdict, isWaitPark: meta.isWaitPark };
+      fs.writeFileSync(getSwarmDedupFile(), JSON.stringify(next), 'utf8');
+    } catch {
+      // Non-fatal dedup write
+    }
+  }
+  return meta;
+}
+
+function runSwarmStopGuardResult(agentsDir, stdinObj) {
+  return runSwarmStopGuardMeta(agentsDir, stdinObj).verdict;
+}
+
+function collectGitStatusLinesOnce(workspaceRoot) {
+  const repoRoot = findGitRootFast(workspaceRoot);
+  if (!repoRoot) return null;
+  const st = getSpawnSync()(
+    'git',
+    ['-c', 'core.quotepath=false', 'status', '--porcelain', '--untracked-files=all'],
+    { cwd: repoRoot, encoding: 'utf8', windowsHide: true }
+  );
+  if (st.status !== 0) return null;
+  return {
+    ok: true,
+    repoRoot,
+    lines: String(st.stdout || '').split(/\r?\n/),
+  };
+}
+
+function runVerifyStatusCheckFast(agentsDir, workspaceRoot, rawStdin, stdinObj) {
+  if (shouldBypassStop(stdinObj)) return {};
+  const { root, worktreeRoot } = resolveHarnessRoots(workspaceRoot);
+  const harnessBase = path.join(root, HARNESS_DIR);
+  if (!fs.existsSync(harnessBase)) return {};
+  const taskId = resolveActiveTaskIdInProc(harnessBase, worktreeRoot, path.join(harnessBase, 'contracts'), null);
+  if (!taskId) return {};
+  const receiptFile = path.join(harnessBase, 'receipts', `${taskId}.json`);
+  if (!fs.existsSync(receiptFile)) {
+    return {
+      decision: 'continue',
+      reason: `[HARNESS STOP CHECK] Active contract "${taskId}" has no verification receipt (.harness/receipts/${taskId}.json). Run 'harness.mjs verify run --task ${taskId}' and checkpoint .harness/PROGRESS.md before finishing.`,
+    };
+  }
+  let receipt;
+  try {
+    receipt = JSON.parse(fs.readFileSync(receiptFile, 'utf8'));
+  } catch {
+    return {
+      decision: 'continue',
+      reason: `[HARNESS STOP CHECK] Active contract "${taskId}" has an unreadable verification receipt (.harness/receipts/${taskId}.json). Re-run 'harness.mjs verify run --task ${taskId}'.`,
+    };
+  }
+  if (receipt.status !== 'PASS') {
+    return {
+      decision: 'continue',
+      reason: `[HARNESS STOP CHECK] Active contract "${taskId}" verification receipt status is "${receipt.status || 'UNKNOWN'}" (expected "PASS"). Fix failures, re-run 'harness.mjs verify run --task ${taskId}', and checkpoint .harness/PROGRESS.md before finishing.`,
+    };
+  }
+  if (receipt.skeptic_verdict === 'REJECT') {
+    return {
+      decision: 'continue',
+      reason: `[HARNESS STOP CHECK] Active contract "${taskId}" was REJECTED by Cold-Context Skeptic (${receipt.skeptic_reason || 'blocking issues unresolved'}). Fix issues, re-run 'harness.mjs verify run --task ${taskId}', and re-stamp skeptic before finishing.`,
+    };
+  }
+  return runHarnessCliResult(agentsDir, workspaceRoot, rawStdin, ['verify', 'status-check', '--hook', 'antigravity']);
 }
 
 function runHarnessCliResult(agentsDir, workspaceRoot, rawStdin, args) {
   const harnessPath = path.join(agentsDir, 'skills', 'continuous-agent-loop', 'scripts', 'harness.mjs');
   if (!fs.existsSync(harnessPath)) return {};
-  const res = spawnSync(process.execPath, [harnessPath, ...args], {
+  const res = getSpawnSync()(process.execPath, [harnessPath, ...args], {
     cwd: workspaceRoot,
     input: rawStdin,
     encoding: 'utf8',
@@ -494,8 +1128,9 @@ function runTasteskillGateResult(agentsDir, workspaceRoot, rawStdin, stdinObj) {
   if (shouldBypassStop(stdinObj)) return {};
   const gatePath = path.join(agentsDir, 'skills', 'design-taste-frontend', 'scripts', 'gate.mjs');
   if (!fs.existsSync(gatePath)) return {};
+  if (!hasArmedTasteSkillProject(workspaceRoot)) return {};
 
-  const res = spawnSync(process.execPath, [gatePath, '--hook', 'antigravity'], {
+  const res = getSpawnSync()(process.execPath, [gatePath, '--hook', 'antigravity'], {
     cwd: workspaceRoot,
     input: rawStdin,
     encoding: 'utf8',
@@ -511,29 +1146,17 @@ function runTasteskillGate(agentsDir, workspaceRoot, rawStdin, stdinObj) {
   process.stdout.write(JSON.stringify(result) + '\n');
 }
 
-function runAvoidAiWritingResult(agentsDir, workspaceRoot, stdinObj) {
+function runAvoidAiWritingResult(agentsDir, workspaceRoot, stdinObj, statusInfo = undefined) {
   if (shouldBypassStop(stdinObj)) return {};
 
   const gatePath = path.join(agentsDir, 'skills', 'avoid-ai-writing', 'bin', 'avoid-ai-writing-gate.js');
   if (!fs.existsSync(gatePath)) return {};
 
-  const top = spawnSync('git', ['rev-parse', '--show-toplevel'], {
-    cwd: workspaceRoot,
-    encoding: 'utf8',
-    windowsHide: true,
-  });
-  if (top.status !== 0 || !String(top.stdout || '').trim()) return {};
+  const resolvedStatus = statusInfo === undefined ? collectGitStatusLinesOnce(workspaceRoot) : statusInfo;
+  if (!resolvedStatus || !resolvedStatus.ok) return {};
+  const { repoRoot, lines } = resolvedStatus;
 
-  const repoRoot = path.resolve(top.stdout.trim());
-  const st = spawnSync(
-    'git',
-    ['-c', 'core.quotepath=false', 'status', '--porcelain', '--untracked-files=all'],
-    { cwd: repoRoot, encoding: 'utf8', windowsHide: true }
-  );
-  if (st.status !== 0) return {};
-
-  const files = String(st.stdout || '')
-    .split(/\r?\n/)
+  const files = lines
     .map(line => line.slice(3).split(' -> ').pop().trim().replace(/^"|"$/g, ''))
     .filter(rel => {
       if (!rel) return false;
@@ -546,7 +1169,7 @@ function runAvoidAiWritingResult(agentsDir, workspaceRoot, stdinObj) {
 
   if (files.length === 0) return {};
 
-  const res = spawnSync(
+  const res = getSpawnSync()(
     process.execPath,
     [
       gatePath,
@@ -621,7 +1244,7 @@ function readDesignerMemoryBrief(agentsDir, workspaceRoot, maxBytes = 600) {
   ];
   if (entries.length === 0) return '';
   const gitTokens = new Set();
-  const gitRes = spawnSync('git', ['status', '--porcelain'], { cwd: workspaceRoot, encoding: 'utf8' });
+  const gitRes = getSpawnSync()('git', ['status', '--porcelain'], { cwd: workspaceRoot, encoding: 'utf8', windowsHide: true });
   if (gitRes.status === 0 && gitRes.stdout) {
     for (const part of gitRes.stdout.toLowerCase().split(/[^a-z0-9]+/)) {
       if (part.length >= 3) gitTokens.add(part);
@@ -661,13 +1284,14 @@ function runMemoryBrief(agentsDir, workspaceRoot, rawStdin) {
     return;
   }
 
-  const res = spawnSync(
+  const res = getSpawnSync()(
     process.execPath,
     [harnessPath, 'memory', 'brief', '--hook', 'antigravity'],
     {
       cwd: workspaceRoot,
       input: rawStdin,
       encoding: 'utf8',
+      windowsHide: true,
       maxBuffer: 2 * 1024 * 1024,
     }
   );
@@ -696,33 +1320,52 @@ async function main() {
     } else if (mode === 'memory-brief') {
       runMemoryBrief(agentsDir, workspaceRoot, rawStdin);
     } else if (mode === 'craft-gate-edit-bundle') {
-      if (isNonApplyEditsMcpCall(stdinObj)) {
+      if (isNonMatchingEditTool(stdinObj)) {
         process.stdout.write('{}\n');
       } else {
-        const merged = mergeHookOutputs([
-          runImpeccableResult(agentsDir, workspaceRoot, rawStdin, stdinObj, { isStop: false }),
-          runCraftGateResult(agentsDir, workspaceRoot, stdinObj, 'post-edit'),
-        ], 'post-edit');
-        process.stdout.write(JSON.stringify(merged) + '\n');
+        const uiTargetInfo = resolveUiEditTargets(stdinObj, workspaceRoot);
+        if (uiTargetInfo.skip) {
+          process.stdout.write('{}\n');
+        } else {
+          const merged = mergeHookOutputs([
+            runImpeccableResult(agentsDir, workspaceRoot, rawStdin, stdinObj, { isStop: false, uiTargetInfo }),
+            runCraftGateResult(agentsDir, workspaceRoot, stdinObj, 'post-edit', { uiTargetInfo }),
+          ], 'post-edit');
+          process.stdout.write(JSON.stringify(merged) + '\n');
+        }
       }
     } else if (mode === 'craft-gate-stop-bundle') {
       if (shouldBypassStop(stdinObj)) {
         process.stdout.write('{}\n');
       } else {
-        const merged = mergeHookOutputs([
-          runImpeccableResult(agentsDir, workspaceRoot, rawStdin, stdinObj, { isStop: true }),
-          runCraftGateResult(agentsDir, workspaceRoot, stdinObj, 'stop'),
-          runTasteskillGateResult(agentsDir, workspaceRoot, rawStdin, stdinObj),
-          runAvoidAiWritingResult(agentsDir, workspaceRoot, stdinObj),
-          runSwarmStopGuardResult(agentsDir, stdinObj),
-        ], 'stop');
-        process.stdout.write(JSON.stringify(merged) + '\n');
+        const swarmMeta = runSwarmStopGuardMeta(agentsDir, stdinObj);
+        if (swarmMeta.isWaitPark) {
+          process.stdout.write('{}\n');
+        } else {
+          const statusInfo = collectGitStatusLinesOnce(workspaceRoot);
+          const hasUiDirty = !statusInfo || !statusInfo.ok || hasDirtyMatchingFile(statusInfo.lines, UI_EXTENSIONS);
+          const merged = mergeHookOutputs([
+            hasUiDirty ? runImpeccableResult(agentsDir, workspaceRoot, rawStdin, stdinObj, { isStop: true }) : {},
+            hasUiDirty ? runCraftGateResult(agentsDir, workspaceRoot, stdinObj, 'stop', { statusInfo }) : {},
+            runTasteskillGateResult(agentsDir, workspaceRoot, rawStdin, stdinObj),
+            runAvoidAiWritingResult(agentsDir, workspaceRoot, stdinObj, statusInfo),
+            swarmMeta.verdict,
+          ], 'stop');
+          process.stdout.write(JSON.stringify(merged) + '\n');
+        }
       }
-    } else if (mode === 'harness-post-edit-bundle') {
-      if (isNonApplyEditsMcpCall(stdinObj)) {
+    } else if (mode === 'harness-pre-edit-bundle') {
+      if (isNonMatchingEditTool(stdinObj)) {
         process.stdout.write('{"decision":"allow"}\n');
       } else {
-        const sensorRes = runHarnessCliResult(agentsDir, workspaceRoot, rawStdin, ['sensor', 'check-file', '--hook', 'antigravity']);
+        const sensorRes = runSensorCheckFileFast(workspaceRoot, stdinObj, { phase: 'pre-edit' });
+        process.stdout.write(JSON.stringify(sensorRes) + '\n');
+      }
+    } else if (mode === 'harness-post-edit-bundle') {
+      if (isNonMatchingEditTool(stdinObj)) {
+        process.stdout.write('{"decision":"allow"}\n');
+      } else {
+        const sensorRes = runSensorCheckFileFast(workspaceRoot, stdinObj, { phase: 'post-edit' });
         const merged = sensorRes.decision === 'deny'
           ? sensorRes
           : mergeHookOutputs([sensorRes, runHarnessCodeGateResult(agentsDir, workspaceRoot, stdinObj, 'post-edit')], 'post-edit');
@@ -732,12 +1375,18 @@ async function main() {
       if (shouldBypassStop(stdinObj)) {
         process.stdout.write('{}\n');
       } else {
-        const merged = mergeHookOutputs([
-          runSwarmStopGuardResult(agentsDir, stdinObj),
-          runHarnessCliResult(agentsDir, workspaceRoot, rawStdin, ['verify', 'status-check', '--hook', 'antigravity']),
-          runHarnessCodeGateResult(agentsDir, workspaceRoot, stdinObj, 'stop'),
-        ], 'stop');
-        process.stdout.write(JSON.stringify(merged) + '\n');
+        const swarmMeta = runSwarmStopGuardMeta(agentsDir, stdinObj);
+        if (swarmMeta.isWaitPark) {
+          process.stdout.write('{}\n');
+        } else {
+          const statusInfo = collectGitStatusLinesOnce(workspaceRoot);
+          const merged = mergeHookOutputs([
+            swarmMeta.verdict,
+            runVerifyStatusCheckFast(agentsDir, workspaceRoot, rawStdin, stdinObj),
+            runHarnessCodeGateResult(agentsDir, workspaceRoot, stdinObj, 'stop', statusInfo ? statusInfo.lines : null),
+          ], 'stop');
+          process.stdout.write(JSON.stringify(merged) + '\n');
+        }
       }
     } else {
       process.stdout.write('{}\n');
@@ -752,4 +1401,16 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { main, resolveWorkspaceRoot, extractHookEditTargets, isNonApplyEditsMcpCall, mergeHookOutputs };
+module.exports = {
+  main,
+  resolveWorkspaceRoot,
+  extractHookEditTargets,
+  isNonApplyEditsMcpCall,
+  isNonMatchingEditTool,
+  runSensorCheckFileFast,
+  runSwarmStopGuardMeta,
+  hasArmedTasteSkillProject,
+  hasDirtyMatchingFile,
+  resolveUiEditTargets,
+  mergeHookOutputs,
+};

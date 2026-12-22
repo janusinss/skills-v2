@@ -31,7 +31,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "5fbcade84640d67aaca2b3b5957fbd9e07b48d3e7c66c745410006daa12721ad"
+      "contentHash": "e75c4bae4ec07c8e15e822ac36add92624410828d3162f1e2f966a9416bd0f65"
     },
     "api-patterns": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -183,7 +183,7 @@
       "commit": "794513ac4b188d2bca645a9e44e258c89c8ba92e",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "517571d2afab81a448360f70737f0f169262453a5ae93a5d61247706fccb4c19"
+      "contentHash": "1cf0d6c48ed72289c1ef6bdf752d6cdc724d9d5f1d87cbfe186a39f8f396ce28"
     },
     "database-design": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -303,7 +303,7 @@
       "commit": null,
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "5969444fa67db05c2984af5789e761abbc3b73c9d4dc7490b1f70fc9810dfbb0"
+      "contentHash": "979791150aa127fb836b8a6e8403b2d5e4be2e4bf7531bd60ce5077dbe37afd1"
     },
     "lint-and-validate": {
       "source": "sickn33/antigravity-awesome-skills",
