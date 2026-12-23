@@ -614,8 +614,8 @@
       "sourceType": "github",
       "commit": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd",
       "license": "CC-BY-4.0",
-      "modified": "description/references updated in skills-v2",
-      "contentHash": "23ab4b2c15c1f255839e3324cddd2a925d8875da15fb15472c1334af21a01485"
+      "modified": "description rewritten + SKILL.md split verbatim into references/ in skills-v2",
+      "contentHash": "65562184a3d2c6f5972f8c3575368dc6748dea4ff5f04bb5e507fd0561d32088"
     },
     "untangle-codebase": {
       "source": "caldoai/skills",

@@ -5,6 +5,7 @@ Track A/B/C & scrims: [frontend.md](frontend.md#conflict-tie-breaker-table). Mec
 ## 1. Layout & Radii
 - `box-sizing: border-box`, `min-width: 0` on flex/grid text items, `scrollbar-gutter: stable`, `overflow-x: auto` mobile tables; [tailwind-patterns](../skills/tailwind-patterns/SKILL.md) v4 `@theme` & `@container` + [responsive-strategy](../skills/responsive-strategy/SKILL.md).
 - Header `<80px`, `<=768px` collapse; fixed-header heroes add `padding-top: calc(var(--header-height, 4rem) + var(--space-lg, 1.5rem))` (omit on sticky/full-bleed/dashboards). Radii: controls `4–6px` < containers `12–16px`, `R_inner = Math.max(0, R_outer - Padding)`.
+- **Macro Breathing & Surfaces:** Keep `>=35–45%` open canvas on marketing and editorial sections with desktop vertical section rhythm `clamp(5rem, 10vh, 9rem)`, prefer unboxed typographic bands over default bordered card grids, and hold `1` focal subject per viewport. Use OKLCH perceptual elevation and surface steps paired with `1px` hairline luminance borders instead of heavy drop shadows.
 
 ## 2. Type & Readability
 - `65ch–75ch` measure, font smoothing, `text-overflow: ellipsis` + `title`/disclosure, WCAG AA (`>=4.5:1` body, `>=3:1` large).
@@ -35,4 +36,5 @@ Track A/B/C & scrims: [frontend.md](frontend.md#conflict-tie-breaker-table). Mec
   agent-browser --cdp $CDP --pin-tab batch --bail --json "fill @e1 val" "click @e2" "snapshot -i --delta" "errors" "console"
   node $PW --audit --cdp $CDP --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y
   ```
+- **Cold Visual Loop (Full 4-Stage builds; skip Fast Path 1-file tweaks):** Treat Pass 1 as a working first draft. Render `375px` and `1440px` PNGs plus a short interaction motion clip or keyframe strip (Record -> Rebuild -> Review motion QA), and pass only those captures and `DESIGN.md` (zero builder prose or production notes, preventing lenient grading) to a fresh critic subagent to flag what looks AI-generated, cramped, clipped, or janky. Fix the worst defects and run a blind A/B check between old and new renders, keeping the revision only if it wins (**2 rounds max**).
 - **Short-Laptop (`1366x768`):** Add for text-over-media/layered visuals.

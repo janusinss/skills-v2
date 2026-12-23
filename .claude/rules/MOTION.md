@@ -12,10 +12,15 @@
 ## 2. Track B: React 19, Springs & Budgets
 - **Islands:** `"use client"` on leaf `motion/react` islands (`viewport={{ once: true, amount: "some" }}`, `<MotionConfig reducedMotion="user">`). Scope GSAP with `gsap.context()`+`ctx.revert()` or `useGSAP`, plus `gsap.matchMedia()`.
 - **Springs (`stiffness/damping`):** Gentle `120/14` (reveals) · Snappy `280/20` (tabs/buttons) · Bouncy `400/12` (`<=300ms` celebratory only; banned A/C).
-- **Budget:** `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or transition (`<=500ms`) + 2–3 scroll moments. `Persuade`: 1 hero + 1–2 scroll moments.
+- **Budget & Target:** Global restraint floor: **1 Signature + 2–4 Quiet Supports (`<=1` heavy)**, sustaining **`60fps` on a laptop** for interactive web motion (avoid heavy offline-style shaders). `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or transition (`<=500ms`) + 2–3 scroll moments. `Persuade`: 1 hero + 1–2 scroll moments.
 
 ## 3. Hygiene (All Tracks)
-- Skip entrances on frequent tools, anchor menus to trigger `transform-origin`, cap mobile (`320–430px`) drift at `16–32px`, clear `will-change` on settle, pause off-screen RAF/canvas, follow [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) scroll bans.
+- **4 Motion Laws (Emil Kowalski):**
+  1. `0 ms` instant response on high-frequency and keyboard controls (`Cmd/Ctrl+K` palettes, menus, tabs — zero entrance animation).
+  2. Cap animated `filter: blur()` at `<=20px` to prevent `>25 ms` jank frames.
+  3. Treat `will-change` as a last resort only (do not sprinkle it preemptively; clear on settle).
+  4. Keep transitions interruptible (do not disable or lock controls mid-animation).
+- Anchor menus to trigger `transform-origin`, cap mobile (`320–430px`) drift at `16–32px`, pause off-screen RAF/canvas, and follow [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) scroll bans.
 
 ## 4. Surgical Reduced-Motion (Zero `*` Wipe)
 ```css

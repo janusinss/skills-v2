@@ -28,6 +28,8 @@ Instructions, operating rules, and creative UI/UX workspace routing for Anthropi
 | **4** | `haiku`, `high` (read-only) | `explorer` |
 
 - **Guard**: `SubagentStop` runs `node .claude/scripts/swarm-subagent-guard.cjs`.
+- **Test Cadence**: Run tests for changed files once and the full suite once at the end; skip extra benchmarks or re-running passing tests unless asked.
+- **Independent Judgment**: Do independent thinking in multi-agent reviews; verify claims directly rather than blindly deferring to another agent's objection.
 
 ## 5. 4-Stage Creative Loop
 1. **Direction**: Track A/B/C, `DESIGN.md` (`taste`/`extract`/`be-delusional`).

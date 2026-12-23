@@ -17,10 +17,15 @@ description: 3-Track motion router, React 19/GSAP lifecycle, GPU hygiene, and su
 ## 2. Track B: React 19, Springs & Budgets
 - **Islands:** `"use client"` on leaf `motion/react` islands (`viewport={{ once: true, amount: "some" }}`, `<MotionConfig reducedMotion="user">`). Scope GSAP with `gsap.context()`+`ctx.revert()` or `useGSAP`, plus `gsap.matchMedia()`.
 - **Springs (`stiffness/damping`):** Gentle `120/14` (reveals) · Snappy `280/20` (tabs/buttons) · Bouncy `400/12` (`<=300ms` celebratory only; banned A/C).
-- **Budget:** `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or transition (`<=500ms`) + 2–3 scroll moments. `Persuade`: 1 hero + 1–2 scroll moments.<!-- edition-agy-only-start --> NB3 `<RelightCanvas>`/1 `<MorphCanvas>`: [engine-router-and-qa.md](../skills/nano-banana-parallax/references/engine-router-and-qa.md) ([parallax](../skills/nano-banana-parallax/SKILL.md) · [assets](../skills/nano-banana-assets/SKILL.md)).<!-- edition-agy-only-end -->
+- **Budget & Target:** Global restraint floor: **1 Signature + 2–4 Quiet Supports (`<=1` heavy)**, sustaining **`60fps` on a laptop** for interactive web motion (avoid heavy offline-style shaders). `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or transition (`<=500ms`) + 2–3 scroll moments. `Persuade`: 1 hero + 1–2 scroll moments.<!-- edition-agy-only-start --> NB3 `<RelightCanvas>`/1 `<MorphCanvas>`: [engine-router-and-qa.md](../skills/nano-banana-parallax/references/engine-router-and-qa.md) ([parallax](../skills/nano-banana-parallax/SKILL.md) · [assets](../skills/nano-banana-assets/SKILL.md)).<!-- edition-agy-only-end -->
 
 ## 3. Hygiene (All Tracks)
-- Skip entrances on frequent tools, anchor menus to trigger `transform-origin`, cap mobile (`320–430px`) drift at `16–32px`, clear `will-change` on settle, pause off-screen RAF/canvas, follow [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) scroll bans.
+- **4 Motion Laws (Emil Kowalski):**
+  1. `0 ms` instant response on high-frequency and keyboard controls (`Cmd/Ctrl+K` palettes, menus, tabs — zero entrance animation).
+  2. Cap animated `filter: blur()` at `<=20px` to prevent `>25 ms` jank frames.
+  3. Treat `will-change` as a last resort only (do not sprinkle it preemptively; clear on settle).
+  4. Keep transitions interruptible (do not disable or lock controls mid-animation).
+- Anchor menus to trigger `transform-origin`, cap mobile (`320–430px`) drift at `16–32px`, pause off-screen RAF/canvas, and follow [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) scroll bans.
 
 ## 4. Surgical Reduced-Motion (Zero `*` Wipe)
 <!-- why: Universal * { animation: none !important } breaks Track A paused loops (--m-still) and kills purposeful color/opacity feedback | repro: node .agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs --phase stop | expires: never -->

@@ -16,18 +16,20 @@ Instructions, operating rules, and engineering workspace routing for Anthropic C
 - **Warm CDP**: [pw](.claude/skills/playwright-skill/SKILL.md) (`--daemon cdp --audit --no-screenshots`) + [ab](.claude/skills/agent-browser/SKILL.md) (`--cdp`). No scratch `.js`; artifacts in `scratch/`; `e2e-runner` owns CI.
 
 ## 4. `/swarm` & Model Routing
-- **Skills-First & Advisor-First Routing**: Default to Skills for domain checklists; delegate specialized lifecycle work to [.claude/agents/](.claude/agents/) via `@<agent>` or slash commands (`/swarm`, `/learn`, `/plan`, `/tdd`, `/audit`, `/review`, `/eval`, `/contract`, `/verify`, `/flywheel`), or coordinate parallel `Agent` subagents (`isolation: "worktree"` for writers) via `/swarm` per [.claude/rules/swarm.md](.claude/rules/swarm.md).
-- **Coordinator (UI Lead)**: Run `/swarm` on `sonnet` (preserving user UI effort; omit command `model:` frontmatter to protect prompt cache) with user-global `"advisorModel": "opus"` in `~/.claude/settings.json`. Zero `model: opus` frontmatter; reserve `Agent(model: "opus")` strictly for Strike-2 escalations after Opus advisor fails twice.
+- **Routing**: Skills for checklists; [.claude/agents/](.claude/agents/) via `@<agent>` or `/swarm`, `/learn`, `/plan`, `/tdd`, `/audit`, `/review`, `/eval`, `/contract`, `/verify`, `/flywheel`; parallel `Agent` (`isolation: "worktree"` for writers) per [.claude/rules/swarm.md](.claude/rules/swarm.md).
+- **Coordinator**: `/swarm` on `sonnet` (omit command `model:`) + `"advisorModel": "opus"` in `~/.claude/settings.json`; zero `model: opus` frontmatter; reserve `Agent(model: "opus")` for Strike-2 after 2 advisor fails.
 
-| Rung | Claude Code Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
+| Rung | Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
 | :--- | :--- | :--- |
-| **Rung 1** *(Architects)* | `model: sonnet`, `effort: high` (+ Opus advisor) | `architect` |
-| **Rung 2** *(Review, Security & Complex)* | `model: sonnet`, `effort: high` (+ Opus advisor) | `code-reviewer`, `agent-evaluator`, `security-auditor`, `skeptic`, `tdd-guide`, `penetration-tester` |
-| **Rung 3** *(Routine Builders)* | `model: sonnet`, `effort: medium` (+ Opus advisor) | `build-resolver`, `e2e-runner` |
-| **Rung 4** *(Recon)* | `model: haiku`, `effort: high` | `explorer` (fast read-only recon; never plans or edits) |
+| **1** | `sonnet`, `high` (+ Opus advisor) | `architect` |
+| **2** | `sonnet`, `high` (+ Opus advisor) | `code-reviewer`, `agent-evaluator`, `security-auditor`, `skeptic`, `tdd-guide`, `penetration-tester` |
+| **3** | `sonnet`, `medium` (+ Opus advisor) | `build-resolver`, `e2e-runner` |
+| **4** | `haiku`, `high` (read-only) | `explorer` |
 
-- **Closure Guard**: Native `SubagentStop` hook (`node .claude/scripts/swarm-subagent-guard.cjs`) verifies every subagent reports modified files or verified findings before closing.
-- **Mandatory Triggers**: `@explorer` (`>= 3` files) -> `@architect` (non-trivial design/plan) -> `@tdd-guide` / `@build-resolver` / `@e2e-runner` (TDD, build repair, CI E2E) -> `@code-reviewer` + `@security-auditor` (+ `@penetration-tester` on auth/API/input) -> `@skeptic` / `@agent-evaluator` (cold verification before delivery).
+- **Guard**: `SubagentStop` (`node .claude/scripts/swarm-subagent-guard.cjs`) verifies reported files/findings.
+- **Triggers**: `@explorer` (`>=3` files) -> `@architect` -> `@tdd-guide`/`@build-resolver`/`@e2e-runner` -> `@code-reviewer`+`@security-auditor` (+`@penetration-tester` auth/API/input) -> `@skeptic`/`@agent-evaluator`.
+- **Test Cadence**: Run tests for changed files once and the full suite once at the end; skip extra benchmarks or re-running passing tests unless asked.
+- **Independent Judgment**: Do independent thinking in multi-agent reviews; verify claims directly rather than blindly deferring to another agent's objection.
 
 ## 5. 6-Stage Harness
 Via [continuous-agent-loop](.claude/skills/continuous-agent-loop/SKILL.md) (`harness.mjs`):
