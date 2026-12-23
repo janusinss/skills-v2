@@ -54,8 +54,8 @@
       "sourceType": "github",
       "commit": "7b8bf79125ce839b775cb5d538976f041ebaa3e2",
       "license": "Apache-2.0",
-      "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "e2760a38675dd621e9ecc42c896c5db407b9d085cd488ad6377a96c46b104e68"
+      "modified": "description rewritten (skills-v2 phase 4); SKILL.md split verbatim into references/ in skills-v2",
+      "contentHash": "6d77ca71b6aaad339be466367f5b14fad1099d5567a42912dcdd51e5b6707a4b"
     },
     "architecture-decision-records": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -94,8 +94,8 @@
       "sourceType": "github",
       "commit": "e65f9c29fcaea67f3f60f3a868e3facf2f37dd97",
       "license": "MIT",
-      "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "640d46490f387a95d26edf14253a474b61d92a7eb51856ee868f59f96e4adbdd"
+      "modified": "description rewritten (skills-v2 phase 4); SKILL.md split verbatim into references/ in skills-v2",
+      "contentHash": "f3addfd01e53a3a8e167a988e6357546f1dc64e1b93c483bd91e668cecc8c9b5"
     },
     "backend-dev-guidelines": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -134,8 +134,8 @@
       "sourceType": "github",
       "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
       "license": "Apache-2.0",
-      "modified": "description/references updated in skills-v2",
-      "contentHash": "c9a93e97e8037d9ddfc86a61004bc739d18d3a4f1552a5b63fea3805336c5620"
+      "modified": "description/references updated; SKILL.md split verbatim into references/ in skills-v2",
+      "contentHash": "e0629ed878b1f7251ae30cffcd0ce8b1d45ca5079f6336d67e18868fc90a8db6"
     },
     "ci-security-scanning-with-strix": {
       "source": "usestrix/strix",
@@ -294,8 +294,8 @@
       "sourceType": "github",
       "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
       "license": "MIT",
-      "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "02c99723f7ff2fc8150549c486ee816ab706d7663d3b5e5ef91137cb375ea31d"
+      "modified": "description rewritten (skills-v2 phase 4); SKILL.md split verbatim into references/ in skills-v2",
+      "contentHash": "dc0bc4b0187f6abe871eae8f6896c9db9f6eec1a3008f349d46d7fa1e6b10161"
     },
     "impeccable": {
       "source": "pbakaus/impeccable",
@@ -327,7 +327,7 @@
       "commit": "2c5958ecac7cee2b583967a2c4981d0f4a75c579",
       "license": "Apache-2.0",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "335a98501cfc15d8a6f1e7f21f5aa3ef3da6602db9f70c543b52705e693d0d8a"
+      "contentHash": "410b6120ebb3ab4dc6e196cf4072cd8f970444296e70b037c42427fa333ce47f"
     },
     "modern-web-guidance": {
       "source": "GoogleChrome/modern-web-guidance",
@@ -366,8 +366,8 @@
       "sourceType": "github",
       "commit": "482f4ef68d6faf4daca4443aca7a63d073f8f21d",
       "license": "Apache-2.0",
-      "modified": "description/references updated in skills-v2",
-      "contentHash": "8ca6de2614bd222094b91e26cc83a8dc6e24e75732884f40630c00f04ca90b8b"
+      "modified": "description/references updated; SKILL.md split verbatim into references/ in skills-v2",
+      "contentHash": "71d492d2d1858e5eaa6750b7c8abefd7279d01aedf948ad75035866bf5fbe88c"
     },
     "nextjs-app-router-patterns": {
       "source": "sickn33/antigravity-awesome-skills",
@@ -510,8 +510,8 @@
       "sourceType": "github",
       "commit": "63f63a8ae0d8cafcf26c31509aab0cf95c485395",
       "license": "MIT",
-      "modified": "description compressed, UI_Always.md tie-breaker added, dead sibling-skill refs remapped in skills-v2",
-      "contentHash": "8aa61d51925fcfcc6a827115b584ed86091f3bcffbb0d11f10e00dacdee7065e"
+      "modified": "description compressed, UI_Always.md tie-breaker added, dead sibling-skill refs remapped; SKILL.md split verbatim into references/ in skills-v2",
+      "contentHash": "f5fe3e7d0df57eb7bd104ce1194b548614d82380ebfdab2681ad8c4e3083ba38"
     },
     "scrollytelling": {
       "source": "basementstudio/scrollytelling",
@@ -526,8 +526,8 @@
       "sourceType": "github",
       "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
       "license": "MIT",
-      "modified": "description rewritten (skills-v2 phase 4)",
-      "contentHash": "eef128030db0948588b46fa04d5dfc4ae91b4ee98086aa0c515e97918d57eb60"
+      "modified": "description rewritten (skills-v2 phase 4); SKILL.md split verbatim into references/ in skills-v2",
+      "contentHash": "e8b138fee5857632ed6446f8e65f3e3fd514b0856e112cc3e5e55b50a8104453"
     },
     "seo-audit": {
       "source": "sickn33/antigravity-awesome-skills",
