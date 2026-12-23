@@ -47,7 +47,10 @@ const crossEditionLeakPatterns = [
   { label: 'nano-banana.md', regex: /\bnano-banana\.md\b/i },
   { label: 'nano-banana-assets', regex: /\bnano-banana-assets\b/i },
   { label: 'nano-banana-parallax', regex: /\bnano-banana-parallax\b/i },
-  { label: 'flow.google.com', regex: /flow\.google\.com/i }
+  { label: 'flow.google.com', regex: /flow\.google\.com/i },
+  { label: 'agy-fast-mcp', regex: /\bagy-fast-mcp\b/i },
+  { label: 'agy-dart', regex: /\bagy-dart\b/i },
+  { label: 'read_slices', regex: /\bread_slices\b/ }
 ];
 
 const harnessLeakPatterns = [

@@ -119,6 +119,9 @@ const policyLeakChecks = [
   { pattern: /\bnano-banana-assets\b/i, message: 'leaks AGY-only nano-banana-assets' },
   { pattern: /\bnano-banana-parallax\b/i, message: 'leaks AGY-only nano-banana-parallax' },
   { pattern: /flow\.google\.com/i, message: 'leaks AGY-only flow.google.com' },
+  { pattern: /\bagy-fast-mcp\b/i, message: 'leaks AGY-only agy-fast-mcp' },
+  { pattern: /\bagy-dart\b/i, message: 'leaks AGY-only agy-dart' },
+  { pattern: /\bread_slices\b/, message: 'leaks AGY-only read_slices' },
 ];
 
 const harnessLeakChecks = [
@@ -185,6 +188,9 @@ const ruleLeakChecks = [
   { pattern: /\bnano-banana-assets\b/i, message: 'leaks AGY-only nano-banana-assets' },
   { pattern: /\bnano-banana-parallax\b/i, message: 'leaks AGY-only nano-banana-parallax' },
   { pattern: /flow\.google\.com/i, message: 'leaks AGY-only flow.google.com' },
+  { pattern: /\bagy-fast-mcp\b/i, message: 'leaks AGY-only agy-fast-mcp' },
+  { pattern: /\bagy-dart\b/i, message: 'leaks AGY-only agy-dart' },
+  { pattern: /\bread_slices\b/, message: 'leaks AGY-only read_slices' },
 ];
 
 const agentLeakChecks = [

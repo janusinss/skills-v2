@@ -3,17 +3,17 @@
 Instructions, operating rules, and engineering workspace routing for Anthropic Claude Code.
 
 ## 1. Rules
-- **Action First**: Tool call, path, or diff on Line 1; zero intros/recaps/hedges. Max 5 items/list. Errors: **Location**, **Cause**, **Fix**.
-- **Risk Gate**: **Fast Path** (1 file, `<20` lines, low risk) uses `PostToolUse`/`Stop` CPU hooks, zero subagents. **Full 6-Stage** (`>=3` modules, auth/sec/DB migration, or Strike-1 fail) runs contract -> receipt -> cold `skeptic`.
-- **State/Breaker**: Read [learned-invariants.md](.claude/rules/learned-invariants.md) + `.harness/PROGRESS.md` on Full Path; log via `/learn` + `checkpoint`. Strike 2 -> `brain` (`architect`). Strike 3 -> STOP, ask before revert, give **Invalid Assumption** + **Diagnostic Check**.
+- **Action First**: Tool/path/diff Line 1; no intros/recaps/hedges. <=5 items/list. Errors: **Location**, **Cause**, **Fix**.
+- **Batching**: Batch independent reads, searches, and checks in 1 parallel tool turn; use outlines + bounded line ranges over full files.
+- **Risk Gate**: **Fast** (1 file, `<20` lines, low risk): `PostToolUse`/`Stop` CPU hooks, 0 subagents. **Full 6-Stage** (`>=3` modules, auth/sec/DB migration, Strike-1 fail): contract->receipt->cold `skeptic`.
+- **State/Breaker**: Read [learned-invariants.md](.claude/rules/learned-invariants.md)+`.harness/PROGRESS.md` on Full Path; `/learn`+`checkpoint`. Strike 2->`brain` (`architect`). Strike 3->STOP, ask before revert, give **Invalid Assumption**+**Diagnostic Check**.
 
 ## 2. Routing
 - **Plan**: [spec](.claude/skills/spec-driven-delivery/SKILL.md) · [plan](.claude/skills/concise-planning/SKILL.md) · [research](.claude/skills/deep-research/SKILL.md)
 - **Domain**: [backend](.claude/rules/backend.md) · [security](.claude/rules/security.md) · [pentest](.claude/skills/penetrating-and-testing/SKILL.md) · [invariants](.claude/rules/learned-invariants.md) · [learn](.claude/skills/learn/SKILL.md) · [swarm](.claude/rules/swarm.md)
 
-## 3. Browser & CLI
+## 3. Browser
 - **Warm CDP**: [pw](.claude/skills/playwright-skill/SKILL.md) (`--daemon cdp --audit --no-screenshots`) + [ab](.claude/skills/agent-browser/SKILL.md) (`--cdp`). No scratch `.js`; artifacts in `scratch/`; `e2e-runner` owns CI.
-- **CLI**: `agy-fast-mcp --cli` (`outline --skeleton`, `batch_search`, `run_checks` fail-fast).
 
 ## 4. `/swarm` & Model Routing
 - **Skills-First & Advisor-First Routing**: Default to Skills for domain checklists; delegate specialized lifecycle work to [.claude/agents/](.claude/agents/) via `@<agent>` or slash commands (`/swarm`, `/learn`, `/plan`, `/tdd`, `/audit`, `/review`, `/eval`, `/contract`, `/verify`, `/flywheel`), or coordinate parallel `Agent` subagents (`isolation: "worktree"` for writers) via `/swarm` per [.claude/rules/swarm.md](.claude/rules/swarm.md).

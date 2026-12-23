@@ -5,16 +5,17 @@ Operating rules and routing for Antigravity (AGY / Gemini).
 <!-- edition-subtitle-end -->
 
 ## 1. Rules
-- **Action First**: Tool call, path, or diff on Line 1; zero intros/recaps/hedges. Max 5 items/list. Errors: **Location**, **Cause**, **Fix**.
+- **Action First**: Tool/path/diff Line 1; no intros/recaps/hedges. <=5 items/list. Errors: **Location**, **Cause**, **Fix**.
+- **Batching**: Batch independent reads, searches, and checks in 1 parallel tool turn; use outlines + bounded line ranges over full files<!-- edition-agy-only-start --> via `read_slices`<!-- edition-agy-only-end -->.
 <!-- why: Verbose plans inflate Turn-0 context and dilute instruction adherence | repro: node tools/verify-modes.mjs | expires: never -->
 <!-- mode-harness-start -->
-- **Risk Gate**: **Fast Path** (1 file, `<20` lines, low risk) uses `PostToolUse`/`Stop` CPU hooks, zero subagents. **Full 6-Stage** (`>=3` modules, auth/sec/DB migration, or Strike-1 fail) runs contract -> receipt -> cold `skeptic`.
-- **State/Breaker**: Read [learned-invariants.md](.agents/rules/learned-invariants.md) + `.harness/PROGRESS.md` on Full Path; log via `/learn` + `checkpoint`. Strike 2 -> `brain` (`architect`). Strike 3 -> STOP, ask before revert, give **Invalid Assumption** + **Diagnostic Check**.
+- **Risk Gate**: **Fast** (1 file, `<20` lines, low risk): `PostToolUse`/`Stop` CPU hooks, 0 subagents. **Full 6-Stage** (`>=3` modules, auth/sec/DB migration, Strike-1 fail): contract->receipt->cold `skeptic`.
+- **State/Breaker**: Read [learned-invariants.md](.agents/rules/learned-invariants.md)+`.harness/PROGRESS.md` on Full Path; `/learn`+`checkpoint`. Strike 2->`brain` (`architect`). Strike 3->STOP, ask before revert, give **Invalid Assumption**+**Diagnostic Check**.
 <!-- why: Running 6-stage ceremony on trivial 1-file edits wastes tokens and latency | repro: node .agents/skills/continuous-agent-loop/scripts/harness.mjs verify status-check | expires: never -->
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
-- **Risk Gate**: **Fast Path** (1 file, `<20` lines): craft hooks, 0 subagents. **Full 4-Stage** (new page, redesign, motion/3D, brand): `DESIGN.md` -> Variant Lab -> 32-check -> 5-viewport.
-- **Strike Breaker**: Strike 2 (visual/a11y) -> `brain` (`architect`). Strike 3 -> STOP, ask before revert, give **Invalid Assumption** + **Diagnostic Check**.
+- **Risk Gate**: **Fast** (1 file, `<20` lines): craft hooks, 0 subagents. **Full 4-Stage** (new page/redesign/motion/3D/brand): `DESIGN.md`->Lab->32-check->5-viewport.
+- **Strike Breaker**: Strike 2 (visual/a11y)->`brain` (`architect`). Strike 3->STOP, ask before revert, give **Invalid Assumption**+**Diagnostic Check**.
 <!-- why: Running full Variant Lab and 5-viewport audits on trivial 1-file tweaks wastes tokens and latency | repro: node tools/verify-modes.mjs | expires: never -->
 <!-- mode-designer-end -->
 
@@ -32,34 +33,36 @@ Operating rules and routing for Antigravity (AGY / Gemini).
 <!-- edition-agy-only-end -->
 <!-- mode-designer-end -->
 
-## 3. Browser & CLI
+## 3. Browser<!-- edition-agy-only-start --> & MCP<!-- edition-agy-only-end -->
 <!-- mode-harness-start -->
 - **Warm CDP**: [pw](.agents/skills/playwright-skill/SKILL.md) (`--daemon cdp --audit --no-screenshots`) + [ab](.agents/skills/agent-browser/SKILL.md) (`--cdp`). No scratch `.js`; artifacts in `scratch/`; `e2e-runner` owns CI.
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
-- **Audits**: [UI_Always §7](.agents/rules/UI_Always.md#7-browser-verification-policy) (`320/375/768/1280/1440px`) via [pw](.agents/skills/playwright-skill/SKILL.md) + [ab](.agents/skills/agent-browser/SKILL.md). No scratch `.js`; shots `scratch/`; `e2e-runner` CI.
+- **Audits**: [UI_Always §7](.agents/rules/UI_Always.md#7-browser-verification-policy) (`320/375/768/1280/1440px`) via [pw](.agents/skills/playwright-skill/SKILL.md)+[ab](.agents/skills/agent-browser/SKILL.md). No scratch `.js`; `scratch/` shots; `e2e-runner` CI.
 <!-- mode-designer-end -->
-- **CLI**: `agy-fast-mcp --cli` (`outline --skeleton`, `batch_search`, `run_checks` fail-fast).
-<!-- why: Cuts 26% single-tool turn chains and 27-34% duplicate read_file calls | repro: agy-fast-mcp --cli --help | expires: never -->
+<!-- edition-agy-only-start -->
+- **MCP**: `agy-dart` (`batch_search`, `outline`, bounded `read_slices` line ranges, `run_checks` fail-fast, `ctx_execute`).
+<!-- why: Cuts 26% single-tool turn chains and 27-34% duplicate read_file calls | repro: agy-dart MCP tool check | expires: never -->
+<!-- edition-agy-only-end -->
 
 ## 4. `/swarm` & Model Routing
 <!-- edition-routing-start -->
-- **Scope Lock**: Inside `/swarm`, spawn all roles via `swarm{action:"add"}` + pointer refs (`scratch/`/`.harness/context/` + `#seq`); never `invoke_subagent` or `Orchestrator` inside `/swarm`. Outside `/swarm`, `invoke_subagent{Model:"inherit"}` only. See [swarm.md](.agents/rules/swarm.md).
+- **Scope Lock**: In `/swarm`, spawn via `swarm{action:"add"}` + refs (`scratch/`/`.harness/context/`+`#seq`); no `invoke_subagent`/`Orchestrator`. Outside, `invoke_subagent{Model:"inherit"}` only. See [swarm.md](.agents/rules/swarm.md).
 <!-- why: Top-level invoke_subagent or Orchestrator spawns inside /swarm break KV prompt caching and bypass swarm-stop-guard.cjs | repro: node .agents/scripts/swarm-stop-guard.cjs | expires: never -->
 
 <!-- mode-harness-start -->
-| Tier | Default -> Escalation | Agents (`.agents/agents/`) |
-| --- | --- | --- |
+| Tier | Default->Esc | Agents |
+|---|---|---|
 | `reflex` | `gemini-helium-medium` | `explorer` |
-| `builder` | `gemini-helium-high` -> `gemini-helium-xhigh` (Strike-2/complex) / `gemini-4-neon-high` (auth/sec) | `tdd-guide`, `build-resolver`, `e2e-runner`, `penetration-tester` |
-| `brain` | `gemini-4-neon-high` -> `gemini-4-neon-xhigh` (arch/sec/Strike-2) | `architect`, `code-reviewer`, `security-auditor`, `skeptic`, `agent-evaluator` |
+| `builder` | `gemini-helium-high`->`gemini-helium-xhigh` (Strike-2/complex) / `gemini-4-neon-high` (auth/sec) | `tdd-guide`, `build-resolver`, `e2e-runner`, `penetration-tester` |
+| `brain` | `gemini-4-neon-high`->`gemini-4-neon-xhigh` (arch/sec/Strike-2) | `architect`, `code-reviewer`, `security-auditor`, `skeptic`, `agent-evaluator` |
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
-| Tier | Default -> Escalation | Agents (`.agents/agents/`) |
-| --- | --- | --- |
+| Tier | Default->Esc | Agents |
+|---|---|---|
 | `reflex` | `gemini-helium-medium` | `explorer` |
-| `builder` | `gemini-helium-high` -> `gemini-helium-xhigh` (3D/motion/multi-section or Strike-2) | `build-resolver`, `e2e-runner` |
-| `brain` | `gemini-4-neon-high` -> `gemini-4-neon-xhigh` (arch/Strike-2) | `architect`, `code-reviewer`, `agent-evaluator` |
+| `builder` | `gemini-helium-high`->`gemini-helium-xhigh` (3D/motion/multi/Strike-2) | `build-resolver`, `e2e-runner` |
+| `brain` | `gemini-4-neon-high`->`gemini-4-neon-xhigh` (arch/Strike-2) | `architect`, `code-reviewer`, `agent-evaluator` |
 <!-- mode-designer-end -->
 <!-- edition-routing-end -->
 
@@ -75,10 +78,10 @@ Via [continuous-agent-loop](.agents/skills/continuous-agent-loop/SKILL.md) (`har
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
 ## 5. 4-Stage Creative Loop
-1. **Direction**: Track A/B/C + `DESIGN.md` (`taste`/`extract`/`be-delusional`).
-2. **Lab & Build**: 3-5 mechanics + A/B (`scratch/variant-lab.html`), UI/motion/3D/a11y<!-- edition-agy-only-start --> + NB3<!-- edition-agy-only-end -->.
+1. **Direction**: Track A/B/C, `DESIGN.md` (`taste`/`extract`/`be-delusional`).
+2. **Lab & Build**: 3-5 mechanics+A/B (`scratch/variant-lab.html`), UI/motion/3D/a11y<!-- edition-agy-only-start -->+NB3<!-- edition-agy-only-end -->.
 3. **Craft**: 32-check `designer-craft-gate.cjs`, `impeccable`, `avoid-ai-writing`, `seo-audit`.
-4. **QA & Eval**: §3 5-viewport + `agent-evaluator` ([eval](.agents/skills/agent-self-evaluation/SKILL.md)).
+4. **QA & Eval**: §3 5-viewport+`agent-evaluator` ([eval](.agents/skills/agent-self-evaluation/SKILL.md)).
 <!-- mode-designer-end -->
 
 <!-- source-repository-only -->

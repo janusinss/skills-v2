@@ -42,6 +42,7 @@ const PROTECTED_GLOBS = [
 ];
 const _globRegexCache = new Map();
 const _swarmGuardMemCache = new WeakMap();
+const _directImpeccableBinCache = new Map();
 
 const KNOWN_EDIT_TOOLS = new Set([
   'edit_file',
@@ -200,18 +201,20 @@ function parseMaybeJsonArray(val) {
   return null;
 }
 
-function getHookToolName(stdinObj) {
-  if (!stdinObj || typeof stdinObj !== 'object') return '';
-  return String(stdinObj.tool_name || stdinObj.toolName || stdinObj.toolCall?.name || '').trim();
+function getHookContainers(stdinObj) {
+  if (!stdinObj || typeof stdinObj !== 'object') {
+    return { tcArgs: null, toolInput: null, inputObj: null };
+  }
+  return {
+    tcArgs: parseMaybeJsonObject(stdinObj.toolCall?.args)
+      || parseMaybeJsonObject(stdinObj.toolCall?.arguments),
+    toolInput: parseMaybeJsonObject(stdinObj.tool_input),
+    inputObj: parseMaybeJsonObject(stdinObj.input),
+  };
 }
 
-function getWrappedMcpToolName(stdinObj) {
-  if (!stdinObj || typeof stdinObj !== 'object') return '';
-  const tcArgs = parseMaybeJsonObject(stdinObj.toolCall?.args)
-    || parseMaybeJsonObject(stdinObj.toolCall?.arguments);
-  const toolInput = parseMaybeJsonObject(stdinObj.tool_input);
-  const inputObj = parseMaybeJsonObject(stdinObj.input);
-  for (const obj of [tcArgs, toolInput, inputObj, stdinObj]) {
+function findWrappedMcpToolName(stdinObj, containers) {
+  for (const obj of [containers.tcArgs, containers.toolInput, containers.inputObj, stdinObj]) {
     if (!obj || typeof obj !== 'object') continue;
     const wrapped = obj === stdinObj ? obj.ToolName : (obj.ToolName ?? obj.toolName ?? obj.tool_name);
     if (typeof wrapped === 'string' && wrapped.trim() && wrapped.trim().toLowerCase() !== 'call_mcp_tool') {
@@ -221,19 +224,72 @@ function getWrappedMcpToolName(stdinObj) {
   return '';
 }
 
-function isNonApplyEditsMcpCall(stdinObj) {
-  if (getHookToolName(stdinObj) !== 'call_mcp_tool') return false;
-  return !/apply_edits$/i.test(getWrappedMcpToolName(stdinObj));
+function parseHookMeta(stdinObj) {
+  if (!stdinObj || typeof stdinObj !== 'object') {
+    return {
+      toolName: '',
+      isCallMcp: false,
+      wrappedMcpToolName: '',
+      isApplyEdits: false,
+      isNonApplyEditsMcp: false,
+      isNonEditTool: false,
+      getContainers: () => ({ tcArgs: null, toolInput: null, inputObj: null }),
+    };
+  }
+  const toolName = String(stdinObj.tool_name || stdinObj.toolName || stdinObj.toolCall?.name || '').trim();
+  let containers = null;
+  const getContainers = () => {
+    if (!containers) containers = getHookContainers(stdinObj);
+    return containers;
+  };
+  if (!toolName) {
+    return {
+      toolName: '',
+      isCallMcp: false,
+      wrappedMcpToolName: '',
+      isApplyEdits: false,
+      isNonApplyEditsMcp: false,
+      isNonEditTool: false,
+      getContainers,
+    };
+  }
+  const lower = toolName.toLowerCase();
+  if (lower === 'call_mcp_tool') {
+    const wrappedMcpToolName = findWrappedMcpToolName(stdinObj, getContainers());
+    const isApplyEdits = /apply_edits$/i.test(wrappedMcpToolName);
+    return {
+      toolName,
+      isCallMcp: true,
+      wrappedMcpToolName,
+      isApplyEdits,
+      isNonApplyEditsMcp: !isApplyEdits,
+      isNonEditTool: !isApplyEdits,
+      getContainers,
+    };
+  }
+  const isApplyEdits = /apply_edits$/i.test(toolName);
+  return {
+    toolName,
+    isCallMcp: false,
+    wrappedMcpToolName: '',
+    isApplyEdits,
+    isNonApplyEditsMcp: false,
+    isNonEditTool: !KNOWN_EDIT_TOOLS.has(lower) && !isApplyEdits,
+    getContainers,
+  };
 }
 
-function isNonMatchingEditTool(stdinObj) {
-  const toolName = getHookToolName(stdinObj);
-  if (!toolName) return false;
-  if (toolName === 'call_mcp_tool') return isNonApplyEditsMcpCall(stdinObj);
-  const lower = toolName.toLowerCase();
-  if (KNOWN_EDIT_TOOLS.has(lower)) return false;
-  if (/apply_edits$/i.test(toolName)) return false;
-  return true;
+function getHookToolName(stdinObj) {
+  if (!stdinObj || typeof stdinObj !== 'object') return '';
+  return String(stdinObj.tool_name || stdinObj.toolName || stdinObj.toolCall?.name || '').trim();
+}
+
+function isNonApplyEditsMcpCall(stdinObj, meta = null) {
+  return (meta || parseHookMeta(stdinObj)).isNonApplyEditsMcp;
+}
+
+function isNonMatchingEditTool(stdinObj, meta = null) {
+  return (meta || parseHookMeta(stdinObj)).isNonEditTool;
 }
 
 function toPosix(p) {
@@ -306,58 +362,60 @@ function findGitRootFast(startDir) {
   }
 }
 
-function resolveHarnessWorkspaceRoot(cwd) {
-  let curr = path.resolve(cwd);
+function resolveGitCommonRoot(curr, gitPath) {
+  try {
+    if (fs.statSync(gitPath).isFile()) {
+      const rawPtr = fs.readFileSync(gitPath, 'utf8');
+      const ptrMatch = /^gitdir:\s*(.+)$/im.exec(rawPtr);
+      if (ptrMatch) {
+        const gitDir = path.resolve(curr, ptrMatch[1].trim());
+        const commonDirFile = path.join(gitDir, 'commondir');
+        if (fs.existsSync(commonDirFile)) {
+          const commonDir = path.resolve(gitDir, fs.readFileSync(commonDirFile, 'utf8').trim());
+          if (path.basename(commonDir) === '.git') {
+            return path.dirname(commonDir);
+          }
+        }
+      }
+      const res = getSpawnSync()('git', ['rev-parse', '--git-common-dir'], {
+        cwd: curr,
+        encoding: 'utf8',
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      });
+      const rawCommon = res.status === 0 ? String(res.stdout || '').trim() : '';
+      if (rawCommon) {
+        const commonDir = path.resolve(curr, rawCommon);
+        if (path.basename(commonDir) === '.git') {
+          return path.dirname(commonDir);
+        }
+      }
+    }
+  } catch {
+    // Fallback to curr
+  }
+  return curr;
+}
+
+function resolveHarnessRoots(absRawCwd) {
+  const start = path.resolve(absRawCwd);
+  let curr = start;
+  let firstHarnessRoot = null;
   for (;;) {
     const gitPath = path.join(curr, '.git');
     if (path.basename(curr) !== '.git' && fs.existsSync(gitPath)) {
-      try {
-        if (fs.statSync(gitPath).isFile()) {
-          const rawPtr = fs.readFileSync(gitPath, 'utf8');
-          const ptrMatch = /^gitdir:\s*(.+)$/im.exec(rawPtr);
-          if (ptrMatch) {
-            const gitDir = path.resolve(curr, ptrMatch[1].trim());
-            const commonDirFile = path.join(gitDir, 'commondir');
-            if (fs.existsSync(commonDirFile)) {
-              const commonDir = path.resolve(gitDir, fs.readFileSync(commonDirFile, 'utf8').trim());
-              if (path.basename(commonDir) === '.git') {
-                return path.dirname(commonDir);
-              }
-            }
-          }
-          const res = getSpawnSync()('git', ['rev-parse', '--git-common-dir'], {
-            cwd: curr,
-            encoding: 'utf8',
-            windowsHide: true,
-            stdio: ['ignore', 'pipe', 'ignore'],
-          });
-          const rawCommon = res.status === 0 ? String(res.stdout || '').trim() : '';
-          if (rawCommon) {
-            const commonDir = path.resolve(curr, rawCommon);
-            if (path.basename(commonDir) === '.git') {
-              return path.dirname(commonDir);
-            }
-          }
-        }
-      } catch {
-        // Fallback to curr
-      }
-      return curr;
+      const root = firstHarnessRoot || resolveGitCommonRoot(curr, gitPath);
+      return { root, worktreeRoot: curr };
     }
-    if (fs.existsSync(path.join(curr, HARNESS_DIR))) {
-      return curr;
+    if (!firstHarnessRoot && fs.existsSync(path.join(curr, HARNESS_DIR))) {
+      firstHarnessRoot = curr;
     }
     const parent = path.dirname(curr);
     if (parent === curr) break;
     curr = parent;
   }
-  return path.resolve(cwd);
-}
-
-function resolveHarnessRoots(absRawCwd) {
-  const worktreeRoot = findGitRootFast(absRawCwd) || resolveHarnessWorkspaceRoot(absRawCwd);
-  const root = resolveHarnessWorkspaceRoot(absRawCwd);
-  return { root, worktreeRoot };
+  const fallback = firstHarnessRoot || start;
+  return { root: fallback, worktreeRoot: fallback };
 }
 
 function extractPatchFiles(patchText) {
@@ -378,6 +436,7 @@ function extractPatchFiles(patchText) {
 }
 
 function resolveActiveTaskIdInProc(harnessBase, worktreeRoot, contractsDir, explicitTask) {
+  if (!fs.existsSync(contractsDir)) return null;
   if (typeof explicitTask === 'string' && explicitTask.trim()) {
     const candidate = explicitTask.trim();
     if (fs.existsSync(path.join(contractsDir, `${candidate}.json`))) return candidate;
@@ -442,37 +501,34 @@ function isAllowedAgyBrainPath(absCandidate, root, worktreeRoot) {
   return true;
 }
 
-function runSensorCheckFileFast(workspaceRoot, stdinObj, { phase = 'pre-edit' } = {}) {
-  if (!stdinObj || typeof stdinObj !== 'object') return { decision: 'allow' };
-  if (isNonMatchingEditTool(stdinObj)) return { decision: 'allow' };
-
-  const targets = extractHookEditTargets(stdinObj, workspaceRoot);
+function mergeTargetAndPatchFiles(stdinObj, targets, workspaceRoot, meta) {
+  const baseRoot = targets.effectiveCwd || workspaceRoot;
+  const patchFiles = extractPatchEditTargets(stdinObj, baseRoot, meta);
+  if (patchFiles.length === 0) return targets.files;
   const files = [...targets.files];
-  const tcArgs = parseMaybeJsonObject(stdinObj.toolCall?.args) || parseMaybeJsonObject(stdinObj.toolCall?.arguments);
-  const toolInput = parseMaybeJsonObject(stdinObj.tool_input);
-  const inputObj = parseMaybeJsonObject(stdinObj.input);
-  const patchSources = [
-    tcArgs?.patch, tcArgs?.input,
-    toolInput?.patch, toolInput?.input,
-    inputObj?.patch, inputObj?.input,
-    stdinObj.patch,
-    typeof stdinObj.tool_input === 'string' ? stdinObj.tool_input : null,
-    typeof stdinObj.input === 'string' ? stdinObj.input : null,
-  ];
-  const seenPatch = new Set(files.map(f => normalizePathForKey(f)));
-  for (const patchText of patchSources) {
-    for (const p of extractPatchFiles(patchText)) {
-      const abs = path.isAbsolute(p) ? path.resolve(p) : path.resolve(targets.effectiveCwd || workspaceRoot, p);
-      const key = normalizePathForKey(abs);
-      if (!seenPatch.has(key)) {
-        seenPatch.add(key);
-        files.push(abs);
-      }
+  const seen = new Set(files.map(f => normalizePathForKey(f)));
+  for (const abs of patchFiles) {
+    const key = normalizePathForKey(abs);
+    if (!seen.has(key)) {
+      seen.add(key);
+      files.push(abs);
     }
   }
+  return files;
+}
+
+function runSensorCheckFileFast(workspaceRoot, stdinObj, { phase = 'pre-edit', meta = null, targets = null, allFiles = null } = {}) {
+  if (!stdinObj || typeof stdinObj !== 'object') return { decision: 'allow' };
+  const resolvedMeta = meta || parseHookMeta(stdinObj);
+  if (resolvedMeta.isNonEditTool) return { decision: 'allow' };
+
+  const resolvedTargets = targets || extractHookEditTargets(stdinObj, workspaceRoot, resolvedMeta);
+  const files = Array.isArray(allFiles)
+    ? allFiles
+    : mergeTargetAndPatchFiles(stdinObj, resolvedTargets, workspaceRoot, resolvedMeta);
   if (files.length === 0) return { decision: 'allow' };
 
-  const probeDir = targets.effectiveCwd || workspaceRoot;
+  const probeDir = resolvedTargets.effectiveCwd || workspaceRoot;
   const { root, worktreeRoot } = resolveHarnessRoots(probeDir);
   const harnessBase = path.join(root, HARNESS_DIR);
   const hasHarness = fs.existsSync(harnessBase);
@@ -492,7 +548,7 @@ function runSensorCheckFileFast(workspaceRoot, stdinObj, { phase = 'pre-edit' } 
 
   // Post-edit dedup: if PreToolUse already allowed these exact normalized paths for the same contract mtime within TTL, skip re-running sensor checks
   const stampPath = path.join(harnessBase, PRECHECK_STAMP_FILE);
-  if (phase === 'post-edit' && hasHarness && fs.existsSync(stampPath)) {
+  if (phase === 'post-edit' && hasHarness && taskId && fs.existsSync(stampPath)) {
     const stamps = readPrecheckStamps(stampPath);
     const now = Date.now();
     const allFresh = files.every(f => {
@@ -558,7 +614,7 @@ function runSensorCheckFileFast(workspaceRoot, stdinObj, { phase = 'pre-edit' } 
     }
   }
 
-  if (phase === 'pre-edit' && hasHarness) {
+  if (phase === 'pre-edit' && hasHarness && taskId) {
     const stamps = readPrecheckStamps(stampPath);
     const now = Date.now();
     for (const absCandidate of files) {
@@ -570,20 +626,12 @@ function runSensorCheckFileFast(workspaceRoot, stdinObj, { phase = 'pre-edit' } 
   return { decision: 'allow' };
 }
 
-function isApplyEditsCall(stdinObj) {
-  const toolName = getHookToolName(stdinObj);
-  if (/apply_edits$/i.test(toolName)) return true;
-  if (toolName === 'call_mcp_tool') {
-    return /apply_edits$/i.test(getWrappedMcpToolName(stdinObj));
-  }
-  return false;
-}
-
-function extractHookEditTargets(stdinObj, workspaceRoot) {
+function extractHookEditTargets(stdinObj, workspaceRoot, meta = null) {
   if (!stdinObj || typeof stdinObj !== 'object') {
     return { isMcpSkip: false, isApplyEdits: false, effectiveCwd: workspaceRoot, files: [] };
   }
-  if (isNonApplyEditsMcpCall(stdinObj)) {
+  const resolvedMeta = meta || parseHookMeta(stdinObj);
+  if (resolvedMeta.isNonApplyEditsMcp) {
     return { isMcpSkip: true, isApplyEdits: false, effectiveCwd: workspaceRoot, files: [] };
   }
   const seen = new Set();
@@ -628,11 +676,8 @@ function extractHookEditTargets(stdinObj, workspaceRoot) {
     }
     return localCwd;
   };
-  const tcArgs = parseMaybeJsonObject(stdinObj.toolCall?.args)
-    || parseMaybeJsonObject(stdinObj.toolCall?.arguments);
-  const toolInput = parseMaybeJsonObject(stdinObj.tool_input);
-  const inputObj = parseMaybeJsonObject(stdinObj.input);
-  const isCallMcp = getHookToolName(stdinObj) === 'call_mcp_tool';
+  const { tcArgs, toolInput, inputObj } = resolvedMeta.getContainers();
+  const isCallMcp = resolvedMeta.isCallMcp;
   for (const obj of [tcArgs, toolInput, inputObj, stdinObj]) {
     if (!obj || typeof obj !== 'object') continue;
     const isRoot = obj === stdinObj;
@@ -644,7 +689,7 @@ function extractHookEditTargets(stdinObj, workspaceRoot) {
   }
   return {
     isMcpSkip: false,
-    isApplyEdits: isApplyEditsCall(stdinObj),
+    isApplyEdits: resolvedMeta.isApplyEdits,
     effectiveCwd,
     files,
   };
@@ -701,8 +746,7 @@ function mergeHookOutputs(outputs, event = 'post-edit') {
   return extra || {};
 }
 
-function resolveDirectImpeccableBin(agentsDir) {
-  if (process.platform !== 'win32' || process.env.IMPECCABLE_BIN) return null;
+function verifyDirectImpeccableBin(agentsDir) {
   const scriptsDir = path.join(agentsDir, 'skills', 'impeccable', 'scripts');
   const versionPath = path.join(scriptsDir, 'VERSION');
   const manifestPath = path.join(scriptsDir, 'engine-checksums.txt');
@@ -736,6 +780,17 @@ function resolveDirectImpeccableBin(agentsDir) {
     return parts.length >= 3 && parts[0] === version && wantedAssets.includes(parts[1]) && parts[2].toLowerCase() === stampDigest;
   });
   return matched ? exePath : null;
+}
+
+function resolveDirectImpeccableBin(agentsDir) {
+  if (process.platform !== 'win32' || process.env.IMPECCABLE_BIN) return null;
+  const cacheKey = `${agentsDir}|${process.env.IMPECCABLE_HOME || ''}`;
+  if (_directImpeccableBinCache.has(cacheKey)) {
+    return _directImpeccableBinCache.get(cacheKey);
+  }
+  const resolved = verifyDirectImpeccableBin(agentsDir);
+  _directImpeccableBinCache.set(cacheKey, resolved);
+  return resolved;
 }
 
 function invokeImpeccableOnce(agentsDir, workspaceRoot, effectiveStdin) {
@@ -802,7 +857,7 @@ function normalizeImpeccableStdin(rawStdin, stdinObj) {
   return changed ? JSON.stringify(normalized) : rawStdin;
 }
 
-const TASTESKILL_SKIP_DIR = /^(node_modules|\.git|\.taste-skill|\.next|\.astro|\.svelte-kit|\.cache)$/;
+const TASTESKILL_SKIP_DIR = /^(node_modules|\.git|\.taste-skill|\.next|\.astro|\.svelte-kit|\.cache|\.agents|\.claude|\.codex|\.harness)$/;
 
 function hasDirtyMatchingFile(lines, extSet) {
   if (!Array.isArray(lines)) return true;
@@ -832,6 +887,7 @@ function hasArmedTasteSkillProject(workspaceRoot) {
   const base = path.resolve(workspaceRoot);
   if (hasTasteSkillMarkerIn(base)) return true;
   let level = [base];
+  let visited = 0;
   for (let i = 0; i < 2; i++) {
     const next = [];
     for (const d of level) {
@@ -845,10 +901,11 @@ function hasArmedTasteSkillProject(workspaceRoot) {
         if (!e.isDirectory()) continue;
         if (TASTESKILL_SKIP_DIR.test(e.name)) continue;
         if (i > 0 && e.name.startsWith('.')) continue;
-        if (next.length >= 400) break;
+        if (visited >= 400) return false;
+        visited++;
         const child = path.join(d, e.name);
         if (hasTasteSkillMarkerIn(child)) return true;
-        next.push(child);
+        if (i === 0) next.push(child);
       }
     }
     level = next;
@@ -857,10 +914,9 @@ function hasArmedTasteSkillProject(workspaceRoot) {
   return false;
 }
 
-function extractPatchEditTargets(stdinObj, baseRoot) {
-  const tcArgs = parseMaybeJsonObject(stdinObj?.toolCall?.args) || parseMaybeJsonObject(stdinObj?.toolCall?.arguments);
-  const toolInput = parseMaybeJsonObject(stdinObj?.tool_input);
-  const inputObj = parseMaybeJsonObject(stdinObj?.input);
+function extractPatchEditTargets(stdinObj, baseRoot, meta = null) {
+  const resolvedMeta = meta || parseHookMeta(stdinObj);
+  const { tcArgs, toolInput, inputObj } = resolvedMeta.getContainers();
   const patchSources = [
     tcArgs?.patch, tcArgs?.input,
     toolInput?.patch, toolInput?.input,
@@ -878,12 +934,13 @@ function extractPatchEditTargets(stdinObj, baseRoot) {
   return out;
 }
 
-function resolveUiEditTargets(stdinObj, workspaceRoot) {
-  const targets = extractHookEditTargets(stdinObj, workspaceRoot);
+function resolveUiEditTargets(stdinObj, workspaceRoot, meta = null) {
+  const resolvedMeta = meta || parseHookMeta(stdinObj);
+  const targets = extractHookEditTargets(stdinObj, workspaceRoot, resolvedMeta);
   if (targets.isMcpSkip) return { skip: true, effectiveCwd: targets.effectiveCwd, isApplyEdits: false, uiFiles: [] };
   const allFiles = targets.files.length > 0
     ? targets.files
-    : extractPatchEditTargets(stdinObj, targets.effectiveCwd || workspaceRoot);
+    : extractPatchEditTargets(stdinObj, targets.effectiveCwd || workspaceRoot, resolvedMeta);
   const uiFiles = allFiles.filter(f => UI_EXTENSIONS.has(path.extname(f).toLowerCase()));
   if (targets.isApplyEdits && uiFiles.length === 0) {
     return { skip: true, effectiveCwd: targets.effectiveCwd, isApplyEdits: true, uiFiles: [] };
@@ -894,11 +951,11 @@ function resolveUiEditTargets(stdinObj, workspaceRoot) {
   return { skip: false, effectiveCwd: targets.effectiveCwd, isApplyEdits: targets.isApplyEdits, uiFiles };
 }
 
-function runImpeccableResult(agentsDir, workspaceRoot, rawStdin, stdinObj, { isStop = false, uiTargetInfo = null } = {}) {
+function runImpeccableResult(agentsDir, workspaceRoot, rawStdin, stdinObj, { isStop = false, uiTargetInfo = null, meta = null } = {}) {
   if (isStop && shouldBypassStop(stdinObj)) return {};
-  if (!isStop && isNonMatchingEditTool(stdinObj)) return {};
+  if (!isStop && !uiTargetInfo && isNonMatchingEditTool(stdinObj, meta)) return {};
 
-  const info = !isStop ? (uiTargetInfo || resolveUiEditTargets(stdinObj, workspaceRoot)) : null;
+  const info = !isStop ? (uiTargetInfo || resolveUiEditTargets(stdinObj, workspaceRoot, meta)) : null;
   if (info && info.skip) return {};
   if (info && info.isApplyEdits) {
     if (info.uiFiles.length === 0) return {};
@@ -933,10 +990,10 @@ function runImpeccable(agentsDir, workspaceRoot, rawStdin, stdinObj) {
 
 function runCraftGateResult(agentsDir, workspaceRoot, stdinObj, phase, optsExtra = {}) {
   if (phase === 'stop' && shouldBypassStop(stdinObj)) return {};
-  if (phase === 'post-edit' && isNonMatchingEditTool(stdinObj)) return {};
+  if (phase === 'post-edit' && !optsExtra.uiTargetInfo && isNonMatchingEditTool(stdinObj, optsExtra.meta)) return {};
   let files = [];
   if (phase === 'post-edit') {
-    const info = optsExtra.uiTargetInfo || resolveUiEditTargets(stdinObj, workspaceRoot);
+    const info = optsExtra.uiTargetInfo || resolveUiEditTargets(stdinObj, workspaceRoot, optsExtra.meta);
     if (info.skip) return {};
     if (info.uiFiles.length > 0) files = info.uiFiles;
   } else if (phase === 'stop' && optsExtra.statusInfo && optsExtra.statusInfo.ok) {
@@ -954,18 +1011,21 @@ function runCraftGateResult(agentsDir, workspaceRoot, stdinObj, phase, optsExtra
   return parseJsonSafe(outcome.stdout) || {};
 }
 
-function runCraftGate(agentsDir, workspaceRoot, _rawStdin, stdinObj, phase) {
+function runCraftGate(agentsDir, workspaceRoot, _rawStdin, stdinObj, phase, meta = null) {
   const statusInfo = phase === 'stop' ? collectGitStatusLinesOnce(workspaceRoot) : null;
-  const result = runCraftGateResult(agentsDir, workspaceRoot, stdinObj, phase, { statusInfo });
+  const result = runCraftGateResult(agentsDir, workspaceRoot, stdinObj, phase, { statusInfo, meta });
   process.stdout.write(JSON.stringify(result) + '\n');
 }
 
-function runHarnessCodeGateResult(agentsDir, workspaceRoot, stdinObj, phase, statusLines = null) {
+function runHarnessCodeGateResult(agentsDir, workspaceRoot, stdinObj, phase, statusLines = null, optsExtra = {}) {
   if (phase === 'stop' && shouldBypassStop(stdinObj)) return {};
-  if (phase === 'post-edit' && isNonMatchingEditTool(stdinObj)) return {};
   if (phase === 'post-edit') {
-    const targets = extractHookEditTargets(stdinObj, workspaceRoot);
-    if (targets.files.length > 0 && !targets.files.some(f => CODE_EXTENSIONS.has(path.extname(f).toLowerCase()))) {
+    const resolvedMeta = optsExtra.meta || parseHookMeta(stdinObj);
+    if (resolvedMeta.isNonEditTool) return {};
+    const files = Array.isArray(optsExtra.allFiles)
+      ? optsExtra.allFiles
+      : (optsExtra.targets || extractHookEditTargets(stdinObj, workspaceRoot, resolvedMeta)).files;
+    if (files.length > 0 && !files.some(f => CODE_EXTENSIONS.has(path.extname(f).toLowerCase()))) {
       return {};
     }
   } else if (phase === 'stop' && Array.isArray(statusLines)) {
@@ -1304,13 +1364,21 @@ async function main() {
     const mode = String(process.argv[2] || '').trim().toLowerCase();
     const rawStdin = await readStdin(1500);
     const stdinObj = parseJsonSafe(rawStdin);
+    const isCraftEdit = mode === 'craft-gate-edit-bundle' || mode === 'craft-gate-edit';
+    const isHarnessEdit = mode === 'harness-pre-edit-bundle' || mode === 'harness-post-edit-bundle';
+    const meta = (isCraftEdit || isHarnessEdit) ? parseHookMeta(stdinObj) : null;
+    if (meta && meta.isNonEditTool) {
+      process.stdout.write(isHarnessEdit ? '{"decision":"allow"}\n' : '{}\n');
+      return;
+    }
+
     const agentsDir = path.resolve(__dirname, '..');
     const workspaceRoot = resolveWorkspaceRoot(stdinObj, path.resolve(agentsDir, '..'));
 
     if (mode === 'impeccable') {
       runImpeccable(agentsDir, workspaceRoot, rawStdin, stdinObj);
     } else if (mode === 'craft-gate-edit') {
-      runCraftGate(agentsDir, workspaceRoot, rawStdin, stdinObj, 'post-edit');
+      runCraftGate(agentsDir, workspaceRoot, rawStdin, stdinObj, 'post-edit', meta);
     } else if (mode === 'craft-gate-stop') {
       runCraftGate(agentsDir, workspaceRoot, rawStdin, stdinObj, 'stop');
     } else if (mode === 'tasteskill-gate') {
@@ -1320,19 +1388,15 @@ async function main() {
     } else if (mode === 'memory-brief') {
       runMemoryBrief(agentsDir, workspaceRoot, rawStdin);
     } else if (mode === 'craft-gate-edit-bundle') {
-      if (isNonMatchingEditTool(stdinObj)) {
+      const uiTargetInfo = resolveUiEditTargets(stdinObj, workspaceRoot, meta);
+      if (uiTargetInfo.skip) {
         process.stdout.write('{}\n');
       } else {
-        const uiTargetInfo = resolveUiEditTargets(stdinObj, workspaceRoot);
-        if (uiTargetInfo.skip) {
-          process.stdout.write('{}\n');
-        } else {
-          const merged = mergeHookOutputs([
-            runImpeccableResult(agentsDir, workspaceRoot, rawStdin, stdinObj, { isStop: false, uiTargetInfo }),
-            runCraftGateResult(agentsDir, workspaceRoot, stdinObj, 'post-edit', { uiTargetInfo }),
-          ], 'post-edit');
-          process.stdout.write(JSON.stringify(merged) + '\n');
-        }
+        const merged = mergeHookOutputs([
+          runImpeccableResult(agentsDir, workspaceRoot, rawStdin, stdinObj, { isStop: false, uiTargetInfo, meta }),
+          runCraftGateResult(agentsDir, workspaceRoot, stdinObj, 'post-edit', { uiTargetInfo, meta }),
+        ], 'post-edit');
+        process.stdout.write(JSON.stringify(merged) + '\n');
       }
     } else if (mode === 'craft-gate-stop-bundle') {
       if (shouldBypassStop(stdinObj)) {
@@ -1355,22 +1419,20 @@ async function main() {
         }
       }
     } else if (mode === 'harness-pre-edit-bundle') {
-      if (isNonMatchingEditTool(stdinObj)) {
-        process.stdout.write('{"decision":"allow"}\n');
-      } else {
-        const sensorRes = runSensorCheckFileFast(workspaceRoot, stdinObj, { phase: 'pre-edit' });
-        process.stdout.write(JSON.stringify(sensorRes) + '\n');
-      }
+      const targets = extractHookEditTargets(stdinObj, workspaceRoot, meta);
+      const sensorRes = runSensorCheckFileFast(workspaceRoot, stdinObj, { phase: 'pre-edit', meta, targets });
+      process.stdout.write(JSON.stringify(sensorRes) + '\n');
     } else if (mode === 'harness-post-edit-bundle') {
-      if (isNonMatchingEditTool(stdinObj)) {
-        process.stdout.write('{"decision":"allow"}\n');
-      } else {
-        const sensorRes = runSensorCheckFileFast(workspaceRoot, stdinObj, { phase: 'post-edit' });
-        const merged = sensorRes.decision === 'deny'
-          ? sensorRes
-          : mergeHookOutputs([sensorRes, runHarnessCodeGateResult(agentsDir, workspaceRoot, stdinObj, 'post-edit')], 'post-edit');
-        process.stdout.write(JSON.stringify(merged) + '\n');
-      }
+      const targets = extractHookEditTargets(stdinObj, workspaceRoot, meta);
+      const allFiles = mergeTargetAndPatchFiles(stdinObj, targets, workspaceRoot, meta);
+      const sensorRes = runSensorCheckFileFast(workspaceRoot, stdinObj, { phase: 'post-edit', meta, targets, allFiles });
+      const merged = sensorRes.decision === 'deny'
+        ? sensorRes
+        : mergeHookOutputs([
+            sensorRes,
+            runHarnessCodeGateResult(agentsDir, workspaceRoot, stdinObj, 'post-edit', null, { meta, targets, allFiles }),
+          ], 'post-edit');
+      process.stdout.write(JSON.stringify(merged) + '\n');
     } else if (mode === 'harness-stop-bundle') {
       if (shouldBypassStop(stdinObj)) {
         process.stdout.write('{}\n');
@@ -1412,5 +1474,6 @@ module.exports = {
   hasArmedTasteSkillProject,
   hasDirtyMatchingFile,
   resolveUiEditTargets,
+  resolveDirectImpeccableBin,
   mergeHookOutputs,
 };

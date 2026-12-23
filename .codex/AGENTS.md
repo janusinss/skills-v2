@@ -3,17 +3,17 @@
 Instructions, operating rules, and workspace routing for OpenAI Codex.
 
 ## 1. Rules
-- **Action First**: Tool call, path, or diff on Line 1; zero intros/recaps/hedges. Max 5 items/list. Errors: **Location**, **Cause**, **Fix**.
-- **Risk Gate**: **Fast Path** (1 file, `<20` lines, low risk) uses `PostToolUse`/`Stop` CPU hooks, zero subagents. **Full 6-Stage** (`>=3` modules, auth/sec/DB migration, or Strike-1 fail) runs contract -> receipt -> cold `skeptic`.
-- **State/Breaker**: Read [learned-invariants.md](.codex/rules/learned-invariants.md) + `.harness/PROGRESS.md` on Full Path; log via `$learn` + `checkpoint`. Strike 2 -> `brain` (`architect`). Strike 3 -> STOP, ask before revert, give **Invalid Assumption** + **Diagnostic Check**.
+- **Action First**: Tool/path/diff Line 1; no intros/recaps/hedges. <=5 items/list. Errors: **Location**, **Cause**, **Fix**.
+- **Batching**: Batch independent reads, searches, and checks in 1 parallel tool turn; use outlines + bounded line ranges over full files.
+- **Risk Gate**: **Fast** (1 file, `<20` lines, low risk): `PostToolUse`/`Stop` CPU hooks, 0 subagents. **Full 6-Stage** (`>=3` modules, auth/sec/DB migration, Strike-1 fail): contract->receipt->cold `skeptic`.
+- **State/Breaker**: Read [learned-invariants.md](.codex/rules/learned-invariants.md)+`.harness/PROGRESS.md` on Full Path; `$learn`+`checkpoint`. Strike 2->`brain` (`architect`). Strike 3->STOP, ask before revert, give **Invalid Assumption**+**Diagnostic Check**.
 
 ## 2. Routing
 - **Plan**: [spec](.codex/skills/spec-driven-delivery/SKILL.md) · [plan](.codex/skills/concise-planning/SKILL.md) · [research](.codex/skills/deep-research/SKILL.md)
 - **Domain**: [backend](.codex/rules/backend.md) · [security](.codex/rules/security.md) · [pentest](.codex/skills/penetrating-and-testing/SKILL.md) · [invariants](.codex/rules/learned-invariants.md) · [learn](.codex/skills/learn/SKILL.md) · [swarm](.codex/rules/swarm.md)
 
-## 3. Browser & CLI
+## 3. Browser
 - **Warm CDP**: [pw](.codex/skills/playwright-skill/SKILL.md) (`--daemon cdp --audit --no-screenshots`) + [ab](.codex/skills/agent-browser/SKILL.md) (`--cdp`). No scratch `.js`; artifacts in `scratch/`; `e2e-runner` owns CI.
-- **CLI**: `agy-fast-mcp --cli` (`outline --skeleton`, `batch_search`, `run_checks` fail-fast).
 
 ## 4. `/swarm` & Model Routing
 - **Skills-First & Multi-Agent V2 (`$swarm`, `$learn`)**: Default to Skills for domain checklists; spawn lean specialists from `.codex/agents/<role>.toml` (`[features.multi_agent_v2]` in `.codex/config.toml`) with `fork_turns: "none"` and native parent `wait` (`default_wait_timeout_ms = 30000`). Follow [.codex/rules/swarm.md](.codex/rules/swarm.md) and `$swarm` for parallel waves, and `$learn` for bidirectional invariants.
