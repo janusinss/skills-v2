@@ -56,4 +56,4 @@ End with `Summary: CRITICAL <n> | HIGH <n> | MEDIUM <n> | LOW <n>` and `Verdict:
 
 - Shared: [code-review-checklist](../skills/code-review-checklist/SKILL.md), [stack-reviews.md](../skills/code-review-checklist/references/stack-reviews.md), [silent-failures.md](../skills/code-review-checklist/references/silent-failures.md)
 - **Harness Mode**: Cross-check `security.md`, `backend.md`, `learned-invariants.md`, 16-check `harness-code-gate.cjs`, `harness.mjs surface check`, and `verify run`.
-- **Designer Mode**: Cross-check `frontend.md`, `UI_Always.md`, `MOTION.md`, `seo.md`, `anti-ai-slop`, `web-accessibility`, 32-check `designer-craft-gate.cjs`, `impeccable detect`, and `avoid-ai-writing-gate.js`.
+- **Designer Mode**: Cross-check `frontend.md`, `UI_Always.md`, `MOTION.md`, `seo-audit`, `anti-ai-slop`, `web-accessibility`, 32-check `designer-craft-gate.cjs`, `impeccable detect`, and `avoid-ai-writing-gate.js`.

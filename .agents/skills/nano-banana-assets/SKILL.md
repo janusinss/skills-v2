@@ -9,6 +9,8 @@ metadata:
 
 # Nano Banana Assets (Zero-Refactor Visual Upgrade)
 
+> **Engine Router & Contrast QA (SSOT):** See [engine-router-and-qa.md](../nano-banana-parallax/references/engine-router-and-qa.md) for the canonical 3-tier router (Path 0 / Path 2 Flow `2K` / Path 1 API `4K`), hybrid scope, and `1366x768` contrast QA contract.
+
 Upgrade visual craft in an **existing** app or design system with **Gemini Nano Banana 3** without rewriting layout, routing, tokens, or logic.
 
 | `nano-banana-assets` (this skill) | `nano-banana-parallax` |

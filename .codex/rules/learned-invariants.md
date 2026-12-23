@@ -3,7 +3,7 @@
 
 # Learned Invariants & Memory Flywheel
 
-Read before planning, edits, or gates. Mesh: [backend.md](backend.md), [security.md](security.md), [penetrating-and-testing.md](penetrating-and-testing.md). Workflows: [learn](../skills/learn/SKILL.md) (`/learn`), [continuous-agent-loop](../skills/continuous-agent-loop/SKILL.md).
+Read before planning, edits, or gates. Mesh: [backend.md](backend.md), [security.md](security.md), [penetrating-and-testing](../skills/penetrating-and-testing/SKILL.md). Workflows: [learn](../skills/learn/SKILL.md) (`/learn`), [continuous-agent-loop](../skills/continuous-agent-loop/SKILL.md).
 
 ## 1. 3-Tier Flywheel & Caps
 

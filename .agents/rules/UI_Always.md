@@ -8,7 +8,7 @@ description: CSS layout integrity, overflow guards, concentric radii, 8 control 
 Track A/B/C & scrims: [frontend.md](./frontend.md#conflict-tie-breaker-table). Mechanical checks (`overflow-x: clip`, `100dvh`, `>=44px` touch, `:focus-visible`, `text-wrap: balance`, `img`/`svg` attrs): **32-check `designer-craft-gate.cjs`**.
 
 ## 1. Layout & Radii
-- `box-sizing: border-box`, `min-width: 0` on flex/grid text items, `scrollbar-gutter: stable`, `overflow-x: auto` mobile tables; [tailwind-patterns](../skills/tailwind-patterns/SKILL.md) v4 `@theme` & `@container`.
+- `box-sizing: border-box`, `min-width: 0` on flex/grid text items, `scrollbar-gutter: stable`, `overflow-x: auto` mobile tables; [tailwind-patterns](../skills/tailwind-patterns/SKILL.md) v4 `@theme` & `@container` + [responsive-strategy](../skills/responsive-strategy/SKILL.md).
 - Header `<80px`, `<=768px` collapse; fixed-header heroes add `padding-top: calc(var(--header-height, 4rem) + var(--space-lg, 1.5rem))` (omit on sticky/full-bleed/dashboards). Radii: controls `4–6px` < containers `12–16px`, `R_inner = Math.max(0, R_outer - Padding)`.
 <!-- why: overflow-x: hidden breaks position: sticky descendants; mismatched inner/outer radii create visual pinch corners | repro: node .agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs --phase stop | expires: never -->
 
@@ -42,4 +42,4 @@ Track A/B/C & scrims: [frontend.md](./frontend.md#conflict-tie-breaker-table). M
   agent-browser --cdp $CDP --pin-tab batch --bail --json "fill @e1 val" "click @e2" "snapshot -i --delta" "errors" "console"
   node $PW --audit --cdp $CDP --screenshots scratch --viewports 5 --format png-fast --touch-targets --a11y
   ```
-- **Short-Laptop (`1366x768`):** Add for text-over-media/layered visuals.<!-- edition-agy-only-start --> NB3: [nano-banana.md](./nano-banana.md).<!-- edition-agy-only-end -->
+- **Short-Laptop (`1366x768`):** Add for text-over-media/layered visuals.<!-- edition-agy-only-start --> NB3: [engine-router-and-qa.md](../skills/nano-banana-parallax/references/engine-router-and-qa.md) ([parallax](../skills/nano-banana-parallax/SKILL.md) · [assets](../skills/nano-banana-assets/SKILL.md)).<!-- edition-agy-only-end -->

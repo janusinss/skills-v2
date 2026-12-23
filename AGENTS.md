@@ -13,22 +13,22 @@ Operating rules and routing for Antigravity (AGY / Gemini).
 <!-- why: Running 6-stage ceremony on trivial 1-file edits wastes tokens and latency | repro: node .agents/skills/continuous-agent-loop/scripts/harness.mjs verify status-check | expires: never -->
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
-- **Risk Gate**: **Fast Path** (1 file, `<20` lines, style/copy) runs `PostToolUse`/`Stop` craft hooks, zero subagents, skip Variant Lab. **Full 4-Stage** (new page/section, redesign, motion/3D, brand) runs `DESIGN.md` -> Variant Lab -> 32-check gate -> 5-viewport audit.
-- **Strike Breaker**: Strike 2 (2 failed visual/a11y checks) -> `brain` (`architect`). Strike 3 -> STOP, ask before revert, give **Invalid Assumption** + **Diagnostic Check**.
+- **Risk Gate**: **Fast Path** (1 file, `<20` lines): craft hooks, 0 subagents. **Full 4-Stage** (new page, redesign, motion/3D, brand): `DESIGN.md` -> Variant Lab -> 32-check -> 5-viewport.
+- **Strike Breaker**: Strike 2 (visual/a11y) -> `brain` (`architect`). Strike 3 -> STOP, ask before revert, give **Invalid Assumption** + **Diagnostic Check**.
 <!-- why: Running full Variant Lab and 5-viewport audits on trivial 1-file tweaks wastes tokens and latency | repro: node tools/verify-modes.mjs | expires: never -->
 <!-- mode-designer-end -->
 
 ## 2. Routing
 <!-- mode-harness-start -->
 - **Plan**: [spec](.agents/skills/spec-driven-delivery/SKILL.md) · [plan](.agents/skills/concise-planning/SKILL.md) · [research](.agents/skills/deep-research/SKILL.md)
-- **Domain**: [backend](.agents/rules/backend.md) · [security](.agents/rules/security.md) · [pentest](.agents/rules/penetrating-and-testing.md) · [invariants](.agents/rules/learned-invariants.md) · [learn](.agents/skills/learn/SKILL.md) · [swarm](.agents/rules/swarm.md)
+- **Domain**: [backend](.agents/rules/backend.md) · [security](.agents/rules/security.md) · [pentest](.agents/skills/penetrating-and-testing/SKILL.md) · [invariants](.agents/rules/learned-invariants.md) · [learn](.agents/skills/learn/SKILL.md) · [swarm](.agents/rules/swarm.md)
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
-- **Start**: [brandnew](.agents/rules/starting-brandnew.md) · [existing](.agents/rules/starting-existing.md) · [unslop](.agents/skills/unslop/SKILL.md) · [spec](.agents/skills/spec-driven-delivery/SKILL.md) · [pe-ui](.agents/skills/prompt-enhancer-frontend/SKILL.md)
-- **Direction & UI**: [frontend](.agents/rules/frontend.md) · [UI](.agents/rules/UI_Always.md) · [MOTION](.agents/rules/MOTION.md) · [taste](.agents/skills/design-taste-frontend/SKILL.md) · [extract](.agents/skills/extract-taste/SKILL.md) · [brand](.agents/skills/brandkit/SKILL.md) · [impeccable](.agents/skills/impeccable/SKILL.md)
-- **Media & Copy**: [imggen](.agents/skills/imagegen-frontend-web/SKILL.md) · [img2code](.agents/skills/image-to-code/SKILL.md) · [seo](.agents/rules/seo.md) · [slop](.agents/skills/anti-ai-slop/SKILL.md) · [copy](.agents/skills/avoid-ai-writing/SKILL.md) · [a11y](.agents/skills/web-accessibility/SKILL.md) · [swarm](.agents/rules/swarm.md)
+- **Start**: [brandnew](.agents/skills/starting-brandnew/SKILL.md) · [existing](.agents/skills/starting-existing/SKILL.md) · [unslop](.agents/skills/unslop/SKILL.md) · [spec](.agents/skills/spec-driven-delivery/SKILL.md) · [pe-ui](.agents/skills/prompt-enhancer-frontend/SKILL.md)
+- **UI**: [frontend](.agents/rules/frontend.md) · [UI](.agents/rules/UI_Always.md) · [MOTION](.agents/rules/MOTION.md) · [taste](.agents/skills/design-taste-frontend/SKILL.md) · [extract](.agents/skills/extract-taste/SKILL.md) · [refs](.agents/skills/find-references/SKILL.md) · [responsive](.agents/skills/responsive-strategy/SKILL.md) · [brand](.agents/skills/brandkit/SKILL.md) · [impeccable](.agents/skills/impeccable/SKILL.md)
+- **Media**: [imggen](.agents/skills/imagegen-frontend-web/SKILL.md) · [img2code](.agents/skills/image-to-code/SKILL.md) · [motionsites](.agents/skills/motionsites-web-builder/SKILL.md) · [scroll](.agents/skills/scrollytelling/SKILL.md) · [3d](.agents/skills/3d-web-experience/SKILL.md) · [seo](.agents/skills/seo-audit/SKILL.md) · [slop](.agents/skills/anti-ai-slop/SKILL.md) · [copy](.agents/skills/avoid-ai-writing/SKILL.md) · [a11y](.agents/skills/web-accessibility/SKILL.md)
 <!-- edition-agy-only-start -->
-- **NB3 (AGY)**: [nano-banana](.agents/rules/nano-banana.md) · [parallax](.agents/skills/nano-banana-parallax/SKILL.md) · [assets](.agents/skills/nano-banana-assets/SKILL.md)
+- **NB3**: [router](.agents/skills/nano-banana-parallax/references/engine-router-and-qa.md) · [parallax](.agents/skills/nano-banana-parallax/SKILL.md) · [assets](.agents/skills/nano-banana-assets/SKILL.md)
 <!-- edition-agy-only-end -->
 <!-- mode-designer-end -->
 
@@ -37,7 +37,7 @@ Operating rules and routing for Antigravity (AGY / Gemini).
 - **Warm CDP**: [pw](.agents/skills/playwright-skill/SKILL.md) (`--daemon cdp --audit --no-screenshots`) + [ab](.agents/skills/agent-browser/SKILL.md) (`--cdp`). No scratch `.js`; artifacts in `scratch/`; `e2e-runner` owns CI.
 <!-- mode-harness-end -->
 <!-- mode-designer-start -->
-- **Visual Audits**: [UI_Always §7](.agents/rules/UI_Always.md#7-browser-verification-policy) (`320/375/768/1280/1440px`) via [pw](.agents/skills/playwright-skill/SKILL.md) + [ab](.agents/skills/agent-browser/SKILL.md). No scratch `.js`; shots in `scratch/`; `e2e-runner` owns CI.
+- **Audits**: [UI_Always §7](.agents/rules/UI_Always.md#7-browser-verification-policy) (`320/375/768/1280/1440px`) via [pw](.agents/skills/playwright-skill/SKILL.md) + [ab](.agents/skills/agent-browser/SKILL.md). No scratch `.js`; shots `scratch/`; `e2e-runner` CI.
 <!-- mode-designer-end -->
 - **CLI**: `agy-fast-mcp --cli` (`outline --skeleton`, `batch_search`, `run_checks` fail-fast).
 <!-- why: Cuts 26% single-tool turn chains and 27-34% duplicate read_file calls | repro: agy-fast-mcp --cli --help | expires: never -->
@@ -76,9 +76,9 @@ Via [continuous-agent-loop](.agents/skills/continuous-agent-loop/SKILL.md) (`har
 <!-- mode-designer-start -->
 ## 5. 4-Stage Creative Loop
 1. **Direction**: Track A/B/C + `DESIGN.md` (`taste`/`extract`/`be-delusional`).
-2. **Lab & Build**: 3-5 mechanics + pairwise A/B (`scratch/variant-lab.html`), ship UI/motion/3D/a11y<!-- edition-agy-only-start --> + [NB3](.agents/rules/nano-banana.md)<!-- edition-agy-only-end -->.
-3. **Craft Gate**: 32-check `designer-craft-gate.cjs`, `impeccable`, `avoid-ai-writing`, [seo](.agents/rules/seo.md).
-4. **3-Axis QA & Eval**: §3 5-viewport + `agent-evaluator` ([eval](.agents/skills/agent-self-evaluation/SKILL.md)).
+2. **Lab & Build**: 3-5 mechanics + A/B (`scratch/variant-lab.html`), UI/motion/3D/a11y<!-- edition-agy-only-start --> + NB3<!-- edition-agy-only-end -->.
+3. **Craft**: 32-check `designer-craft-gate.cjs`, `impeccable`, `avoid-ai-writing`, `seo-audit`.
+4. **QA & Eval**: §3 5-viewport + `agent-evaluator` ([eval](.agents/skills/agent-self-evaluation/SKILL.md)).
 <!-- mode-designer-end -->
 
 <!-- source-repository-only -->

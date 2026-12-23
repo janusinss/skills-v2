@@ -91,8 +91,8 @@ export function planExport({ target, profile = 'all', includeHooks = true, mode 
   }
   let selected = requested.filter(skill => allowedSkills.has(skill));
   const coreSkills = resolvedMode === 'designer'
-    ? ['swarm', 'frontend', 'ui-always', 'motion', 'seo', 'starting-brandnew', 'starting-existing']
-    : ['swarm', 'learn', 'backend', 'security', 'pentest'];
+    ? ['swarm', 'frontend', 'ui-always', 'motion', 'seo-audit', 'starting-brandnew', 'starting-existing']
+    : ['swarm', 'learn', 'backend', 'security', 'penetrating-and-testing'];
   for (const core of coreSkills) {
     if (all.includes(core) && allowedSkills.has(core) && !selected.includes(core)) selected.push(core);
   }

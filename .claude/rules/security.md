@@ -1,8 +1,11 @@
 # Application Security & Exploit Defense
 
-Apply to auth, routing, APIs, uploads, headers, configs. Mesh: [backend.md](backend.md), [learned-invariants.md](learned-invariants.md), [penetrating-and-testing.md](penetrating-and-testing.md). Mechanical checks (SQLi, XSS, cmd injection, deserialization, CORS wildcard+credentials, secrets/weak crypto, cookies/headers, SSRF fetch, timing-unsafe compare, stack leaks, `req.destroy()` on data, uncaught URL parse): **16-check `harness-code-gate.cjs`**. Agents: `CLAUDE.md` §4.
+Apply to auth, routing, APIs, uploads, headers, configs. Mesh: [backend.md](backend.md), [learned-invariants.md](learned-invariants.md), [penetrating-and-testing](../skills/penetrating-and-testing/SKILL.md). Mechanical checks (SQLi, XSS, cmd injection, deserialization, CORS wildcard+credentials, secrets/weak crypto, cookies/headers, SSRF fetch, timing-unsafe compare, stack leaks, `req.destroy()` on data, uncaught URL parse): **16-check `harness-code-gate.cjs`**. Agents: `CLAUDE.md` §4.
 
 **Skills (`0-1` on demand):** [audit](../skills/security-audit/SKILL.md), [api-sec](../skills/api-security-best-practices/SKILL.md), [vulns](../skills/top-web-vulnerabilities/SKILL.md), [auth](../skills/auth-implementation-patterns/SKILL.md), [web-api](../skills/modern-web-guidance/SKILL.md), [research](../skills/deep-research/SKILL.md) (CVE/advisory/OWASP verification)
+
+> [!CAUTION]
+> **Auth & Safety**: Test only owned/written-authorized local dev or isolated staging targets with synthetic accounts (`tenant-a@example.com`, `tenant-b@example.com`). Exclude destructive routes (`/billing/*`, `/payments/*`, bulk delete).
 
 ## 1. Surface & Parsing
 - **Static Root & Enumeration**: Serve static files from dedicated public roots; disable dir listing; block `.git/`, `.env*`, `.htaccess`, lockfiles, `*.sql`/`*.sqlite`/`*.db`, logs, backups, configs. Return uniform statuses and generic auth errors ("Invalid credentials") without account-existence timing/message leaks.
@@ -19,4 +22,4 @@ Apply to auth, routing, APIs, uploads, headers, configs. Mesh: [backend.md](back
 ## 4. Verification & Handoff
 - **Deps & Negative Tests**: Run `npm`/`pip`/`composer`/`cargo` audit or `govulncheck` (High/Critical block unless accepted). Test `401` unauth, `404`/`403` cross-tenant, `400` unknown keys/injection/invalid dates, `413` overflow, headers, `429` bursts.
 - **Static Audit Router (`security-audit`)**: Run `node .claude/skills/security-audit/advise.cjs --repo <checkout>`; route PR diffs -> [DIFF-REVIEW.md](../skills/security-audit/DIFF-REVIEW.md), module audits -> [UNIT-REVIEW.md](../skills/security-audit/UNIT-REVIEW.md), pre-build -> [THREAT-MODEL.md](../skills/security-audit/THREAT-MODEL.md) + [FRAMEWORK-DEFAULTS.md](../skills/security-audit/FRAMEWORK-DEFAULTS.md).
-- **Pentest**: Route Strix + [strix-fix](../skills/fix-security-vulnerabilities-with-strix/SKILL.md) to [penetrating-and-testing.md](penetrating-and-testing.md).
+- **Pentest**: Route Strix + [strix-fix](../skills/fix-security-vulnerabilities-with-strix/SKILL.md) to [penetrating-and-testing](../skills/penetrating-and-testing/SKILL.md).

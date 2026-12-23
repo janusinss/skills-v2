@@ -9,6 +9,7 @@
 /.harness/
 /.agent_worktrees/
 /taste/*/source.*
+/references/
 
 # Operating System Files
 .DS_Store

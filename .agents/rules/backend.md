@@ -5,7 +5,7 @@ description: Backend architecture, data layer, and persistence standards. Activa
 
 # Backend Architecture & Data Layer
 
-Apply to server code, data access, APIs, and Harness builds. Mesh: [learned-invariants.md](./learned-invariants.md), [security.md](./security.md), [penetrating-and-testing.md](./penetrating-and-testing.md). Mechanical checks (`SELECT *`, empty `catch`, mass assignment, SQLi, XSS, cmd injection, build suppressions): **16-check `harness-code-gate.cjs`**. Agents: `AGENTS.md` §4.
+Apply to server code, data access, APIs, and Harness builds. Mesh: [learned-invariants.md](./learned-invariants.md), [security.md](./security.md), [penetrating-and-testing](../skills/penetrating-and-testing/SKILL.md). Mechanical checks (`SELECT *`, empty `catch`, mass assignment, SQLi, XSS, cmd injection, build suppressions): **16-check `harness-code-gate.cjs`**. Agents: `AGENTS.md` §4.
 
 **Skills (`0-1` on demand):**
 - **Arch**: [research](../skills/deep-research/SKILL.md), [move-37](../skills/move-37/SKILL.md), [ambitious](../skills/be-ambitious/SKILL.md), [prompt](../skills/prompt-enhancer/SKILL.md), [prompt-be](../skills/prompt-enhancer-backend/SKILL.md), [api](../skills/api-patterns/SKILL.md), [be](../skills/backend-dev-guidelines/SKILL.md), [arch](../skills/architecture-patterns/SKILL.md), [untangle](../skills/untangle-codebase/SKILL.md), [archify](../skills/archify/SKILL.md), [ADR](../skills/architecture-decision-records/SKILL.md)

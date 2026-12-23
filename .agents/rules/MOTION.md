@@ -17,7 +17,7 @@ description: 3-Track motion router, React 19/GSAP lifecycle, GPU hygiene, and su
 ## 2. Track B: React 19, Springs & Budgets
 - **Islands:** `"use client"` on leaf `motion/react` islands (`viewport={{ once: true, amount: "some" }}`, `<MotionConfig reducedMotion="user">`). Scope GSAP with `gsap.context()`+`ctx.revert()` or `useGSAP`, plus `gsap.matchMedia()`.
 - **Springs (`stiffness/damping`):** Gentle `120/14` (reveals) · Snappy `280/20` (tabs/buttons) · Bouncy `400/12` (`<=300ms` celebratory only; banned A/C).
-- **Budget:** `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or transition (`<=500ms`) + 2–3 scroll moments. `Persuade`: 1 hero + 1–2 scroll moments.<!-- edition-agy-only-start --> NB3 `<RelightCanvas>`/1 `<MorphCanvas>`: [nano-banana.md](./nano-banana.md).<!-- edition-agy-only-end -->
+- **Budget:** `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or transition (`<=500ms`) + 2–3 scroll moments. `Persuade`: 1 hero + 1–2 scroll moments.<!-- edition-agy-only-start --> NB3 `<RelightCanvas>`/1 `<MorphCanvas>`: [engine-router-and-qa.md](../skills/nano-banana-parallax/references/engine-router-and-qa.md) ([parallax](../skills/nano-banana-parallax/SKILL.md) · [assets](../skills/nano-banana-assets/SKILL.md)).<!-- edition-agy-only-end -->
 
 ## 3. Hygiene (All Tracks)
 - Skip entrances on frequent tools, anchor menus to trigger `transform-origin`, cap mobile (`320–430px`) drift at `16–32px`, clear `will-change` on settle, pause off-screen RAF/canvas, follow [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) scroll bans.
@@ -40,3 +40,8 @@ description: 3-Track motion router, React 19/GSAP lifecycle, GPU hygiene, and su
 }
 ```
 Verify per `UI_Always.md#7-browser-verification-policy` (Track A/B HTML: add `look.mjs --task steps.json --motion task`).
+
+## 5. On-Demand Micro-Interaction References
+- For bespoke app micro-interactions, consult `https://github.com/21ar/open-ui` on demand via `AI.md`, `guides/index.json`, and matching text `DESIGN.md` guides.
+- Skip pulling MP4s or raw video frames mid-build when a text `DESIGN.md` guide already specifies the interaction behavior.
+- **License:** Upstream has no open-source license (all rights reserved); treat it as concept reference only and never copy, mirror, or vendor media, JSON, or guide files into `skills-v2`.

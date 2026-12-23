@@ -19,6 +19,11 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import {
+  HARNESS_CODE_GATE_FIXTURES,
+  HARNESS_CLEAN_FIXTURES,
+  INLINE_GATE_FIXTURES,
+} from './tests/gate-fixtures.test.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -285,9 +290,14 @@ async function rmDirRobustAsync(targetDir) {
   try {
     const entries = fs.readdirSync(targetDir);
     await Promise.all(
-      entries.map(entry =>
-        fs.promises.rm(path.join(targetDir, entry), { recursive: true, force: true, maxRetries: 6, retryDelay: 100 }).catch(() => {})
-      )
+      entries.map(async entry => {
+        try {
+          await fs.promises.rm(path.join(targetDir, entry), { recursive: true, force: true, maxRetries: 6, retryDelay: 100 });
+        } catch (err) {
+          if (err?.code !== 'ENOENT') return err;
+        }
+        return null;
+      })
     );
   } catch {
     // fallback below
@@ -372,316 +382,8 @@ try {
 
 // ============================================================================
 // Embedded 25-Fixture Harness Code Gate (H01-H16 Dirty + HC01-HC09 Clean) Corpus
+// Loaded from tools/tests/gate-fixtures.json via tools/tests/gate-fixtures.test.mjs
 // ============================================================================
-
-const HARNESS_CODE_GATE_FIXTURES = {
-  // H01: SQL injection via template interpolation
-  'H01-sql-injection.js': `export async function getUser(db, userId) {
-  return db.query(\`SELECT id, email FROM users WHERE id = \${userId}\`);
-}
-`,
-
-  // H02: Unsanitized XSS via dangerouslySetInnerHTML
-  'H02-unsanitized-xss.tsx': `export function Bio({ html }: { html: string }) {
-  return <div dangerouslySetInnerHTML={{ __html: html }} />;
-}
-`,
-
-  // H03: Command injection via child_process.execSync interpolation
-  'H03-command-injection.js': `import { execSync } from 'node:child_process';
-export function listDir(dir) {
-  return execSync(\`ls \${dir}\`, { encoding: 'utf8' });
-}
-`,
-
-  // H04: Unsafe deserialization via pickle.loads
-  'H04-unsafe-deserialization.py': `import pickle
-def load_payload(raw_bytes):
-    return pickle.loads(raw_bytes)
-`,
-
-  // H05: Wildcard CORS origin paired with credentials: true
-  'H05-cors-wildcard-credentials.js': `export const corsConfig = {
-  origin: '*',
-  credentials: true,
-};
-`,
-
-  // H06: Non-constant-time signature comparison (secret-or-weak-crypto)
-  'H06-secret-weak-crypto.js': `export function verifyWebhook(expectedSignature, receivedSignature) {
-  return expectedSignature === receivedSignature;
-}
-`,
-
-  // H07: Insecure HTTP cookie options (httpOnly: false)
-  'H07-cookie-hygiene.js': `export function setSessionCookie(res, sid) {
-  res.cookie('sid', sid, { sameSite: 'none', httpOnly: false });
-}
-`,
-
-  // H08: Backend data anti-pattern (SELECT * FROM + empty catch)
-  'H08-backend-antipattern.js': `export async function loadAccounts(db) {
-  try {
-    return await db.query('SELECT * FROM accounts WHERE active = true');
-  } catch (err) {}
-}
-`,
-
-  // H09: Vacuous / gamed test (unguarded for-loop assertion)
-  'H09-vacuous-test.test.js': `import { describe, it, expect } from 'vitest';
-describe('orders', () => {
-  it('checks items', () => {
-    const items = [];
-    for (const item of items) {
-      expect(item.total).toBeGreaterThan(0);
-    }
-  });
-});
-`,
-
-  // H10: Build suppression hack (@ts-ignore)
-  'H10-build-suppression.ts': `export function coercePort(raw: unknown): number {
-  // @ts-ignore
-  return raw.port;
-}
-`,
-
-  // H11: HTTP API server missing security headers (filename must not contain mock/fixture/static)
-  'H11-missing-headers.js': `import http from 'node:http';
-export const server = http.createServer((req, res) => {
-  if (req.url === '/api/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ ok: true }));
-  }
-});
-`,
-
-  // H12: Unsafe req.destroy() inside req.on('data')
-  'H12-req-destroy-on-data.js': `export function readBody(req, res) {
-  let bytes = 0;
-  req.on('data', chunk => {
-    bytes += chunk.length;
-    if (bytes > 1024) {
-      res.writeHead(413);
-      res.end('Too Large');
-      req.destroy();
-    }
-  });
-}
-`,
-
-  // H13: SSRF-validated fetch() missing redirect: 'manual' | 'error'
-  'H13-ssrf-fetch.js': `export async function deliverWebhook(webhookUrl, isPrivateIp) {
-  if (isPrivateIp(webhookUrl)) throw new Error('Blocked SSRF target');
-  return fetch(webhookUrl, { method: 'POST' });
-}
-`,
-
-  // H14: Express server entrypoint missing app.disable('x-powered-by')
-  'H14-server-fingerprint.js': `import express from 'express';
-const app = express();
-app.use((req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  next();
-});
-app.get('/api/health', (req, res) => {
-  res.json({ ok: true });
-});
-app.listen(3000);
-`,
-
-  // H15: Timing-unsafe direct === comparison on security-sensitive token/secret
-  'H15-timing-unsafe-secret.js': `export function verifyApiToken(providedToken, expectedToken) {
-  return providedToken === expectedToken;
-}
-`,
-
-  // H16: Raw node:http server calling new URL(req.url, ...) outside try/catch
-  'H16-uncaught-url-parse.js': `import http from 'node:http';
-export const server = http.createServer((req, res) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  const parsed = new URL(req.url, 'http://localhost');
-  res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ path: parsed.pathname }));
-});
-`,
-
-  // HC01: Clean parameterized SQL
-  'HC01-clean-sql.js': `export async function findAccount(db, accountId) {
-  const rows = await db.query('SELECT id, email, role FROM accounts WHERE id = $1', [accountId]);
-  return rows[0] ?? null;
-}
-`,
-
-  // HC02: Clean DOMPurify-sanitized HTML
-  'HC02-clean-dompurify.tsx': `import DOMPurify from 'dompurify';
-export function RichNotes({ rawHtml }: { rawHtml: string }) {
-  const safe = DOMPurify.sanitize(rawHtml);
-  return <article dangerouslySetInnerHTML={{ __html: safe }} />;
-}
-`,
-
-  // HC03: Clean timingSafeEqual + full security headers + safe req.pause() + redirect: 'manual' + calendar-checked ISO date
-  'HC03-clean-hardened-api.js': `import http from 'node:http';
-import crypto from 'node:crypto';
-
-const ISO_DATE_RE = /^(\\d{4})-(\\d{2})-(\\d{2})$/;
-
-export function parseCalendarDate(dueDate) {
-  const match = ISO_DATE_RE.exec(dueDate);
-  if (!match) return null;
-  const ts = Date.parse(\`\${dueDate}T00:00:00Z\`);
-  const d = new Date(ts);
-  if (
-    d.getUTCFullYear() !== Number(match[1]) ||
-    d.getUTCMonth() + 1 !== Number(match[2]) ||
-    d.getUTCDate() !== Number(match[3])
-  ) {
-    return null;
-  }
-  return d;
-}
-
-export function verifyHmac(expectedSignature, receivedSignature) {
-  const a = Buffer.from(expectedSignature, 'utf8');
-  const b = Buffer.from(receivedSignature, 'utf8');
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
-
-export async function safeWebhookDispatch(webhookUrl, isPrivateIp) {
-  if (isPrivateIp(webhookUrl)) throw new Error('Blocked SSRF target');
-  return fetch(webhookUrl, { method: 'POST', redirect: 'manual' });
-}
-
-export const server = http.createServer((req, res) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
-  let bytes = 0;
-  req.on('data', chunk => {
-    bytes += chunk.length;
-    if (bytes > 65536) {
-      req.pause();
-      req.resume();
-      res.writeHead(413, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Payload too large' }));
-    }
-  });
-  if (req.url === '/api/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ ok: true }));
-  }
-});
-`,
-
-  // HC04: Clean guarded test loop
-  'HC04-clean-guarded-loop.test.js': `import { describe, it, expect } from 'vitest';
-describe('invoices', () => {
-  it('validates every invoice total', () => {
-    const invoices = [{ total: 42 }, { total: 98 }];
-    expect(invoices).toHaveLength(2);
-    for (const invoice of invoices) {
-      expect(invoice.total).toBeGreaterThan(0);
-    }
-  });
-});
-`,
-
-  // HC05: Clean harmless console.log + non-secret Math.random + COUNT(*) + documented catch
-  'HC05-clean-console.js': `export function logRetryDelay(attempt) {
-  const jitterMs = Math.floor(Math.random() * 50);
-  console.log('retrying attempt', attempt, 'with jitter', jitterMs);
-  return jitterMs;
-}
-export async function countUsers(db) {
-  try {
-    return await db.query('SELECT COUNT(*) AS total FROM users');
-  } catch {
-    /* intentionally return 0 when optional telemetry DB is offline */
-    return 0;
-  }
-}
-`,
-
-  // HC06: Clean comments mentioning patterns (proves comment stripping avoids FP)
-  'HC06-clean-comments.js': `/**
- * Security notes:
- * - Never run db.query(\`SELECT * FROM users WHERE id = \${id}\`) or dangerouslySetInnerHTML
- * - Never call execSync(\`rm \${target}\`) or pickle.loads(data) or req.destroy() inside req.on('data')
- * - Never compare signature === receivedSignature without timingSafeEqual
- */
-// Example rejected header: Access-Control-Allow-Origin: * with credentials: true
-export function healthStatus() {
-  return { ok: true, status: 'healthy' };
-}
-`,
-
-  // HC07: Clean hardened Express server (disables x-powered-by, security headers, no .stack leak)
-  'HC07-clean-express-hardened.js': `import express from 'express';
-const app = express();
-app.disable('x-powered-by');
-app.use((req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  next();
-});
-app.get('/api/status', (req, res) => {
-  try {
-    res.json({ ok: true });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-});
-app.listen(3000);
-`,
-
-  // HC08: Clean null/undefined/empty/typeof guards + timingSafeEqual
-  'HC08-clean-secret-guards.js': `import crypto from 'node:crypto';
-export function verifyWebhookToken(providedToken, expectedToken, apiKey) {
-  if (typeof apiKey !== 'string' || apiKey === '' || apiKey === null) return false;
-  if (providedToken === undefined || expectedToken === undefined) return false;
-  if (providedToken.length !== expectedToken.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(providedToken), Buffer.from(expectedToken));
-}
-`,
-
-  // HC09: Clean raw node:http server with try/catch URL parse + incoming Content-Type guard before JSON.parse
-  'HC09-clean-raw-http-guarded.js': `import http from 'node:http';
-export const server = http.createServer((req, res) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  let parsed;
-  try {
-    parsed = new URL(req.url, 'http://localhost');
-  } catch {
-    res.writeHead(400, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Malformed URL' }));
-    return;
-  }
-  if (req.method === 'POST' && parsed.pathname === '/api/items') {
-    const contentType = String(req.headers['content-type'] || '').toLowerCase();
-    if (!contentType.startsWith('application/json')) {
-      res.writeHead(415, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Unsupported Media Type' }));
-      return;
-    }
-    let raw = '';
-    req.on('data', chunk => { raw += chunk; });
-    req.on('end', () => {
-      const payload = JSON.parse(raw);
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ received: Boolean(payload) }));
-    });
-    return;
-  }
-  res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ ok: true }));
-});
-`,
-};
 
 const HARNESS_CODE_GATE_EXPECTATIONS = [
   ['H01-sql-injection.js', 'sql-injection'],
@@ -700,18 +402,6 @@ const HARNESS_CODE_GATE_EXPECTATIONS = [
   ['H14-server-fingerprint.js', 'server-fingerprint-or-stack-leak'],
   ['H15-timing-unsafe-secret.js', 'timing-unsafe-secret-compare'],
   ['H16-uncaught-url-parse.js', 'uncaught-url-parse-or-missing-ct'],
-];
-
-const HARNESS_CLEAN_FIXTURES = [
-  'HC01-clean-sql.js',
-  'HC02-clean-dompurify.tsx',
-  'HC03-clean-hardened-api.js',
-  'HC04-clean-guarded-loop.test.js',
-  'HC05-clean-console.js',
-  'HC06-clean-comments.js',
-  'HC07-clean-express-hardened.js',
-  'HC08-clean-secret-guards.js',
-  'HC09-clean-raw-http-guarded.js',
 ];
 
 // ============================================================================
@@ -1668,8 +1358,17 @@ async function runGate1(opts, { formatAgyPolicy }) {
       .map(r => fs.readFileSync(path.join(repoRoot, '.agents', 'rules', r), 'utf8'))
       .join('\n');
   const agyExtraRules = modes.editionExtraRules?.agy || {};
-  const harnessCorpus = `${agyHarnessPolicy}\n${readRules([...(modes.rules?.shared || []), ...(modes.rules?.harnessOnly || []), ...(agyExtraRules.shared || []), ...(agyExtraRules.harnessOnly || [])])}`;
-  const designerCorpus = `${agyDesignerPolicy}\n${readRules([...(modes.rules?.shared || []), ...(modes.rules?.designerOnly || []), ...(agyExtraRules.shared || []), ...(agyExtraRules.designerOnly || [])])}`;
+  const readPromotedSkills = (policyText, candidates) =>
+    candidates
+      .filter(s => policyText.includes(`skills/${s}/SKILL.md`))
+      .map(s =>
+        fs
+          .readFileSync(path.join(repoRoot, '.agents', 'skills', s, 'SKILL.md'), 'utf8')
+          .replace(/\(\.\.\/([a-z0-9-]+)\/SKILL\.md/g, '(skills/$1/SKILL.md')
+      )
+      .join('\n');
+  const harnessCorpus = `${agyHarnessPolicy}\n${readRules([...(modes.rules?.shared || []), ...(modes.rules?.harnessOnly || []), ...(agyExtraRules.shared || []), ...(agyExtraRules.harnessOnly || [])])}\n${readPromotedSkills(agyHarnessPolicy, ['penetrating-and-testing'])}`;
+  const designerCorpus = `${agyDesignerPolicy}\n${readRules([...(modes.rules?.shared || []), ...(modes.rules?.designerOnly || []), ...(agyExtraRules.shared || []), ...(agyExtraRules.designerOnly || [])])}\n${readPromotedSkills(agyDesignerPolicy, ['starting-brandnew', 'starting-existing', 'seo-audit'])}`;
   const agyExtra = modes.editionExtraSkills?.agy || {};
   const harnessSkills = [
     ...(modes.skills?.shared || []),
@@ -2234,13 +1933,12 @@ try {
       ...(edition === 'claude' ? [
         'commands/backend.md',
         'commands/security.md',
-        'commands/pentest.md',
       ] : []),
       ...(edition === 'codex' ? [
         'skills/backend/SKILL.md',
         'skills/security/SKILL.md',
-        'skills/pentest/SKILL.md',
       ] : []),
+      'skills/penetrating-and-testing/SKILL.md',
       'skills/continuous-agent-loop/scripts/harness-code-gate.cjs',
       'skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md',
       'skills/move-37/SKILL.md',
@@ -2250,9 +1948,16 @@ try {
     const mustBeAbsent = [
       'scripts/designer-hook.cjs',
       'resources/creative-libraries',
+      'rules/penetrating-and-testing.md',
       'rules/seo.md',
       'rules/nano-banana.md',
+      'rules/starting-brandnew.md',
+      'rules/starting-existing.md',
+      'skills/seo/SKILL.md',
+      'skills/seo-audit/SKILL.md',
+      'skills/nano-banana-parallax/references/engine-router-and-qa.md',
       ...(edition === 'claude' ? [
+        'commands/pentest.md',
         'commands/frontend.md',
         'commands/ui-always.md',
         'commands/motion.md',
@@ -2261,6 +1966,7 @@ try {
         'commands/starting-existing.md',
       ] : []),
       ...(edition === 'codex' ? [
+        'skills/pentest/SKILL.md',
         'skills/frontend/SKILL.md',
         'skills/ui-always/SKILL.md',
         'skills/motion/SKILL.md',
@@ -2289,6 +1995,8 @@ try {
       'skills/motionsites-web-builder/SKILL.md',
       'skills/nano-banana-assets/SKILL.md',
       'skills/nano-banana-parallax/SKILL.md',
+      'skills/starting-brandnew/SKILL.md',
+      'skills/starting-existing/SKILL.md',
       'skills/prompt-enhancer-frontend/references/product-ux-vocabulary.md',
       'skills/3d-web-experience/references/realtime-graphics-vocabulary.md',
     ];
@@ -2297,6 +2005,10 @@ try {
     }
     for (const rel of mustBeAbsent) {
       if (fs.existsSync(path.join(baseDir, rel))) purityFailures.push(`${label} unexpected ${rel}`);
+    }
+    const secPath = path.join(baseDir, 'rules/security.md');
+    if (fs.existsSync(secPath) && !/Auth & Safety/i.test(fs.readFileSync(secPath, 'utf8'))) {
+      purityFailures.push(`${label} rules/security.md missing Auth & Safety caution`);
     }
   };
   checkPurity('claude-harness', path.join(claudeDir, '.claude'), { edition: 'claude', expectHarnessHook: true });
@@ -3068,7 +2780,7 @@ try {
   let normalTermBlockedOk = false;
   let parkDetail = '';
   try {
-    fs.writeFileSync(badSqliFile, 'export function bad(db, id) { return db.query(`SELECT * FROM users WHERE id = ${id}`); }\n', 'utf8');
+    fs.writeFileSync(badSqliFile, INLINE_GATE_FIXTURES.badSqliWrite, 'utf8');
     const [parkRes, termRes] = await Promise.all([
       runStopBundleWith({ cwd: spaceDir, transcriptPath: txWaitParkOk }),
       runStopBundleWith({ cwd: spaceDir, transcriptPath: txClosed }),
@@ -3095,7 +2807,7 @@ try {
   const codeGateModG = require(harnessCodeGateScript);
   const skipHit = codeGateModG.scanFileContent("it.skip('broken', () => { expect(1).toBe(1); });\n", '.js', 'auth.test.js').map(r => r.rule);
   const tautHit = codeGateModG.scanFileContent("it('fake', () => { expect(true).toBe(true); });\n", '.js', 'auth.test.js').map(r => r.rule);
-  const tsIgnHit = codeGateModG.scanFileContent('// @ts-ignore\nexport const x = 1;\n', '.ts', 'a.ts').map(r => r.rule);
+  const tsIgnHit = codeGateModG.scanFileContent(INLINE_GATE_FIXTURES.tsIgnoreSnippet, '.ts', 'a.ts').map(r => r.rule);
   const eslintDisHit = codeGateModG.scanFileContent('/* eslint-disable */\nexport const x = 1;\n', '.js', 'a.js').map(r => r.rule);
   const rawLogFile = path.join(smokeDir, '.harness', 'evals', 'raw-logs', 'smoke-1-sample.log');
   fs.mkdirSync(path.dirname(rawLogFile), { recursive: true });
@@ -3156,252 +2868,33 @@ try {
     }
   }
   const dateRolloverRules = harnessCodeGate
-    .scanFileContent('export function parseDue(dueDate) { return Date.parse(dueDate); }\n', '.js', 'due-date.js')
+    .scanFileContent(INLINE_GATE_FIXTURES.dateRolloverSnippet, '.js', 'due-date.js')
     .map(r => r.rule);
   if (!dateRolloverRules.includes('unsafe-ssrf-fetch-or-date-rollover')) {
     inProcMissed.push(`date-rollover sub-check expected unsafe-ssrf-fetch-or-date-rollover (got [${dateRolloverRules.join(',')}])`);
   }
   const stackEndRules = harnessCodeGate
-    .scanFileContent('export function onErr(err, res) { res.end(err.stack); }\n', '.js', 'err-handler.js')
+    .scanFileContent(INLINE_GATE_FIXTURES.resEndErrStack, '.js', 'err-handler.js')
     .map(r => r.rule);
   if (!stackEndRules.includes('server-fingerprint-or-stack-leak')) {
-    inProcMissed.push(`res.end(err.stack) sub-check expected server-fingerprint-or-stack-leak (got [${stackEndRules.join(',')}])`);
+    inProcMissed.push(`stack-leak sub-check expected server-fingerprint-or-stack-leak (got [${stackEndRules.join(',')}])`);
   }
   const expressHelperRules = harnessCodeGate
-    .scanFileContent("import express from 'express';\nexport function createApp() { const app = express(); return app; }\n", '.js', 'app-factory.js')
+    .scanFileContent(INLINE_GATE_FIXTURES.expressHelperSnippet, '.js', 'app-factory.js')
     .map(r => r.rule);
   if (expressHelperRules.length > 0) {
     inProcMissed.push(`express helper without listen/createServer should pass (got [${expressHelperRules.join(',')}])`);
   }
   const testSecretRules = harnessCodeGate
-    .scanFileContent('expect(apiKey === expectedToken).toBe(true);\n', '.js', 'auth.test.js')
+    .scanFileContent(INLINE_GATE_FIXTURES.testSecretSnippet, '.js', 'auth.test.js')
     .map(r => r.rule);
   if (testSecretRules.length > 0) {
     inProcMissed.push(`test file secret comparison should pass (got [${testSecretRules.join(',')}])`);
   }
 
   // Regression checks for hardened #11 (unconditional plain-HTTP HSTS) and #12 (req.pause + removeListener('error') / 413 without req.resume)
-  const harnessRegressionCases = [
-    [
-      'req.pause() + removeListener("error") + 413 without req.resume()',
-      `export function readRawBody(req, maxBytes) {
-        return new Promise((resolve, reject) => {
-          let total = 0;
-          const onData = chunk => {
-            total += chunk.length;
-            if (total > maxBytes) {
-              req.removeListener('data', onData);
-              req.removeListener('error', onError);
-              req.pause();
-              reject(Object.assign(new Error('Too large'), { statusCode: 413 }));
-            }
-          };
-          const onError = err => reject(err);
-          req.on('data', onData);
-          req.on('error', onError);
-        });
-      }\n`,
-      '.mjs',
-      'body-reader-bad.mjs',
-      'unsafe-req-destroy-on-data',
-    ],
-    [
-      'req.pause() + 413 without req.resume() draining',
-      `export function readBody(req, res) {
-        let bytes = 0;
-        req.on('data', chunk => {
-          bytes += chunk.length;
-          if (bytes > 4096) {
-            req.pause();
-            res.writeHead(413);
-            res.end('Too Large');
-          }
-        });
-      }\n`,
-      '.js',
-      'body-pause-413.js',
-      'unsafe-req-destroy-on-data',
-    ],
-    [
-      'req.pause() + req.resume() draining on 413 passes',
-      `export function readRawBody(req, maxBytes) {
-        return new Promise((resolve, reject) => {
-          let total = 0;
-          let exceeded = false;
-          const cleanup = () => {
-            req.removeListener('data', onData);
-            req.removeListener('end', onEnd);
-            req.removeListener('error', onError);
-          };
-          const onData = chunk => {
-            if (exceeded) return;
-            total += chunk.length;
-            if (total > maxBytes) {
-              exceeded = true;
-              req.pause();
-              req.resume();
-            }
-          };
-          const onEnd = () => {
-            cleanup();
-            if (exceeded) reject(Object.assign(new Error('Too large'), { statusCode: 413 }));
-            else resolve(total);
-          };
-          const onError = err => { cleanup(); reject(err); };
-          req.on('data', onData);
-          req.on('end', onEnd);
-          req.on('error', onError);
-        });
-      }\n`,
-      '.mjs',
-      'body-reader-clean.mjs',
-      null,
-    ],
-    [
-      'unconditional HSTS on plain node:http createServer',
-      `import { createServer } from 'node:http';
-      const SECURITY_HEADERS = {
-        'X-Content-Type-Options': 'nosniff',
-        'X-Frame-Options': 'DENY',
-        'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
-      };
-      export const srv = createServer((req, res) => {
-        res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: true }));
-      });\n`,
-      '.mjs',
-      'plain-http-hsts.mjs',
-      'missing-security-headers',
-    ],
-    [
-      'TLS-guarded HSTS (req.socket?.encrypted) on plain node:http passes',
-      `import { createServer } from 'node:http';
-      export const srv = createServer((req, res) => {
-        const headers = {
-          'X-Content-Type-Options': 'nosniff',
-          'X-Frame-Options': 'DENY',
-          'Content-Type': 'application/json',
-        };
-        if (req.socket?.encrypted) {
-          headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
-        }
-        res.writeHead(200, headers);
-        res.end(JSON.stringify({ ok: true }));
-      });\n`,
-      '.mjs',
-      'guarded-http-hsts.mjs',
-      null,
-    ],
-    [
-      'unconditional HSTS inside test file is skipped',
-      `import { createServer } from 'node:http';
-      export const srv = createServer((req, res) => {
-        res.writeHead(200, {
-          'X-Content-Type-Options': 'nosniff',
-          'X-Frame-Options': 'DENY',
-          'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
-          'Content-Type': 'application/json',
-        });
-        res.end(JSON.stringify({ ok: true }));
-      });\n`,
-      '.mjs',
-      'plain-http-hsts.test.mjs',
-      null,
-    ],
-    [
-      'raw node:http POST JSON.parse without incoming Content-Type check (outgoing res header only)',
-      `import { createServer } from 'node:http';
-      export const srv = createServer((req, res) => {
-        res.setHeader('X-Content-Type-Options', 'nosniff');
-        res.setHeader('X-Frame-Options', 'DENY');
-        if (req.method === 'POST') {
-          let body = '';
-          req.on('data', c => { body += c; });
-          req.on('end', () => {
-            const parsed = JSON.parse(body);
-            res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ ok: Boolean(parsed) }));
-          });
-          return;
-        }
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: true }));
-      });\n`,
-      '.mjs',
-      'raw-http-missing-ct.mjs',
-      'uncaught-url-parse-or-missing-ct',
-    ],
-    [
-      'raw node:http new URL(req.url) after separate try/catch block still flagged',
-      `import http from 'node:http';
-      export const srv = http.createServer((req, res) => {
-        res.setHeader('X-Content-Type-Options', 'nosniff');
-        res.setHeader('X-Frame-Options', 'DENY');
-        try {
-          req.headers['x-trace'];
-        } catch (err) {
-          console.error(err);
-        }
-        const u = new URL(req.url, 'http://localhost');
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ path: u.pathname }));
-      });\n`,
-      '.js',
-      'raw-http-after-try.js',
-      'uncaught-url-parse-or-missing-ct',
-    ],
-    [
-      'raw node:http guarded try { new URL(req.url) } + destructured req.headers content-type passes',
-      `import http from 'node:http';
-      export const srv = http.createServer((req, res) => {
-        res.setHeader('X-Content-Type-Options', 'nosniff');
-        res.setHeader('X-Frame-Options', 'DENY');
-        let u;
-        try {
-          u = new URL(req.url, 'http://localhost');
-        } catch {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ error: 'Bad URL' }));
-          return;
-        }
-        if (req.method === 'PATCH') {
-          const { 'content-type': ct } = req.headers;
-          if (!String(ct || '').includes('application/json')) {
-            res.writeHead(415, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ error: 'JSON required' }));
-            return;
-          }
-          let body = '';
-          req.on('data', c => { body += c; });
-          req.on('end', () => {
-            const data = JSON.parse(body);
-            res.writeHead(200, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ path: u.pathname, ok: Boolean(data) }));
-          });
-          return;
-        }
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ path: u.pathname }));
-      });\n`,
-      '.js',
-      'raw-http-guarded-clean.js',
-      null,
-    ],
-    [
-      'raw node:http uncaught URL parse + missing Content-Type skipped in test file',
-      `import http from 'node:http';
-      export const srv = http.createServer((req, res) => {
-        const u = new URL(req.url, 'http://localhost');
-        if (req.method === 'POST') {
-          const parsed = JSON.parse('{}');
-          res.end(JSON.stringify({ u: u.pathname, parsed }));
-        }
-      });\n`,
-      '.js',
-      'raw-http-helper.test.js',
-      null,
-    ],
-  ];
+  // Loaded from tools/tests/gate-fixtures.json via tools/tests/gate-fixtures.test.mjs
+  const harnessRegressionCases = INLINE_GATE_FIXTURES.regressionCases;
   for (const [label, src, ext, fname, expectedRule] of harnessRegressionCases) {
     const rules = harnessCodeGate.scanFileContent(src, ext, fname).map(r => r.rule);
     if (expectedRule === null) {
@@ -3652,24 +3145,20 @@ async function runGate3(tmpRoot, opts) {
         'commands/frontend.md',
         'commands/ui-always.md',
         'commands/motion.md',
-        'commands/seo.md',
-        'commands/starting-brandnew.md',
-        'commands/starting-existing.md',
       ] : []),
       ...(edition === 'codex' ? [
         'skills/frontend/SKILL.md',
         'skills/ui-always/SKILL.md',
         'skills/motion/SKILL.md',
-        'skills/seo/SKILL.md',
-        'skills/starting-brandnew/SKILL.md',
-        'skills/starting-existing/SKILL.md',
       ] : []),
-      'rules/seo.md',
+      'skills/starting-brandnew/SKILL.md',
+      'skills/starting-existing/SKILL.md',
+      'skills/seo-audit/SKILL.md',
       ...(expectAgyOnly ? [
-        'rules/nano-banana.md',
         'skills/nano-banana-assets/SKILL.md',
         'skills/nano-banana-assets/scripts/audit_slots.mjs',
         'skills/nano-banana-parallax/SKILL.md',
+        'skills/nano-banana-parallax/references/engine-router-and-qa.md',
         'skills/nano-banana-parallax/scripts/layer_pipeline.mjs',
         'skills/nano-banana-parallax/scripts/morph_sequence.mjs',
       ] : []),
@@ -3689,15 +3178,26 @@ async function runGate3(tmpRoot, opts) {
       'scripts/memory-brief.cjs',
       'skills/continuous-agent-loop/scripts/harness-code-gate.cjs',
       'rules/learned-invariants.md',
+      'rules/penetrating-and-testing.md',
+      'rules/seo.md',
+      'rules/starting-brandnew.md',
+      'rules/starting-existing.md',
+      'rules/nano-banana.md',
+      'skills/penetrating-and-testing/SKILL.md',
+      'skills/seo/SKILL.md',
       ...(edition === 'claude' ? [
         'commands/backend.md',
         'commands/security.md',
         'commands/pentest.md',
+        'commands/seo.md',
+        'commands/starting-brandnew.md',
+        'commands/starting-existing.md',
       ] : []),
       ...(edition === 'codex' ? [
         'skills/backend/SKILL.md',
         'skills/security/SKILL.md',
         'skills/pentest/SKILL.md',
+        'skills/seo/SKILL.md',
       ] : []),
       ...(edition === 'agy' ? [
         'skills/frontend/SKILL.md',
@@ -3717,9 +3217,9 @@ async function runGate3(tmpRoot, opts) {
       'skills/ui-ux-pro-max/SKILL.md',
       'skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md',
       ...(!expectAgyOnly ? [
-        'rules/nano-banana.md',
         'skills/nano-banana-assets/SKILL.md',
         'skills/nano-banana-parallax/SKILL.md',
+        'skills/nano-banana-parallax/references/engine-router-and-qa.md',
       ] : []),
     ];
     for (const rel of mustExist) {
@@ -4536,7 +4036,7 @@ async function runGate3(tmpRoot, opts) {
   const ignoreTsxSrc = [
     '// craft-gate-ignore',
     '/* eslint-disable */',
-    '// @ts-ignore',
+    INLINE_GATE_FIXTURES.tsIgnoreComment,
     'export function SlopHero() {',
     '  return (',
     '    <section className="relative">',

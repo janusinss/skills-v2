@@ -4,16 +4,16 @@ Instructions, operating rules, and workspace routing for OpenAI Codex.
 
 ## 1. Rules
 - **Action First**: Tool call, path, or diff on Line 1; zero intros/recaps/hedges. Max 5 items/list. Errors: **Location**, **Cause**, **Fix**.
-- **Risk Gate**: **Fast Path** (1 file, `<20` lines, style/copy) runs `PostToolUse`/`Stop` craft hooks, zero subagents, skip Variant Lab. **Full 4-Stage** (new page/section, redesign, motion/3D, brand) runs `DESIGN.md` -> Variant Lab -> 32-check gate -> 5-viewport audit.
-- **Strike Breaker**: Strike 2 (2 failed visual/a11y checks) -> `brain` (`architect`). Strike 3 -> STOP, ask before revert, give **Invalid Assumption** + **Diagnostic Check**.
+- **Risk Gate**: **Fast Path** (1 file, `<20` lines): craft hooks, 0 subagents. **Full 4-Stage** (new page, redesign, motion/3D, brand): `DESIGN.md` -> Variant Lab -> 32-check -> 5-viewport.
+- **Strike Breaker**: Strike 2 (visual/a11y) -> `brain` (`architect`). Strike 3 -> STOP, ask before revert, give **Invalid Assumption** + **Diagnostic Check**.
 
 ## 2. Routing
-- **Start**: [brandnew](.codex/rules/starting-brandnew.md) · [existing](.codex/rules/starting-existing.md) · [unslop](.codex/skills/unslop/SKILL.md) · [spec](.codex/skills/spec-driven-delivery/SKILL.md) · [pe-ui](.codex/skills/prompt-enhancer-frontend/SKILL.md)
-- **Direction & UI**: [frontend](.codex/rules/frontend.md) · [UI](.codex/rules/UI_Always.md) · [MOTION](.codex/rules/MOTION.md) · [taste](.codex/skills/design-taste-frontend/SKILL.md) · [extract](.codex/skills/extract-taste/SKILL.md) · [brand](.codex/skills/brandkit/SKILL.md) · [impeccable](.codex/skills/impeccable/SKILL.md)
-- **Media & Copy**: [imggen](.codex/skills/imagegen-frontend-web/SKILL.md) · [img2code](.codex/skills/image-to-code/SKILL.md) · [seo](.codex/rules/seo.md) · [slop](.codex/skills/anti-ai-slop/SKILL.md) · [copy](.codex/skills/avoid-ai-writing/SKILL.md) · [a11y](.codex/skills/web-accessibility/SKILL.md) · [swarm](.codex/rules/swarm.md)
+- **Start**: [brandnew](.codex/skills/starting-brandnew/SKILL.md) · [existing](.codex/skills/starting-existing/SKILL.md) · [unslop](.codex/skills/unslop/SKILL.md) · [spec](.codex/skills/spec-driven-delivery/SKILL.md) · [pe-ui](.codex/skills/prompt-enhancer-frontend/SKILL.md)
+- **UI**: [frontend](.codex/rules/frontend.md) · [UI](.codex/rules/UI_Always.md) · [MOTION](.codex/rules/MOTION.md) · [taste](.codex/skills/design-taste-frontend/SKILL.md) · [extract](.codex/skills/extract-taste/SKILL.md) · [refs](.codex/skills/find-references/SKILL.md) · [responsive](.codex/skills/responsive-strategy/SKILL.md) · [brand](.codex/skills/brandkit/SKILL.md) · [impeccable](.codex/skills/impeccable/SKILL.md)
+- **Media**: [imggen](.codex/skills/imagegen-frontend-web/SKILL.md) · [img2code](.codex/skills/image-to-code/SKILL.md) · [motionsites](.codex/skills/motionsites-web-builder/SKILL.md) · [scroll](.codex/skills/scrollytelling/SKILL.md) · [3d](.codex/skills/3d-web-experience/SKILL.md) · [seo](.codex/skills/seo-audit/SKILL.md) · [slop](.codex/skills/anti-ai-slop/SKILL.md) · [copy](.codex/skills/avoid-ai-writing/SKILL.md) · [a11y](.codex/skills/web-accessibility/SKILL.md)
 
 ## 3. Browser & CLI
-- **Visual Audits**: [UI_Always §7](.codex/rules/UI_Always.md#7-browser-verification-policy) (`320/375/768/1280/1440px`) via [pw](.codex/skills/playwright-skill/SKILL.md) + [ab](.codex/skills/agent-browser/SKILL.md). No scratch `.js`; shots in `scratch/`; `e2e-runner` owns CI.
+- **Audits**: [UI_Always §7](.codex/rules/UI_Always.md#7-browser-verification-policy) (`320/375/768/1280/1440px`) via [pw](.codex/skills/playwright-skill/SKILL.md) + [ab](.codex/skills/agent-browser/SKILL.md). No scratch `.js`; shots `scratch/`; `e2e-runner` CI.
 - **CLI**: `agy-fast-mcp --cli` (`outline --skeleton`, `batch_search`, `run_checks` fail-fast).
 
 ## 4. `/swarm` & Model Routing
@@ -29,6 +29,6 @@ Instructions, operating rules, and workspace routing for OpenAI Codex.
 
 ## 5. 4-Stage Creative Loop
 1. **Direction**: Track A/B/C + `DESIGN.md` (`taste`/`extract`/`be-delusional`).
-2. **Lab & Build**: 3-5 mechanics + pairwise A/B (`scratch/variant-lab.html`), ship UI/motion/3D/a11y.
-3. **Craft Gate**: 32-check `designer-craft-gate.cjs`, `impeccable`, `avoid-ai-writing`, [seo](.codex/rules/seo.md).
-4. **3-Axis QA & Eval**: §3 5-viewport + `agent-evaluator` ([eval](.codex/skills/agent-self-evaluation/SKILL.md)).
+2. **Lab & Build**: 3-5 mechanics + A/B (`scratch/variant-lab.html`), UI/motion/3D/a11y.
+3. **Craft**: 32-check `designer-craft-gate.cjs`, `impeccable`, `avoid-ai-writing`, `seo-audit`.
+4. **QA & Eval**: §3 5-viewport + `agent-evaluator` ([eval](.codex/skills/agent-self-evaluation/SKILL.md)).

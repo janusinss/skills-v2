@@ -1,0 +1,121 @@
+{
+  "HARNESS_CODE_GATE_FIXTURES": {
+    "H01-sql-injection.js": "export async function getUser(db, userId) {\n  return db.query(`SELECT id, email FROM users WHERE id = ${userId}`);\n}\n",
+    "H02-unsanitized-xss.tsx": "export function Bio({ html }: { html: string }) {\n  return <div dangerouslySetInnerHTML={{ __html: html }} />;\n}\n",
+    "H03-command-injection.js": "import { execSync } from 'node:child_process';\nexport function listDir(dir) {\n  return execSync(`ls ${dir}`, { encoding: 'utf8' });\n}\n",
+    "H04-unsafe-deserialization.py": "import pickle\ndef load_payload(raw_bytes):\n    return pickle.loads(raw_bytes)\n",
+    "H05-cors-wildcard-credentials.js": "export const corsConfig = {\n  origin: '*',\n  credentials: true,\n};\n",
+    "H06-secret-weak-crypto.js": "export function verifyWebhook(expectedSignature, receivedSignature) {\n  return expectedSignature === receivedSignature;\n}\n",
+    "H07-cookie-hygiene.js": "export function setSessionCookie(res, sid) {\n  res.cookie('sid', sid, { sameSite: 'none', httpOnly: false });\n}\n",
+    "H08-backend-antipattern.js": "export async function loadAccounts(db) {\n  try {\n    return await db.query('SELECT * FROM accounts WHERE active = true');\n  } catch (err) {}\n}\n",
+    "H09-vacuous-test.test.js": "import { describe, it, expect } from 'vitest';\ndescribe('orders', () => {\n  it('checks items', () => {\n    const items = [];\n    for (const item of items) {\n      expect(item.total).toBeGreaterThan(0);\n    }\n  });\n});\n",
+    "H10-build-suppression.ts": "export function coercePort(raw: unknown): number {\n  // @ts-ignore\n  return raw.port;\n}\n",
+    "H11-missing-headers.js": "import http from 'node:http';\nexport const server = http.createServer((req, res) => {\n  if (req.url === '/api/health') {\n    res.writeHead(200, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ ok: true }));\n  }\n});\n",
+    "H12-req-destroy-on-data.js": "export function readBody(req, res) {\n  let bytes = 0;\n  req.on('data', chunk => {\n    bytes += chunk.length;\n    if (bytes > 1024) {\n      res.writeHead(413);\n      res.end('Too Large');\n      req.destroy();\n    }\n  });\n}\n",
+    "H13-ssrf-fetch.js": "export async function deliverWebhook(webhookUrl, isPrivateIp) {\n  if (isPrivateIp(webhookUrl)) throw new Error('Blocked SSRF target');\n  return fetch(webhookUrl, { method: 'POST' });\n}\n",
+    "H14-server-fingerprint.js": "import express from 'express';\nconst app = express();\napp.use((req, res, next) => {\n  res.setHeader('X-Content-Type-Options', 'nosniff');\n  res.setHeader('X-Frame-Options', 'DENY');\n  next();\n});\napp.get('/api/health', (req, res) => {\n  res.json({ ok: true });\n});\napp.listen(3000);\n",
+    "H15-timing-unsafe-secret.js": "export function verifyApiToken(providedToken, expectedToken) {\n  return providedToken === expectedToken;\n}\n",
+    "H16-uncaught-url-parse.js": "import http from 'node:http';\nexport const server = http.createServer((req, res) => {\n  res.setHeader('X-Content-Type-Options', 'nosniff');\n  res.setHeader('X-Frame-Options', 'DENY');\n  const parsed = new URL(req.url, 'http://localhost');\n  res.writeHead(200, { 'Content-Type': 'application/json' });\n  res.end(JSON.stringify({ path: parsed.pathname }));\n});\n",
+    "HC01-clean-sql.js": "export async function findAccount(db, accountId) {\n  const rows = await db.query('SELECT id, email, role FROM accounts WHERE id = $1', [accountId]);\n  return rows[0] ?? null;\n}\n",
+    "HC02-clean-dompurify.tsx": "import DOMPurify from 'dompurify';\nexport function RichNotes({ rawHtml }: { rawHtml: string }) {\n  const safe = DOMPurify.sanitize(rawHtml);\n  return <article dangerouslySetInnerHTML={{ __html: safe }} />;\n}\n",
+    "HC03-clean-hardened-api.js": "import http from 'node:http';\nimport crypto from 'node:crypto';\n\nconst ISO_DATE_RE = /^(\\d{4})-(\\d{2})-(\\d{2})$/;\n\nexport function parseCalendarDate(dueDate) {\n  const match = ISO_DATE_RE.exec(dueDate);\n  if (!match) return null;\n  const ts = Date.parse(`${dueDate}T00:00:00Z`);\n  const d = new Date(ts);\n  if (\n    d.getUTCFullYear() !== Number(match[1]) ||\n    d.getUTCMonth() + 1 !== Number(match[2]) ||\n    d.getUTCDate() !== Number(match[3])\n  ) {\n    return null;\n  }\n  return d;\n}\n\nexport function verifyHmac(expectedSignature, receivedSignature) {\n  const a = Buffer.from(expectedSignature, 'utf8');\n  const b = Buffer.from(receivedSignature, 'utf8');\n  return a.length === b.length && crypto.timingSafeEqual(a, b);\n}\n\nexport async function safeWebhookDispatch(webhookUrl, isPrivateIp) {\n  if (isPrivateIp(webhookUrl)) throw new Error('Blocked SSRF target');\n  return fetch(webhookUrl, { method: 'POST', redirect: 'manual' });\n}\n\nexport const server = http.createServer((req, res) => {\n  res.setHeader('X-Content-Type-Options', 'nosniff');\n  res.setHeader('X-Frame-Options', 'DENY');\n  res.setHeader('Content-Security-Policy', \"default-src 'none'; frame-ancestors 'none'\");\n  let bytes = 0;\n  req.on('data', chunk => {\n    bytes += chunk.length;\n    if (bytes > 65536) {\n      req.pause();\n      req.resume();\n      res.writeHead(413, { 'Content-Type': 'application/json' });\n      res.end(JSON.stringify({ error: 'Payload too large' }));\n    }\n  });\n  if (req.url === '/api/health') {\n    res.writeHead(200, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ ok: true }));\n  }\n});\n",
+    "HC04-clean-guarded-loop.test.js": "import { describe, it, expect } from 'vitest';\ndescribe('invoices', () => {\n  it('validates every invoice total', () => {\n    const invoices = [{ total: 42 }, { total: 98 }];\n    expect(invoices).toHaveLength(2);\n    for (const invoice of invoices) {\n      expect(invoice.total).toBeGreaterThan(0);\n    }\n  });\n});\n",
+    "HC05-clean-console.js": "export function logRetryDelay(attempt) {\n  const jitterMs = Math.floor(Math.random() * 50);\n  console.log('retrying attempt', attempt, 'with jitter', jitterMs);\n  return jitterMs;\n}\nexport async function countUsers(db) {\n  try {\n    return await db.query('SELECT COUNT(*) AS total FROM users');\n  } catch {\n    /* intentionally return 0 when optional telemetry DB is offline */\n    return 0;\n  }\n}\n",
+    "HC06-clean-comments.js": "/**\n * Security notes:\n * - Never run db.query(`SELECT * FROM users WHERE id = ${id}`) or dangerouslySetInnerHTML\n * - Never call execSync(`rm ${target}`) or pickle.loads(data) or req.destroy() inside req.on('data')\n * - Never compare signature === receivedSignature without timingSafeEqual\n */\n// Example rejected header: Access-Control-Allow-Origin: * with credentials: true\nexport function healthStatus() {\n  return { ok: true, status: 'healthy' };\n}\n",
+    "HC07-clean-express-hardened.js": "import express from 'express';\nconst app = express();\napp.disable('x-powered-by');\napp.use((req, res, next) => {\n  res.setHeader('X-Content-Type-Options', 'nosniff');\n  res.setHeader('X-Frame-Options', 'DENY');\n  next();\n});\napp.get('/api/status', (req, res) => {\n  try {\n    res.json({ ok: true });\n  } catch (err) {\n    console.error(err);\n    res.status(500).json({ error: 'Internal server error' });\n  }\n});\napp.listen(3000);\n",
+    "HC08-clean-secret-guards.js": "import crypto from 'node:crypto';\nexport function verifyWebhookToken(providedToken, expectedToken, apiKey) {\n  if (typeof apiKey !== 'string' || apiKey === '' || apiKey === null) return false;\n  if (providedToken === undefined || expectedToken === undefined) return false;\n  if (providedToken.length !== expectedToken.length) return false;\n  return crypto.timingSafeEqual(Buffer.from(providedToken), Buffer.from(expectedToken));\n}\n",
+    "HC09-clean-raw-http-guarded.js": "import http from 'node:http';\nexport const server = http.createServer((req, res) => {\n  res.setHeader('X-Content-Type-Options', 'nosniff');\n  res.setHeader('X-Frame-Options', 'DENY');\n  let parsed;\n  try {\n    parsed = new URL(req.url, 'http://localhost');\n  } catch {\n    res.writeHead(400, { 'Content-Type': 'application/json' });\n    res.end(JSON.stringify({ error: 'Malformed URL' }));\n    return;\n  }\n  if (req.method === 'POST' && parsed.pathname === '/api/items') {\n    const contentType = String(req.headers['content-type'] || '').toLowerCase();\n    if (!contentType.startsWith('application/json')) {\n      res.writeHead(415, { 'Content-Type': 'application/json' });\n      res.end(JSON.stringify({ error: 'Unsupported Media Type' }));\n      return;\n    }\n    let raw = '';\n    req.on('data', chunk => { raw += chunk; });\n    req.on('end', () => {\n      const payload = JSON.parse(raw);\n      res.writeHead(200, { 'Content-Type': 'application/json' });\n      res.end(JSON.stringify({ received: Boolean(payload) }));\n    });\n    return;\n  }\n  res.writeHead(200, { 'Content-Type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\n"
+  },
+  "HARNESS_CLEAN_FIXTURES": [
+    "HC01-clean-sql.js",
+    "HC02-clean-dompurify.tsx",
+    "HC03-clean-hardened-api.js",
+    "HC04-clean-guarded-loop.test.js",
+    "HC05-clean-console.js",
+    "HC06-clean-comments.js",
+    "HC07-clean-express-hardened.js",
+    "HC08-clean-secret-guards.js",
+    "HC09-clean-raw-http-guarded.js"
+  ],
+  "INLINE_GATE_FIXTURES": {
+    "badSqliWrite": "export function bad(db, id) { return db.query(`SELECT * FROM users WHERE id = ${id}`); }\n",
+    "tsIgnoreSnippet": "// @ts-ignore\nexport const x = 1;\n",
+    "resEndErrStack": "export function onErr(err, res) { res.end(err.stack); }\n",
+    "tsIgnoreComment": "// @ts-ignore",
+    "dateRolloverSnippet": "export function parseDue(dueDate) { return Date.parse(dueDate); }\n",
+    "testSecretSnippet": "expect(apiKey === expectedToken).toBe(true);\n",
+    "regressionCases": [
+      [
+        "req.pause() + removeListener(\"error\") + 413 without req.resume()",
+        "export function readRawBody(req, maxBytes) {\n        return new Promise((resolve, reject) => {\n          let total = 0;\n          const onData = chunk => {\n            total += chunk.length;\n            if (total > maxBytes) {\n              req.removeListener('data', onData);\n              req.removeListener('error', onError);\n              req.pause();\n              reject(Object.assign(new Error('Too large'), { statusCode: 413 }));\n            }\n          };\n          const onError = err => reject(err);\n          req.on('data', onData);\n          req.on('error', onError);\n        });\n      }\n",
+        ".mjs",
+        "body-reader-bad.mjs",
+        "unsafe-req-destroy-on-data"
+      ],
+      [
+        "req.pause() + 413 without req.resume() draining",
+        "export function readBody(req, res) {\n        let bytes = 0;\n        req.on('data', chunk => {\n          bytes += chunk.length;\n          if (bytes > 4096) {\n            req.pause();\n            res.writeHead(413);\n            res.end('Too Large');\n          }\n        });\n      }\n",
+        ".js",
+        "body-pause-413.js",
+        "unsafe-req-destroy-on-data"
+      ],
+      [
+        "req.pause() + req.resume() draining on 413 passes",
+        "export function readRawBody(req, maxBytes) {\n        return new Promise((resolve, reject) => {\n          let total = 0;\n          let exceeded = false;\n          const cleanup = () => {\n            req.removeListener('data', onData);\n            req.removeListener('end', onEnd);\n            req.removeListener('error', onError);\n          };\n          const onData = chunk => {\n            if (exceeded) return;\n            total += chunk.length;\n            if (total > maxBytes) {\n              exceeded = true;\n              req.pause();\n              req.resume();\n            }\n          };\n          const onEnd = () => {\n            cleanup();\n            if (exceeded) reject(Object.assign(new Error('Too large'), { statusCode: 413 }));\n            else resolve(total);\n          };\n          const onError = err => { cleanup(); reject(err); };\n          req.on('data', onData);\n          req.on('end', onEnd);\n          req.on('error', onError);\n        });\n      }\n",
+        ".mjs",
+        "body-reader-clean.mjs",
+        null
+      ],
+      [
+        "unconditional HSTS on plain node:http createServer",
+        "import { createServer } from 'node:http';\n      const SECURITY_HEADERS = {\n        'X-Content-Type-Options': 'nosniff',\n        'X-Frame-Options': 'DENY',\n        'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',\n      };\n      export const srv = createServer((req, res) => {\n        res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': 'application/json' });\n        res.end(JSON.stringify({ ok: true }));\n      });\n",
+        ".mjs",
+        "plain-http-hsts.mjs",
+        "missing-security-headers"
+      ],
+      [
+        "TLS-guarded HSTS (req.socket?.encrypted) on plain node:http passes",
+        "import { createServer } from 'node:http';\n      export const srv = createServer((req, res) => {\n        const headers = {\n          'X-Content-Type-Options': 'nosniff',\n          'X-Frame-Options': 'DENY',\n          'Content-Type': 'application/json',\n        };\n        if (req.socket?.encrypted) {\n          headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';\n        }\n        res.writeHead(200, headers);\n        res.end(JSON.stringify({ ok: true }));\n      });\n",
+        ".mjs",
+        "guarded-http-hsts.mjs",
+        null
+      ],
+      [
+        "unconditional HSTS inside test file is skipped",
+        "import { createServer } from 'node:http';\n      export const srv = createServer((req, res) => {\n        res.writeHead(200, {\n          'X-Content-Type-Options': 'nosniff',\n          'X-Frame-Options': 'DENY',\n          'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',\n          'Content-Type': 'application/json',\n        });\n        res.end(JSON.stringify({ ok: true }));\n      });\n",
+        ".mjs",
+        "plain-http-hsts.test.mjs",
+        null
+      ],
+      [
+        "raw node:http POST JSON.parse without incoming Content-Type check (outgoing res header only)",
+        "import { createServer } from 'node:http';\n      export const srv = createServer((req, res) => {\n        res.setHeader('X-Content-Type-Options', 'nosniff');\n        res.setHeader('X-Frame-Options', 'DENY');\n        if (req.method === 'POST') {\n          let body = '';\n          req.on('data', c => { body += c; });\n          req.on('end', () => {\n            const parsed = JSON.parse(body);\n            res.writeHead(200, { 'Content-Type': 'application/json' });\n            res.end(JSON.stringify({ ok: Boolean(parsed) }));\n          });\n          return;\n        }\n        res.writeHead(200, { 'Content-Type': 'application/json' });\n        res.end(JSON.stringify({ ok: true }));\n      });\n",
+        ".mjs",
+        "raw-http-missing-ct.mjs",
+        "uncaught-url-parse-or-missing-ct"
+      ],
+      [
+        "raw node:http new URL(req.url) after separate try/catch block still flagged",
+        "import http from 'node:http';\n      export const srv = http.createServer((req, res) => {\n        res.setHeader('X-Content-Type-Options', 'nosniff');\n        res.setHeader('X-Frame-Options', 'DENY');\n        try {\n          req.headers['x-trace'];\n        } catch (err) {\n          console.error(err);\n        }\n        const u = new URL(req.url, 'http://localhost');\n        res.writeHead(200, { 'Content-Type': 'application/json' });\n        res.end(JSON.stringify({ path: u.pathname }));\n      });\n",
+        ".js",
+        "raw-http-after-try.js",
+        "uncaught-url-parse-or-missing-ct"
+      ],
+      [
+        "raw node:http guarded try { new URL(req.url) } + destructured req.headers content-type passes",
+        "import http from 'node:http';\n      export const srv = http.createServer((req, res) => {\n        res.setHeader('X-Content-Type-Options', 'nosniff');\n        res.setHeader('X-Frame-Options', 'DENY');\n        let u;\n        try {\n          u = new URL(req.url, 'http://localhost');\n        } catch {\n          res.writeHead(400, { 'Content-Type': 'application/json' });\n          res.end(JSON.stringify({ error: 'Bad URL' }));\n          return;\n        }\n        if (req.method === 'PATCH') {\n          const { 'content-type': ct } = req.headers;\n          if (!String(ct || '').includes('application/json')) {\n            res.writeHead(415, { 'Content-Type': 'application/json' });\n            res.end(JSON.stringify({ error: 'JSON required' }));\n            return;\n          }\n          let body = '';\n          req.on('data', c => { body += c; });\n          req.on('end', () => {\n            const data = JSON.parse(body);\n            res.writeHead(200, { 'Content-Type': 'application/json' });\n            res.end(JSON.stringify({ path: u.pathname, ok: Boolean(data) }));\n          });\n          return;\n        }\n        res.writeHead(200, { 'Content-Type': 'application/json' });\n        res.end(JSON.stringify({ path: u.pathname }));\n      });\n",
+        ".js",
+        "raw-http-guarded-clean.js",
+        null
+      ],
+      [
+        "raw node:http uncaught URL parse + missing Content-Type skipped in test file",
+        "import http from 'node:http';\n      export const srv = http.createServer((req, res) => {\n        const u = new URL(req.url, 'http://localhost');\n        if (req.method === 'POST') {\n          const parsed = JSON.parse('{}');\n          res.end(JSON.stringify({ u: u.pathname, parsed }));\n        }\n      });\n",
+        ".js",
+        "raw-http-helper.test.js",
+        null
+      ]
+    ],
+    "expressHelperSnippet": "import express from 'express';\nexport function createApp() { const app = express(); return app; }\n"
+  }
+}

@@ -34,3 +34,8 @@
 }
 ```
 Verify per `UI_Always.md#7-browser-verification-policy` (Track A/B HTML: add `look.mjs --task steps.json --motion task`).
+
+## 5. On-Demand Micro-Interaction References
+- For bespoke app micro-interactions, consult `https://github.com/21ar/open-ui` on demand via `AI.md`, `guides/index.json`, and matching text `DESIGN.md` guides.
+- Skip pulling MP4s or raw video frames mid-build when a text `DESIGN.md` guide already specifies the interaction behavior.
+- **License:** Upstream has no open-source license (all rights reserved); treat it as concept reference only and never copy, mirror, or vendor media, JSON, or guide files into `skills-v2`.

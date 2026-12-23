@@ -13,25 +13,19 @@
     "harnessOnly": [
       "backend.md",
       "learned-invariants.md",
-      "penetrating-and-testing.md",
       "security.md"
     ],
     "designerOnly": [
       "MOTION.md",
       "UI_Always.md",
-      "frontend.md",
-      "seo.md",
-      "starting-brandnew.md",
-      "starting-existing.md"
+      "frontend.md"
     ]
   },
   "editionExtraRules": {
     "agy": {
       "shared": [],
       "harnessOnly": [],
-      "designerOnly": [
-        "nano-banana.md"
-      ]
+      "designerOnly": []
     }
   },
   "skills": {
@@ -80,6 +74,7 @@
       "mcp-builder",
       "nodejs-best-practices",
       "observability-engineer",
+      "penetrating-and-testing",
       "penetration-testing-with-strix",
       "postgres-best-practices",
       "prompt-enhancer-backend",
@@ -100,14 +95,18 @@
       "content-creator",
       "design-taste-frontend",
       "extract-taste",
+      "find-references",
       "image-to-code",
       "imagegen-frontend-web",
       "impeccable",
       "motionsites-web-builder",
       "programmatic-seo",
       "prompt-enhancer-frontend",
+      "responsive-strategy",
       "scrollytelling",
       "seo-audit",
+      "starting-brandnew",
+      "starting-existing",
       "tailwind-patterns",
       "ui-styling",
       "unslop",
@@ -129,15 +128,11 @@
       ],
       "harnessOnly": [
         "backend",
-        "pentest",
         "security"
       ],
       "designerOnly": [
         "frontend",
         "motion",
-        "seo",
-        "starting-brandnew",
-        "starting-existing",
         "ui-always"
       ]
     }
@@ -172,7 +167,6 @@
       "contract.md",
       "flywheel.md",
       "learn.md",
-      "pentest.md",
       "security.md",
       "tdd.md",
       "verify.md"
@@ -180,9 +174,6 @@
     "designerOnly": [
       "frontend.md",
       "motion.md",
-      "seo.md",
-      "starting-brandnew.md",
-      "starting-existing.md",
       "ui-always.md"
     ]
   },

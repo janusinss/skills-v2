@@ -10,6 +10,8 @@ metadata:
 
 # Nano Banana Parallax
 
+> **Engine Router & Contrast QA (SSOT):** See [engine-router-and-qa.md](references/engine-router-and-qa.md) for the canonical 3-tier router (Path 0 `image-generator` / Path 2 Flow `2K` / Path 1 API `4K`), hybrid scope, and `1366x768` contrast QA contract.
+>
 > **Existing app you want to keep intact?** Use sibling skill
 > [nano-banana-assets](../nano-banana-assets/SKILL.md) to audit the design
 > system and drop in bespoke Nano Banana 3 images, RGBA cutouts, SVGs, or one

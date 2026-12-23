@@ -13,7 +13,8 @@ export const localClaudeIgnoreEntries = Object.freeze([
   '/.impeccable/',
   '/.harness/',
   '/.agent_worktrees/',
-  '/taste/*/source.*'
+  '/taste/*/source.*',
+  '/references/'
 ]);
 
 export function planGitignore(target, root = bundleRoot) {

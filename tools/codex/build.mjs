@@ -39,27 +39,6 @@ const codexRuleSkills = [
     description: 'Apply MOTION.md 3-Track motion routing, React 19 and GSAP lifecycle rules, GPU hygiene, and surgical reduced-motion fallbacks. Invoke explicitly via $motion for animation work.'
   },
   {
-    name: 'seo',
-    ruleFile: 'seo.md',
-    displayName: 'SEO',
-    shortDescription: 'Technical SEO, JSON-LD/OG, CWV indexability & copy rules',
-    description: 'Apply seo.md technical SEO, JSON-LD and Open Graph metadata, programmatic and comparison pages, Core Web Vitals indexability, and editorial copy rules. Invoke explicitly via $seo.'
-  },
-  {
-    name: 'starting-brandnew',
-    ruleFile: 'starting-brandnew.md',
-    displayName: 'Starting Brandnew',
-    shortDescription: 'Greenfield 7-phase web app design and build pipeline',
-    description: 'Run the starting-brandnew.md greenfield 7-phase web app design and build pipeline from concept to verified delivery. Invoke explicitly via $starting-brandnew for new apps.'
-  },
-  {
-    name: 'starting-existing',
-    ruleFile: 'starting-existing.md',
-    displayName: 'Starting Existing',
-    shortDescription: 'Existing codebase audit, DESIGN.md & remediation pipeline',
-    description: 'Run the starting-existing.md existing codebase audit, DESIGN.md token extraction, and remediation pipeline. Invoke explicitly via $starting-existing for brownfield apps.'
-  },
-  {
     name: 'backend',
     ruleFile: 'backend.md',
     displayName: 'Backend',
@@ -72,13 +51,6 @@ const codexRuleSkills = [
     displayName: 'Security',
     shortDescription: 'AppSec, auth/sessions, IDOR/RBAC, SSRF & CSP/XSS rules',
     description: 'Enforce security.md application security standards across auth, sessions, IDOR/RBAC, uploads, SSRF, and CSP/XSS defenses. Invoke explicitly via $security for hardening or review.'
-  },
-  {
-    name: 'pentest',
-    ruleFile: 'penetrating-and-testing.md',
-    displayName: 'Pentest',
-    shortDescription: 'Authorized pentesting, Strix scans & critical-journey QA',
-    description: 'Run penetrating-and-testing.md authorized dynamic pentesting, Strix vulnerability scans, and pre-release critical-journey QA. Invoke explicitly via $pentest for security testing.'
   }
 ];
 

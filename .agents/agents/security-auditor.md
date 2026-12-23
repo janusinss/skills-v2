@@ -32,4 +32,4 @@ List reviewed Scope (files/endpoints), then findings by severity (`Critical`/`Hi
 - **Verification (negative tests)**: negative cases proving the fix
 
 ## Ref
-[penetrating-and-testing.md](../rules/penetrating-and-testing.md) · [security-audit](../skills/security-audit/SKILL.md) · [top-web-vulnerabilities](../skills/top-web-vulnerabilities/SKILL.md) · [penetration-testing-with-strix](../skills/penetration-testing-with-strix/SKILL.md)
+[penetrating-and-testing](../skills/penetrating-and-testing/SKILL.md) · [security-audit](../skills/security-audit/SKILL.md) · [top-web-vulnerabilities](../skills/top-web-vulnerabilities/SKILL.md) · [penetration-testing-with-strix](../skills/penetration-testing-with-strix/SKILL.md)

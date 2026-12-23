@@ -232,7 +232,8 @@ const localAgyIgnoreEntries = Object.freeze([
   '/.impeccable/',
   '/.harness/',
   '/.agent_worktrees/',
-  '/taste/*/source.*'
+  '/taste/*/source.*',
+  '/references/'
 ]);
 
 export function normalizeEdition(edition) {

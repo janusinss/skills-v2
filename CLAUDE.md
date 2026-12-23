@@ -9,7 +9,7 @@ Instructions, operating rules, and engineering workspace routing for Anthropic C
 
 ## 2. Routing
 - **Plan**: [spec](.claude/skills/spec-driven-delivery/SKILL.md) · [plan](.claude/skills/concise-planning/SKILL.md) · [research](.claude/skills/deep-research/SKILL.md)
-- **Domain**: [backend](.claude/rules/backend.md) · [security](.claude/rules/security.md) · [pentest](.claude/rules/penetrating-and-testing.md) · [invariants](.claude/rules/learned-invariants.md) · [learn](.claude/skills/learn/SKILL.md) · [swarm](.claude/rules/swarm.md)
+- **Domain**: [backend](.claude/rules/backend.md) · [security](.claude/rules/security.md) · [pentest](.claude/skills/penetrating-and-testing/SKILL.md) · [invariants](.claude/rules/learned-invariants.md) · [learn](.claude/skills/learn/SKILL.md) · [swarm](.claude/rules/swarm.md)
 
 ## 3. Browser & CLI
 - **Warm CDP**: [pw](.claude/skills/playwright-skill/SKILL.md) (`--daemon cdp --audit --no-screenshots`) + [ab](.claude/skills/agent-browser/SKILL.md) (`--cdp`). No scratch `.js`; artifacts in `scratch/`; `e2e-runner` owns CI.

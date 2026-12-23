@@ -27,6 +27,7 @@ import { validateClaudeBundle } from './claude/validate.mjs';
 import { checkProvenance } from './provenance.mjs';
 import { runScanSkills } from './scan-skills.mjs';
 import { runLintSkills } from './lint-skills.mjs';
+import { runOrphanSkillCheck } from './check-orphans.mjs';
 
 function checkReadmeSync() {
   const readmePath = path.join(repoRoot, 'README.MD');
@@ -180,6 +181,7 @@ export async function runAllChecks({ checkSource = true } = {}) {
     const scan = timed(() => runScanSkills());
     const lint = timed(() => runLintSkills());
     const readme = timed(() => checkReadmeSync());
+    const orphan = timed(() => runOrphanSkillCheck());
 
     const checks = {
       ioPrewarm: { ok: true, ms: prewarmMs, statFiles: allStatTargetsCount },
@@ -221,6 +223,14 @@ export async function runAllChecks({ checkSource = true } = {}) {
         ms: readme.ms,
         errors: readme.value.errors.length,
       },
+      orphanSkills: {
+        ok: orphan.value.ok,
+        ms: orphan.ms,
+        skills: orphan.value.skills,
+        linked: orphan.value.linked,
+        orphans: orphan.value.orphans.length,
+        errors: orphan.value.errors.length,
+      },
     };
 
     const allErrors = [
@@ -230,6 +240,7 @@ export async function runAllChecks({ checkSource = true } = {}) {
       ...scan.value.findings.map(e => `[scan-skills] ${e}`),
       ...lint.value.errors.map(e => `[lint-skills] ${e}`),
       ...readme.value.errors.map(e => `[readme-sync] ${e}`),
+      ...orphan.value.errors.map(e => `[orphan-check] ${e}`),
     ];
 
     const totalMs = Math.round((performance.now() - totalStart) * 10) / 10;

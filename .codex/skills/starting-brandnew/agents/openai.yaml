@@ -1,6 +1,4 @@
 interface:
   display_name: "Starting Brandnew"
-  short_description: "Greenfield 7-phase web app design and build pipeline"
-  default_prompt: "Use $starting-brandnew to apply starting-brandnew.md to this task."
-policy:
-  allow_implicit_invocation: false
+  short_description: "Greenfield web app pipeline from DESIGN.md to P0 QA gates...."
+  default_prompt: "Use $starting-brandnew for the relevant part of this task."

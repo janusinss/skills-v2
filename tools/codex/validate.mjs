@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,13 @@ import { loadModes, forbiddenSetForMode, normalizeMode } from './export.mjs';
 
 const MAX_POLICY_BYTES = 8192;
 const VALIDATE_CACHE_VERSION = 1;
+
+function hashesEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
 
 function extractLinkTargets(text) {
   const body = text.replace(/^```[^\n]*\n[\s\S]*?^```[^\n]*$/gm, '');
@@ -119,11 +127,14 @@ const harnessLeakChecks = [
   { pattern: /\bMOTION\.md\b/, message: 'Harness policy must not reference MOTION.md' },
   { pattern: /\bUI_Always\.md\b/, message: 'Harness policy must not reference UI_Always.md' },
   { pattern: /\bseo\.md\b/, message: 'Harness policy must not reference seo.md' },
+  { pattern: /\bseo-audit\b/i, message: 'Harness policy must not reference seo-audit' },
   { pattern: /\b3d-web-experience\b/i, message: 'Harness policy must not reference 3d-web-experience' },
   { pattern: /\bscrollytelling\b/i, message: 'Harness policy must not reference scrollytelling' },
   { pattern: /\bunslop\b/i, message: 'Harness policy must not reference unslop' },
   { pattern: /\bstarting-brandnew\.md\b/, message: 'Harness policy must not reference starting-brandnew.md' },
   { pattern: /\bstarting-existing\.md\b/, message: 'Harness policy must not reference starting-existing.md' },
+  { pattern: /\bstarting-brandnew\b/i, message: 'Harness policy must not reference starting-brandnew' },
+  { pattern: /\bstarting-existing\b/i, message: 'Harness policy must not reference starting-existing' },
   { pattern: /\bweb-accessibility\b/i, message: 'Harness policy must not reference web-accessibility' },
   { pattern: /\bavoid-ai-writing\b/i, message: 'Harness policy must not reference avoid-ai-writing' },
   { pattern: /\bmotionsites-web-builder\b/i, message: 'Harness policy must not reference motionsites-web-builder' },
@@ -136,6 +147,7 @@ const designerLeakChecks = [
   { pattern: /\bbackend\.md\b/, message: 'Designer policy must not reference backend.md' },
   { pattern: /\bsecurity\.md\b/, message: 'Designer policy must not reference security.md' },
   { pattern: /\bpenetrating-and-testing\.md\b/, message: 'Designer policy must not reference penetrating-and-testing.md' },
+  { pattern: /\bpenetrating-and-testing\b/i, message: 'Designer policy must not reference penetrating-and-testing' },
   { pattern: /\bstrix\b/i, message: 'Designer policy must not reference strix' },
   { pattern: /\bskeptic\b/i, message: 'Designer policy must not mention skeptic' },
   { pattern: /\btdd-guide\b/i, message: 'Designer policy must not mention tdd-guide' },
@@ -417,7 +429,7 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
       const manifest = readJsonCached(manifestPath);
       try { verifyBundleFiles(root, { loadBuffers: false }); } catch (error) { errors.push(error.message); }
       if (manifest?.summary?.discoverableSkills !== skills.length) errors.push('Skill count differs from manifest');
-      if (checkSource && snapshotSource().digest !== manifest?.originalSnapshot?.digest) errors.push('The original edition differs from the conversion snapshot; rebuild after reviewing source changes');
+      if (checkSource && !hashesEqual(snapshotSource().digest, manifest?.originalSnapshot?.digest)) errors.push('The original edition differs from the conversion snapshot; rebuild after reviewing source changes');
     } catch (error) { errors.push(`manifest.json: ${error.message}`); }
   }
   if (checkManifest && installed) {

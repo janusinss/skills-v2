@@ -37,5 +37,5 @@ Design maintainable systems and phased execution blueprints using strictly read-
 ## Reference
 
 - Shared Skills: [concise-planning](../skills/concise-planning/SKILL.md), [spec-driven-delivery](../skills/spec-driven-delivery/SKILL.md), [prompt-enhancer](../skills/prompt-enhancer/SKILL.md)
-- **Harness Mode**: `backend.md`, `security.md`, `penetrating-and-testing.md`, `learned-invariants.md`, `architecture-patterns`, `architecture-decision-records`, `archify`, `untangle-codebase`.
-- **Designer Mode**: `DESIGN.md`, `PRODUCT.md`, `frontend.md`, `UI_Always.md`, `MOTION.md`, `seo.md`, `web-accessibility`, `Variant Lab` / `Ref A + Ref B` remix.
+- **Harness Mode**: `backend.md`, `security.md`, `penetrating-and-testing`, `learned-invariants.md`, `architecture-patterns`, `architecture-decision-records`, `archify`, `untangle-codebase`.
+- **Designer Mode**: `DESIGN.md`, `PRODUCT.md`, `frontend.md`, `UI_Always.md`, `MOTION.md`, `seo-audit`, `web-accessibility`, `Variant Lab` / `Ref A + Ref B` remix.

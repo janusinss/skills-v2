@@ -9,7 +9,7 @@ Instructions, operating rules, and workspace routing for OpenAI Codex.
 
 ## 2. Routing
 - **Plan**: [spec](.codex/skills/spec-driven-delivery/SKILL.md) · [plan](.codex/skills/concise-planning/SKILL.md) · [research](.codex/skills/deep-research/SKILL.md)
-- **Domain**: [backend](.codex/rules/backend.md) · [security](.codex/rules/security.md) · [pentest](.codex/rules/penetrating-and-testing.md) · [invariants](.codex/rules/learned-invariants.md) · [learn](.codex/skills/learn/SKILL.md) · [swarm](.codex/rules/swarm.md)
+- **Domain**: [backend](.codex/rules/backend.md) · [security](.codex/rules/security.md) · [pentest](.codex/skills/penetrating-and-testing/SKILL.md) · [invariants](.codex/rules/learned-invariants.md) · [learn](.codex/skills/learn/SKILL.md) · [swarm](.codex/rules/swarm.md)
 
 ## 3. Browser & CLI
 - **Warm CDP**: [pw](.codex/skills/playwright-skill/SKILL.md) (`--daemon cdp --audit --no-screenshots`) + [ab](.codex/skills/agent-browser/SKILL.md) (`--cdp`). No scratch `.js`; artifacts in `scratch/`; `e2e-runner` owns CI.

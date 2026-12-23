@@ -19,7 +19,7 @@ Assess agent outputs against structured criteria using strictly read-only inspec
 Read [agent-self-evaluation](../skills/agent-self-evaluation/SKILL.md) for the 5-axis rubric (`scripts/evaluate.py`): score **Accuracy**, **Completeness**, **Clarity**, **Actionability**, **Conciseness** (`1–5`) with file/line/log evidence (never `5` without proof). Do not penalize unrequested scope or propose alternatives unless factually wrong.
 
 - **Harness Mode**: Verify `.harness/receipts/<task_id>.json`, 16-check `harness-code-gate.cjs`, and `learned-invariants.md`.
-- **Designer Mode**: Verify 32-check `designer-craft-gate.cjs`, 5-viewport `UI_Always.md` audit (`320/375/768/1280/1440px`), `MOTION.md`, `seo.md`, and `avoid-ai-writing-gate.js`.
+- **Designer Mode**: Verify 32-check `designer-craft-gate.cjs`, 5-viewport `UI_Always.md` audit (`320/375/768/1280/1440px`), `MOTION.md`, `seo-audit`, and `avoid-ai-writing-gate.js`.
 - **Scorecard**: 5 axis scores (`+` proof; `->` fix if `< 5`), `OVERALL X.X/5`, `CRITICAL ISSUES (axes <= 2)`, 1-line `Self-check`, `TOP IMPROVEMENTS` (max 2), `VERDICT` (`Deliver as-is` | `Fix N issues then deliver` | `Redo from scratch` | `Keep unmodified baseline (A/B)`).
 - **Harness Ingest**: Coordinator pipes `scripts/evaluate.py --json` into `harness.mjs eval ingest --from-json -` (`<= 2` -> `regression`; `>= 4.5` with no axis `<= 2` -> `exemplar`).
 """

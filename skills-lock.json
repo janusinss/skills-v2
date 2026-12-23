@@ -4,7 +4,7 @@
     "agent-browser": {
       "source": "vercel-labs/agent-browser",
       "sourceType": "github",
-      "commit": "1db5fe0ee5fb66edeed895fff9f562276d8329ee",
+      "commit": "4afc37cda839e2b6c6811c8967cfea98e8193492",
       "skillPath": "skills/agent-browser/SKILL.md",
       "computedHash": "3dc38ad635047198f3cda8ce5e6aa26ca77493051120ca9ecd753ce624b56fcd"
     },

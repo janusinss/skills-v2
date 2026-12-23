@@ -17,7 +17,7 @@ Run from source checkout (or `node install.mjs`); skip `tools/check-all.mjs` and
 Flags: `--no-hooks`, `--resume`. AGY writes `.agents/agy-install.json` and runs §3 Steps 1-5 (`tools/modes.json`).
 
 ## 3. AGY Manual Fallback (No `install.mjs` / No `--resume`)
-1. **Copy & `.gitignore`**: Copy mode-filtered `.agents/` (no `evals/`/`*.test.*`), `skills-lock.json`, `AGENTS.md` (before `<!-- source-repository-only -->`, stripping opposite `<!-- mode-*-start/end -->` and Designer Harness agents in `rules/swarm.md`). Merge 9 `.gitignore` entries: `/.agents/*`, `!/.agents/rules/`, `!/.agents/agents/`, `/AGENTS.md`, `/scratch/`, `/.impeccable/`, `/.harness/`, `/.agent_worktrees/`, `/taste/*/source.*`.
+1. **Copy & `.gitignore`**: Copy mode-filtered `.agents/` (no `evals/`/`*.test.*`), `skills-lock.json`, `AGENTS.md` (before `<!-- source-repository-only -->`, stripping opposite `<!-- mode-*-start/end -->` and Designer Harness agents in `rules/swarm.md`). Merge 10 `.gitignore` entries: `/.agents/*`, `!/.agents/rules/`, `!/.agents/agents/`, `/AGENTS.md`, `/scratch/`, `/.impeccable/`, `/.harness/`, `/.agent_worktrees/`, `/taste/*/source.*`, `/references/`.
 2. **Playwright**: Local `npm ci` (never `-g`); run Step 4 first, install Chromium only on failure:
    - **PowerShell:** `Push-Location .agents\skills\playwright-skill; npm ci --no-audit --no-fund --prefer-offline; Pop-Location`
    - **Bash:** `(cd .agents/skills/playwright-skill && npm ci --no-audit --no-fund --prefer-offline)`

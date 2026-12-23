@@ -1,0 +1,25 @@
+---
+name: penetrating-and-testing
+description: "Authorized Strix scans, exploit PoCs, and pre-release journey QA. Use for dynamic pentests or release checks."
+license: MIT
+---
+
+# Penetrating & Pre-Release QA
+
+Apply for authorized pentesting, Strix runs, exploit validation, or pre-release critical-journey QA. Mesh: [security.md](../../rules/security.md), [backend.md](../../rules/backend.md), [learned-invariants.md](../../rules/learned-invariants.md).
+
+**Auth & Safety**: Follow the mandatory authorization boundary, synthetic-account requirement, and excluded-route list in [security.md](../../rules/security.md).
+
+## 1. Ownership, Skills & Strix Gate
+- **[penetration-tester](../../agents/penetration-tester.md)**: dynamic exploits, Strix runs, security suites. **Main agent**: ad-hoc warm CDP QA (`CLAUDE.md` §3). **[e2e-runner](../../agents/e2e-runner.md)**: CI E2E. **[security-auditor](../../agents/security-auditor.md)**: read-only static review.
+- **Skills (`1-2` on demand)**: [strix](../penetration-testing-with-strix/SKILL.md), [audit](../security-audit/SKILL.md), [fix](../fix-security-vulnerabilities-with-strix/SKILL.md), [ci](../ci-security-scanning-with-strix/SKILL.md), [pw](../playwright-skill/SKILL.md), [ab](../agent-browser/SKILL.md), [e2e](../e2e-testing-patterns/SKILL.md).
+- **Strix Gate**: Check `strix --version` + `docker info` (OSS) or `strix cloud` auth. If absent, report gap and fall back to `security-audit`, `curl`/`Invoke-WebRequest` probes, and repo security tests; never claim Strix ran.
+
+## 2. Dynamic Security & Strix Execution
+1. **Guardrails**: Probe auth/lockout, IDOR/RBAC, sessions/CSRF, injection, rate limits, uploads, SSRF, leaks, headers. Pass `-n` and `--max-budget <USD>` on OSS runs.
+2. **Fail-Closed Check**: Inspect `strix_runs/<run>/run.json` (`status === "completed"` + `llm_usage.cost` vs `--max-budget` + coverage; truncated = unverified). **Tier 1 (Confirmed)**: reproducible PoC. **Tier 2 (Suspected)**: static risk only.
+3. **Remediation & CI Gate**: Patch via `fix-security-vulnerabilities-with-strix`. Resolve `$diffBase` via `git symbolic-ref --quiet --short refs/remotes/origin/HEAD` (never hardcode `origin/main`) before `--scope-mode diff --diff-base $diffBase --max-budget 5`. Mark **Resolved** only when original PoC and re-scan both fail; wire `ci-security-scanning-with-strix` as a PR-diff SARIF gate.
+
+## 3. Pre-Release Critical-Journey QA & Evidence
+- **Journeys**: Verify auth/redirects, `403` gates, mutations, empty/error states, and `320/375/768/1280/1440px` (`0` overflow, `0` console/HTTP>=400, `>=44x44px` mobile targets, clean `--a11y`). Warm CDP per `CLAUDE.md` §3; CI Playwright suites go to `e2e-runner`.
+- **Evidence**: Target URL/env/exclusions, `run.json` receipt (or fallback note), Tier 1 PoCs + Tier 2 suspected items, and persona pass/fail matrix.

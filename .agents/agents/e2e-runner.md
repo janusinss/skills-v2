@@ -36,5 +36,5 @@ Own committed CI E2E suites (`*.spec.ts`), failure artifacts, and flake quaranti
 ## Reference
 
 - Shared: [agent-browser](../skills/agent-browser/SKILL.md), [playwright-skill](../skills/playwright-skill/SKILL.md)
-- **Harness Mode**: `e2e-testing-patterns`, `penetrating-and-testing.md`, `learned-invariants.md`.
+- **Harness Mode**: `e2e-testing-patterns`, `penetrating-and-testing`, `learned-invariants.md`.
 - **Designer Mode**: 5-viewport (`320/375/768/1280/1440px`) + `1366x768` audit (keep fonts/images) per `UI_Always.md#7-browser-verification-policy` and `prefers-reduced-motion` per `MOTION.md`.

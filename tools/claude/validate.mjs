@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +22,13 @@ import { getValidateCache, statCached, existsCached, readJsonCached, cacheKeyFor
 
 const POLICY_MAX_BYTES = 8192;
 const VALIDATE_CACHE_VERSION = 1;
+
+function hashesEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
 
 const crossEditionLeakPatterns = [
   { label: 'invoke_subagent', regex: /\binvoke_subagent\b/ },
@@ -49,11 +57,14 @@ const harnessLeakPatterns = [
   { label: 'MOTION.md', regex: /\bMOTION\.md\b/ },
   { label: 'UI_Always.md', regex: /\bUI_Always\.md\b/ },
   { label: 'seo.md', regex: /\bseo\.md\b/ },
+  { label: 'seo-audit', regex: /\bseo-audit\b/i },
   { label: '3d-web-experience', regex: /\b3d-web-experience\b/i },
   { label: 'scrollytelling', regex: /\bscrollytelling\b/i },
   { label: 'unslop', regex: /\bunslop\b/i },
   { label: 'starting-brandnew.md', regex: /\bstarting-brandnew\.md\b/ },
   { label: 'starting-existing.md', regex: /\bstarting-existing\.md\b/ },
+  { label: 'starting-brandnew', regex: /\bstarting-brandnew\b/i },
+  { label: 'starting-existing', regex: /\bstarting-existing\b/i },
   { label: 'web-accessibility', regex: /\bweb-accessibility\b/i },
   { label: 'motionsites-web-builder', regex: /\bmotionsites-web-builder\b/i },
   { label: 'nano-banana-assets', regex: /\bnano-banana-assets\b/i },
@@ -65,6 +76,7 @@ const designerLeakPatterns = [
   { label: 'backend.md', regex: /\bbackend\.md\b/ },
   { label: 'security.md', regex: /\bsecurity\.md\b/ },
   { label: 'penetrating-and-testing.md', regex: /\bpenetrating-and-testing\.md\b/ },
+  { label: 'penetrating-and-testing', regex: /\bpenetrating-and-testing\b/i },
   { label: 'strix', regex: /\bstrix\b/i },
   { label: 'skeptic', regex: /\bskeptic\b/i },
   { label: 'tdd-guide', regex: /\btdd-guide\b/i },
@@ -551,7 +563,7 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
       if (manifest?.summary?.discoverableSkills !== skills.length) {
         errors.push(`Skill count (${skills.length}) differs from manifest (${manifest?.summary?.discoverableSkills})`);
       }
-      if (checkSource && snapshotSource().digest !== manifest?.originalSnapshot?.digest) {
+      if (checkSource && !hashesEqual(snapshotSource().digest, manifest?.originalSnapshot?.digest)) {
         errors.push('The original edition differs from the conversion snapshot; rebuild after reviewing source changes');
       }
     } catch (error) {

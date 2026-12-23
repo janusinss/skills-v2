@@ -10,10 +10,10 @@
     "move-37", "be-delusional", "be-ambitious",
     "prompt-enhancer", "prompt-enhancer-frontend", "3d-web-experience",
     "impeccable", "ui-styling", "web-accessibility",
-    "anti-ai-slop", "unslop", "design-taste-frontend", "extract-taste", "motionsites-web-builder", "brandkit", "tailwind-patterns", "react-best-practices",
+    "anti-ai-slop", "unslop", "design-taste-frontend", "extract-taste", "find-references", "motionsites-web-builder", "brandkit", "tailwind-patterns", "responsive-strategy", "react-best-practices",
     "react-patterns", "nextjs-best-practices", "nextjs-app-router-patterns", "typescript-expert",
     "scrollytelling", "image-to-code", "imagegen-frontend-web", "avoid-ai-writing", "playwright-skill", "agent-browser", "e2e-testing-patterns",
-    "archify", "untangle-codebase", "seo-audit", "programmatic-seo", "competitor-alternatives", "content-creator", "modern-web-guidance", "chrome-extensions", "git-pushing"
+    "archify", "untangle-codebase", "seo-audit", "programmatic-seo", "competitor-alternatives", "content-creator", "modern-web-guidance", "chrome-extensions", "starting-brandnew", "starting-existing", "git-pushing"
   ],
   "backend": [
     "concise-planning", "spec-driven-delivery", "deep-research", "systematic-debugging", "code-review-checklist", "lint-and-validate", "agent-self-evaluation", "performance-profiling", "learn", "swarm",
@@ -24,13 +24,13 @@
     "python-patterns", "python-testing-patterns", "async-python-patterns",
     "fastapi-templates", "django-pro", "go-concurrency-patterns", "observability-engineer", "test-driven-development",
     "e2e-testing-patterns", "docker-expert", "playwright-skill", "agent-browser",
-    "archify", "untangle-codebase", "mcp-builder", "chrome-extensions", "git-pushing"
+    "archify", "untangle-codebase", "mcp-builder", "chrome-extensions", "penetrating-and-testing", "git-pushing"
   ],
   "security": [
     "concise-planning", "spec-driven-delivery", "deep-research", "systematic-debugging", "code-review-checklist", "lint-and-validate", "agent-self-evaluation", "learn", "swarm",
     "continuous-agent-loop", "security-audit", "api-security-best-practices",
     "auth-implementation-patterns", "top-web-vulnerabilities",
     "penetration-testing-with-strix",
-    "fix-security-vulnerabilities-with-strix", "ci-security-scanning-with-strix", "playwright-skill", "agent-browser", "git-pushing"
+    "fix-security-vulnerabilities-with-strix", "ci-security-scanning-with-strix", "penetrating-and-testing", "playwright-skill", "agent-browser", "git-pushing"
   ]
 }

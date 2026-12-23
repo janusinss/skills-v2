@@ -5,7 +5,7 @@
 Track A/B/C & scrims: [frontend.md](frontend.md#conflict-tie-breaker-table). Mechanical checks (`overflow-x: clip`, `100dvh`, `>=44px` touch, `:focus-visible`, `text-wrap: balance`, `img`/`svg` attrs): **32-check `designer-craft-gate.cjs`**.
 
 ## 1. Layout & Radii
-- `box-sizing: border-box`, `min-width: 0` on flex/grid text items, `scrollbar-gutter: stable`, `overflow-x: auto` mobile tables; [tailwind-patterns](../skills/tailwind-patterns/SKILL.md) v4 `@theme` & `@container`.
+- `box-sizing: border-box`, `min-width: 0` on flex/grid text items, `scrollbar-gutter: stable`, `overflow-x: auto` mobile tables; [tailwind-patterns](../skills/tailwind-patterns/SKILL.md) v4 `@theme` & `@container` + [responsive-strategy](../skills/responsive-strategy/SKILL.md).
 - Header `<80px`, `<=768px` collapse; fixed-header heroes add `padding-top: calc(var(--header-height, 4rem) + var(--space-lg, 1.5rem))` (omit on sticky/full-bleed/dashboards). Radii: controls `4–6px` < containers `12–16px`, `R_inner = Math.max(0, R_outer - Padding)`.
 
 ## 2. Type & Readability

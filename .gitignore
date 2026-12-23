@@ -118,6 +118,7 @@ scratch/
 /.agent_worktrees/
 /.agents/hooks.json
 /taste/*/source.*
+/references/
 
 # Security Scans, Pentest Targets & Audit Artifacts
 targets/
