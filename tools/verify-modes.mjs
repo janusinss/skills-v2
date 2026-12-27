@@ -4213,6 +4213,11 @@ async function runGate4() {
         res.end(testHtml);
         return;
       }
+      if (req.url === '/favicon.ico') {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
       // If blocking failed, these endpoints return 500 so networkErrors catches it immediately.
       res.writeHead(500, { 'Content-Type': 'text/plain' });
       res.end('Should have been blocked by --block-third-party / --block-media');

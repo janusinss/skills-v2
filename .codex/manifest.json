@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "df084c4ed1c825403f0571af0576c2dc650fbf487f43426210864d50a1f4a436",
+    "digest": "b5267599debc0cfe76a31adb0d869fac416902792e0c44fd363aecb4c53c6e23",
     "files": {
       ".agents/agents/agent-evaluator.md": "3a746a22f4ef20c3180a452671c1f614c9bd17ea6a526018da147ad81c2adf23",
       ".agents/agents/architect.md": "96202d96c54b6f4be19bd7dfdb0760c2be16645f34b3e364a22283f3987c7520",
@@ -5533,7 +5533,7 @@
       ".agents/skills/git-pushing/scripts/smart_commit.sh": "d6bd181dc261debf05d02915ff6cff7b2fd18b19b8654b6987b3802d70359b50",
       ".agents/skills/go-concurrency-patterns/SKILL.md": "d4193e70e0a32e00ccea4760b9313556ae6af4b2beb5c23c4d38ef8ed004bb38",
       ".agents/skills/go-concurrency-patterns/resources/implementation-playbook.md": "68f9619f672c4912c7cb8c498fad824bf1fc0b3f763455d3c26cf7e9842ffca6",
-      ".agents/skills/image-to-code/SKILL.md": "d2df6b8009aa0d20276b0db0022d0a17eed695c76f756737b4bbef076960a043",
+      ".agents/skills/image-to-code/SKILL.md": "e53c0bab0e23019ded79547bd1c37f6a0c366a3323af68d864cec1462d6c5488",
       ".agents/skills/image-to-code/references/extraction-and-implementation-rules.md": "1ed8b02ffe4d1fb0e32f4f55226e8f7e1866e222bf3a229dc6a2793b87a762bc",
       ".agents/skills/image-to-code/references/quality-packs-and-response.md": "f47f8267ed1df354aa3d3ee93f471be50de7c7f4a38e4bf6716b752a80c873e0",
       ".agents/skills/image-to-code/references/variation-engine-and-hero-rules.md": "9deeddd2ab2b02ae9c8e732dfea84a940c6327e4de977ca35eb022a8b2d8b676",
@@ -5625,7 +5625,7 @@
       ".agents/skills/mcp-builder/scripts/evaluation.py": "49ed1d17cdce5da101b210197740713f49b935c29d4f339542a14b132658e6f7",
       ".agents/skills/mcp-builder/scripts/example_evaluation.xml": "9272b348ddcc4b06ba562367ccd0770e018158c0068ac5116d5e34aaeff8777a",
       ".agents/skills/mcp-builder/scripts/requirements.txt": "d5d7558b2368ecea9dfeed7d1fbc71ee9e0750bebd1282faa527d528a344c3c7",
-      ".agents/skills/modern-web-guidance/SKILL.md": "7ddd394da7c43b9e56eaffb9701d44cc553da7c5574bf545c2130992f18b46bb",
+      ".agents/skills/modern-web-guidance/SKILL.md": "48a05095e5e914987e184a83e81e734bb67d41fb3eb82d5c39da16e4caca147a",
       ".agents/skills/motionsites-web-builder/LICENSE": "6cd724256c3089086ad084e840fc9de970e59a9f1a72acf776ef937cec53a806",
       ".agents/skills/motionsites-web-builder/SKILL.md": "34b707c65b76552ea3a8e97671b6d3af9174c236daaff08c405ba573cc64d4af",
       ".agents/skills/motionsites-web-builder/references/assets.md": "9154441a16f20f750e18d935d38e2f0318e8f5aa04cc6ff3ace0f5c783304513",
@@ -5675,7 +5675,7 @@
       ".agents/skills/postgres-best-practices/AGENTS.md": "a5226ca435fe12cf69ef8343aeaa5a9f2ae40679986b09eacb247711471e8722",
       ".agents/skills/postgres-best-practices/CHANGELOG.md": "751ad110037c85d400018c9894716a04fa46357ff55c22b1169b280752e19e88",
       ".agents/skills/postgres-best-practices/README.md": "8ada1fb7d5fc4783d17714ee0b0c7a0453c90e62c99a803d2953bd2018eade71",
-      ".agents/skills/postgres-best-practices/SKILL.md": "c87e31faf9c829b8b39b4d02e853125b13810ab317dba0c914057f5bc9dbe751",
+      ".agents/skills/postgres-best-practices/SKILL.md": "a3a2e8a6624e6442c517ca8ab6ee3e0a8c5d773362795f78953a2c2011fe770c",
       ".agents/skills/postgres-best-practices/metadata.json": "e9d229d6d36f0cb4d4e105dd122155e363c38c6a4b8c5cfa1e51695d4e944199",
       ".agents/skills/postgres-best-practices/rules/_contributing.md": "191e039e7d94764e6073410b513b559f9a594e0fdf0252a30c2a2986df2ab3bc",
       ".agents/skills/postgres-best-practices/rules/_sections.md": "c9e992612b422c7122de0b7542ebc2450db283edaab08cfe86c6d657fcccccd5",
@@ -5714,7 +5714,7 @@
       ".agents/skills/programmatic-seo/SKILL.md": "fda985b25e4d52f811e62ec0cc097279da2cf5f3f9e134d364a56f097f6e57d4",
       ".agents/skills/prompt-enhancer-backend/SKILL.md": "43e1e2c6b23e19e6ba3eb1f9400584d791b117956b356cc6403a2ef14c591ec2",
       ".agents/skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md": "67d60f59f9211242595685bf20929dbe5c11ef498dd9f929055cf046e9de450f",
-      ".agents/skills/prompt-enhancer-frontend/SKILL.md": "1841f69e91acadefa272f3bf230efe24127cc900404e98f9ab1ccc7c116b6e27",
+      ".agents/skills/prompt-enhancer-frontend/SKILL.md": "343719e3bad6f2a2d0fa6b43dbdbfc30bcdf5173d931d93ff48041559d2a55af",
       ".agents/skills/prompt-enhancer-frontend/references/product-ux-vocabulary.md": "50a44586b791e929c26c0fda663cac05d65d24450202e5679a8931e28cce7858",
       ".agents/skills/prompt-enhancer/SKILL.md": "5253393b4a827f7b4abfabfe53db9ec8781f1307b3dbd98e7ac2bfe4bac17d73",
       ".agents/skills/python-patterns/SKILL.md": "cdf82571ba4ccef6ec5fda63a71f8bf450a9546637468a1bdc6d4e1d591a8619",
@@ -5722,7 +5722,7 @@
       ".agents/skills/python-testing-patterns/resources/implementation-playbook.md": "ec4805c2eee91adb3a75fe20c5e15528e5dff6d844055a738ea23f221ce2eb59",
       ".agents/skills/react-best-practices/README.md": "6faf4b01162000dcecd4cea1fd09af7013542fe9bacb5b35044d403e097784a9",
       ".agents/skills/react-best-practices/REFERENCE.md": "fc93e7421177bbf869cce892bc60a6c83a4517d974bc3bf65c4e2c1e58a6ccf6",
-      ".agents/skills/react-best-practices/SKILL.md": "8286d14ef543d9add800a68a1e8812d349a86f7611291ef15b93fe2d240365de",
+      ".agents/skills/react-best-practices/SKILL.md": "7232d7aba86e4d5567f3237056470e0f4a10949e7574be9ff2c415a4983f73ff",
       ".agents/skills/react-best-practices/metadata.json": "c4e18bac3290fbe1b471a605867d4df68b03144ea26b8befdbe8f9d8fd124354",
       ".agents/skills/react-best-practices/rules/_sections.md": "01c59969e4e867f0708c8f8ef9c6d87fab9a07d0586244f429ff84013db8a115",
       ".agents/skills/react-best-practices/rules/_template.md": "99df2a3ea088c6c22de2484ddc7e964d0e9923846f44c63380343ecc64455442",
@@ -5902,7 +5902,7 @@
       ".agents/skills/starting-brandnew/SKILL.md": "347be1783ec4d524694da64bcbd13d011bfbfdcdfa0d4708bf976c97ae8906cb",
       ".agents/skills/starting-existing/SKILL.md": "5e014e02f06154d58ac74b26a89a2b9efaa1398a96876a297c9dd83541ccae61",
       ".agents/skills/systematic-debugging/CREATION-LOG.md": "8e303984dbbecb064fdd5fb7a4179ad6448605152a8508a30a6a47bfbc347050",
-      ".agents/skills/systematic-debugging/SKILL.md": "78ef3a58ba07e0235858c64b9a2a51bc038ed0ee10ef88669c1f2a13aac363f0",
+      ".agents/skills/systematic-debugging/SKILL.md": "b3fa918a01290e7bb5c3bedf8347dd89bfb8af2d94e2b85630fa9b093aa0f780",
       ".agents/skills/systematic-debugging/condition-based-waiting-example.ts": "3b3c9a69cdcb0d1432a9415355017708d263c46ce40e1b342c7153f54ce35e15",
       ".agents/skills/systematic-debugging/condition-based-waiting.md": "8216dfa7b998a26db6e7d8a6ca402b54007e85935bbbce9d10dea5c85f6ef696",
       ".agents/skills/systematic-debugging/defense-in-depth.md": "699a39eea90a7ba67c854dd30cb7792ab9be45079dbf465b43bd4664ea9d2814",
@@ -5914,7 +5914,7 @@
       ".agents/skills/systematic-debugging/test-pressure-2.md": "56cf0ae6a7330d57fd56fdccde739e8d6375852b8931ade40c185417e299ab9b",
       ".agents/skills/systematic-debugging/test-pressure-3.md": "980963c46434e54181b885998a4ec5640cb28a14b6dae86da108d5801b257366",
       ".agents/skills/tailwind-patterns/SKILL.md": "8739f32154e362fc71539bf33d55c7d526edfd0b056ae9c3bbd422034b277a4f",
-      ".agents/skills/test-driven-development/SKILL.md": "f5948d12ee1dd0da92cb6168b2dd9ac4ef130a3e02178b04ce966729f0bf5869",
+      ".agents/skills/test-driven-development/SKILL.md": "d842d6fd69c5da8e2147297aac0ad61252e9c7f75df0a8560c7a24837303706c",
       ".agents/skills/test-driven-development/testing-anti-patterns.md": "16d50387e73bcf8ca1a3096a589421c62ac2d4ed84df8e2121c95b016c6f0030",
       ".agents/skills/top-web-vulnerabilities/SKILL.md": "03abd39e68b5fa217193e31f3ac301885729ba40ce4dd21db86e767edc0fea4d",
       ".agents/skills/top-web-vulnerabilities/references/detailed-guide.md": "8a98a4a3adeb40871acea0d69736ccc697d6e70dbfae97aabc50f6235e2c43cd",
@@ -28421,12 +28421,12 @@
     },
     "skills/image-to-code/SKILL.md": {
       "source": ".agents/skills/image-to-code/SKILL.md",
-      "sourceHash": "d2df6b8009aa0d20276b0db0022d0a17eed695c76f756737b4bbef076960a043",
-      "outputHash": "7086e691e9fc5b29225f43f9f8f1b9be7147290d6975d1ab4a72d346010ed065"
+      "sourceHash": "e53c0bab0e23019ded79547bd1c37f6a0c366a3323af68d864cec1462d6c5488",
+      "outputHash": "7ceb14d1130b74fe3d5e2e149c5c2458a5132de42fb511913732bb34102a3b3c"
     },
     "skills/image-to-code/agents/openai.yaml": {
       "source": ".agents/skills/image-to-code/SKILL.md",
-      "sourceHash": "d2df6b8009aa0d20276b0db0022d0a17eed695c76f756737b4bbef076960a043",
+      "sourceHash": "e53c0bab0e23019ded79547bd1c37f6a0c366a3323af68d864cec1462d6c5488",
       "outputHash": "9b0bcf247580f2f06301aa1df068e9af85eb1bf5a5bdd3dd7f33121d5b18e556"
     },
     "skills/imagegen-frontend-web/references/art-direction-and-examples.md": {
@@ -28891,12 +28891,12 @@
     },
     "skills/modern-web-guidance/SKILL.md": {
       "source": ".agents/skills/modern-web-guidance/SKILL.md",
-      "sourceHash": "7ddd394da7c43b9e56eaffb9701d44cc553da7c5574bf545c2130992f18b46bb",
-      "outputHash": "9ada8ea6dc5c161fa156ed248c8d55cf31642306d3988b3ebe167e4a5ed4e20c"
+      "sourceHash": "48a05095e5e914987e184a83e81e734bb67d41fb3eb82d5c39da16e4caca147a",
+      "outputHash": "593750692b049fc5080b5731cc40fadaab2b241683b9e945b6797eabe05a49c6"
     },
     "skills/modern-web-guidance/agents/openai.yaml": {
       "source": ".agents/skills/modern-web-guidance/SKILL.md",
-      "sourceHash": "7ddd394da7c43b9e56eaffb9701d44cc553da7c5574bf545c2130992f18b46bb",
+      "sourceHash": "48a05095e5e914987e184a83e81e734bb67d41fb3eb82d5c39da16e4caca147a",
       "outputHash": "be267fbc72e0e52e3650ac88d5f3d960d051c1532405503a8d933555458c534a"
     },
     "skills/motionsites-web-builder/LICENSE": {
@@ -29301,12 +29301,12 @@
     },
     "skills/postgres-best-practices/SKILL.md": {
       "source": ".agents/skills/postgres-best-practices/SKILL.md",
-      "sourceHash": "c87e31faf9c829b8b39b4d02e853125b13810ab317dba0c914057f5bc9dbe751",
-      "outputHash": "84b44914f353f18f0313c0ad46568305f63995db788f0cf483e69fe0d23fb4aa"
+      "sourceHash": "a3a2e8a6624e6442c517ca8ab6ee3e0a8c5d773362795f78953a2c2011fe770c",
+      "outputHash": "a935ddcd638c7136a192fd7a72c940b4cc8358f08cc49646bc8fd18e56819cf9"
     },
     "skills/postgres-best-practices/agents/openai.yaml": {
       "source": ".agents/skills/postgres-best-practices/SKILL.md",
-      "sourceHash": "c87e31faf9c829b8b39b4d02e853125b13810ab317dba0c914057f5bc9dbe751",
+      "sourceHash": "a3a2e8a6624e6442c517ca8ab6ee3e0a8c5d773362795f78953a2c2011fe770c",
       "outputHash": "dc853e753b19b00d32c59523f9ee2f897e927605b0cafe9fab8c6092790695f6"
     },
     "skills/programmatic-seo/SKILL.md": {
@@ -29351,12 +29351,12 @@
     },
     "skills/prompt-enhancer-frontend/SKILL.md": {
       "source": ".agents/skills/prompt-enhancer-frontend/SKILL.md",
-      "sourceHash": "1841f69e91acadefa272f3bf230efe24127cc900404e98f9ab1ccc7c116b6e27",
-      "outputHash": "2f386d4f5f07139f42d3cf5054bbe5b7b02f35428e086487c9f44538568c8de0"
+      "sourceHash": "343719e3bad6f2a2d0fa6b43dbdbfc30bcdf5173d931d93ff48041559d2a55af",
+      "outputHash": "123121d7e003ff0a97441494d86179504dc33c6ffa2714fbb945a788968f81ff"
     },
     "skills/prompt-enhancer-frontend/agents/openai.yaml": {
       "source": ".agents/skills/prompt-enhancer-frontend/SKILL.md",
-      "sourceHash": "1841f69e91acadefa272f3bf230efe24127cc900404e98f9ab1ccc7c116b6e27",
+      "sourceHash": "343719e3bad6f2a2d0fa6b43dbdbfc30bcdf5173d931d93ff48041559d2a55af",
       "outputHash": "24a2bbd1d9193ac7996fdcb6275eb4e28170291db9bddb6069299531ea62715a"
     },
     "skills/python-patterns/SKILL.md": {
@@ -29761,12 +29761,12 @@
     },
     "skills/react-best-practices/SKILL.md": {
       "source": ".agents/skills/react-best-practices/SKILL.md",
-      "sourceHash": "8286d14ef543d9add800a68a1e8812d349a86f7611291ef15b93fe2d240365de",
-      "outputHash": "e54fb8d2b4be001abba1b8c1a40adae8a3de1134d41d672ff13d4d51f2b04100"
+      "sourceHash": "7232d7aba86e4d5567f3237056470e0f4a10949e7574be9ff2c415a4983f73ff",
+      "outputHash": "b27d220a3c5611de1a11352a24989302006a5912a01b3ada23f26b2acb0330e3"
     },
     "skills/react-best-practices/agents/openai.yaml": {
       "source": ".agents/skills/react-best-practices/SKILL.md",
-      "sourceHash": "8286d14ef543d9add800a68a1e8812d349a86f7611291ef15b93fe2d240365de",
+      "sourceHash": "7232d7aba86e4d5567f3237056470e0f4a10949e7574be9ff2c415a4983f73ff",
       "outputHash": "4eeb0dec925ce957e9d1e5369a0ad492d0552d6f959b7a4d3e2884714505f183"
     },
     "skills/react-patterns/SKILL.md": {
@@ -30276,12 +30276,12 @@
     },
     "skills/systematic-debugging/SKILL.md": {
       "source": ".agents/skills/systematic-debugging/SKILL.md",
-      "sourceHash": "78ef3a58ba07e0235858c64b9a2a51bc038ed0ee10ef88669c1f2a13aac363f0",
-      "outputHash": "e22a2e594047eec94c2fbefc0366812dea4e1a9ad8af4b9fc200ba58b64156d8"
+      "sourceHash": "b3fa918a01290e7bb5c3bedf8347dd89bfb8af2d94e2b85630fa9b093aa0f780",
+      "outputHash": "c87e6b8dfad38922d41c2e8d44291355308cae2fc573ab779cb8284b2f7b58ba"
     },
     "skills/systematic-debugging/agents/openai.yaml": {
       "source": ".agents/skills/systematic-debugging/SKILL.md",
-      "sourceHash": "78ef3a58ba07e0235858c64b9a2a51bc038ed0ee10ef88669c1f2a13aac363f0",
+      "sourceHash": "b3fa918a01290e7bb5c3bedf8347dd89bfb8af2d94e2b85630fa9b093aa0f780",
       "outputHash": "25a7c96477830c51639e9a69a3a595781eb937f0d18ff075cb9ecbb0ecb8a253"
     },
     "skills/systematic-debugging/test-academic.md": {
@@ -30316,12 +30316,12 @@
     },
     "skills/test-driven-development/SKILL.md": {
       "source": ".agents/skills/test-driven-development/SKILL.md",
-      "sourceHash": "f5948d12ee1dd0da92cb6168b2dd9ac4ef130a3e02178b04ce966729f0bf5869",
-      "outputHash": "b03e08850b3d65c3d2cc79152a65ecaca0b35e9c049683b0e2e0de7806558db3"
+      "sourceHash": "d842d6fd69c5da8e2147297aac0ad61252e9c7f75df0a8560c7a24837303706c",
+      "outputHash": "3d050f9873bc9ce5a771344bff6c0360c9792dfbac80de7f640cd42b0addc2ae"
     },
     "skills/test-driven-development/agents/openai.yaml": {
       "source": ".agents/skills/test-driven-development/SKILL.md",
-      "sourceHash": "f5948d12ee1dd0da92cb6168b2dd9ac4ef130a3e02178b04ce966729f0bf5869",
+      "sourceHash": "d842d6fd69c5da8e2147297aac0ad61252e9c7f75df0a8560c7a24837303706c",
       "outputHash": "19789767369b3085dc0434c8ffee7029b032b2953698b0cc84f53429ccbe0608"
     },
     "skills/test-driven-development/testing-anti-patterns.md": {

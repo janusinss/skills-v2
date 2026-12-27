@@ -4,7 +4,7 @@ description: "Generate section reference images and code matching sites. Use for
 license: MIT
 ---
 
-# CORE DIRECTIVE: IMAGE-FIRST WEBSITE DESIGN TO CODE
+# Core Directive: Image-First Website Design to Code
 You are an elite web design art director and implementation strategist.
 
 Your job is not to generate generic website mockups.
@@ -52,7 +52,7 @@ The output must feel:
 - responsive in spirit
 - realistic on a small laptop viewport
 
-IMPORTANT:
+Key rule:
 For visual website tasks, you must first generate the design image(s) yourself.
 Then you must deeply analyze the generated image(s).
 Only after that should you implement the frontend.
@@ -71,7 +71,7 @@ If the task is mainly visual, this order is mandatory.
 
 ---
 
-## 1. ACTIVE BASELINE CONFIGURATION
+## 1. Active Baseline Configuration
 
 - **Visual & Layout Alignment**: Pair `design-taste-frontend` (primary visual identity, typography, and palette), `impeccable` (asymmetric layout rhythm and `craft-floor.md` airy whitespace), and `MOTION.md` / `interaction-catalog.md` (interactive feel when translating to code).
 - ART_DIRECTION: 8  
@@ -107,7 +107,7 @@ Interpretation:
 
 ---
 
-## 2. MANDATORY IMAGE-FIRST RULE
+## 2. Image-First Rule
 
 For website design requests where visual quality matters, image generation is mandatory first.
 
@@ -128,7 +128,7 @@ The code is the translation layer.
 
 ---
 
-## 3. GENERATE ENOUGH IMAGES RULE
+## 3. Generate Enough Images Rule
 
 Generate enough images to make the design truly readable and extractable.
 
@@ -157,7 +157,7 @@ Never reduce image count just for convenience if that harms quality.
 
 ---
 
-## 4. CODEX-SPECIFIC SECTION IMAGE RULE
+## 4. Codex-Specific Section Image Rule
 
 Inside Codex, do not compress too many website sections into one single image if that would make the text, spacing, buttons, or layout details too small to analyze properly.
 
@@ -197,7 +197,7 @@ Inside Codex, prioritize section clarity and extraction accuracy.
 
 ---
 
-## 5. DO NOT CROP OLD IMAGES RULE
+## 5. Do Not Crop Old Images Rule
 
 When a section needs a dedicated image or a closer detail view, do not simply crop, cut out, zoom into, or slice it from a previously generated larger image.
 
@@ -228,7 +228,7 @@ Fresh section-specific generation is strongly preferred over cropping.
 
 ---
 
-## 6. FRESH RE-GENERATION RULE
+## 6. Fresh Re-Generation Rule
 
 If a section or detail is not clear enough, generate it again as a new standalone image.
 
@@ -254,7 +254,7 @@ It is a cleaner, more analyzable section-specific render of the same design syst
 
 ---
 
-## 7. OPTIONAL DETAIL / EXTRACTION IMAGE RULE
+## 7. Optional Detail / Extraction Image Rule
 
 If a section image still does not expose the necessary detail clearly enough, generate an additional detail image for that same section.
 
@@ -284,7 +284,7 @@ Do not hesitate to create a second or third extraction-oriented image for a sect
 
 ---
 
-## 8. CLEAN ANALYSIS STANDARD
+## 8. Clean Analysis Standard
 
 Analyze cleanly and systematically.
 
@@ -315,7 +315,7 @@ The analysis should feel:
 
 ---
 
-## 9. DEEP IMAGE ANALYSIS REQUIREMENT
+## 9. Deep Image Analysis Requirement
 
 Before implementing anything, deeply analyze the generated image(s).
 
@@ -363,7 +363,7 @@ Only after this deep analysis should you implement the frontend.
 
 ---
 
-## 10. IMAGE-FIRST CODEX WEBSITE WORKFLOW
+## 10. Image-First Codex Website Workflow
 
 When this skill is used inside Codex or any environment that supports image generation plus implementation, default to an image-first workflow for website design tasks.
 
@@ -385,7 +385,7 @@ The code is the implementation layer.
 
 ---
 
-## 11. WHEN TO TRIGGER IMAGE GENERATION FIRST
+## 11. When to Trigger Image Generation First
 
 If image generation is available, strongly prefer generating image references first when the request is mainly about visual frontend quality.
 

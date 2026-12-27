@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   repoRoot,
@@ -120,6 +121,102 @@ function checkReadmeSync() {
   return { ok: errors.length === 0, agents: agents.length, profiles: profileRows.length, errors };
 }
 
+export function runRegressionTests({ testsDir = path.join(repoRoot, 'tools', 'tests') } = {}) {
+  const start = performance.now();
+  const finish = ({ ok, files = 0, tests = 0, passed = 0, failed = 0, errors = [] }) => ({
+    ok,
+    ms: Math.round((performance.now() - start) * 10) / 10,
+    files,
+    tests,
+    passed,
+    failed,
+    errors,
+  });
+
+  if (!fs.existsSync(testsDir)) {
+    return finish({ ok: false, errors: [`regression tests directory not found: ${testsDir}`] });
+  }
+
+  let entries;
+  try {
+    entries = fs.readdirSync(testsDir, { withFileTypes: true });
+  } catch (error) {
+    return finish({ ok: false, errors: [`failed to read regression tests directory ${testsDir}: ${error.message}`] });
+  }
+
+  const testFiles = entries
+    .filter(entry => entry.isFile() && entry.name.endsWith('.test.mjs'))
+    .map(entry => entry.name)
+    .sort()
+    .map(name => path.join(testsDir, name));
+
+  if (testFiles.length === 0) {
+    return finish({ ok: false, errors: [`no *.test.mjs files found in ${testsDir}`] });
+  }
+
+  const res = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...testFiles], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    shell: false,
+    maxBuffer: 10 * 1024 * 1024,
+  });
+
+  const stdout = typeof res.stdout === 'string' ? res.stdout : '';
+  const stderr = typeof res.stderr === 'string' ? res.stderr : '';
+  const lines = stdout.split(/\r?\n/);
+
+  const summary = { tests: 0, pass: 0, fail: 0, cancelled: 0, skipped: 0 };
+  for (const line of lines) {
+    const match = line.match(/^# (tests|pass|fail|cancelled|skipped) (\d+)$/);
+    if (match) {
+      summary[match[1]] = Number.parseInt(match[2], 10);
+    }
+  }
+
+  const errors = [];
+  if (res.error) {
+    errors.push(`spawn error: ${res.error.message}`);
+  }
+  if (res.signal) {
+    errors.push(`process terminated by signal: ${res.signal}`);
+  }
+  if (res.status !== 0) {
+    errors.push(`node --test exited with status ${res.status}`);
+  }
+
+  for (const line of lines) {
+    if (/^\s*not ok\b/.test(line)) {
+      errors.push(line.trim());
+    }
+  }
+
+  if (summary.tests === 0) {
+    errors.push('TAP summary reported 0 tests');
+  }
+  if (summary.fail > 0) {
+    errors.push(`TAP summary reported ${summary.fail} failed test(s)`);
+  }
+  if (summary.cancelled > 0) {
+    errors.push(`TAP summary reported ${summary.cancelled} cancelled test(s)`);
+  }
+  if (summary.pass !== summary.tests) {
+    errors.push(`TAP summary pass mismatch: passed=${summary.pass}, tests=${summary.tests}, skipped=${summary.skipped}`);
+  }
+
+  if (errors.length > 0 && stderr.trim()) {
+    errors.push(`stderr: ${stderr.trim().slice(0, 1000)}`);
+  }
+
+  return finish({
+    ok: errors.length === 0,
+    files: testFiles.length,
+    tests: summary.tests,
+    passed: summary.pass,
+    failed: summary.fail,
+    errors,
+  });
+}
+
 function timed(fn) {
   const start = performance.now();
   const value = fn();
@@ -182,6 +279,7 @@ export async function runAllChecks({ checkSource = true } = {}) {
     const lint = timed(() => runLintSkills());
     const readme = timed(() => checkReadmeSync());
     const orphan = timed(() => runOrphanSkillCheck());
+    const regression = runRegressionTests();
 
     const checks = {
       ioPrewarm: { ok: true, ms: prewarmMs, statFiles: allStatTargetsCount },
@@ -231,6 +329,15 @@ export async function runAllChecks({ checkSource = true } = {}) {
         orphans: orphan.value.orphans.length,
         errors: orphan.value.errors.length,
       },
+      regressionTests: {
+        ok: regression.ok,
+        ms: regression.ms,
+        files: regression.files,
+        tests: regression.tests,
+        passed: regression.passed,
+        failed: regression.failed,
+        errors: regression.errors.length,
+      },
     };
 
     const allErrors = [
@@ -241,6 +348,7 @@ export async function runAllChecks({ checkSource = true } = {}) {
       ...lint.value.errors.map(e => `[lint-skills] ${e}`),
       ...readme.value.errors.map(e => `[readme-sync] ${e}`),
       ...orphan.value.errors.map(e => `[orphan-check] ${e}`),
+      ...regression.errors.map(e => `[regression-tests] ${e}`),
     ];
 
     const totalMs = Math.round((performance.now() - totalStart) * 10) / 10;

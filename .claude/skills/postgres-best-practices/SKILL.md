@@ -20,14 +20,14 @@ Reference these guidelines when:
 
 | Priority | Category | Impact | Prefix |
 |----------|----------|--------|--------|
-| 1 | Query Performance | CRITICAL | `query-` |
-| 2 | Connection Management | CRITICAL | `conn-` |
-| 3 | Security & RLS | CRITICAL | `security-` |
-| 4 | Schema Design | HIGH | `schema-` |
-| 5 | Concurrency & Locking | MEDIUM-HIGH | `lock-` |
-| 6 | Data Access Patterns | MEDIUM | `data-` |
-| 7 | Monitoring & Diagnostics | LOW-MEDIUM | `monitor-` |
-| 8 | Advanced Features | LOW | `advanced-` |
+| 1 | Query Performance | Critical | `query-` |
+| 2 | Connection Management | Critical | `conn-` |
+| 3 | Security & RLS | Critical | `security-` |
+| 4 | Schema Design | High | `schema-` |
+| 5 | Concurrency & Locking | Medium-High | `lock-` |
+| 6 | Data Access Patterns | Medium | `data-` |
+| 7 | Monitoring & Diagnostics | Low-Medium | `monitor-` |
+| 8 | Advanced Features | Low | `advanced-` |
 
 ## How to Use
 

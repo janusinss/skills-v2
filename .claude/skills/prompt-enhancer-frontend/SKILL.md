@@ -5,33 +5,33 @@ description: "Expand UI concepts into exhaustive P0-P3 page/component matrices, 
 
 # Prompt Enhancer: Frontend & UX
 
-Turns a UI or product concept into a Designer-Mode `./PRODUCT.md` spec (routes, component taxonomy, tokens, motion, a11y, copy) and copy-ready Master Prompt.
+Turns a UI concept into a Designer-Mode `./PRODUCT.md` spec (routes, components, tokens, motion, a11y, copy) and copy-ready Master Prompt.
 
 ## Core Directives
 
-1. **Zero Fluff**: Lead with the UI spec and build contract. Use `->` or `→` for flows (never LaTeX).
-2. **Modern Frontend Stack Default**: Unless locked, default to Next.js App Router (React 19 + TS + Tailwind + shadcn/ui + Motion / `@bsmnt/scrollytelling` + GSAP), Vite + React + TS + Tailwind, Astro, or SvelteKit. Prefer native APIs via [modern-web-guidance](../modern-web-guidance/SKILL.md) (`<dialog>`, `popover`, anchors, View Transitions, Scroll-Driven CSS). Never default to vanilla HTML/CSS/JS unless requested.
-3. **Full Surface Coverage (P0-P3)**: Enumerate every route, modal, drawer, toast, empty state, skeleton, error boundary, and `403` screen without "etc." truncation. Build P0 first; keep clean boundaries for P1-P3.
-4. **Disambiguation**: Skip questions after [starting-brandnew](../starting-brandnew/SKILL.md), [starting-existing](../starting-existing/SKILL.md), or [frontend.md](../../rules/frontend.md) discovery/audit, or when the brief is clear. Standalone on an ambiguous prompt (2+ distinct models), ask at most 1 `AskUserQuestion` (<=5 options).
-5. **Designer Rule Mesh & Routing** (load 0-1 specialist on demand):
-   - **Full-Stack & Spec Audits**: [prompt-enhancer](../prompt-enhancer/SKILL.md), [spec-driven-delivery](../spec-driven-delivery/SKILL.md).
-   - **UX Vocabulary**: Load [references/product-ux-vocabulary.md](references/product-ux-vocabulary.md) for exact latency, motion, navigation, error-tolerance, copy, and UI-systems contracts.
-   - **Core Rules**: [frontend.md](../../rules/frontend.md) (Track A/B/C, Conflict Table, `start.mjs deal`, Variant Lab, `extract-taste` Remix, anti-50/50 heroes), [UI_Always.md](../../rules/UI_Always.md) (shell, `<80px` header, concentric radii, 8 states, `320/375/768/1280/1440px` + `1366x768` warm CDP QA), [MOTION.md](../../rules/MOTION.md) (3-Track router, `@bsmnt/scrollytelling` + GSAP, GPU hygiene, surgical reduced-motion), [seo-audit](../seo-audit/SKILL.md) (metadata, JSON-LD, OG, CWV).
-   - **Specialists**: [design-taste-frontend](../design-taste-frontend/SKILL.md), [extract-taste](../extract-taste/SKILL.md), [be-delusional](../be-delusional/SKILL.md), [motionsites-web-builder](../motionsites-web-builder/SKILL.md) + [interaction-catalog.md](../../resources/creative-libraries/interaction-catalog.md), [scrollytelling](../scrollytelling/SKILL.md), [3d-web-experience](../3d-web-experience/SKILL.md), [anti-ai-slop](../anti-ai-slop/SKILL.md) (**32-check `designer-craft-gate.cjs`**), [impeccable](../impeccable/SKILL.md), [unslop](../unslop/SKILL.md), [avoid-ai-writing](../avoid-ai-writing/SKILL.md), [web-accessibility](../web-accessibility/SKILL.md), [playwright-skill](../playwright-skill/SKILL.md), [agent-browser](../agent-browser/SKILL.md).
-6. **Media, Anti-Slop & Copy Policy**:
-   - **Media (`frontend.md` Conflict Table #2)**: Real Unsplash/Pexels/CDN photography (`photos.mjs`) with explicit `width`/`height` or `aspect-ratio` (`CLS = 0`), `object-fit: cover`, and contrast scrims (`>=4.5:1` body / `>=3.0:1` display; Track A textless un-scrimmed), or `imagegen-frontend-web`. Ban unverified placeholder/slop URLs and raw Unicode emojis as UI icons (use domain SVG icons, `16px`/`20px`, `1.5px` stroke, `aria-hidden="true"`).
-   - **Anti-Slop & Copy**: Enforce [anti-ai-slop](../anti-ai-slop/SKILL.md), [impeccable](../impeccable/SKILL.md) (`craft-floor.md`), and [avoid-ai-writing](../avoid-ai-writing/SKILL.md): ban eyebrow pills/kickers, fake macOS heroes, icon-tile stacks/"Lucide Five" filler, ghost cards, `border-left` stripes, nested cards (`>1` depth), symmetrical 3-card rows, empty Bento cells, dashboard serifs, single-word colored/italic serif headline spans, `bg-clip-text`, and purple/indigo or `#10B981`-on-slate slop. Use Arabic numerals, realistic domain data (`$14,892.40`), zero Tier 1A buzzwords, zero em dashes in headings/buttons, zero header emojis, and zero `"Jane Doe"`/`"Acme Corp"`/`"99.9%"` placeholders.
+1. **Zero Fluff**: Lead with the spec/contract; use `->` or `→` (no LaTeX).
+2. **Modern Stack**: Default to Next.js App Router (React 19, TS, Tailwind, shadcn/ui, Motion/`@bsmnt/scrollytelling`/GSAP), Vite+React, Astro, or SvelteKit + native APIs ([modern-web-guidance](../modern-web-guidance/SKILL.md): `<dialog>`, `popover`, anchors, View Transitions, Scroll-Driven CSS). Avoid vanilla HTML/CSS/JS unless requested.
+3. **P0-P3 Coverage**: List every route, modal, drawer, toast, empty/skeleton/error boundary, and `403` state (no "etc."). Build P0 first; keep P1-P3 boundaries clean.
+4. **Disambiguation**: Skip questions after [starting-brandnew](../starting-brandnew/SKILL.md), [starting-existing](../starting-existing/SKILL.md), or [frontend.md](../../rules/frontend.md) audit, or when clear. Otherwise (2+ models), ask <=1 `AskUserQuestion` (<=5 options).
+5. **Rule Mesh** (load 0-1 specialist on demand):
+   - **Specs/UX**: [prompt-enhancer](../prompt-enhancer/SKILL.md), [spec-driven-delivery](../spec-driven-delivery/SKILL.md), [product-ux-vocabulary.md](references/product-ux-vocabulary.md).
+   - **Core**: [frontend.md](../../rules/frontend.md), [UI_Always.md](../../rules/UI_Always.md), [MOTION.md](../../rules/MOTION.md), [seo-audit](../seo-audit/SKILL.md).
+   - **Specialists**: [design-taste-frontend](../design-taste-frontend/SKILL.md), [extract-taste](../extract-taste/SKILL.md), [be-delusional](../be-delusional/SKILL.md), [motionsites-web-builder](../motionsites-web-builder/SKILL.md) + [interaction-catalog.md](../../resources/creative-libraries/interaction-catalog.md), [scrollytelling](../scrollytelling/SKILL.md), [3d-web-experience](../3d-web-experience/SKILL.md), [anti-ai-slop](../anti-ai-slop/SKILL.md) (`designer-craft-gate.cjs`), [impeccable](../impeccable/SKILL.md), [unslop](../unslop/SKILL.md), [avoid-ai-writing](../avoid-ai-writing/SKILL.md), [web-accessibility](../web-accessibility/SKILL.md), [playwright-skill](../playwright-skill/SKILL.md), [agent-browser](../agent-browser/SKILL.md).
+6. **1-Director, Media & Anti-Slop**:
+   - **1 Director Only**: One creative director per task; do not co-direct one page with both `design-taste-frontend` and `impeccable`. `impeccable` leads bold bespoke concepts, dashboards, and `Operate`/`Read` app UI; `design-taste-frontend` leads calm editorial and fast-turnaround `Persuade`/`Experience` landing pages; `unslop` handles brownfield redlines (`starting-existing`) only, not greenfield.
+   - **Media**: Real Unsplash/Pexels/CDN photos (`photos.mjs`) with dimensions (`CLS=0`), `object-fit: cover`, scrims (`>=4.5:1` body / `>=3.0:1` display; Track A textless un-scrimmed), or `imagegen-frontend-web`. No placeholder URLs or UI emojis (domain SVG, `16/20px`, `1.5px` stroke, `aria-hidden="true"`).
+   - **Anti-Slop & Copy**: Via [anti-ai-slop](../anti-ai-slop/SKILL.md), [impeccable](../impeccable/SKILL.md) (`craft-floor.md`), [avoid-ai-writing](../avoid-ai-writing/SKILL.md): ban eyebrow pills, fake macOS heroes, icon-tile stacks, ghost cards, `border-left` stripes, nested cards (`>1` depth), symmetrical 3-card rows, empty Bento cells, dashboard serifs, colored/italic single-word headline spans, `bg-clip-text`, purple/indigo or `#10B981`-on-slate slop. Use Arabic numerals, real data (`$14,892.40`), zero Tier 1A buzzwords, heading/button em dashes, header emojis, or `"Jane Doe"`/`"Acme Corp"`/`"99.9%"`.
 
 ## 5-Phase Frontend Pipeline
 
-1. **Track, Direction & IA ([frontend.md](../../rules/frontend.md))**: Classify surface (Landing, Dashboard, Marketing, Admin, Storefront, PWA). Pick Track (`A`|`B`|`C`) and [impeccable](../impeccable/SKILL.md) Mode (`Persuade`|`Operate`|`Read`|`Experience`). Seed `./DESIGN.md` via `start.mjs deal` (`--arm-gate` A; `--no-gate` B/C) or [extract-taste](../extract-taste/SKILL.md) (single or `Ref A + Ref B` Remix). Pick an anti-50/50 hero (zero `100vh` heroes on dashboards/docs/tools), plan 3-5 Variant Lab mechanics in `scratch/variant-lab.html` ([motionsites-web-builder](../motionsites-web-builder/SKILL.md)), and map routes + loop (`Discover -> Configure -> Commit -> Confirm`).
-2. **Page & Component Catalog (P0-P3)**: P0 Core Views & Loop (build first), P1 Search/Filters/Settings, P2 Admin/Tables/Exports, P3 Motion/Shortcuts/Drag-Drop.
-3. **Tokens, Geometry, Motion & States**:
-   - **Layout ([UI_Always.md](../../rules/UI_Always.md))**: Bind `./DESIGN.md` to `:root` (tinted neutrals); `100dvh` (`100svh` Track A) shell, `scrollbar-gutter: stable`, `overflow-x: clip`, `min-width: 0`, header `<80px`, fixed-header hero top padding `calc(var(--header-height, 4rem) + var(--space-lg, 1.5rem))`, controls `4-6px` < containers `12-16px`, concentric radii `R_inner = Math.max(0, R_outer - Padding)`. Dashboards: Single Source of Metric Truth (`<=3` points/card, `85%` flows at `0` clicks).
-   - **Motion ([MOTION.md](../../rules/MOTION.md))**: 1 track, 1 easing grammar, 1 reveal idiom per page (Track A `motion.md` zero GSAP/Lenis; Track B `motion/react` `"use client"` leaf islands + GSAP/Lenis + `@bsmnt/scrollytelling`; Track C `<=150ms` micro-feedback). GPU-only `transform`/`opacity`/`clip-path`, zero uniform section fade-ups, surgical `@media (prefers-reduced-motion: reduce)` reset (zero `*` wipe).
-   - **States & Forms**: All 8 control states (`Default`, `Hover`, `Focus-Visible`, `Active`, `Disabled`, `Loading`, `Error`, `Success`) + 5 view states (`Success`, `Failure`, `Empty`, `Loading`, `403`); `<label for="id">`, `type="button"`, `:user-invalid`, safe DOM rendering, disabled in-flight submits.
-4. **Journeys, 5-Viewport QA, A11y & SEO**: Primary, error-recovery, empty, and `403` flows. Audit `320/375/768/1280/1440px` + `1366x768` (`>=44x44px` mobile targets, `>=16px` inputs). Enforce WCAG 2.2 AA ([web-accessibility](../web-accessibility/SKILL.md)) and [seo-audit](../seo-audit/SKILL.md) on indexed routes. Gate: `impeccable detect`, **32-check `designer-craft-gate.cjs --phase stop`**, `copy-lint.mjs`, `avoid-ai-writing-gate.js`, Track A `gate.mjs` (if armed), warm CDP [playwright-skill](../playwright-skill/SKILL.md) + [agent-browser](../agent-browser/SKILL.md).
-5. **Synthesize**: Write Sections 1-4 to `./PRODUCT.md` and emit Section 5 as the standalone Master Prompt.
+1. **Direction & IA ([frontend.md](../../rules/frontend.md))**: Classify surface (Landing, Dashboard, Marketing, Admin, Storefront, PWA). Pick Track (`A`|`B`|`C`), Mode (`Persuade`|`Operate`|`Read`|`Experience`), and 1 director. Seed `./DESIGN.md` via `start.mjs deal` (`--arm-gate` A; `--no-gate` B/C) or [extract-taste](../extract-taste/SKILL.md) (single/`Ref A + Ref B`). Pick an anti-50/50 hero (no `100vh` on dashboards/docs/tools), plan 3-5 mechanics in `scratch/variant-lab.html`, and map routes + loop (`Discover -> Configure -> Commit -> Confirm`).
+2. **P0-P3 Catalog**: P0 core views/loop (build first), P1 search/filters/settings, P2 admin/tables/exports, P3 motion/shortcuts/drag-drop.
+3. **Tokens, Breathing, Motion & States**:
+   - **Layout & Surfaces ([UI_Always.md](../../rules/UI_Always.md))**: `:root` from `./DESIGN.md` (tinted neutrals); `100dvh` (`100svh` Track A), `scrollbar-gutter: stable`, `overflow-x: clip`, `min-width: 0`, header `<80px`, fixed-header padding `calc(var(--header-height,4rem) + var(--space-lg,1.5rem))`, controls `4-6px` < containers `12-16px`, concentric `R_inner=Math.max(0,R_outer-Padding)`. Keep `>=35-45%` open canvas on marketing/editorial sections, desktop section rhythm `clamp(5rem, 10vh, 9rem)`, unboxed typographic bands over bordered card grids, `1` focal subject/viewport, and OKLCH perceptual elevation/surface steps with `1px` hairline luminance borders instead of heavy drop shadows. Dashboards: 1 metric source (`<=3` pts/card, `85%` at `0` clicks).
+   - **Motion ([MOTION.md](../../rules/MOTION.md))**: 1 track/easing/reveal (Track A `motion.md`, no GSAP/Lenis; Track B `motion/react` `"use client"` leaves + GSAP/Lenis + `@bsmnt/scrollytelling`; Track C `<=150ms`). Budget: `1 Signature + 2-4 Quiet Supports (<=1 heavy)` at real-time `60fps` laptop target. Emil Kowalski 4 motion laws: (1) `0 ms` instant high-frequency/keyboard controls (`Cmd/Ctrl+K`, menus, tabs; zero entrance animation), (2) `<=20px` animated `filter: blur()`, (3) `will-change` last resort only, (4) interruptible transitions (do not lock controls mid-animation). GPU-only `transform`/`opacity`/`clip-path`, no uniform fade-ups, surgical `prefers-reduced-motion` (no `*` wipe).
+   - **States & Forms**: 8 control states (`Default`, `Hover`, `Focus-Visible`, `Active`, `Disabled`, `Loading`, `Error`, `Success`) + 5 view states (`Success`, `Failure`, `Empty`, `Loading`, `403`); `<label for="id">`, `type="button"`, `:user-invalid`, safe DOM, disabled in-flight submits.
+4. **Journeys, QA & Cold Critique**: Primary, error-recovery, empty, `403` flows. Audit `320/375/768/1280/1440px` + `1366x768` (`>=44px` touch, `>=16px` inputs), WCAG 2.2 AA, SEO. Gates: `impeccable detect`, 32-check `designer-craft-gate.cjs --phase stop`, `copy-lint.mjs`, `avoid-ai-writing-gate.js`, Track A `gate.mjs` (if armed), warm CDP `playwright-skill` + `agent-browser`. Cold 2-Round Visual Critique (skip Fast Path): Pass 1 draft -> render `375px` & `1440px` PNGs + short interaction motion clip/keyframe strip -> hand only renders + `DESIGN.md` (zero builder prose) to fresh critic -> fix worst defects -> blind A/B keeping revision only if it wins (`2 rounds max`).
+5. **Synthesize**: Write Sections 1-4 to `./PRODUCT.md`; emit Section 5 as the standalone Master Prompt.
 
 ## Output Layout
 
@@ -39,44 +39,44 @@ Turns a UI or product concept into a Designer-Mode `./PRODUCT.md` spec (routes, 
 # Frontend Architecture & UI Spec: [Product]
 
 ## 1. Surface, Direction & Routes
-- **Surface & Stack**: [Landing | Dashboard | Storefront | Admin | PWA] | [Next.js App Router (React 19 + TS + Tailwind + shadcn/ui + Motion / `@bsmnt/scrollytelling` + GSAP) | Vite + React | Astro | SvelteKit]
-- **Direction (`frontend.md`)**: Track `[A|B|C]`, Mode `[Persuade|Operate|Read|Experience]`, `./DESIGN.md`, Hero `[anti-50/50]`, Variant Lab `[signature mechanic]`
+- **Surface & Stack**: [Landing|Dashboard|Storefront|Admin|PWA] | [Stack]
+- **Direction**: Track `[A|B|C]`, Mode `[Persuade|Operate|Read|Experience]`, 1 Director `[impeccable|design-taste-frontend|brownfield unslop]`, `./DESIGN.md`, Hero `[anti-50/50]`, Lab `[mechanic]`
 - **Routes**: `/` -> [Home], `/[route]` -> [View]
 
 ## 2. Page & Component Matrix (P0-P3)
 | Tier | View | Components | Interactions & 5 View States |
 |---|---|---|---|
-| **P0** | [Core View] | ... | Atomic loop + Success/Failure/Empty/Loading/403 |
-| **P1-P3** | [Secondary/Admin/Polish] | ... | Filters, tables, exports, shortcuts, motion |
+| **P0** | [Core] | ... | Loop + Success/Failure/Empty/Loading/403 |
+| **P1-P3** | [Secondary] | ... | Filters, tables, exports, shortcuts, motion |
 
 ## 3. States & 5-Viewport Matrix
 | Viewport | Layout & Clearance | Touch, Input & Contrast |
 |---|---|---|
-| `320px`/`375px` | Single-column, `overflow-x: clip`, `>=16px` inputs | `>=44x44px` targets, drawer nav, `16-32px` drift |
-| `768px` | 2-column asymmetric split, collapsible rail | FLIP orientation transitions |
-| `1280px`/`1440px` | Full asymmetric layout, header `<80px`, `<=3` body sizes | Full nav, `<=4px` pull (Track B only) |
-| `1366x768` | Short-laptop fold & text-over-media check | `>=4.5:1` body / `>=3.0:1` display over scrims |
+| `320/375px` | 1-col, `overflow-x: clip`, `>=16px` inputs | `>=44px` touch, drawer nav, `16-32px` drift |
+| `768px` | 2-col asymmetric, collapsible rail | FLIP orientation transitions |
+| `1280/1440px` | Full asymmetric, header `<80px`, `<=3` sizes | Full nav, `<=4px` pull (Track B) |
+| `1366x768` | Short-laptop fold & media overlay check | `>=4.5:1` / `>=3.0:1` over scrims |
 
 ## 4. Journeys, A11y, SEO & Gates
-- **Flows**: Primary, Error Recovery, Empty, `403`. **A11y/SEO**: WCAG 2.2 AA, `<label for>`, `type="button"`, `seo-audit`.
-- **Gates**: `impeccable detect`, `32-check designer-craft-gate.cjs`, `copy-lint.mjs`, `avoid-ai-writing-gate.js`, warm CDP `playwright-skill` + `agent-browser` (`--viewports 5 --touch-targets --a11y`).
+- **Flows**: Primary, Error, Empty, `403`. **A11y/SEO**: WCAG 2.2 AA, `<label for>`, `type="button"`, `seo-audit`.
+- **Gates**: `impeccable detect`, `designer-craft-gate.cjs`, `copy-lint.mjs`, `avoid-ai-writing-gate.js`, warm CDP (`--viewports 5 --touch-targets --a11y`), Cold 2-Round Critique + motion clip (`375/1440px`).
 
 ---
 
 ## 5. AI-Feedable Frontend Master Prompt
 
 ```markdown
-Build a production-ready frontend for [Product Name / Type].
+Build a production-ready frontend for [Product].
 
 ### Stack, Track & Roadmap
-- **Stack (Never Vanilla HTML/CSS/JS)**: [Next.js App Router + React 19 + TS + Tailwind + shadcn/ui + Motion / `@bsmnt/scrollytelling` + GSAP | Vite + React] + native APIs (`<dialog>`, `popover`, anchors, View Transitions)
-- **Direction (`frontend.md`)**: Track `[A|B|C]`, Mode `[Persuade|Operate|Read|Experience]`, `./DESIGN.md` in `:root`, anti-50/50 hero, Variant Lab (`scratch/variant-lab.html`)
-- **Build P0 First (Preserve Boundaries for P1-P3)**:
-  - **P0**: [All core views & loop] | **P1**: [Search/filters] | **P2**: [Admin/tables] | **P3**: [Signature motion/shortcuts]
+- **Stack**: [Next.js App Router+React 19+TS+Tailwind+shadcn/ui+Motion/GSAP | Vite+React] + native APIs (avoid vanilla HTML/CSS/JS).
+- **Direction**: Track `[A|B|C]`, Mode `[Persuade|Operate|Read|Experience]`, 1 Director `[impeccable|design-taste-frontend|brownfield unslop]` (do not co-direct), `./DESIGN.md` in `:root`, anti-50/50 hero, `scratch/variant-lab.html`.
+- **Roadmap**: **P0** [Core loop] | **P1** [Search/filters] | **P2** [Admin/tables] | **P3** [Motion/shortcuts]
 
 ### Craft, Media, Motion & QA Contract
-- **Layout, Anti-Slop & Copy**: Enforce `UI_Always.md`, `anti-ai-slop`, `impeccable`, and `avoid-ai-writing` (`<80px` header, concentric radii `R_inner = Math.max(0, R_outer - Padding)`, `100dvh`/`100svh` shell, Single Source of Metric Truth, zero slop layouts/palettes, Arabic numerals, zero Tier 1A buzzwords or heading em dashes).
-- **Media**: Real Unsplash/Pexels/CDN photography (`photos.mjs`) with explicit dimensions (`CLS = 0`), `object-fit: cover`, contrast scrims (`>=4.5:1`/`>=3.0:1`; Track A textless un-scrimmed), or `imagegen-frontend-web`; zero placeholder URLs; domain SVG icons.
-- **Motion, States, A11y & QA**: Follow `MOTION.md` (1 track, GPU-only, zero uniform section fade-ups, surgical `prefers-reduced-motion` reset), all 8 control + 5 view states, WCAG 2.2 AA, and `seo-audit` on indexed routes. Verify with `impeccable detect`, `32-check designer-craft-gate.cjs --phase stop`, `copy-lint.mjs`, `avoid-ai-writing-gate.js`, and warm CDP `playwright-skill` + `agent-browser` at `320/375/768/1280/1440px` + `1366x768`.
+- **Layout & Copy**: `UI_Always.md` + `anti-ai-slop` + `avoid-ai-writing`: `<80px` header, concentric radii, `100dvh`/`100svh`, `>=35-45%` open canvas, `clamp(5rem, 10vh, 9rem)` rhythm, unboxed bands, `1` focal subject/viewport, OKLCH elevation + `1px` hairline borders, Arabic numerals, zero slop/Tier 1A/heading em dashes.
+- **Media**: Real photos (`photos.mjs`, `CLS=0`, scrims `>=4.5:1`/`>=3.0:1`) or `imagegen-frontend-web`; domain SVGs.
+- **Motion & States**: `MOTION.md` budget `1 Signature + 2-4 Quiet Supports (<=1 heavy)` at `60fps` laptop target; Emil Kowalski 4 laws (`0 ms` high-freq controls, `<=20px` blur, `will-change` last resort, interruptible); GPU-only, surgical `prefers-reduced-motion`, 8 control + 5 view states, WCAG 2.2 AA, `seo-audit`.
+- **QA & Critique**: `impeccable detect`, `32-check designer-craft-gate.cjs --phase stop`, `copy-lint.mjs`, `avoid-ai-writing-gate.js`, warm CDP `playwright-skill`+`agent-browser` (`320/375/768/1280/1440px`+`1366x768`), Cold 2-Round Critique (`375/1440px` PNGs + motion clip + `DESIGN.md` only, blind A/B, keep winner, 2 rounds max; skip Fast Path).
 ```
 ````
