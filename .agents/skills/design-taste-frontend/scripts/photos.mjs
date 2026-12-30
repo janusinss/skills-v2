@@ -126,6 +126,13 @@ const cmdPath = (p) => (/\s/.test(slash(p)) ? '"' + slash(p) + '"' : slash(p));
 const LIB_FILE = path.join(HERE, '..', 'assets', 'photos', 'photos.json');
 const UA = 'taste-skill-photos/1.0 (+https://github.com/Leonxlnx/taste-skill)';
 const lib = JSON.parse(fs.readFileSync(LIB_FILE, 'utf8'));
+// a library frame can be delivered when it has a URL or its files are installed (the installer's --photos adds them)
+let installedFiles;
+const onDisk = (p) => {
+  installedFiles ??= (() => { try { return new Set(fs.readdirSync(path.join(path.dirname(LIB_FILE), 'img'))); } catch (e) { if (e.code === 'ENOENT') return new Set(); throw e; } })();
+  return !!p.files && p.files.some((f) => installedFiles.has(path.basename(String(f.file))));
+};
+const available = (p) => !!p.url || onDisk(p);
 const byId = new Map(lib.photos.map((p) => [p.id, p]));
 
 const argv = process.argv.slice(2);
@@ -516,17 +523,14 @@ function pick() {
   const leadOK = (p) => draftLead && !p.moodOnly && !p.soft && (p.subject !== 'room' || roomOK(p, trade, draftPath)) && (p.lead || (LAND.has(p.subject) && named(p) >= 1)) && p.quality >= LEAD_MIN && T.lead.includes(p.subject) && p.orientation === 'landscape' && (!LAND.has(p.subject) || landOK(p));
   const notes = [];
   // a library frame is dealt only when its files are installed (the git bundles leave them out; the installer adds them)
-  const imgDir = path.join(path.dirname(LIB_FILE), 'img');
-  const installed = new Set(fs.existsSync(imgDir) ? fs.readdirSync(imgDir) : []);
-  const onDisk = (p) => !!p.files && p.files.some((f) => installed.has(path.basename(String(f.file))));
-  const absent = lib.photos.filter((p) => p.files && !p.url && !onDisk(p)).length;
+  const absent = lib.photos.filter((p) => p.files && !available(p)).length;
   if (absent) notes.push(`${absent} library photographs are not installed here and are not dealt; rerun the skills installer from its source checkout with --resume --photos full to add them`);
   // eligible: rated 7 or more, no whole figure, not the trade's stock shot, of a subject the trade deals, whatever the place
   // (a frame marked soft, out of focus at full size, is never dealt: clean-4 item 4, r22 Osteria's long table)
   const eligible = (p) => p.trades.includes(trade) && !p.cliche && !p.weak && !p.soft && p.quality >= 7 && p.people !== 'figure'
     && (!T.only || T.only.includes(p.subject) || (p.craft && craftNames.includes(p.craft))) && (mono || !p.mono) && !(T.day && p.night)
     && !(p.warm && north) && (shop || !p.shows) && !(p.moodOnly && SLOTTED.has(trade))
-    && !(p.house && trade === 'hotel') && (p.url || onDisk(p)) && (!commonsOnly || p.source === 'commons')
+    && !(p.house && trade === 'hotel') && available(p) && (!commonsOnly || p.source === 'commons')
     && craftFits(p, trade, craftNames) && !against(p);
   const eligibleAll = lib.photos.filter(eligible);
   const base = eligibleAll.filter((p) => (!p.where || named(p) >= 1) && fits(p) && (slotOK(p) || leadOK(p)));
@@ -614,7 +618,7 @@ function pick() {
   // a section the library cannot show, or one whose frames these options keep out (a land frame without --own-land, another craft, --shop, a tone, a motif already dealt)
   const heldBack = (w) => {
     const subs = new Set(SECTIONS.filter(([re, x]) => re.test(w) && Array.isArray(x)).flatMap(([, x]) => x));
-    return lib.photos.filter((p) => p.trades.includes(trade) && subs.has(p.subject) && !p.weak && !p.cliche && p.quality >= 7 && p.people !== 'figure' && (!T.only || T.only.includes(p.subject) || (p.craft && craftNames.includes(p.craft))) && craftFits(p, trade, craftNames)).length;
+    return lib.photos.filter((p) => available(p) && p.trades.includes(trade) && subs.has(p.subject) && !p.weak && !p.cliche && p.quality >= 7 && p.people !== 'figure' && (!T.only || T.only.includes(p.subject) || (p.craft && craftNames.includes(p.craft))) && craftFits(p, trade, craftNames)).length;
   };
 
   if (sections.length) {
@@ -996,7 +1000,7 @@ ${against} left out: the title or categories contradict the brief's words (antiq
 
 // ------------------------------------------------------------------ list
 // what pick may deal at all (the options narrow it further)
-const dealable = (p, T) => !p.cliche && !p.weak && p.quality >= 7 && p.people !== 'figure' && (!T.only || T.only.includes(p.subject));
+const dealable = (p, T) => available(p) && !p.cliche && !p.weak && p.quality >= 7 && p.people !== 'figure' && (!T.only || T.only.includes(p.subject));
 // what --draft-lead may open a page with (a landscape frame of the trade's lead subjects, not another business's room)
 const leadable = (p, T) => dealable(p, T) && p.lead && T.lead.includes(p.subject) && p.orientation === 'landscape' && !p.moodOnly;
 // how many library frames may lead a draft of this trade (pick's lead: rated 8 or more, never soft, wide, of the trade's
@@ -1040,7 +1044,7 @@ function list() {
   console.log(`${trade}: ${ps.length} photographs. ${T.for}.\nshow: ${T.show}\nnever: ${T.never}\n`);
   for (const p of ps.sort((a, b) => a.subject.localeCompare(b.subject) || (b.lead - a.lead))) {
     const flags = [leadable(p, T) ? 'lead (a place page, or --draft-lead)' : '', dealable(p, T) && LAND_SUBJECTS.has(p.subject) ? 'land: only when the --brief or --place names its region' : '', dealable(p, T) && !isDetailIn(p, trade) && !LAND_SUBJECTS.has(p.subject) ? 'not a detail: only as a --draft-lead lead' : '', p.cliche ? 'stock shot, never dealt' : '', p.weak ? 'weak, never dealt' : '', p.soft ? 'soft: never dealt, under 60% of the width at most' : '',
-      p.quality < 7 ? `rated ${p.quality}, never dealt` : '', p.people === 'figure' ? 'a figure in it, never dealt' : '', T.only && !T.only.includes(p.subject) ? 'not dealt to this trade' : '', p.needsSetting ? 'only with a --setting that names its terrain' : '', p.mono ? 'b/w' : '', p.night ? 'night' : '', p.warm ? 'warm coast' : '', p.shows ? `shows a ${p.shows} (--shop)` : '', p.where ? 'where: ' + p.where.join(', ') : '', p.moodOnly ? 'mood only: never the client\'s premises or product' : '', p.craft ? 'craft: ' + p.craft : '', PD(p) ? 'Public Domain Mark' : '', p.files ? 'files on disk' : '', p.why ? p.why : '', p.people && p.people !== 'figure' ? 'people: ' + p.people : ''].filter(Boolean).join(', ');
+      p.quality < 7 ? `rated ${p.quality}, never dealt` : '', p.people === 'figure' ? 'a figure in it, never dealt' : '', T.only && !T.only.includes(p.subject) ? 'not dealt to this trade' : '', p.needsSetting ? 'only with a --setting that names its terrain' : '', p.mono ? 'b/w' : '', p.night ? 'night' : '', p.warm ? 'warm coast' : '', p.shows ? `shows a ${p.shows} (--shop)` : '', p.where ? 'where: ' + p.where.join(', ') : '', p.moodOnly ? 'mood only: never the client\'s premises or product' : '', p.craft ? 'craft: ' + p.craft : '', PD(p) ? 'Public Domain Mark' : '', onDisk(p) ? 'files on disk' : p.files && !available(p) ? 'not installed, never dealt' : '', p.why ? p.why : '', p.people && p.people !== 'figure' ? 'people: ' + p.people : ''].filter(Boolean).join(', ');
     console.log(`${p.id.padEnd(10)} ${p.subject.padEnd(9)} ${p.orientation.padEnd(9)} ${p.tone.padEnd(5)} ${p.alt}${flags ? `  [${flags}]` : ''}`);
   }
 }
