@@ -9,7 +9,7 @@ license: "MIT"
 Eliminate visual, structural, chromatic, typographic, motion, and copy cliches across web and mobile UIs unless overridden. Pair with [UI_Always.md](../../rules/UI_Always.md), [MOTION.md](../../rules/MOTION.md), [impeccable](../impeccable/SKILL.md), [design-taste-frontend](../design-taste-frontend/SKILL.md), and [avoid-ai-writing](../avoid-ai-writing/SKILL.md) (use [unslop](../unslop/SKILL.md) for 9-pass redlining, live URLs, or RTL). Mechanical slop, banned fonts, `>2` families, `<13px` micro-text, pure B/W tokens, `<br><em>` splits, unbalanced display headings (`text-wrap: balance`), decorative `01`/`02`/Roman prefixes, scroll-`setState`, a11y, motion, and placeholders are caught automatically by the **32-check `designer-craft-gate.cjs`** (`PostToolUse` + `Stop`).
 
 ## 1. Structural & Compositional Taste
-- **No Centered Hero + Fake macOS Terminal:** Reject eyebrow pill + centered `H1` + twin buttons + fake traffic-light window; lead with asymmetric or artifact-led heroes showing real UI (delete kickers/eyebrows).
+- **No Centered Hero + Fake macOS Terminal:** Reject eyebrow pill + centered `H1` + twin buttons + fake traffic-light window; compose the hero from the subject: a real artifact, photograph, drawing, or working UI (delete kickers/eyebrows).
 - **No Ghost Cards or Reflexive Glassmorphism:** Never pair a `1px` border with a diffused shadow (pick one). Reserve `backdrop-blur` for floating fixed navbars/modals, never static cards, tables, or dashboards.
 - **No Icon-Tile Stacks, Faux Grids, or Empty Bento Fillers:** Never stack boxed icons above headings (`rule-icon-tile-stack`), skip decorative gridlines/radial halos, cap container nesting at 1 level, and never pad Bento grids with filler cells.
 - **Asymmetric Rhythm & Differentiated Radii:** Replace uniform 3-column feature rows with asymmetric splits or editorial cadence unless tabular data requires uniform cells; apply concentric radius math ([UI_Always.md](../../rules/UI_Always.md)).
@@ -19,7 +19,7 @@ Eliminate visual, structural, chromatic, typographic, motion, and copy cliches a
 - **Tinted Neutrals & Second-Order Slop:** Tint darks (`#121215`), light canvases (`#F8FAFC`), and muted text toward the brand hue via `:root` tokens matching `DESIGN.md` (`--canvas`, `--surface`, `--ink`, `--muted`, `--accent`, `--border`). Reject reflexive beige/cream + terracotta on unrelated tech/SaaS briefs (honor warm clay/earth tones for ceramics, pottery, coffee, or earth craft), and skip italic `Instrument Serif` fallback palettes unless brief-mandated.
 - **Dashboard & Headline Restraint:** No serif type in software dashboards; never wrap a single headline word in a colored, gradient, or italic serif `<span>`. Use sentence case for UI labels/table headers (ban tracked `ALL CAPS` micro-labels).
 - **Ban "The Lucide Five" Filler Icons:** Never spray `Sparkles`, `Zap`, `Shield`, `Check`, or `BarChart3` across features; omit icons when type carries hierarchy or pick domain SVGs (`16px`/`20px`, `1.5px` stroke).
-- **Authentic Media Only:** Use verified Unsplash/Pexels/CDN photos with `object-fit: cover` and contrast scrims over text ([frontend.md](../../rules/frontend.md#conflict-tie-breaker-table)); ban unverified placeholders, watermarks, and generic AI slop images.
+- **Authentic Media:** Match the medium to the subject ([frontend.md](../../rules/frontend.md#conflict-tie-breaker-table)): verified photos for real places, people, food, and goods; code-drawn SVG, Canvas, or 3D for diagrams, data, form, and material ([code-drawn-visuals.md](../3d-web-experience/references/code-drawn-visuals.md)). Reject placeholders, watermarks, generic AI images, and SVG imitations of photographs.
 
 ## 3. Motion & Scroll Restraint
 Pair with [MOTION.md](../../rules/MOTION.md):
@@ -33,13 +33,13 @@ Pair with [avoid-ai-writing](../avoid-ai-writing/SKILL.md):
 - **Direct Phrasing & Organic Metrics:** Replace em dashes (`—`/`--`) in headings/buttons with periods; ban `"It's not X — it's Y"` and countdown reveals; use Arabic numerals (`3 steps`, `10x`) and realistic variance (`$14,892.40`, `+12.4%`, `47.2%`) instead of `"99.99%"` / `"10k+"`.
 
 ## 5. Automated Anti-Slop Gates
-Resolve findings in one bounded pass (precedence per [frontend.md](../../rules/frontend.md#conflict-tie-breaker-table)):
+Hooks run these for you. Act on what they report, and run one by hand only where hooks are off. Resolve findings in one bounded pass (precedence per [frontend.md](../../rules/frontend.md#conflict-tie-breaker-table)):
 
 | Gate | Scope & Command |
 | --- | --- |
-| **Designer Craft Gate (32 checks)** | Always (`PostToolUse` + `Stop`): `node .codex/skills/anti-ai-slop/scripts/designer-craft-gate.cjs --phase stop` |
-| **Impeccable Detector** | Always: `.codex/skills/impeccable/scripts/impeccable detect <path>` (Win: `impeccable.cmd`) |
-| **Avoid-AI-Writing Gate** | Always: `node .codex/skills/avoid-ai-writing/bin/avoid-ai-writing-gate.js --context marketing --threshold 6 <files...>` |
+| **Designer Craft Gate (32 checks)** | `PostToolUse` + `Stop`: `node .codex/skills/anti-ai-slop/scripts/designer-craft-gate.cjs --phase stop` |
+| **Impeccable Detector** | `PostToolUse` + `Stop`: `.codex/skills/impeccable/scripts/impeccable detect <path>` (Win: `impeccable.cmd`) |
+| **Avoid-AI-Writing Gate** | `Stop`: `node .codex/skills/avoid-ai-writing/bin/avoid-ai-writing-gate.js --context marketing --threshold 6 <files...>` |
 | **Tasteskill `gate.mjs`** | Track A static sites **only** (`.taste-skill/build.json` armed; never dashboards): `node .codex/skills/design-taste-frontend/scripts/gate.mjs <target>` |
 
 Finish with the 5-viewport (`320/375/768/1280/1440px`) browser check per [UI_Always.md](../../rules/UI_Always.md#7-browser-verification-policy).

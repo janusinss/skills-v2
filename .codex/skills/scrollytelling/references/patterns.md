@@ -25,7 +25,7 @@ Pin a `100dvh` stage over a `400vh` scroll track and choreograph 3 sequential na
 "use client";
 
 import * as Scrollytelling from "@/lib/scrollytelling-client";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 
 const STORY_STEPS = [
   {
@@ -69,7 +69,7 @@ export function PinnedStorySection() {
       >
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-6 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">
+            <h2 className="text-3xl font-semibold tracking-tight text-balance sm:text-5xl">
               Engineered for high-frequency workloads.
             </h2>
           </div>
@@ -322,7 +322,7 @@ Pin a `100dvh` viewport and translate a wide horizontal flex track across `0–1
 "use client";
 
 import * as Scrollytelling from "@/lib/scrollytelling-client";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 
 const PANELS = [
   { id: "01", title: "Edge Ingestion", metric: "240k req/s" },

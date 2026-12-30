@@ -71,7 +71,7 @@ Tailwind uses mobile-first responsive design. Base styles apply to all screen si
 
 ```html
 <!-- Responsive text sizes -->
-<h1 class="text-2xl md:text-4xl lg:text-6xl font-bold">
+<h1 class="text-2xl md:text-4xl lg:text-6xl font-bold text-balance">
   Heading scales with screen size
 </h1>
 
@@ -145,7 +145,7 @@ Tailwind uses mobile-first responsive design. Base styles apply to all screen si
   <div class="container mx-auto px-4">
     <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
       <div class="flex-1 text-center lg:text-left">
-        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 text-balance">
           Hero Title
         </h1>
         <p class="text-lg md:text-xl mb-6">
@@ -156,7 +156,7 @@ Tailwind uses mobile-first responsive design. Base styles apply to all screen si
         </button>
       </div>
       <div class="flex-1">
-        <img src="hero.jpg" class="w-full rounded-lg" />
+        <img src="hero.jpg" alt="What the picture shows" class="w-full rounded-lg" />
       </div>
     </div>
   </div>
@@ -173,14 +173,14 @@ Tailwind uses mobile-first responsive design. Base styles apply to all screen si
 
       <!-- Desktop navigation -->
       <div class="hidden md:flex gap-6">
-        <a href="#">Home</a>
-        <a href="#">About</a>
-        <a href="#">Services</a>
-        <a href="#">Contact</a>
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/services">Services</a>
+        <a href="/contact">Contact</a>
       </div>
 
       <!-- Mobile menu button -->
-      <button class="md:hidden">
+      <button type="button" class="md:hidden" aria-label="Open menu">
         <svg class="w-6 h-6">...</svg>
       </button>
     </div>

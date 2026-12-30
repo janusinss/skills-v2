@@ -16,8 +16,8 @@ Great pages are carried by their media. Choose it before you design the layout a
      - match the **motion type** (ambient loop vs. something you'll scrub).
    - Use the returned URL verbatim and skip anything showing recognisable characters, celebrities, logos or brands.
    - Tell the user which stock or MCP items are stand-ins they may want to replace.
-4. **No media.** Build a type-led hero, for example:
-   - mega word at 14–28vw with mono labels;
+4. **No supplied media.** Draw the subject in code ([code-drawn-visuals.md](../../3d-web-experience/references/code-drawn-visuals.md)) or build a type-led hero, for example:
+   - mega word at 14–28vw;
    - monochrome + grain + one soft directional light falloff (≤8% alpha, static);
    - a dot grid at 5%;
    - a large inline-SVG mark.

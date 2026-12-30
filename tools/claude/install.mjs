@@ -7,6 +7,7 @@ import { exportBundle, applyClaudeSettingsHooks, normalizeMode, parseArgs as par
 import { bundleRoot, assertNoSymlinkAncestors, within, payloadHash, payloadHashCached, json, isRecord } from './lib.mjs';
 import { planGitignore, applyGitignore } from './gitignore.mjs';
 import { setupAgentBrowser } from '../codex/install.mjs';
+import { installPhotoLibrary } from '../photo-library.mjs';
 
 const installRule = '.claude/rules/install.md';
 const playwrightRunner = '.claude/skills/playwright-skill/run.js';
@@ -190,6 +191,10 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
     manifest = updated;
   }
 
+  const photoSetup = installPhotoLibrary({ target: target, dataDir: '.claude', manifestPath, manifest, photos: options.photos, resume: Boolean(options.resume), dryRun: Boolean(options.dryRun) });
+  manifest = photoSetup.manifest;
+  const photos = photoSetup.photos;
+
   const settingsCount = manifest.hooksIncluded !== false ? 1 : 0;
   if (options.dryRun || manifest.setup?.status === 'complete') {
     return {
@@ -200,6 +205,7 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
       topLevelSkills: manifest.topLevelSkills,
       files: Object.keys(manifest.files).length + 2 + settingsCount,
       gitignore,
+      photos,
       dryRun: Boolean(options.dryRun),
       setup: manifest.setup?.status || 'pending'
     };
@@ -261,6 +267,7 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
       topLevelSkills: completed.topLevelSkills,
       files: Object.keys(completed.files).length + 2 + settingsCount,
       gitignore,
+      photos,
       dryRun: false,
       setup: completed.setup
     };

@@ -46,7 +46,7 @@ Scroll handlers are passive and rAF-throttled (`if (!ticking) { ticking = true; 
              transform var(--dur,.7s) var(--ease,var(--ease-reveal)) var(--d,0s)}
 .js [data-reveal="scale"]{transform:scale(.95);--ease:var(--ease-out-quint)}
 .js [data-reveal].is-in{opacity:1;transform:none}
-.about{position:relative;min-height:100vh;display:grid;place-items:center;padding:80px 20px;overflow-x:clip}
+.about{position:relative;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:80px 20px;overflow-x:clip}
 .decor{position:absolute;width:clamp(120px,14vw,210px);height:auto;pointer-events:none}
 .decor--tl{top:4%;left:clamp(1%,2vw,4%)} .decor--tr{top:4%;right:clamp(1%,2vw,4%)}
 .decor--bl{bottom:8%;left:clamp(3%,5vw,10%);width:clamp(100px,12vw,180px)}
@@ -109,8 +109,8 @@ document.querySelectorAll('[data-reveal]').forEach((el) => revealIO.observe(el))
 </section>
 ```
 ```css
-.cine{position:relative;height:calc(100vh + var(--runway,3000px))}
-.cine__stage{position:sticky;top:0;height:100vh;min-height:620px;overflow:hidden;isolation:isolate;background:#7fb4d4;
+.cine{position:relative;height:calc(100vh + var(--runway,3000px));height:calc(100svh + var(--runway,3000px))}
+.cine__stage{position:sticky;top:0;height:100vh;height:100svh;min-height:620px;overflow:hidden;isolation:isolate;background:#7fb4d4;
   --tint:74,181,224;
   --mx:0;--my:0;--blur:0px;--bright:1;--shade:0;--mid-s:.76;
   --title-y:0px;--title-s:1;--title-o:1;
@@ -145,7 +145,7 @@ document.querySelectorAll('[data-reveal]').forEach((el) => revealIO.observe(el))
   color:#111411;font-size:.98rem;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.18)}
 .cine__panel{position:absolute;left:50%;top:60%;z-index:10;width:min(760px,calc(100vw - 42px));text-align:center;pointer-events:none;
   opacity:var(--panel-o);transform:translate3d(-50%,calc(-50% + var(--panel-y)),0)}
-.cine__panel h2{margin:0;color:#fdf1e1;font:500 4.75rem/.95 Georgia,serif;text-shadow:0 16px 38px rgba(0,0,0,.32)}
+.cine__panel h2{margin:0;text-wrap:balance;color:#fdf1e1;font:500 4.75rem/.95 Georgia,serif;text-shadow:0 16px 38px rgba(0,0,0,.32)}
 .cine__panel p{width:min(520px,100%);margin:26px auto 0;color:#fdf1e1;font-size:1.14rem;font-weight:500;line-height:1.18;text-shadow:0 2px 18px rgba(0,0,0,.42)}
 @media (max-width:1500px){.cine__title{font-size:11rem}.cine__panel h2{font-size:4.1rem}}
 @media (max-width:1100px){.cine__title{top:15vh;font-size:7.5rem}.cine__subject{width:138vw}.cine__closeup{width:132vw}.cine__panel h2{font-size:3.2rem}}
@@ -243,21 +243,21 @@ document.querySelectorAll('[data-reveal]').forEach((el) => revealIO.observe(el))
 <section class="pg-panel"><div class="pg-grid" id="pgGrid"></div></section>
 <section class="pg-outro" aria-label="End"></section>
 <div class="pg-veil" aria-hidden="true"></div>
-<a class="pg-cta" href="#"><span>view</span></a>
+<a class="pg-cta" href="/work"><span>view</span></a>
 ```
 ```css
 .pg-hero{position:sticky;top:0;height:100vh;height:100svh;z-index:0;overflow:hidden}
 .pg-hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pg-panel{position:relative;z-index:10;background:#000;padding-top:min(400px,40vh);min-height:100vh}
+.pg-panel{position:relative;z-index:10;background:#0a0a0b;padding-top:min(400px,40vh);min-height:100vh}
 .pg-grid{display:grid;grid-template-columns:repeat(var(--cols,4),1fr)}
 .pg-cell{aspect-ratio:2/3}
 .pg-card{display:block;width:100%;height:100%;object-fit:cover;transform:scale(0);will-change:transform}
-.pg-outro{position:relative;z-index:10;height:100vh;background:#000}
+.pg-outro{position:relative;z-index:10;height:100vh;background:#0a0a0b}
 .pg-veil{position:fixed;inset:0;z-index:12;background:#fff;opacity:0;pointer-events:none}
 .pg-cta{position:fixed;right:32px;bottom:32px;z-index:20;width:330px;height:174px;border-radius:1335px;background:#fff;
   display:flex;align-items:center;justify-content:center;transform:scale(0);transform-origin:right bottom;
   mix-blend-mode:exclusion;text-decoration:none;pointer-events:none}
-.pg-cta span{color:#fff;mix-blend-mode:exclusion;font:500 110px/1 'Inter Tight',Inter,sans-serif;letter-spacing:-.04em}
+.pg-cta span{color:#fff;mix-blend-mode:exclusion;font:500 110px/1 'Inter Tight',var(--font-body,system-ui),sans-serif;letter-spacing:-.04em}
 @media (max-width:640px){.pg-cta{left:16px;right:16px;bottom:60px;width:auto;height:100px}.pg-cta span{font-size:72px}}
 ```
 ```js
@@ -342,7 +342,7 @@ document.querySelectorAll('[data-reveal]').forEach((el) => revealIO.observe(el))
 ```
 ```css
 .pp{position:relative;min-height:300vh}
-.pp__pin{position:sticky;top:0;height:100vh;display:grid;place-items:center;text-align:center;z-index:1}
+.pp__pin{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center;text-align:center;z-index:1}
 .pp__cols{position:absolute;inset:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,10vw,160px);
   max-width:1400px;margin:0 auto;padding:30vh 24px;pointer-events:none}
 .pp__col{display:flex;flex-direction:column;gap:30vh;will-change:transform}
@@ -443,7 +443,8 @@ document.querySelectorAll('[data-reveal]').forEach((el) => revealIO.observe(el))
 **Framer Motion variant**
 ```tsx
 const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-const scale = useTransform(scrollYProgress, [i / n, 1], [1, 1 - (n - 1 - i) * 0.03]);   // per card
+const reduced = useReducedMotion();
+const scale = useTransform(scrollYProgress, [i / n, 1], [1, reduced ? 1 : 1 - (n - 1 - i) * 0.03]);   // per card
 <div className="h-[85vh] sticky top-0 flex items-start justify-center pt-24 md:pt-32">
   <motion.article style={{ scale, top: i * 28 }} className="relative origin-top …" />
 </div>
@@ -512,7 +513,7 @@ const scale = useTransform(scrollYProgress, [i / n, 1], [1, 1 - (n - 1 - i) * 0.
 </section>
 ```
 ```css
-.crawl{position:relative;height:100vh;height:100dvh;overflow:hidden;display:grid;place-items:center;background:#000}
+.crawl{position:relative;height:100vh;height:100dvh;overflow:hidden;display:grid;place-items:center;background:#0a0a0b}
 .crawl__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .crawl__fade{position:absolute;left:0;right:0;top:0;height:180px;z-index:1;background:linear-gradient(#010103,transparent)}
 .crawl__stage{position:relative;z-index:2;max-width:64rem;perspective:400px}

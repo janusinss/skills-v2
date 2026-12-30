@@ -14,7 +14,7 @@
 ## 2. Track B: React 19, Springs & Budgets
 - **Islands:** `"use client"` on leaf `motion/react` islands (`viewport={{ once: true, amount: "some" }}`, `<MotionConfig reducedMotion="user">`). Scope GSAP with `gsap.context()`+`ctx.revert()` or `useGSAP`, plus `gsap.matchMedia()`.
 - **Springs (`stiffness/damping`):** Gentle `120/14` (reveals) · Snappy `280/20` (tabs/buttons) · Bouncy `400/12` (`<=300ms` celebratory only; banned A/C).
-- **Budget & Target:** Global restraint floor: **1 Signature + 2–4 Quiet Supports (`<=1` heavy)**, sustaining **`60fps` on a laptop** for interactive web motion (avoid heavy offline-style shaders). `Experience`: 1 hero + 1 loader (`<=1.4s`, once/session) or transition (`<=500ms`) + 2–3 scroll moments. `Persuade`: 1 hero + 1–2 scroll moments.
+- **Budget & Target:** Global restraint floor: **1 Signature + 2–4 Quiet Supports (`<=1` heavy)**, sustaining **`60fps` on a laptop**. This is the default; an `Experience` brief may go past it when a trace holds the frame target. Shaders, 3D, and scroll stages are welcome with capped DPR, off-screen pause, and a poster fallback. Skip loaders unless real assets block first paint.
 
 ## 3. Hygiene (All Tracks)
 - **4 Motion Laws (Emil Kowalski):**

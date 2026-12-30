@@ -27,14 +27,14 @@ These are the recurring decisions that separate gallery-grade pages from average
 
 ## Typography
 **Pairing archetypes** (pick one):
-1. **Editorial serif display + neutral grotesk.** A high-contrast serif (often italic) for the headline, or just for 1–3 accent words inside a sans headline. Set the accent words in a muted colour, not a brighter one.
+1. **Editorial serif display + neutral grotesk.** A high-contrast serif for the headline and a grotesk for everything else.
 2. **Single grotesk system.** Headline at weight 400–500, never bold, with tight tracking; size and space do all the work.
 3. **Heavy condensed display for mega words:** uppercase, 14–28vw, with a calm body face.
-4. **Mono or dot-matrix** for tech personality, or as a micro-label system: 10–12px, uppercase, +0.15–0.3em tracking, 40–60% opacity, for indices (`01 / 05`), eyebrows and metadata.
+4. **Mono or dot-matrix** for tech personality, used where the content is code, data or measurements. Keep it at 13px or larger.
 
 | | Display / H1 | Mega type | Body | Labels |
 |---|---|---|---|---|
-| Size | 72–96px desktop, 36–48px mobile (`clamp()`) | 14–28vw | 14–18px | 10–13px |
+| Size | 72–96px desktop, 36–48px mobile (`clamp()`) | 14–28vw | 14–18px | 13–14px |
 | Line-height | 0.9–1.05 (0.95 is the sweet spot) | 0.75–0.88 | 1.5–1.6 | 1–1.3 |
 | Tracking | −0.02 to −0.05em | −0.04 to −0.08em | 0 to −0.01em | +0.15 to +0.3em |
 | Weight | 400–500 (300 for big numerals) | 800–900 | 300–400 | 500–600 |
@@ -129,12 +129,12 @@ Recurring values from gallery-grade builds that go beyond the rules above. Worki
 **Type**
 - Tracking by size: condensed caps −.02em; large sans/serif −.025 to −.035em; big sans −.045 to −.05em (italic serif at ~88px ≈ −4px); vw wordmarks −.07em; stat numbers −.025em; UI and body −.01 to −.015em.
 - Line-height by role: mega/serif titles .75–.78; vw wordmarks .85; italic serif display .8–.9; stacked caps .88–.92; two-line sans headlines 1.05–1.12; a sub under an italic display can be 1.25.
-- Sizes: lede 15.5–18px; nav and buttons 13–15px; badges and eyebrows 11–13.5px; compact stats 18–26px with 9–12.5px labels, big metrics `clamp(48px,10vw,96px)` at weight 300. Fluid examples: hero `clamp(28px,6.2vw,80px)`, section title `clamp(3rem,12vw,160px)`, stacked statement `clamp(2rem,9vw,9rem)`, h2 `clamp(1.5rem,4vw,3.2rem)`.
+- Sizes: lede 15.5–18px; nav and buttons 13–15px; badges 13–13.5px; compact stats 18–26px with 13px labels, big metrics `clamp(48px,10vw,96px)` at weight 300. Fluid examples: hero `clamp(28px,6.2vw,80px)`, section title `clamp(3rem,12vw,160px)`, stacked statement `clamp(2rem,9vw,9rem)`, h2 `clamp(1.5rem,4vw,3.2rem)`.
 - Weight 300 at huge sizes on dark backgrounds reads expensive; 500 for big sans wordmarks.
-- Pairings that recur: Instrument Serif italic + Inter or Barlow; Inter + Outfit; Geist alone; Manrope alone; Kanit 300–900 alone; Anton + Inter (poster); Poppins + Source Serif 4 italic; Helvetica Now / Neue Haas (Swiss); a dot-matrix or pixel display face + Inter for UI.
+- Pairings: take the faces from `DESIGN.md`. Choose by the letterforms the subject needs, then check the pair at display and body size.
 - Two-tone headline: the first phrase in the primary, the rest in a lighter tint of the same hue (`#336443` → `#85AB8B`); or muted-tone words without italics.
 - Logo craft: a 10px ®/™; a ✳︎ or ✦ glyph after the logotype; one lowercase italic serif letter in a 48px glass disc; an SVG mark with a metallic multi-stop gradient.
-- Micro-label formats: `// Capabilities` (14px, 80 %), `[ 02 ] Section`, `01 ——` with a 64×1.5px rule, `/ SERVICE NAME` lists, an eyebrow led by a 32px hairline or a 6px dot, counts as superscripts on nav items (`Projects⁶`, mono 10px at 60 %). Mapping a mono class to the sans keeps the tracked look without a third font.
+- Labels: write a plain noun and let size, weight and position carry the hierarchy. Skip `//`, `[ 02 ]`, `01 ——` and tracked-out caps unless the brief asks for them.
 - Inline icon circles inside a headline (56px, 1px border, 22px icon, nudged −4px) work as ornaments that invert on hover. All-lowercase copy suits calm tech brands.
 - Rendering: `-webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale`; `font-variant-numeric:tabular-nums` on changing numbers; `font-display:swap` + `preconnect` to fonts.gstatic.com (`crossorigin`). Card copy max 32ch; ledes max 28rem (~470px).
 

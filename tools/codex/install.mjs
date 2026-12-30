@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { exportBundle, normalizeMode, parseArgs as parseExportArgs, resolveTarget, planCodexConfigToml, applyCodexConfigToml } from './export.mjs';
 import { bundleRoot, assertNoSymlinkAncestors, within, payloadHash, payloadHashCached, json, isRecord } from './lib.mjs';
 import { planGitignore, applyGitignore } from './gitignore.mjs';
+import { installPhotoLibrary } from '../photo-library.mjs';
 
 const installRule = '.codex/rules/install.md';
 const playwrightRunner = '.codex/skills/playwright-skill/run.js';
@@ -214,7 +215,10 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
     finally { if (fs.existsSync(temporary)) fs.unlinkSync(temporary); }
     manifest = updated;
   }
-  if (options.dryRun || manifest.setup?.status === 'complete') return { target, profile: manifest.profile, mode: installedMode, hookSet: installedHookSet, topLevelSkills: manifest.topLevelSkills, files: Object.keys(manifest.files).length + 2, gitignore, configToml, dryRun: Boolean(options.dryRun), setup: manifest.setup?.status || 'pending' };
+  const photoSetup = installPhotoLibrary({ target: target, dataDir: '.codex', manifestPath, manifest, photos: options.photos, resume: Boolean(options.resume), dryRun: Boolean(options.dryRun) });
+  manifest = photoSetup.manifest;
+  const photos = photoSetup.photos;
+  if (options.dryRun || manifest.setup?.status === 'complete') return { target, profile: manifest.profile, mode: installedMode, hookSet: installedHookSet, topLevelSkills: manifest.topLevelSkills, files: Object.keys(manifest.files).length + 2, gitignore, configToml, photos, dryRun: Boolean(options.dryRun), setup: manifest.setup?.status || 'pending' };
   let playwright = 'not included in selected profile';
   let agentBrowser = 'not included in selected profile';
   try {
@@ -258,7 +262,7 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
     const gitHook = installGitPreCommitHook(execute, target, manifest);
     const completed = finishSetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser);
     const resolvedCompletedMode = normalizeMode(completed.mode || 'harness');
-    return { target, profile: completed.profile, mode: resolvedCompletedMode, hookSet: completed.hookSet || (completed.hooksIncluded === false ? 'none' : resolvedCompletedMode === 'designer' ? 'impeccable' : 'harness'), topLevelSkills: completed.topLevelSkills, files: Object.keys(completed.files).length + 2, gitignore, configToml, dryRun: false, setup: completed.setup };
+    return { target, profile: completed.profile, mode: resolvedCompletedMode, hookSet: completed.hookSet || (completed.hooksIncluded === false ? 'none' : resolvedCompletedMode === 'designer' ? 'impeccable' : 'harness'), topLevelSkills: completed.topLevelSkills, files: Object.keys(completed.files).length + 2, gitignore, configToml, photos, dryRun: false, setup: completed.setup };
   } catch (error) {
     throw new Error(`${error.message}\nSetup is incomplete; the installed ${installRule} is retained. Retry from the source checkout with node tools/codex/install.mjs --target ${JSON.stringify(target)} --resume.`, { cause: error });
   }

@@ -57,14 +57,14 @@ Applications:
 ```html
 <!-- Announcement badge with an inner chip -->
 <div class="liquid-glass" style="display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:4px 12px 4px 4px">
-  <span style="background:#fff;color:#000;border-radius:999px;padding:4px 12px;font:600 12px/1 system-ui">New</span>
+  <span style="background:#fff;color:#0a0a0b;border-radius:999px;padding:4px 12px;font:600 12px/1 system-ui">New</span>
   <span style="font-size:14px;color:rgb(255 255 255/.9)">Announcing something worth reading</span>
 </div>
 
 <!-- Email capture pill, submit inside -->
 <form class="liquid-glass" style="display:flex;align-items:center;gap:12px;border-radius:999px;padding:8px 8px 8px 24px;max-width:36rem">
-  <input type="email" placeholder="Enter your email" aria-label="Email" style="flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:16px">
-  <button style="background:#fff;color:#000;border:0;border-radius:999px;padding:12px 28px;font-weight:500">Join</button>
+  <input type="email" placeholder="Enter your email" aria-label="Email" style="flex:1;min-width:0;background:transparent;border:0;color:#fff;font-size:16px">
+  <button type="submit" style="background:#fff;color:#0a0a0b;border:0;border-radius:999px;padding:12px 28px;font-weight:500">Join</button>
 </form>
 
 <!-- Capability card: nested icon tile, right-aligned tags, flex spacer, serif-italic title -->
@@ -72,7 +72,7 @@ Applications:
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
     <span class="liquid-glass" style="width:44px;height:44px;border-radius:.75rem;display:grid;place-items:center"><!-- svg --></span>
     <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:70%">
-      <span class="liquid-glass" style="border-radius:999px;padding:4px 12px;font-size:11px;white-space:nowrap">Tag one</span>
+      <span class="liquid-glass" style="border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap">Tag one</span>
     </div>
   </div>
   <div style="flex:1"></div>
@@ -119,7 +119,7 @@ Applications:
 .row__body{margin-top:6px;font-size:14px;line-height:1.6;color:rgba(255,255,255,.7)}
 .contact-card{display:flex;align-items:center;gap:16px;padding:12px;border-radius:12px}
 .contact-card img{width:80px;height:96px;border-radius:8px;object-fit:cover}
-.contact-card .cta{margin-top:6px;display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:#fff;color:#000;
+.contact-card .cta{margin-top:6px;display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:#fff;color:#0a0a0b;
   padding:8px 16px;font-size:12px;font-weight:500;transition:background .3s}
 .contact-card .cta:hover{background:rgba(255,255,255,.85)}
 ```
@@ -133,7 +133,7 @@ Applications:
 </div>
 <div class="frost contact-card">
   <img src="portrait.jpg" alt="Team member">
-  <div><div style="font-size:14px;font-weight:500">Name Surname</div><div class="mono-label" style="font-size:10px;opacity:.6">Role</div>
+  <div><div style="font-size:14px;font-weight:500">Name Surname</div><div class="mono-label" style="font-size:13px;opacity:.7">Role</div>
     <a class="cta" href="#contact">Book a call ›</a></div>
 </div>
 ```
@@ -158,7 +158,7 @@ Applications:
 **Implementation**
 ```css
 .btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  height:42px;padding:0 18px;border-radius:6px;font:500 14px/1 Inter,system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap;
+  height:42px;padding:0 18px;border-radius:6px;font:500 14px/1 var(--font-body,system-ui),sans-serif;letter-spacing:-.02em;white-space:nowrap;
   cursor:pointer;text-decoration:none;
   transition:background .35s ease,border-color .35s ease,box-shadow .35s ease,color .35s ease,transform .2s ease}
 .btn::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
@@ -187,7 +187,7 @@ Applications:
 .tab-metal:hover{border-color:rgba(235,235,235,.9);background:linear-gradient(105deg,#111 0%,#3a3a3a 45%,#6a6a6a 100%);box-shadow:0 0 18px rgba(200,210,230,.18)}
 .tab-metal:hover::before{transform:translateX(120%)}
 
-.btn-halo{display:inline-flex;align-items:center;border-radius:999px;background:#fff;color:#000;font:600 14.5px/1 Inter,sans-serif;
+.btn-halo{display:inline-flex;align-items:center;border-radius:999px;background:#fff;color:#0a0a0b;font:600 14.5px/1 var(--font-body,system-ui),sans-serif;
   padding:13px 28px;border:0;cursor:pointer;
   box-shadow:0 0 0 1px rgba(255,255,255,.15),0 0 22px rgba(255,255,255,.32),0 0 44px rgba(255,255,255,.12);
   transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s ease}
@@ -219,7 +219,7 @@ Applications:
 
 **Implementation**
 ```html
-<a class="btn-roll" href="#">
+<a class="btn-roll" href="/start">
   <span class="btn-roll__label"><span class="btn-roll__inner">
     <span>Start a project</span><span aria-hidden="true">Start a project</span>
   </span></span>
@@ -257,20 +257,20 @@ Applications:
 
 **Implementation**
 ```html
-<a class="btn-fill" href="#"><span>Join now</span></a>
-<a class="btn-fill btn-fill--from-right" href="#"><span>Start project</span></a>
-<a class="btn-paper" href="#"><svg class="btn-paper__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg><span>Explore now</span></a>
+<a class="btn-fill" href="/join"><span>Join now</span></a>
+<a class="btn-fill btn-fill--from-right" href="/start"><span>Start project</span></a>
+<a class="btn-paper" href="/work"><svg class="btn-paper__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg><span>Explore now</span></a>
 ```
 ```css
 .btn-fill{position:relative;display:inline-flex;align-items:center;gap:8px;overflow:hidden;isolation:isolate;
-  border-radius:50px;padding:12px 26px;background:#000;color:#fff;font:500 15px/1 Inter,sans-serif;text-decoration:none}
+  border-radius:50px;padding:12px 26px;background:#0a0a0b;color:#fff;font:500 15px/1 var(--font-body,system-ui),sans-serif;text-decoration:none}
 .btn-fill::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--fill,#A068FF);
   transform:translateX(-100%);transition:transform .4s var(--ease-out-quint)}
 .btn-fill--from-right::after{transform:translateX(100%)}
 .btn-fill:hover::after,.btn-fill:focus-visible::after{transform:translateX(0)}
 
 .btn-paper{position:relative;display:inline-flex;align-items:center;gap:10px;overflow:hidden;isolation:isolate;
-  padding:14px 24px;border:1px solid #1a1a1a;border-radius:6px;background:#1a1a1a;color:#fff;font:500 15px/1 Inter,sans-serif;
+  padding:14px 24px;border:1px solid #1a1a1a;border-radius:6px;background:#1a1a1a;color:#fff;font:500 15px/1 var(--font-body,system-ui),sans-serif;
   text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.05);
   transition:transform .3s var(--ease-out-expo),box-shadow .3s var(--ease-out-expo),color .7s var(--ease-out-expo)}
 .btn-paper::before{content:"";position:absolute;inset:0;z-index:-1;background:#fcfcfc;transform:translateX(-101%);
@@ -297,8 +297,8 @@ Applications:
 
 **Implementation**
 ```html
-<span class="ring-spin"><a class="btn-fill" href="#"><span>Join now</span></a></span>
-<a class="ring-hover" href="#"><span>See works</span></a>
+<span class="ring-spin"><a class="btn-fill" href="/join"><span>Join now</span></a></span>
+<a class="ring-hover" href="/work"><span>See works</span></a>
 ```
 ```css
 @property --border-angle{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -328,14 +328,14 @@ Applications:
 **What / when:** Case-study cards with muted autoplay video or images. On hover a small circular icon in the corner stretches into a labelled pill ("View case study"), the media zooms 5 %, and (bento variant) a frosted veil fades over the image with a centred label. Clean at rest, expressive on hover.
 
 **Premium parameters**
-- Pill: 36×36 circle → width **148–168 px**, `width .3s ease-in-out`; label fades in with a **100 ms** delay; icon `rotate(-45deg) → 0`. Light pill on dark media, dark (`#111`) on light media.
+- Pill: a 148–168 px pill clipped to a 36 px circle, opened with `clip-path .3s ease-in-out`; label fades in with a **100 ms** delay; icon `rotate(-45deg) → 0`. Light pill on dark media, dark (`#111`) on light media.
 - Media: `aspect-ratio` per card (e.g. `329/246`, `1/1`), radius 16 px, a placeholder background close to the media's average colour; zoom `scale(1.05)` over 0.7 s expo.
 - Below the card: description 13–14 px grey, title 14–15 px semibold, `margin-top 16px / 4px`.
 - Bento variant: 12-column grid, spans **7/5/5/7**, cards radius 24 px with a 1 px stroke; a halftone overlay (technique 8) at 20 %; hover veil `rgba(10,10,10,.7)` + `blur(16px)`; white label pill with a gradient ring, "View — *Title*" (title in italic serif).
 
 **Implementation**
 ```html
-<a class="mcard" href="#">
+<a class="mcard" href="/work/project-name">
   <div class="mcard__media" style="aspect-ratio:329/246;background:#1a1d2e">
     <video src="case.mp4" autoplay muted loop playsinline></video>
     <span class="mcard__pill"><span class="mcard__label">View case study</span>
@@ -351,12 +351,12 @@ Applications:
 .mcard__media{position:relative;border-radius:16px;overflow:hidden}
 .mcard__media video,.mcard__media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease-out-expo)}
 .mcard:hover .mcard__media video,.mcard:hover .mcard__media img{transform:scale(1.05)}
-.mcard__pill{position:absolute;left:16px;bottom:16px;height:36px;width:36px;border-radius:999px;background:#fff;color:#111;
-  display:flex;align-items:center;justify-content:flex-end;overflow:hidden;white-space:nowrap;transition:width .3s ease-in-out}
-.mcard:hover .mcard__pill,.mcard:focus-visible .mcard__pill{width:148px}
-.mcard__label{position:absolute;left:16px;top:50%;translate:0 -50%;font:500 13px/1 Inter,sans-serif;opacity:0;transition:opacity .2s ease}
+.mcard__pill{position:absolute;left:16px;bottom:16px;height:36px;width:148px;clip-path:inset(0 112px 0 0 round 999px);background:#fff;color:#111;
+  display:flex;align-items:center;justify-content:flex-end;overflow:hidden;white-space:nowrap;transition:clip-path .3s ease-in-out}
+.mcard:hover .mcard__pill,.mcard:focus-visible .mcard__pill{clip-path:inset(0 0 0 0 round 999px)}
+.mcard__label{position:absolute;left:16px;top:50%;translate:0 -50%;font:500 13px/1 var(--font-body,system-ui),sans-serif;opacity:0;transition:opacity .2s ease}
 .mcard:hover .mcard__label,.mcard:focus-visible .mcard__label{opacity:1;transition-delay:.1s}
-.mcard__icon{flex:none;width:36px;transform:rotate(-45deg);transition:transform .3s ease-in-out}
+.mcard__icon{flex:none;width:36px;transform:translateX(-112px) rotate(-45deg);transition:transform .3s ease-in-out}
 .mcard:hover .mcard__icon,.mcard:focus-visible .mcard__icon{transform:none}
 .mcard__desc{margin:16px 0 0;font-size:14px;line-height:1.6;color:#4b5563}
 .mcard__title{margin:4px 0 0;font-size:15px;font-weight:600;color:#111}
@@ -369,7 +369,7 @@ Applications:
 .bcard__veil{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,10,10,.7);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;transition:opacity .4s ease}
 .bcard:hover .bcard__veil,.bcard:focus-within .bcard__veil{opacity:1}
-@media (hover:none){.mcard__pill{width:148px}.mcard__label{opacity:1}}   /* touch: show the affordance */
+@media (hover:none){.mcard__pill{clip-path:inset(0 0 0 0 round 999px)}.mcard__label{opacity:1}.mcard__icon{transform:none}}   /* touch: show the affordance */
 ```
 
 **Perf:** many autoplaying card videos add up; pause off-screen ones with an IntersectionObserver.
@@ -408,7 +408,7 @@ Applications:
 @keyframes grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-5%,3%)}40%{transform:translate(4%,-6%)}
   60%{transform:translate(-3%,5%)}80%{transform:translate(6%,2%)}}
 .halftone{position:absolute;inset:0;pointer-events:none;opacity:.2;mix-blend-mode:multiply;
-  background-image:radial-gradient(circle,#000 1px,transparent 1px);background-size:4px 4px}
+  background-image:radial-gradient(circle,#0a0a0b 1px,transparent 1px);background-size:4px 4px}
 .dot-grid{position:absolute;inset:0;pointer-events:none;opacity:.05;
   background-image:radial-gradient(#fff 1px,transparent 1px);background-size:24px 24px}
 @media (prefers-reduced-motion:reduce){.grain-anim{animation:none}}

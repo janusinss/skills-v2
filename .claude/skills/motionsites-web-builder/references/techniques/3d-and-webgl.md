@@ -54,7 +54,7 @@ Real-time 3D models and shader backdrops. Both are **heavy**: use one per page, 
 .hero3d.is-ready .hero3d__canvas{opacity:1}
 .hero3d.is-fallback .hero3d__canvas{display:none}
 .hero3d__copy{position:relative;z-index:2;max-width:34rem}
-.hero3d__copy h1{margin:0 0 20px;font:500 clamp(40px,5.2vw,76px)/.98 Inter,system-ui,sans-serif;letter-spacing:-.035em}
+.hero3d__copy h1{margin:0 0 20px;font:500 clamp(40px,5.2vw,76px)/.98 var(--font-body,system-ui),sans-serif;letter-spacing:-.035em}
 .hero3d__copy p{margin:0 0 32px;max-width:28rem;font-size:17px;line-height:1.55;color:rgb(244 244 242/.6)}
 /* The stage is an empty box in the layout: the model is framed on its centre and it receives the drag */
 .hero3d__stage{position:relative;z-index:1;align-self:stretch;min-height:clamp(320px,62vh,760px);display:grid;place-items:center;

@@ -39,7 +39,7 @@ Background footage, loops, scrubbing and the overlays that keep text legible on 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
 ```
 ```css
-.vhero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;background:#000;isolation:isolate;color:#fff}
+.vhero{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;background:#0a0a0b;isolation:isolate;color:#fff}
 .vhero__media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
 .vhero__media--settle{opacity:0;transform:scale(1.05);transition:opacity 1.8s var(--ease-out-expo),transform 1.8s var(--ease-out-expo)}
 .vhero__media--settle.is-ready{opacity:1;transform:none}
@@ -215,8 +215,8 @@ function FadingVideo({ src, className }: { src: string | string[]; className?: s
 .split__media video{width:100%;height:100%;object-fit:cover;object-position:right}
 @media (min-width:768px){.split__media{aspect-ratio:16/9}}
 @media (min-width:1024px){
-  .split{display:block;position:relative;min-height:100vh}
-  .split__copy{background:transparent;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+  .split{display:block;position:relative;min-height:100vh;min-height:100dvh}
+  .split__copy{background:transparent;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
   .split__media{position:absolute;inset:0;aspect-ratio:auto;z-index:0}
   .split__media video{object-position:right bottom}
 }
@@ -633,7 +633,7 @@ document.querySelectorAll('.boomerang').forEach((el) => boomerangVideo(el));
 </section>
 ```
 ```css
-.vswitch{position:relative;height:100vh;height:100svh;overflow:hidden;background:#000}
+.vswitch{position:relative;height:100vh;height:100svh;overflow:hidden;background:#0a0a0b}
 .vswitch__media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease-in-out}
 .vswitch__media video.is-active{opacity:1}
 .vswitch__overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;pointer-events:none;animation:bob 3s ease-in-out infinite}

@@ -1,6 +1,6 @@
 ## 12. THE COMBINATORIAL VARIATION ENGINE
 
-To avoid repetitive AI-looking output, internally choose a strong combination and commit to it consistently.
+Use this only when neither the user nor `DESIGN.md` has set a direction. The lists are examples; a direction taken from the subject beats any of them.
 
 Do not mash everything into chaos.
 Pick a coherent visual direction and execute it clearly.
@@ -225,27 +225,9 @@ Prefer:
 
 ---
 
-## 18. SECTION IMAGE GENERATION RULE
+## 18. SECTION IMAGES
 
-Inside Codex, treat each section as its own analyzable unit.
-
-If the user asks for:
-- a hero only → generate 1 hero image
-- 4 sections → generate 4 section images
-- 8 sections → generate 8 section images
-- 12 sections → generate 12 section images when reasonable
-
-General preference:
-- one section = one primary image
-- one complex section = one primary image + one or more optional detail images
-- one unclear section = regenerate it again as a fresh clean standalone image
-
-This section-first generation rule exists to prevent:
-- tiny unreadable text
-- tiny buttons
-- unclear spacing
-- weak extraction quality
-- lossy design-to-code translation
+When generating, make one primary image per section so text, buttons, and spacing stay readable. Add a detail image for a complex section, and regenerate one that stays unclear after zooming in.
 
 ---
 
