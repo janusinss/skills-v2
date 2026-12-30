@@ -189,6 +189,44 @@ test('--photos is reported, not silently dropped, where no photographs are insta
   }
 });
 
+test('a new-install preview says what will happen to photographs', async t => {
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), 'photo-preview-'));
+  t.after(() => fs.rmSync(target, { recursive: true, force: true }));
+  await Promise.all(Object.keys(EDITIONS).map(async edition => {
+    const preview = async (...extra) => {
+      const { stdout, stderr } = await execFileAsync(process.execPath, ['install.mjs', '--edition', edition, '--target', path.join(target, edition), '--dry-run', ...extra], { cwd: repoRoot });
+      return { photos: JSON.parse(stdout).photos, stderr };
+    };
+    if (edition === 'agy') assert.deepEqual((await preview('--mode', 'designer')).photos, { tier: 'full', status: 'planned', files: 537 }, edition);
+    assert.deepEqual((await preview('--mode', 'designer', '--photos', 'lite')).photos, { tier: 'lite', status: 'planned', files: 246 }, edition);
+    const harness = await preview('--mode', 'harness', '--photos', 'full');
+    assert.equal(harness.photos.status, 'not included', edition);
+    assert.match(harness.stderr, /--photos full ignored/, edition);
+  }));
+  assert.deepEqual(fs.readdirSync(target), []);
+});
+
+test('photo lists count only what can be delivered and say what is missing', () => {
+  const list = (root, ...args) => {
+    const result = cli([path.join(root, 'skills', 'design-taste-frontend', 'scripts', 'photos.mjs'), 'list', ...args]);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+  // Both Westfjords photographs that may be dealt are local files, so a bundle without them lists no such place.
+  assert.match(list('.agents', '--places'), /^\s*Westfjords\s+2$/m);
+  assert.doesNotMatch(list('.claude', '--places'), /^\s*Westfjords\s+\d+$/m);
+  assert.match(list('.claude', '--places'), /246 photographs are not installed here/);
+  // Six catalogue entries have neither a URL nor files, so no heading counts them.
+  assert.match(list('.claude'), /^564 photographs, 246 of them not installed here/);
+  assert.match(list('.agents'), /^564 photographs\. /);
+  const soft = list('.agents', '--trade', 'bar').split('\n').filter(line => line.includes('soft: never dealt'));
+  assert.ok(soft.length > 0);
+  assert.ok(soft.every(line => !line.includes('lead (')));
+  const hotel = JSON.parse(list('.claude', '--trade', 'hotel', '--json'));
+  assert.ok(hotel.some(photo => !photo.available));
+  assert.ok(hotel.every(photo => photo.available === Boolean(photo.url)));
+});
+
 test('a photo hero is dealt only when a lead photograph can be delivered', async () => {
   const load = root => import(pathToFileURL(path.join(repoRoot, root, 'skills', 'design-taste-frontend', 'scripts', 'photos.mjs')).href);
   const [source, bundle] = [await load('.agents'), await load('.claude')];

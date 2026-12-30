@@ -15,7 +15,7 @@ import {
   verifyBundleFiles
 } from './lib.mjs';
 import { planGitignore, applyGitignore } from './gitignore.mjs';
-import { normalizePhotos } from '../photo-library.mjs';
+import { normalizePhotos, photoCatalog } from '../photo-library.mjs';
 
 export function resolveTarget(target, root = bundleRoot) {
   if (!target || !path.isAbsolute(target)) throw new Error('--target must be an absolute project directory');
@@ -274,7 +274,7 @@ export function exportBundle(options, root = bundleRoot) {
   }
   const settingsCount = plan.includeHooks ? 1 : 0;
   if (options.dryRun) {
-    return {
+    const preview = {
       target: plan.target,
       profile: plan.profile,
       mode: plan.mode,
@@ -285,6 +285,8 @@ export function exportBundle(options, root = bundleRoot) {
       gitignore: { ...plan.gitignore.record, action: plan.gitignore.action },
       dryRun: true
     };
+    Object.defineProperty(preview, '_photoCatalog', { value: photoCatalog(plan.mode, '.claude', plan.entries), enumerable: false });
+    return preview;
   }
 
   const hashes = {};

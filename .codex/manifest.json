@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "0771dddcf8c5e38be995cd847ddd63e835cde3583c7641ec1d2b645a9c3020c6",
+    "digest": "3cfdf50c4f1f5441effbff5e9fd4f0ab6884fbbb23e464722a9a9b6bee11e341",
     "files": {
       ".agents/agents/agent-evaluator.md": "3a746a22f4ef20c3180a452671c1f614c9bd17ea6a526018da147ad81c2adf23",
       ".agents/agents/architect.md": "96202d96c54b6f4be19bd7dfdb0760c2be16645f34b3e364a22283f3987c7520",
@@ -5385,7 +5385,7 @@
       ".agents/skills/design-taste-frontend/scripts/paint.mjs": "fe76f95a96080ad5f491f965aac66269494974587861eb4f4a3e0b2c86940d80",
       ".agents/skills/design-taste-frontend/scripts/part-fixtures.mjs": "fe914d36b86b1ce608b184a4007e9e40140a523176f5feca58a45037467eb654",
       ".agents/skills/design-taste-frontend/scripts/perf.mjs": "d637af277a23f4d1c2f0ab6f7e020d6e95e4c9053622d6ce76b7949feabe52d9",
-      ".agents/skills/design-taste-frontend/scripts/photos.mjs": "70c4fbcfdb05e7632e4173a49755f8cc95e1501a31931e44c3caaccf14128862",
+      ".agents/skills/design-taste-frontend/scripts/photos.mjs": "9a83489260bf62e4fc7b3667b7358b9cde50c6f99b0c6274f056199a01d20d2d",
       ".agents/skills/design-taste-frontend/scripts/picture-idea.mjs": "7c4bd220d8ba6c5f0ecea695b8c4a4b39e0f9c8f20328854722dfd0878a6068e",
       ".agents/skills/design-taste-frontend/scripts/picture-phone-checks.mjs": "8b7b685c80036c629e927c689eddc424ae382ea1a5db16315eccb59d6ab67550",
       ".agents/skills/design-taste-frontend/scripts/place-address.mjs": "539dd01ca9bef060ddb85b64a66b47a2ca06b8d02c541eb3388b9f9af84d6b2d",
@@ -27548,8 +27548,8 @@
     },
     "skills/design-taste-frontend/scripts/photos.mjs": {
       "source": ".agents/skills/design-taste-frontend/scripts/photos.mjs",
-      "sourceHash": "70c4fbcfdb05e7632e4173a49755f8cc95e1501a31931e44c3caaccf14128862",
-      "outputHash": "70c4fbcfdb05e7632e4173a49755f8cc95e1501a31931e44c3caaccf14128862"
+      "sourceHash": "9a83489260bf62e4fc7b3667b7358b9cde50c6f99b0c6274f056199a01d20d2d",
+      "outputHash": "9a83489260bf62e4fc7b3667b7358b9cde50c6f99b0c6274f056199a01d20d2d"
     },
     "skills/design-taste-frontend/scripts/picture-idea.mjs": {
       "source": ".agents/skills/design-taste-frontend/scripts/picture-idea.mjs",

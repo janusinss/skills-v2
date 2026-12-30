@@ -7,7 +7,7 @@ import { exportBundle, applyClaudeSettingsHooks, normalizeMode, parseArgs as par
 import { bundleRoot, assertNoSymlinkAncestors, within, payloadHash, payloadHashCached, json, isRecord } from './lib.mjs';
 import { planGitignore, applyGitignore } from './gitignore.mjs';
 import { setupAgentBrowser } from '../codex/install.mjs';
-import { installPhotoLibrary } from '../photo-library.mjs';
+import { installPhotoLibrary, planPhotoLibrary } from '../photo-library.mjs';
 
 const installRule = '.claude/rules/install.md';
 const playwrightRunner = '.claude/skills/playwright-skill/run.js';
@@ -150,7 +150,7 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
   if (!options.resume) {
     exported = exportBundle(options, root);
     if (options.dryRun) {
-      return { ...exported, setup: 'Playwright, Chromium, and agent-browser setup when the profile includes playwright-skill or agent-browser', removesAfterSuccess: [installRule] };
+      return { ...exported, photos: planPhotoLibrary({ catalogPath: exported._photoCatalog, photos: options.photos }), setup: 'Playwright, Chromium, and agent-browser setup when the profile includes playwright-skill or agent-browser', removesAfterSuccess: [installRule] };
     }
   }
 

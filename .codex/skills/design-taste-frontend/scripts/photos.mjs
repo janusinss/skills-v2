@@ -1000,7 +1000,7 @@ ${against} left out: the title or categories contradict the brief's words (antiq
 
 // ------------------------------------------------------------------ list
 // what pick may deal at all (the options narrow it further)
-const dealable = (p, T) => available(p) && !p.cliche && !p.weak && p.quality >= 7 && p.people !== 'figure' && (!T.only || T.only.includes(p.subject));
+const dealable = (p, T) => available(p) && !p.cliche && !p.weak && !p.soft && p.quality >= 7 && p.people !== 'figure' && (!T.only || T.only.includes(p.subject));
 // what --draft-lead may open a page with (a landscape frame of the trade's lead subjects, not another business's room)
 const leadable = (p, T) => dealable(p, T) && p.lead && T.lead.includes(p.subject) && p.orientation === 'landscape' && !p.moodOnly;
 // how many library frames may lead a draft of this trade (pick's lead: rated 8 or more, never soft, wide, of the trade's
@@ -1015,18 +1015,26 @@ export function leadsFor(word) {
   return lib.photos.filter((p) => p.trades.includes(trade) && leadable(p, T) && !p.soft && p.quality >= LEAD_MIN).length;
 }
 const LAND_SUBJECTS = new Set(['landscape', 'road', 'street', 'sky']);
+// a heading's count: the photographs there are files or a URL for, and how many of them are not installed here
+const counted = (all) => {
+  const ps = all.filter((p) => p.url || p.files);
+  const absent = ps.filter((p) => p.files && !available(p)).length;
+  return `${ps.length} photographs${absent ? `, ${absent} of them not installed here and never dealt` : ''}`;
+};
 function listPlaces() {
   const n = new Map();
-  for (const p of lib.photos) if (p.where && !p.weak && p.quality >= 7) for (const w of p.where) n.set(w, (n.get(w) || 0) + 1);
+  for (const p of lib.photos) if (available(p) && p.where && !p.weak && p.quality >= 7) for (const w of p.where) n.set(w, (n.get(w) || 0) + 1);
   console.log('place names the library knows (--place takes one as written, most exact first: "Westfjords, Iceland"; a frame is dealt when its source names your place or one inside it):');
   for (const [w, c] of [...n].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))) console.log('  ' + w.padEnd(24) + c);
+  const absent = lib.photos.filter((p) => p.files && !available(p)).length;
+  if (absent) console.log(`(${absent} photographs are not installed here and are not counted)`);
 }
 function list() {
   if (opt('places')) return listPlaces();
   const t = opt('trade');
   if (!t) {
     if (opt('json')) { console.log(JSON.stringify(lib.trades, null, 1)); return; }
-    console.log(`${lib.photos.length} photographs. Trades (--trade):`);
+    console.log(`${counted(lib.photos)}. Trades (--trade), with what each may be dealt:`);
     for (const [id, T] of Object.entries(lib.trades)) {
       const ps = lib.photos.filter((p) => p.trades.includes(id) && dealable(p, T));
       const details = ps.filter((p) => isDetailIn(p, id)).length, land = ps.filter((p) => LAND_SUBJECTS.has(p.subject)).length;
@@ -1039,9 +1047,9 @@ function list() {
   const trade = tradeOf(t);
   if (trade === '__product') { console.log(PRODUCT); return; }
   const ps = lib.photos.filter((p) => p.trades.includes(trade));
-  if (opt('json')) { console.log(JSON.stringify(ps, null, 1)); return; }
+  if (opt('json')) { console.log(JSON.stringify(ps.map((p) => ({ ...p, available: available(p) })), null, 1)); return; }
   const T = lib.trades[trade];
-  console.log(`${trade}: ${ps.length} photographs. ${T.for}.\nshow: ${T.show}\nnever: ${T.never}\n`);
+  console.log(`${trade}: ${counted(ps)}. ${T.for}.\nshow: ${T.show}\nnever: ${T.never}\n`);
   for (const p of ps.sort((a, b) => a.subject.localeCompare(b.subject) || (b.lead - a.lead))) {
     const flags = [leadable(p, T) ? 'lead (a place page, or --draft-lead)' : '', dealable(p, T) && LAND_SUBJECTS.has(p.subject) ? 'land: only when the --brief or --place names its region' : '', dealable(p, T) && !isDetailIn(p, trade) && !LAND_SUBJECTS.has(p.subject) ? 'not a detail: only as a --draft-lead lead' : '', p.cliche ? 'stock shot, never dealt' : '', p.weak ? 'weak, never dealt' : '', p.soft ? 'soft: never dealt, under 60% of the width at most' : '',
       p.quality < 7 ? `rated ${p.quality}, never dealt` : '', p.people === 'figure' ? 'a figure in it, never dealt' : '', T.only && !T.only.includes(p.subject) ? 'not dealt to this trade' : '', p.needsSetting ? 'only with a --setting that names its terrain' : '', p.mono ? 'b/w' : '', p.night ? 'night' : '', p.warm ? 'warm coast' : '', p.shows ? `shows a ${p.shows} (--shop)` : '', p.where ? 'where: ' + p.where.join(', ') : '', p.moodOnly ? 'mood only: never the client\'s premises or product' : '', p.craft ? 'craft: ' + p.craft : '', PD(p) ? 'Public Domain Mark' : '', onDisk(p) ? 'files on disk' : p.files && !available(p) ? 'not installed, never dealt' : '', p.why ? p.why : '', p.people && p.people !== 'figure' ? 'people: ' + p.people : ''].filter(Boolean).join(', ');

@@ -3,7 +3,7 @@
 // so an install takes them from .agents/ and records them apart from the hashed payload.
 import fs from 'node:fs';
 import path from 'node:path';
-import { assertNoSymlinkAncestors, isRecord, json, repoRoot } from './codex/lib.mjs';
+import { assertNoSymlinkAncestors, isRecord, json, repoRoot, slash } from './codex/lib.mjs';
 
 export const PHOTO_TIERS = Object.freeze(['full', 'lite', 'none']);
 const DEFAULT_TIER = 'full';
@@ -15,6 +15,24 @@ export function normalizePhotos(value) {
   const tier = typeof value === 'string' ? value.trim().toLowerCase() : '';
   if (!PHOTO_TIERS.includes(tier)) throw new Error(`Unknown --photos ${value}. Choose full, lite, or none.`);
   return tier;
+}
+
+// The catalogue among an install plan's entries, or undefined when the install has no photo library.
+export function photoCatalog(mode, dataDir, entries) {
+  if (!['designer', 'normal'].includes(mode)) return undefined;
+  return entries.find(entry => slash(entry.relative) === `${dataDir}/${PHOTO_DIR}/photos.json`)?.source;
+}
+
+function notIncluded(photos) {
+  if (photos && photos !== 'none') console.error(`--photos ${photos} ignored: this install does not include design-taste-frontend (Designer mode).`);
+  return { tier: 'none', status: 'not included' };
+}
+
+// What a new install would do with photographs, for --dry-run.
+export function planPhotoLibrary({ catalogPath, photos }) {
+  if (!catalogPath) return notIncluded(photos);
+  const tier = normalizePhotos(photos ?? DEFAULT_TIER);
+  return { tier, status: 'planned', files: tier === 'none' ? 0 : photoFiles(tier, catalogPath).length };
 }
 
 export function photoFiles(tier, catalogPath) {
@@ -50,8 +68,7 @@ function writeRecord(manifestPath, manifest, record) {
 export function installPhotoLibrary({ target, dataDir, manifestPath, manifest, photos, resume = false, dryRun = false, sourceRoot = path.join(repoRoot, '.agents') }) {
   const catalogKey = `${dataDir}/${PHOTO_DIR}/photos.json`;
   if (!['designer', 'normal'].includes(manifest.mode) || !manifest.files[catalogKey]) {
-    if (photos && photos !== 'none') console.error(`--photos ${photos} ignored: this install does not include design-taste-frontend (Designer mode).`);
-    return { manifest, photos: { tier: 'none', status: 'not included' } };
+    return { manifest, photos: notIncluded(photos) };
   }
   const recorded = isRecord(manifest.photoLibrary) ? manifest.photoLibrary.tier : undefined;
   if (resume && !photos && !recorded) {
