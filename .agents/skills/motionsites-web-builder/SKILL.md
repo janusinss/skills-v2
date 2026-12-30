@@ -31,12 +31,12 @@ Great pages commit to **one memorable signature** rather than stacking competing
 - **Optional Live MCP Reference:** Alongside the free 59-recipe MIT library and [extract-taste](../extract-taste/SKILL.md), if `MotionSites MCP` (`find_designs`, `get_prompt`, `find_backgrounds`) or `Details MCP` is connected, query it for structural or micro-interaction inspiration and state the reference in one line.
 - **59-Recipe MIT Library ([references/techniques/INDEX.md](references/techniques/INDEX.md)):**
   1. Choose **1 signature technique** (the single moment someone would screenshot or remember, e.g., interactive full-bleed scene switcher, cursor/scroll-scrubbed video, 3D GLB hero, shader backdrop, sticky cinematic stage, or giant display type behind a cutout).
-  2. Pair it with **2–4 quiet supporting techniques** (e.g., staggered blur-rise entrance, liquid-glass pill nav, edge-blend scrim, serif-italic accent word, viewport-triggered section reveal).
+  2. Pair it with **2–4 quiet supporting techniques** that serve the subject (e.g., a masked entrance, an edge-blend scrim, a material finish). Italic accent words, mono micro-labels, numbered indices, and glass pill navs are common AI tells ([anti-ai-slop](../anti-ai-slop/SKILL.md)); use them only when the brief asks.
   3. **Strict Budget:** Allow **at most 1 `heavy` technique per page** (`INDEX.md` cost ratings: `light`, `medium`, `heavy`). Never stack competing pointer/scroll gimmicks (e.g., spotlight + magnetic pull + multi-layer parallax) in the same viewport.
-- **Interactive 3–5 Variant Lab (`scratch/variant-lab.html` or isolated dev route):** For the page's 1 signature moment (hero reveal, scroll media transition, nav, or hover mechanic), prototype **3–5 structurally distinct working mechanics** (different choreography/layout, never color swaps) wired to `./DESIGN.md` tokens with a live switcher and `prefers-reduced-motion` toggle. Preview/compare in browser, refine the winner, and integrate **only** the winner into the app.
+- **Variant Lab (`scratch/variant-lab.html` or isolated dev route):** When the page's signature moment is still open, prototype the real contenders as **structurally distinct working mechanics** (different choreography/layout, never color swaps) wired to `./DESIGN.md` tokens with a live switcher and `prefers-reduced-motion` toggle. Preview/compare in browser, refine the winner, and integrate **only** the winner into the app.
 - **Concrete Craft Calibration ([references/craft.md](references/craft.md)):** Apply exact numerical ratios for display scale (`clamp()`), tight headline tracking (`-0.02em` to `-0.05em`), contrast tiers (`100 / 80 / 60 / 40`), spacing rhythm, and surface finishes. Seed `./DESIGN.md` tokens via `start.mjs deal` ([design-taste-frontend](../design-taste-frontend/SKILL.md)) or [extract-taste](../extract-taste/SKILL.md) before UI edits.
 
-### 3. Source Real Media (Strict Fallback Order)
+### 3. Choose Media by Subject
 Choose media before locking text coordinates so copy sits in a genuine calm zone. Details and generation formulas live in [references/assets.md](references/assets.md):
 
 - **User Assets:** Real product photography, footage, logos, or GLB files provided by the user.
@@ -46,7 +46,8 @@ Choose media before locking text coordinates so copy sits in a genuine calm zone
   - Zero-refactor visual upgrades inside an existing design system: route to [nano-banana-assets](../nano-banana-assets/SKILL.md).
 <!-- edition-agy-only-end -->
 - **Live MotionSites MCP (`find_backgrounds`):** When connected, pick edge-matched ambient footage with a clear negative-space text zone.
-- **Type-, Shader-, or Motion-Led Surface:** Mega display typography (`14–28vw`), subtle grain, dot grids, inline SVG marks, or an animated shader backdrop (`references/techniques/3d-and-webgl.md`).
+- **Real Photographs:** `photos.mjs` from [design-taste-frontend](../design-taste-frontend/SKILL.md) for places, people, food, and goods.
+- **Code-Drawn Visuals:** SVG, Canvas, CSS, or R3F/shaders for diagrams, data, product geometry, materials, and abstract scenes. This is a first choice for those subjects, not a last resort: see [code-drawn-visuals.md](../3d-web-experience/references/code-drawn-visuals.md) and [3d-and-webgl.md](references/techniques/3d-and-webgl.md).
 
 Never invent media URLs, never use placeholder boxes or `lorem-picsum`, and never reuse external brand names or recognisable trademarks.
 

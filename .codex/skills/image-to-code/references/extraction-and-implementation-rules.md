@@ -43,9 +43,7 @@ Especially inspect and extract:
 - navbar labels
 - footer labels if relevant
 
-If the text is too small to extract reliably:
-- generate a closer extraction image
-- or generate a second clearer version of that section
+If the text is too small to read, zoom in first. For a generated source that stays unreadable, make a clearer version of that section; for a supplied one, ask for the copy.
 
 Do not ignore text extraction.
 The visible text is part of the design system and should influence implementation.
@@ -117,7 +115,7 @@ Inspect:
 - pill logic
 - input styling if present
 
-If button or card detail is too small, generate a closer image.
+If button or card detail is too small, zoom or crop in to inspect it.
 
 ---
 
@@ -196,9 +194,8 @@ Resolve ambiguity by following this order:
 2. preserve layout and spacing logic
 3. preserve component family
 4. preserve mood and polish level
-5. generate an extra detail image if needed
-6. regenerate the section as a fresh standalone image if needed
-7. only then choose the most implementation-friendly faithful version
+5. zoom in, or regenerate an unclear generated section
+6. only then choose the most implementation-friendly faithful version
 
 Do not fill ambiguity with generic defaults too quickly.
 

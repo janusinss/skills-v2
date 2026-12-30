@@ -79,7 +79,7 @@ Via [continuous-agent-loop](.agents/skills/continuous-agent-loop/SKILL.md) (`har
 <!-- mode-designer-start -->
 ## 5. 4-Stage Creative Loop
 1. **Direction**: Track A/B/C, `DESIGN.md` (`taste`/`extract`/`be-delusional`).
-2. **Lab & Build**: 3-5 mechanics+A/B (`scratch/variant-lab.html`), UI/motion/3D/a11y<!-- edition-agy-only-start -->+NB3<!-- edition-agy-only-end -->.
+2. **Build**: See refs first; draw SVG/Canvas/3D if no image tool; lab if undecided; a11y<!-- edition-agy-only-start -->+NB3<!-- edition-agy-only-end -->.
 3. **Craft**: 32-check `designer-craft-gate.cjs`, `impeccable`, `avoid-ai-writing`, `seo-audit`.
 4. **QA & Eval**: §3 5-viewport+`agent-evaluator` ([eval](.agents/skills/agent-self-evaluation/SKILL.md)).
 <!-- mode-designer-end -->

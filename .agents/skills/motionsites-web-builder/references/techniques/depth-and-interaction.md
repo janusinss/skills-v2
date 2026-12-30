@@ -21,8 +21,9 @@ Pointer effects run only on `(hover: hover) and (pointer: fine)` with motion all
 
 **Premium parameters**
 - One shared transition on every animated property: **650 ms** `cubic-bezier(.4,0,.2,1)`, which also drives the background colour.
-- Desktop roles: center `left 50%, height 92%, bottom 0, scale 1.68`, no blur, z 20 · left `left 30%, height 28%, bottom 12%, blur(2px), opacity .85`, z 10 · right the same at `left 70%` · back `left 50%, height 22%, bottom 12%, blur(4px)`, z 5.
-- Mobile (<640 px): center `height 60%, bottom 22%, scale 1.25`; sides at 20 % / 80 %, `height 16%, bottom 32%`; back `height 13%, bottom 32%`.
+- Every item keeps one box (92 % of the stage height, 60 % on phones) and only its transform changes, so nothing reflows. Apparent sizes on desktop: center 1.68× the box, no blur, z 20 · sides about 28 % of the stage height at 30 % / 70 % across, lifted 12 %, soft blur, opacity .85, z 10 · back about 22 %, more blur, z 5.
+- Mobile (<640 px): center 1.25×, lifted 22 %; sides about 16 % at 20 % / 80 %, lifted 32 %; back about 13 %.
+- Blur is applied before the scale, so the small roles carry a larger radius to look the same.
 - Items `aspect-ratio: .6/1`, `object-fit:contain; object-position:bottom center`, `will-change: transform, filter, opacity`. Preload all images.
 - An animation lock (650 ms) ignores clicks mid-transition.
 - Controls: 48 → 64 px circular outline buttons (2 px white border, 26 px arrow at stroke 2.25); hover `scale(1.08)` + `rgba(255,255,255,.12)` fill over 150 ms.
@@ -44,19 +45,20 @@ Pointer effects run only on `(hover: hover) and (pointer: fine)` with motion all
 ```css
 .dc{--e:cubic-bezier(.4,0,.2,1);position:relative;height:100vh;height:100dvh;overflow:hidden;
   background:var(--bg,#F4845F);transition:background-color 650ms var(--e)}
-.dc-stage{position:absolute;inset:0;z-index:3}
-.dc-item{position:absolute;aspect-ratio:.6/1;object-fit:contain;object-position:bottom center;
-  transform:translateX(-50%) scale(1);transform-origin:bottom center;will-change:transform,filter,opacity;
-  transition:transform 650ms var(--e),filter 650ms var(--e),opacity 650ms var(--e),left 650ms var(--e),height 650ms var(--e),bottom 650ms var(--e)}
-.dc-item[data-role=center]{left:50%;height:92%;bottom:0;transform:translateX(-50%) scale(1.68);filter:none;opacity:1;z-index:20}
-.dc-item[data-role=left]  {left:30%;height:28%;bottom:12%;filter:blur(2px);opacity:.85;z-index:10}
-.dc-item[data-role=right] {left:70%;height:28%;bottom:12%;filter:blur(2px);opacity:.85;z-index:10}
-.dc-item[data-role=back]  {left:50%;height:22%;bottom:12%;filter:blur(4px);opacity:1;z-index:5}
+.dc-stage{position:absolute;inset:0;z-index:3;container-type:size}
+.dc-item{position:absolute;left:50%;bottom:0;height:92%;aspect-ratio:.6/1;object-fit:contain;object-position:bottom center;
+  transform:translate(calc(-50% + var(--x,0px)),var(--y,0px)) scale(var(--s,1));transform-origin:bottom center;will-change:transform,filter,opacity;
+  transition:transform 650ms var(--e),filter 650ms var(--e),opacity 650ms var(--e)}
+.dc-item[data-role=center]{--s:1.68;filter:none;opacity:1;z-index:20}
+.dc-item[data-role=left]  {--x:-20cqw;--y:-12cqh;--s:.304;filter:blur(6.5px);opacity:.85;z-index:10}
+.dc-item[data-role=right] {--x:20cqw;--y:-12cqh;--s:.304;filter:blur(6.5px);opacity:.85;z-index:10}
+.dc-item[data-role=back]  {--y:-12cqh;--s:.239;filter:blur(16px);opacity:1;z-index:5}
 @media (max-width:639px){
-  .dc-item[data-role=center]{height:60%;bottom:22%;transform:translateX(-50%) scale(1.25)}
-  .dc-item[data-role=left]{left:20%;height:16%;bottom:32%}
-  .dc-item[data-role=right]{left:80%;height:16%;bottom:32%}
-  .dc-item[data-role=back]{height:13%;bottom:32%}
+  .dc-item{height:60%}
+  .dc-item[data-role=center]{--y:-22cqh;--s:1.25}
+  .dc-item[data-role=left]{--x:-30cqw;--y:-32cqh;--s:.267}
+  .dc-item[data-role=right]{--x:30cqw;--y:-32cqh;--s:.267}
+  .dc-item[data-role=back]{--y:-32cqh;--s:.217}
 }
 .dc-btn{position:relative;z-index:60;width:64px;height:64px;border-radius:50%;border:2px solid #fff;background:transparent;color:#fff;
   cursor:pointer;transition:transform 150ms,background-color 150ms}
@@ -260,7 +262,7 @@ document.querySelectorAll('.magnet').forEach((el) => magnet(el, { padding: +el.d
 ```html
 <section class="trail-area">
   <h2 class="trail-area__title">Let's build together</h2>
-  <a class="btn" href="#">Start a chat</a>
+  <a class="btn" href="#contact">Start a chat</a>
 </section>
 ```
 ```css
@@ -311,7 +313,7 @@ imageTrail(document.querySelector('.trail-area'), ['w1.webp', 'w2.webp', 'w3.web
 **Implementation**
 ```html
 <div class="ui-blend ui-blend--logo">WORDMARK</div>
-<nav class="ui-blend ui-blend--nav"><a href="#">About</a><a href="#">[ Cart ]</a></nav>
+<nav class="ui-blend ui-blend--nav"><a href="/about">About</a><a href="/cart">[ Cart ]</a></nav>
 <div class="ui-blend ui-blend--info"><span class="glyph-ring"><span class="glyph">8</span></span>…</div>
 <div class="cursor" aria-hidden="true">
   <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="22.75" stroke="#fff" stroke-width="2.5"/>
@@ -320,7 +322,7 @@ imageTrail(document.querySelector('.trail-area'), ['w1.webp', 'w2.webp', 'w3.web
 ```
 ```css
 .ui-blend{position:fixed;z-index:20;color:#fff;mix-blend-mode:exclusion;pointer-events:none;
-  font:500 15px/1 'Inter Tight',Inter,sans-serif;letter-spacing:-.04em;text-transform:uppercase}
+  font:500 15px/1 'Inter Tight',var(--font-body,system-ui),sans-serif;letter-spacing:-.04em;text-transform:uppercase}
 .ui-blend a{pointer-events:auto;color:inherit;text-decoration:none}
 .ui-blend--logo{top:32px;left:32px}
 .ui-blend--nav{top:32px;right:32px;width:330px;display:flex;justify-content:space-between}
@@ -403,8 +405,8 @@ Keep a visible focus style for keyboard users even when the native cursor is hid
   animation:orbit-pop 1s var(--ease-out-quint) var(--delay,0s) both}
 .orbit__pop--lg{width:88px;height:88px}
 .orbits__center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
-.orbits__center strong{font:500 64px/1 Urbanist,Inter,sans-serif;font-variant-numeric:tabular-nums}
-.orbits__center span{font:600 16px/1.4 Urbanist,Inter,sans-serif}
+.orbits__center strong{font:500 64px/1 Urbanist,var(--font-body,system-ui),sans-serif;font-variant-numeric:tabular-nums}
+.orbits__center span{font:600 16px/1.4 Urbanist,var(--font-body,system-ui),sans-serif}
 @keyframes orbit-spin{to{rotate:360deg}}
 @keyframes orbit-pop{from{opacity:0;transform:scale(.3) rotate(-180deg);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 @keyframes orbits-in{from{opacity:0;scale:.85}to{opacity:1;scale:1}}

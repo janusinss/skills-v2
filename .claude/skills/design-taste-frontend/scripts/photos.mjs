@@ -515,12 +515,18 @@ function pick() {
   // a frame the library did not mark as a lead still leads when its source names the client's region (a wide landscape rated 7 or more)
   const leadOK = (p) => draftLead && !p.moodOnly && !p.soft && (p.subject !== 'room' || roomOK(p, trade, draftPath)) && (p.lead || (LAND.has(p.subject) && named(p) >= 1)) && p.quality >= LEAD_MIN && T.lead.includes(p.subject) && p.orientation === 'landscape' && (!LAND.has(p.subject) || landOK(p));
   const notes = [];
+  // a library frame is dealt only when its files are installed (the git bundles leave them out; the installer adds them)
+  const imgDir = path.join(path.dirname(LIB_FILE), 'img');
+  const installed = new Set(fs.existsSync(imgDir) ? fs.readdirSync(imgDir) : []);
+  const onDisk = (p) => !!p.files && p.files.some((f) => installed.has(path.basename(String(f.file))));
+  const absent = lib.photos.filter((p) => p.files && !p.url && !onDisk(p)).length;
+  if (absent) notes.push(`${absent} library photographs are not installed here and are not dealt; rerun the skills installer from its source checkout with --resume --photos full to add them`);
   // eligible: rated 7 or more, no whole figure, not the trade's stock shot, of a subject the trade deals, whatever the place
   // (a frame marked soft, out of focus at full size, is never dealt: clean-4 item 4, r22 Osteria's long table)
   const eligible = (p) => p.trades.includes(trade) && !p.cliche && !p.weak && !p.soft && p.quality >= 7 && p.people !== 'figure'
     && (!T.only || T.only.includes(p.subject) || (p.craft && craftNames.includes(p.craft))) && (mono || !p.mono) && !(T.day && p.night)
     && !(p.warm && north) && (shop || !p.shows) && !(p.moodOnly && SLOTTED.has(trade))
-    && !(p.house && trade === 'hotel') && (p.files || p.url) && (!commonsOnly || p.source === 'commons')
+    && !(p.house && trade === 'hotel') && (p.url || onDisk(p)) && (!commonsOnly || p.source === 'commons')
     && craftFits(p, trade, craftNames) && !against(p);
   const eligibleAll = lib.photos.filter(eligible);
   const base = eligibleAll.filter((p) => (!p.where || named(p) >= 1) && fits(p) && (slotOK(p) || leadOK(p)));

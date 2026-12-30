@@ -210,7 +210,7 @@ Core utility classes for layout, spacing, typography, colors, borders, and shado
 ### Combined Font Utilities
 
 ```html
-<h1 class="text-4xl/tight font-bold">
+<h1 class="text-4xl/tight font-bold text-balance">
   Font size 4xl with tight line height
 </h1>
 ```
@@ -377,12 +377,12 @@ Directions: `to-t | to-tr | to-r | to-br | to-b | to-bl | to-l | to-tl`
 
 ```html
 <div class="h-full">100%</div>
-<div class="h-screen">100vh</div>
+<div class="h-dvh">100dvh</div>
 <div class="h-64">16rem</div>
 <div class="h-[500px]">500px</div>
 
 <!-- Min/Max height -->
-<div class="min-h-screen">min-height: 100vh</div>
+<div class="min-h-dvh">min-height: 100dvh</div>
 <div class="max-h-96">max-height: 24rem</div>
 ```
 

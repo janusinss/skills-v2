@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "94fd0e0cd33cc78c6180e112d6d48d60dec71e27fbfd444abad2e71b17968176",
+    "digest": "792ea090167443ea0972f179b7dbb0d210dfd8a563580d2c9926755ddc9c3e20",
     "files": {
       ".agents/agents/agent-evaluator.md": "3a746a22f4ef20c3180a452671c1f614c9bd17ea6a526018da147ad81c2adf23",
       ".agents/agents/architect.md": "96202d96c54b6f4be19bd7dfdb0760c2be16645f34b3e364a22283f3987c7520",
@@ -311,17 +311,19 @@
       ".agents/resources/creative-libraries/lenis/tsdown.config.ts": "2d3ea315b14f3b3f46577168b12254c3e4a4a37476bdd7ba42e46dbe7389c16d",
       ".agents/resources/creative-libraries/tsconfig.json": "ff331833ca0f95a77afd8b7fd134bd65f2340b8e0e79de7ab8d64910aef7af80",
       ".agents/resources/creative-libraries/types/ambient.d.ts": "b05fa40bf9480db9fb90530b833eaca137c6373313af1440d531b61d9cb48b6a",
-      ".agents/rules/MOTION.md": "148c900113c1330b3f83f71089bd9704a1bc3b9326b64b8479748984f9ebe173",
-      ".agents/rules/UI_Always.md": "2a22dc88c6fad56280ad75c1d4b8515273f2b3fe0c4cc5832445684ddee3f414",
+      ".agents/rules/MOTION.md": "51ef4312cfb84a5681c9c3134eaef6ea36f843b322b43fa872ce7be1722b352e",
+      ".agents/rules/UI_Always.md": "1806f77212fe8d371223c33c02d7b47c6e8716600970b295eb33b502870d410b",
       ".agents/rules/backend.md": "e3f7fc12e48dcd026b75ee009211ac8e907fe637963c93e5372ed1333381bea8",
-      ".agents/rules/frontend.md": "437dee110e950eb33a6510d2ca82534a020cb0bfa39bd86cd2745c3fd8dde7a2",
+      ".agents/rules/frontend.md": "839ba7e56362c3f447e049cbaceebcc063add122a52a9f4dad9a2e85925838ef",
       ".agents/rules/install.md": "bd2a975df919755b71394ae8a2155fbb3e0d0d297b5cde3cafa1937f458ed1fb",
       ".agents/rules/learned-invariants.md": "6be6075446082369d13a423844ace3528636a2766b4400f643401c80aa7004f6",
       ".agents/rules/security.md": "ea4c9a9d343789574175b4bfd89643b71ec7133bf3bab3791195054c5f15700f",
       ".agents/rules/swarm.md": "81dc4aab1978df463a4adfcf5f67979272d45fa72031b3b562f07685906c0f35",
       ".agents/scripts/agy-hook-runner.cjs": "9cd6bf61238853624fdc8dc2c7372a82b1460db9e818985a0ffbc3d32ff1432f",
       ".agents/scripts/swarm-stop-guard.cjs": "5669c2531149390236b67a1f334999337d158f2b9c9c5df31ddbb13a2c5e9c32",
-      ".agents/skills/3d-web-experience/SKILL.md": "fa288c9568f016465391dc8dc4c9e52fa8498ba5ee8ee4d645e56a26c89ad71a",
+      ".agents/skills/3d-web-experience/SKILL.md": "6d368d28766ae3d2c70044e9a7d0e4db6ab0d11ffa9e892b95923e61ad17450d",
+      ".agents/skills/3d-web-experience/references/code-drawn-visuals.md": "7eaba978882fdbf02ba28d09b70985942b66cbf9af5824eb7f93df1448dd6a12",
+      ".agents/skills/3d-web-experience/references/model-pipeline.md": "a012a585d6394c973f683d1bd308da9e8e376b5cbfce7239c52e255c8d2102e9",
       ".agents/skills/3d-web-experience/references/realtime-graphics-vocabulary.md": "3b9ab29e81bbfbfee93ee03a4c05d4a501abac9b68ffbd1972bc6eb2c7db9954",
       ".agents/skills/agent-browser/SKILL.md": "0d0cac764247e9b12e1026f8fe03d9b9daa577e903d342ba3225a2ade5b80900",
       ".agents/skills/agent-browser/references/authentication.md": "590d5b4b53e3088243cceca79ada5c4bebb36633d1e7b2f8baa3076269641a9f",
@@ -347,7 +349,7 @@
       ".agents/skills/agent-self-evaluation/references/hook-integration.md": "65888876994a12410c17723ca768f6715cb33a8ad963264a7caef67e3ef2fa8a",
       ".agents/skills/agent-self-evaluation/scripts/evaluate.py": "78b5e19d160cc24d92bf1bcc2c1c9130523f0886fe326108abb6147a8a86891b",
       ".agents/skills/agent-self-evaluation/templates/evaluation-report.md": "5fc8a0820de9bc74e0a1470e55aaa50b3957aa1b0f947c4b458213b8e39fedbe",
-      ".agents/skills/anti-ai-slop/SKILL.md": "857cc67cd737ab0e290f48648cdae4c1706a7939237f958a7c2c847a5fce749a",
+      ".agents/skills/anti-ai-slop/SKILL.md": "76b3eff6da2ffe78d04c8f124a391cbc397555ce4326a58776d2a8bf5d09a000",
       ".agents/skills/anti-ai-slop/scripts/designer-craft-gate.cjs": "2637c60d8a1224e47a93110ad18f8d98634e5d4aafb694dad5f68e835546b8cb",
       ".agents/skills/api-patterns/SKILL.md": "4a37e3b16509305f69082487649ac83acc3d652a69a90c9529ea4adf81cc99e7",
       ".agents/skills/api-patterns/api-style.md": "0396e3a3ae3b4b5c09b0baed6377fb67b04512902a3c6ccdcfc5d7c5f760e32a",
@@ -1925,8 +1927,10 @@
       ".agents/skills/be-ambitious/LICENSE": "d9f4854c51a32298db4da8b686983d004e8542bfabbb2e434b23bb1f5a5e2e21",
       ".agents/skills/be-ambitious/SKILL.md": "a47c0afb74ce972599bb62ee9b06a0b401d04bc0b96041039f0a9a12515bbad0",
       ".agents/skills/be-delusional/LICENSE": "d9f4854c51a32298db4da8b686983d004e8542bfabbb2e434b23bb1f5a5e2e21",
-      ".agents/skills/be-delusional/SKILL.md": "05e442347e383940f4477bd4d4ceb2f13941c451c5425075c7281bab620d07f7",
-      ".agents/skills/brandkit/SKILL.md": "df6792ba8b06b59435a0d7a848b864449c5ad62bdb4e6532bc051d47fccaceda",
+      ".agents/skills/be-delusional/SKILL.md": "9c623c94bcfc3f7ec2bd0a7155fe8c82532816f1d83eda26d611c27f90a02d31",
+      ".agents/skills/brandkit/SKILL.md": "f3dc754134f0470eac656aca4e9d94cb6ecb78390ab5886cf299d183beb068fe",
+      ".agents/skills/brandkit/references/board-layouts.md": "9e26e0b93d2d9539bce31f7d65ec673456ae012dea578a4755e0ce5b66b12f62",
+      ".agents/skills/brandkit/references/logo-methods.md": "403eb18a4eb267542e0a8cd4a5f541d8f3762a846947fabf599a99339f6d8ded",
       ".agents/skills/brandkit/references/visual-modes-and-direction.md": "d67d8ffe320f54a90aafbb6ad211a8754598cb004a7bfea1e2d26395f66421d9",
       ".agents/skills/chrome-extensions/SKILL.md": "af092f9e69676e745e7c8940364752f1971c3b10f9e5b879cf0726f00d036774",
       ".agents/skills/chrome-extensions/references/extensions/api-calling.md": "0c34c9b231f3d767b6961de6d1e87c4ca9535a4f6c2ed4dfe60bb48b73626254",
@@ -1961,11 +1965,12 @@
       ".agents/skills/competitor-alternatives/SKILL.md": "5ed2c164dde25022facf6d4856b538beca8c2395884337b50e4142a3ad151552",
       ".agents/skills/competitor-alternatives/references/detailed-guide.md": "82e23f6ef14dba43c19392921bd2af7aa6022521ba5a726c9b8612efad3b9ca7",
       ".agents/skills/concise-planning/SKILL.md": "e267e5a059d922e9c6fbff0974b1c6115581fb7063dd554a86594b849e8bf86c",
-      ".agents/skills/content-creator/SKILL.md": "e56c1a53ea0b3a8e8e51a4ccb086afe139dd950ede14d6816c1a5cc706ca7c9a",
+      ".agents/skills/content-creator/SKILL.md": "8c0b7d30630b9468b61dba135578e5e5211330fb6ab27ac2a1f2f5d6401c7501",
       ".agents/skills/content-creator/assets/content_calendar_template.md": "00c33bbeee2d38903f937a40899d952e1c0483286da5dde184b397354579efbc",
       ".agents/skills/content-creator/references/brand_guidelines.md": "23d3e90368e35eee1e0648233fad3f11ec9cc829cb0d1df5ec5e28633a9a0870",
       ".agents/skills/content-creator/references/content_frameworks.md": "a7f53ac1fd323a4a0ec76bc0e446168312329287b5bdc65781464fe7eeb84846",
       ".agents/skills/content-creator/references/social_media_optimization.md": "a8033474058faeb8f1bfefd82143fad0fdb9869977b92b65ca3689f2554b44cb",
+      ".agents/skills/content-creator/references/workflows.md": "fbc83bd8a299710790ddf535a33ea53d14ad2f610f9fd2a897144de9ddbab37b",
       ".agents/skills/content-creator/scripts/brand_voice_analyzer.py": "348d601b18d72160f30f7afac74ca0886a7ba1b6d9d5b36da82763f2c6e1426c",
       ".agents/skills/content-creator/scripts/seo_optimizer.py": "f677277baf9aedad02f8784f9938472cdd31401f0b3bce0927530e819425a0b3",
       ".agents/skills/continuous-agent-loop/SKILL.md": "d06dff7e4b1d41501bfe4b4d562bb4e8b48685a511c7db51459626474fcc646f",
@@ -5380,7 +5385,7 @@
       ".agents/skills/design-taste-frontend/scripts/paint.mjs": "fe76f95a96080ad5f491f965aac66269494974587861eb4f4a3e0b2c86940d80",
       ".agents/skills/design-taste-frontend/scripts/part-fixtures.mjs": "fe914d36b86b1ce608b184a4007e9e40140a523176f5feca58a45037467eb654",
       ".agents/skills/design-taste-frontend/scripts/perf.mjs": "d637af277a23f4d1c2f0ab6f7e020d6e95e4c9053622d6ce76b7949feabe52d9",
-      ".agents/skills/design-taste-frontend/scripts/photos.mjs": "7add1259482d7dce21dc5b051e9e4f27bc7f276ad80c5d6d253ad33f8ba669d9",
+      ".agents/skills/design-taste-frontend/scripts/photos.mjs": "b69d7ac15a257e0858337716b26cd4d2b8d1def7f459189460dd1a7bac2ffe36",
       ".agents/skills/design-taste-frontend/scripts/picture-idea.mjs": "7c4bd220d8ba6c5f0ecea695b8c4a4b39e0f9c8f20328854722dfd0878a6068e",
       ".agents/skills/design-taste-frontend/scripts/picture-phone-checks.mjs": "8b7b685c80036c629e927c689eddc424ae382ea1a5db16315eccb59d6ab67550",
       ".agents/skills/design-taste-frontend/scripts/place-address.mjs": "539dd01ca9bef060ddb85b64a66b47a2ca06b8d02c541eb3388b9f9af84d6b2d",
@@ -5533,10 +5538,10 @@
       ".agents/skills/git-pushing/scripts/smart_commit.sh": "d6bd181dc261debf05d02915ff6cff7b2fd18b19b8654b6987b3802d70359b50",
       ".agents/skills/go-concurrency-patterns/SKILL.md": "d4193e70e0a32e00ccea4760b9313556ae6af4b2beb5c23c4d38ef8ed004bb38",
       ".agents/skills/go-concurrency-patterns/resources/implementation-playbook.md": "68f9619f672c4912c7cb8c498fad824bf1fc0b3f763455d3c26cf7e9842ffca6",
-      ".agents/skills/image-to-code/SKILL.md": "9d1f909b2dd5578aa9797dfea760e50231b788a76b322173ffb5ebd651960946",
-      ".agents/skills/image-to-code/references/extraction-and-implementation-rules.md": "1ed8b02ffe4d1fb0e32f4f55226e8f7e1866e222bf3a229dc6a2793b87a762bc",
-      ".agents/skills/image-to-code/references/quality-packs-and-response.md": "8667dfd1ac6ac4c4bb0340c4e8354a126f921637c05c5f1c283daf7c8fbd139f",
-      ".agents/skills/image-to-code/references/variation-engine-and-hero-rules.md": "9deeddd2ab2b02ae9c8e732dfea84a940c6327e4de977ca35eb022a8b2d8b676",
+      ".agents/skills/image-to-code/SKILL.md": "bd1ada87973c5a3c164b281189f2f3234e41b4c417e65f6fbbf5884443f3aacc",
+      ".agents/skills/image-to-code/references/extraction-and-implementation-rules.md": "398362018db59c91842a0a0477c71de998c077d444471f979b388530f3c94e41",
+      ".agents/skills/image-to-code/references/quality-packs-and-response.md": "6e3e88ea5143ac533e1bb40461cdd229cc00649168ba3f3f9582ebec3daad74d",
+      ".agents/skills/image-to-code/references/variation-engine-and-hero-rules.md": "45d5ee95e63159c0627eb3a73934c83d2c2ae28437bfe5634306b8462e28711b",
       ".agents/skills/imagegen-frontend-web/SKILL.md": "4c7c6a5bceaff007cb7e0f306605fd5b39384ea958413ee571c5881889044689",
       ".agents/skills/imagegen-frontend-web/references/art-direction-and-examples.md": "d508be3f7d4bb9284f5c7185c44c231a27972b7b0a145f9aafb706fa6ec53150",
       ".agents/skills/imagegen-frontend-web/references/baseline-and-slicing.md": "dabcf0e919c06c67767650e5120992ac44a61e107ab66c0a81e51d93659a4425",
@@ -5627,20 +5632,20 @@
       ".agents/skills/mcp-builder/scripts/requirements.txt": "d5d7558b2368ecea9dfeed7d1fbc71ee9e0750bebd1282faa527d528a344c3c7",
       ".agents/skills/modern-web-guidance/SKILL.md": "48a05095e5e914987e184a83e81e734bb67d41fb3eb82d5c39da16e4caca147a",
       ".agents/skills/motionsites-web-builder/LICENSE": "6cd724256c3089086ad084e840fc9de970e59a9f1a72acf776ef937cec53a806",
-      ".agents/skills/motionsites-web-builder/SKILL.md": "34b707c65b76552ea3a8e97671b6d3af9174c236daaff08c405ba573cc64d4af",
-      ".agents/skills/motionsites-web-builder/references/assets.md": "9154441a16f20f750e18d935d38e2f0318e8f5aa04cc6ff3ace0f5c783304513",
+      ".agents/skills/motionsites-web-builder/SKILL.md": "9870a7238689e817075de316a402898b04d6721ee80fa05e8d5a03f3af96135f",
+      ".agents/skills/motionsites-web-builder/references/assets.md": "f0fd88eb59687951040c13447ef9185083048e4b060c17c2905116f5297f4e0b",
       ".agents/skills/motionsites-web-builder/references/builders.md": "126b623f9f2ab8dc255629a159b442b202881fb06e27fe0776b605b77b67cd8a",
-      ".agents/skills/motionsites-web-builder/references/craft.md": "c263d5a821cd5376834d547cb3c675c0bc953134920d7005c5f707300862ff9f",
+      ".agents/skills/motionsites-web-builder/references/craft.md": "50ea1026bc5e489fae5c2b33aca24b3ce66d7b73e63b85ad092b95de21d11274",
       ".agents/skills/motionsites-web-builder/references/review.md": "8d9bafd8b446cecae84c74de4643bc08037083abfa44f1190b889d3cb621c618",
       ".agents/skills/motionsites-web-builder/references/spec-template.md": "a97a3c4b58c79a64b24fdae09af200fad6dae7dd838d09b15120fa0d27028e3c",
-      ".agents/skills/motionsites-web-builder/references/techniques/3d-and-webgl.md": "ce8fdd7f79d2a2793393589305c5f00200a23427767f232aadd3c7c6d374af5e",
-      ".agents/skills/motionsites-web-builder/references/techniques/INDEX.md": "bd51610c911507ca31f58f120661a1edddf9bc40355b8661cd20c56978c64884",
-      ".agents/skills/motionsites-web-builder/references/techniques/depth-and-interaction.md": "76af94cdc8b6491e54f47c3690df93f6ae31321fb4c6606670c573a73e44c2eb",
-      ".agents/skills/motionsites-web-builder/references/techniques/layout-and-ui.md": "31f976e7c11f41a27f5692838fd246b33307ebd806783b9581aae5abe3dd9738",
-      ".agents/skills/motionsites-web-builder/references/techniques/scroll.md": "5e0c8ee2da9decd8f0014259ce86384b64642d0e0b7a56a54d13675a2fac5423",
-      ".agents/skills/motionsites-web-builder/references/techniques/surfaces-and-buttons.md": "2923de3d50f4971a8c7a7c5abe8e57813831efe2baa9194061dcefd8b83e8936",
-      ".agents/skills/motionsites-web-builder/references/techniques/type-and-text-motion.md": "c1c8fedfe88ba0a85a1612ef3ae6f18909aac040e78dbd77451d548fd687bff7",
-      ".agents/skills/motionsites-web-builder/references/techniques/video-and-media.md": "6f3f003cdc4c237e97916ca4e9e099d8dfb9cb459fbea2c03a1fd3378ae41cfa",
+      ".agents/skills/motionsites-web-builder/references/techniques/3d-and-webgl.md": "998be60f56aab41dcc2c09b752b7736dd31380240007ff30bd0a6169986e6d9e",
+      ".agents/skills/motionsites-web-builder/references/techniques/INDEX.md": "2ae76c73b8a35838ee07b582b9d531835833b660d2676461c07a1aead7198159",
+      ".agents/skills/motionsites-web-builder/references/techniques/depth-and-interaction.md": "94a348403dc1aff49d57bbfec66f89bf3f5dc38525e04429425123892298928c",
+      ".agents/skills/motionsites-web-builder/references/techniques/layout-and-ui.md": "8ef5c7b61e7358770d5bcd6e60206062a15aee514de64e95165e4b211dc0d819",
+      ".agents/skills/motionsites-web-builder/references/techniques/scroll.md": "3ec1ade3c310765b32b597292c86573bda777caa36f24dcc9d03d8d54b33d0dc",
+      ".agents/skills/motionsites-web-builder/references/techniques/surfaces-and-buttons.md": "d083b3677aec8b388ccb757785d229487ff30a7714ea468fb859fe3df9e28957",
+      ".agents/skills/motionsites-web-builder/references/techniques/type-and-text-motion.md": "8c3e7f1b2fa0b6b078e117e1145c8c7166e9dc883d2f71e5f1dd067607f82024",
+      ".agents/skills/motionsites-web-builder/references/techniques/video-and-media.md": "2bcd4f9aed7e15ff5bc59d499becf200bdeaec3dbbab58bda84d67553b2f2464",
       ".agents/skills/move-37/LICENSE": "d9f4854c51a32298db4da8b686983d004e8542bfabbb2e434b23bb1f5a5e2e21",
       ".agents/skills/move-37/SKILL.md": "909e0468872b71030c74e1f943519e9ce86d0d654010363e77d3303f6b16ae01",
       ".agents/skills/nano-banana-assets/SKILL.md": "9740c661ccf60e4215264a86388759065730e189a40c8faf746afbcfd23fd24d",
@@ -5714,9 +5719,9 @@
       ".agents/skills/programmatic-seo/SKILL.md": "fda985b25e4d52f811e62ec0cc097279da2cf5f3f9e134d364a56f097f6e57d4",
       ".agents/skills/prompt-enhancer-backend/SKILL.md": "43e1e2c6b23e19e6ba3eb1f9400584d791b117956b356cc6403a2ef14c591ec2",
       ".agents/skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md": "67d60f59f9211242595685bf20929dbe5c11ef498dd9f929055cf046e9de450f",
-      ".agents/skills/prompt-enhancer-frontend/SKILL.md": "343719e3bad6f2a2d0fa6b43dbdbfc30bcdf5173d931d93ff48041559d2a55af",
+      ".agents/skills/prompt-enhancer-frontend/SKILL.md": "64a0203644f6c0f080405bb611510214f303af65f275b8b4a25342dd02b4aa36",
       ".agents/skills/prompt-enhancer-frontend/references/product-ux-vocabulary.md": "50a44586b791e929c26c0fda663cac05d65d24450202e5679a8931e28cce7858",
-      ".agents/skills/prompt-enhancer/SKILL.md": "5253393b4a827f7b4abfabfe53db9ec8781f1307b3dbd98e7ac2bfe4bac17d73",
+      ".agents/skills/prompt-enhancer/SKILL.md": "5650d61c9134b190f4401f248775c4422b50ab9ac3e976808032b1ab86e3331b",
       ".agents/skills/python-patterns/SKILL.md": "cdf82571ba4ccef6ec5fda63a71f8bf450a9546637468a1bdc6d4e1d591a8619",
       ".agents/skills/python-testing-patterns/SKILL.md": "708fadc8ad2a33be78d85beb6734b1b0ecb4c5e468f78e1120196a70a964f25d",
       ".agents/skills/python-testing-patterns/resources/implementation-playbook.md": "ec4805c2eee91adb3a75fe20c5e15528e5dff6d844055a738ea23f221ce2eb59",
@@ -5807,7 +5812,7 @@
       ".agents/skills/responsive-strategy/scripts/responsive-strategy.js": "3351c29c658f3d10761ed06373c2c4a5910c8008779bf337ccfb30c74c923c14",
       ".agents/skills/scrollytelling/SKILL.md": "54265b543d1104d178789794691f4c3347e304ab95dd90672d74d3ed3cd79e3f",
       ".agents/skills/scrollytelling/references/api-reference.md": "7432d2174a35cadcf3800d2522366c8ab66678e8766035798f9293aae7f750f6",
-      ".agents/skills/scrollytelling/references/patterns.md": "5ea4e0846e38aa2c7d36878871d89dea8dee31c8a1d4d95cb8e62a2d62025527",
+      ".agents/skills/scrollytelling/references/patterns.md": "96436cf5ebd440103d9c1060a7d7b52654bde43e6f38380af50e1b426e3cb16f",
       ".agents/skills/security-audit/AI-AND-LLM.md": "0e70f2a50c43e995def852bec686f101104599644d8f9930743eecebfed31545",
       ".agents/skills/security-audit/ATTACK-CLASSES.md": "b0f5c101d3ed4e62809c4f83d6621b2bb484dcc83e308587ccc894b60b445e2e",
       ".agents/skills/security-audit/CLIENT-SIDE.md": "7b53a42545a59b3a956a1d62ea93d511e7a893a8545d91343208710203a9325a",
@@ -5896,10 +5901,12 @@
       ".agents/skills/security-audit/validate-coverage-ledger.test.cjs": "d2aa108318fbdd5aac9cc836451f0a771b4c6771a14c2f365edb192dba4115a5",
       ".agents/skills/security-audit/validate-findings.cjs": "f66b37915410d2aa5c6106a87ef68ab7acd2dbf1177b4bd29abb10cb22eb4acf",
       ".agents/skills/security-audit/validate-findings.test.cjs": "61767b469ccf8cd6933d0a791f49a33d86ba079b17dce99df1355c4507a6aaac",
-      ".agents/skills/seo-audit/SKILL.md": "c6152eb2d2d8ef4157cf5dd94091cca21edcb25ff9078b91c056aad7dd206dd7",
+      ".agents/skills/seo-audit/SKILL.md": "3f86b894c23db9cd0b1b4e530280ce84ffe6987a26dea1c73fd012eb5ab3f569",
+      ".agents/skills/seo-audit/references/audit-checklist.md": "a08ab00c221b7276d21991e847f0339ddb10c3b6cce938433a5ae8b63b11e513",
+      ".agents/skills/seo-audit/references/findings-format.md": "68a0f13f12f1d424194ec82abaa78278cd83d2ef6b5c0493b63b6f202c0e4109",
       ".agents/skills/seo-audit/references/health-index-rubric.md": "7b74ffdca9053c245a0258b9968515d4f4c829fa1752da033f19c2d321985a59",
       ".agents/skills/spec-driven-delivery/SKILL.md": "2b884d54989ec0a3dcc858914ca5ec9ff31bcf75b3caeec87cfe451d8dda9c62",
-      ".agents/skills/starting-brandnew/SKILL.md": "347be1783ec4d524694da64bcbd13d011bfbfdcdfa0d4708bf976c97ae8906cb",
+      ".agents/skills/starting-brandnew/SKILL.md": "d97772095adda6ef3f757f4308d0844ef7992b0ba93ad5cffd48d37413d0a0f2",
       ".agents/skills/starting-existing/SKILL.md": "5e014e02f06154d58ac74b26a89a2b9efaa1398a96876a297c9dd83541ccae61",
       ".agents/skills/systematic-debugging/CREATION-LOG.md": "8e303984dbbecb064fdd5fb7a4179ad6448605152a8508a30a6a47bfbc347050",
       ".agents/skills/systematic-debugging/SKILL.md": "330fa87fff98e8b159da341274f482c7a2e2f0816ba99f4f2a9ddfbde8b394de",
@@ -5913,7 +5920,7 @@
       ".agents/skills/systematic-debugging/test-pressure-1.md": "fb898817b4c6cc9aeab8facb558f760708baf94e79916b534bafc5a7fc947faa",
       ".agents/skills/systematic-debugging/test-pressure-2.md": "56cf0ae6a7330d57fd56fdccde739e8d6375852b8931ade40c185417e299ab9b",
       ".agents/skills/systematic-debugging/test-pressure-3.md": "980963c46434e54181b885998a4ec5640cb28a14b6dae86da108d5801b257366",
-      ".agents/skills/tailwind-patterns/SKILL.md": "8739f32154e362fc71539bf33d55c7d526edfd0b056ae9c3bbd422034b277a4f",
+      ".agents/skills/tailwind-patterns/SKILL.md": "f20938b1cea02a54c5ad4e717dd81c6fa8cd670dcff29b1c66b2417ed1c2f1ff",
       ".agents/skills/test-driven-development/SKILL.md": "d842d6fd69c5da8e2147297aac0ad61252e9c7f75df0a8560c7a24837303706c",
       ".agents/skills/test-driven-development/testing-anti-patterns.md": "16d50387e73bcf8ca1a3096a589421c62ac2d4ed84df8e2121c95b016c6f0030",
       ".agents/skills/top-web-vulnerabilities/SKILL.md": "164499a5b99b0763f8c508e75d11cc9152e8479d6aad360030799c4b7d1d860e",
@@ -5924,14 +5931,14 @@
       ".agents/skills/typescript-expert/references/utility-types.ts": "a96def4d1ac0e12ca093d13a2153cb198e017102d4604ba02f65773acee2a7cb",
       ".agents/skills/typescript-expert/scripts/ts_diagnostic.py": "5dcd386432dee5c5db2e912ae196a924452e3756c249b704064e8edd786e6258",
       ".agents/skills/ui-styling/LICENSE.txt": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
-      ".agents/skills/ui-styling/SKILL.md": "016484a288872c4e85e75df6a4d3d3cc45ebb9a0c97d3af70afd9205b68ff793",
+      ".agents/skills/ui-styling/SKILL.md": "52f4a3787a1bd590d60db09f7aa4e1a072114eef4126f45080cf8de48294dcbc",
       ".agents/skills/ui-styling/references/canvas-design-system.md": "f5de85ff39d9f3a8275c4164b921ba72d5e1d34b8d7a9243d9ee34b3870a4f5f",
-      ".agents/skills/ui-styling/references/shadcn-accessibility.md": "a22cd4ccf82b635b2b2c4f12416a0c4f7edcd825d219d6089450fa797a0d9511",
+      ".agents/skills/ui-styling/references/shadcn-accessibility.md": "e50b47d6c2c121036426dd340203e21ac46cade19313ae4767cad57feb9d2efe",
       ".agents/skills/ui-styling/references/shadcn-components.md": "79c4f91cbf68993a43fa3a95889c35db73de45bdd3dfd83a6830863c01aa598a",
-      ".agents/skills/ui-styling/references/shadcn-theming.md": "d17d641474221123ff0e0288043ca2f2dab3ac96908a19eed28d82f9e58865ed",
-      ".agents/skills/ui-styling/references/tailwind-customization.md": "4c5adeed6263a274f74f6eb2c816ca420fd6ef4f35683582988bacd404799afe",
-      ".agents/skills/ui-styling/references/tailwind-responsive.md": "8d00ae620df26daea4623c7bf996d6e612e09d359305fcfa2b40cab757ed840c",
-      ".agents/skills/ui-styling/references/tailwind-utilities.md": "aba1c40ef84f43beea142ae310371e332541f39d973df90a71f1854823effda1",
+      ".agents/skills/ui-styling/references/shadcn-theming.md": "fd3ec449828685100fd3ab9c216ee464ea2e0309fc1a8ade00660a558519e32b",
+      ".agents/skills/ui-styling/references/tailwind-customization.md": "53fb5fe37cea8a7bc22bcba7f6067ca783183b5122de0b6f11aab02535329909",
+      ".agents/skills/ui-styling/references/tailwind-responsive.md": "2bc06a18ad296b753e47fd7f07165048405da1b6233058812e9ed53dfe1b3bdb",
+      ".agents/skills/ui-styling/references/tailwind-utilities.md": "01f18bfd4b68a6a18442737dabbaa2c28efc1e143f7b7f12cb1e8e07976dcfb2",
       ".agents/skills/ui-styling/scripts/requirements.txt": "09402d2d274248e18bb5fd0a0267fd7cbf99b7a2440e73e87f054aa8f259f9da",
       ".agents/skills/ui-styling/scripts/shadcn_add.py": "f805f693b2f20dc3f214301f68157662b3f4d03e64e24cd4de0092c15e8da157",
       ".agents/skills/ui-styling/scripts/tailwind_config_gen.py": "cf802ea715fecec01abda007cf8179cfd46bf8d0bc295c1ef61b911738dcf2ef",
@@ -5965,7 +5972,7 @@
       ".agents/skills/untangle-codebase/SKILL.md": "696fdd0a28f510467429356e2977637d36547f999f2de0987cf2a5ba185b9c79",
       ".agents/skills/web-accessibility/SKILL.md": "f4e462d6ff5128378084014e12a1496335a0fbc7f91f79f29a0b37e08c7a117c",
       ".gitignore": "c340d2c39bfb54cf9a5447e0a8b50a14905583a5b15186ff92c8b9226785c5f0",
-      "AGENTS.md": "a55b9220266655a320e85dd58ac861f782900567e09d16f0c54bb8fe34721ea1",
+      "AGENTS.md": "2e33d45a7459e8c01ddba8931dcb452a9a69d7ee34bdb7408eaa4a72fb0b454e",
       "skills-lock.json": "d2f78123bda105220ca66fa3c332b42b84e4a369fb903da2b2b53a4827a6a024",
       "tools/modes.json": "d6e676ed85e5cb212c5b15700a698587fc60ed4d8d7717fc94c3fa84e4b8d724"
     }
@@ -5978,7 +5985,7 @@
     "discoverableAgents": 10,
     "rules": 8,
     "customCommands": 15,
-    "generatedFiles": 4858
+    "generatedFiles": 4865
   },
   "duplicateReferences": {
     "skills/avoid-ai-writing/skills/avoid-ai-writing/SKILL.md": "skills/avoid-ai-writing/skills/avoid-ai-writing/REFERENCE.md",
@@ -7508,8 +7515,8 @@
     },
     "rules/frontend.md": {
       "source": ".agents/rules/frontend.md",
-      "sourceHash": "437dee110e950eb33a6510d2ca82534a020cb0bfa39bd86cd2745c3fd8dde7a2",
-      "outputHash": "f6465fd40c6d52ac9f8824b6bf739a4f822c2c5918b6b854bf9988f739c76286"
+      "sourceHash": "839ba7e56362c3f447e049cbaceebcc063add122a52a9f4dad9a2e85925838ef",
+      "outputHash": "a833a95698bd1811ccc17914447c332123af34e882b769bff38b9d5327fcbe6f"
     },
     "rules/install.md": {
       "source": "tools/claude/templates/rules/install.md",
@@ -7523,8 +7530,8 @@
     },
     "rules/MOTION.md": {
       "source": ".agents/rules/MOTION.md",
-      "sourceHash": "148c900113c1330b3f83f71089bd9704a1bc3b9326b64b8479748984f9ebe173",
-      "outputHash": "9aaf9f408a58329b170f3fdfe2b6d3b58035194cb44340212ed5317aeebcacad"
+      "sourceHash": "51ef4312cfb84a5681c9c3134eaef6ea36f843b322b43fa872ce7be1722b352e",
+      "outputHash": "16f41b6caa338d3724e38d9255da7756e3723a3a9a7e67e6a90772c05eb84e38"
     },
     "rules/security.md": {
       "source": ".agents/rules/security.md",
@@ -7533,8 +7540,18 @@
     },
     "rules/UI_Always.md": {
       "source": ".agents/rules/UI_Always.md",
-      "sourceHash": "2a22dc88c6fad56280ad75c1d4b8515273f2b3fe0c4cc5832445684ddee3f414",
-      "outputHash": "6e8f420cd8b701ff27d3a99ac6d1492dfd7f2b718b1227f0083b46b0cf82a630"
+      "sourceHash": "1806f77212fe8d371223c33c02d7b47c6e8716600970b295eb33b502870d410b",
+      "outputHash": "aa37ef31ec0434736a83082b31c23bbb0105df3489808519f10ca73a8b9c026c"
+    },
+    "skills/3d-web-experience/references/code-drawn-visuals.md": {
+      "source": ".agents/skills/3d-web-experience/references/code-drawn-visuals.md",
+      "sourceHash": "7eaba978882fdbf02ba28d09b70985942b66cbf9af5824eb7f93df1448dd6a12",
+      "outputHash": "7eaba978882fdbf02ba28d09b70985942b66cbf9af5824eb7f93df1448dd6a12"
+    },
+    "skills/3d-web-experience/references/model-pipeline.md": {
+      "source": ".agents/skills/3d-web-experience/references/model-pipeline.md",
+      "sourceHash": "a012a585d6394c973f683d1bd308da9e8e376b5cbfce7239c52e255c8d2102e9",
+      "outputHash": "a012a585d6394c973f683d1bd308da9e8e376b5cbfce7239c52e255c8d2102e9"
     },
     "skills/3d-web-experience/references/realtime-graphics-vocabulary.md": {
       "source": ".agents/skills/3d-web-experience/references/realtime-graphics-vocabulary.md",
@@ -7543,8 +7560,8 @@
     },
     "skills/3d-web-experience/SKILL.md": {
       "source": ".agents/skills/3d-web-experience/SKILL.md",
-      "sourceHash": "fa288c9568f016465391dc8dc4c9e52fa8498ba5ee8ee4d645e56a26c89ad71a",
-      "outputHash": "5842684ae71f2f6a0744796de56d537773117e9d6e86d7a047d4ba50819a96b2"
+      "sourceHash": "6d368d28766ae3d2c70044e9a7d0e4db6ab0d11ffa9e892b95923e61ad17450d",
+      "outputHash": "ad5fc8250f9d42c08c4452d92867094d342ecd39127279cde18a4c452495320d"
     },
     "skills/agent-browser/references/authentication.md": {
       "source": ".agents/skills/agent-browser/references/authentication.md",
@@ -7673,8 +7690,8 @@
     },
     "skills/anti-ai-slop/SKILL.md": {
       "source": ".agents/skills/anti-ai-slop/SKILL.md",
-      "sourceHash": "857cc67cd737ab0e290f48648cdae4c1706a7939237f958a7c2c847a5fce749a",
-      "outputHash": "1bfb362a5a873916bc96d93a8aa62ab69d23555bd88c2d0d9e49240668ae357a"
+      "sourceHash": "76b3eff6da2ffe78d04c8f124a391cbc397555ce4326a58776d2a8bf5d09a000",
+      "outputHash": "d2785c71c0346444b2e460ed5fb52789e256a4af7dd6b2fd337590699cfa10f0"
     },
     "skills/api-patterns/api-style.md": {
       "source": ".agents/skills/api-patterns/api-style.md",
@@ -12798,8 +12815,18 @@
     },
     "skills/be-delusional/SKILL.md": {
       "source": ".agents/skills/be-delusional/SKILL.md",
-      "sourceHash": "05e442347e383940f4477bd4d4ceb2f13941c451c5425075c7281bab620d07f7",
-      "outputHash": "2e5aea672a6c016ab01a96110a5cee5706f13a5a185ea76a151c2f690a16d0cc"
+      "sourceHash": "9c623c94bcfc3f7ec2bd0a7155fe8c82532816f1d83eda26d611c27f90a02d31",
+      "outputHash": "67e5bcb1b73512a1856e5f09e14f0cd9cedcd23b5547ca4241a2deae3e6eecc0"
+    },
+    "skills/brandkit/references/board-layouts.md": {
+      "source": ".agents/skills/brandkit/references/board-layouts.md",
+      "sourceHash": "9e26e0b93d2d9539bce31f7d65ec673456ae012dea578a4755e0ce5b66b12f62",
+      "outputHash": "9e26e0b93d2d9539bce31f7d65ec673456ae012dea578a4755e0ce5b66b12f62"
+    },
+    "skills/brandkit/references/logo-methods.md": {
+      "source": ".agents/skills/brandkit/references/logo-methods.md",
+      "sourceHash": "403eb18a4eb267542e0a8cd4a5f541d8f3762a846947fabf599a99339f6d8ded",
+      "outputHash": "403eb18a4eb267542e0a8cd4a5f541d8f3762a846947fabf599a99339f6d8ded"
     },
     "skills/brandkit/references/visual-modes-and-direction.md": {
       "source": ".agents/skills/brandkit/references/visual-modes-and-direction.md",
@@ -12808,8 +12835,8 @@
     },
     "skills/brandkit/SKILL.md": {
       "source": ".agents/skills/brandkit/SKILL.md",
-      "sourceHash": "df6792ba8b06b59435a0d7a848b864449c5ad62bdb4e6532bc051d47fccaceda",
-      "outputHash": "df6792ba8b06b59435a0d7a848b864449c5ad62bdb4e6532bc051d47fccaceda"
+      "sourceHash": "f3dc754134f0470eac656aca4e9d94cb6ecb78390ab5886cf299d183beb068fe",
+      "outputHash": "f3dc754134f0470eac656aca4e9d94cb6ecb78390ab5886cf299d183beb068fe"
     },
     "skills/chrome-extensions/references/extensions/api-calling.md": {
       "source": ".agents/skills/chrome-extensions/references/extensions/api-calling.md",
@@ -12996,6 +13023,11 @@
       "sourceHash": "a8033474058faeb8f1bfefd82143fad0fdb9869977b92b65ca3689f2554b44cb",
       "outputHash": "a8033474058faeb8f1bfefd82143fad0fdb9869977b92b65ca3689f2554b44cb"
     },
+    "skills/content-creator/references/workflows.md": {
+      "source": ".agents/skills/content-creator/references/workflows.md",
+      "sourceHash": "fbc83bd8a299710790ddf535a33ea53d14ad2f610f9fd2a897144de9ddbab37b",
+      "outputHash": "fbc83bd8a299710790ddf535a33ea53d14ad2f610f9fd2a897144de9ddbab37b"
+    },
     "skills/content-creator/scripts/brand_voice_analyzer.py": {
       "source": ".agents/skills/content-creator/scripts/brand_voice_analyzer.py",
       "sourceHash": "348d601b18d72160f30f7afac74ca0886a7ba1b6d9d5b36da82763f2c6e1426c",
@@ -13008,8 +13040,8 @@
     },
     "skills/content-creator/SKILL.md": {
       "source": ".agents/skills/content-creator/SKILL.md",
-      "sourceHash": "e56c1a53ea0b3a8e8e51a4ccb086afe139dd950ede14d6816c1a5cc706ca7c9a",
-      "outputHash": "9c9d8011d823d28c1be3cf99605fe4a5ff90f3b0bf27a7d20d3ebe9d3829184b"
+      "sourceHash": "8c0b7d30630b9468b61dba135578e5e5211330fb6ab27ac2a1f2f5d6401c7501",
+      "outputHash": "f9556c60461836cc0422d7896a594292c6723a0c0ca89ee7a7c22e92b451b5a1"
     },
     "skills/continuous-agent-loop/scripts/harness-code-gate.cjs": {
       "source": ".agents/skills/continuous-agent-loop/scripts/harness-code-gate.cjs",
@@ -27383,8 +27415,8 @@
     },
     "skills/design-taste-frontend/scripts/photos.mjs": {
       "source": ".agents/skills/design-taste-frontend/scripts/photos.mjs",
-      "sourceHash": "7add1259482d7dce21dc5b051e9e4f27bc7f276ad80c5d6d253ad33f8ba669d9",
-      "outputHash": "7add1259482d7dce21dc5b051e9e4f27bc7f276ad80c5d6d253ad33f8ba669d9"
+      "sourceHash": "b69d7ac15a257e0858337716b26cd4d2b8d1def7f459189460dd1a7bac2ffe36",
+      "outputHash": "b69d7ac15a257e0858337716b26cd4d2b8d1def7f459189460dd1a7bac2ffe36"
     },
     "skills/design-taste-frontend/scripts/picture-idea.mjs": {
       "source": ".agents/skills/design-taste-frontend/scripts/picture-idea.mjs",
@@ -28148,23 +28180,23 @@
     },
     "skills/image-to-code/references/extraction-and-implementation-rules.md": {
       "source": ".agents/skills/image-to-code/references/extraction-and-implementation-rules.md",
-      "sourceHash": "1ed8b02ffe4d1fb0e32f4f55226e8f7e1866e222bf3a229dc6a2793b87a762bc",
-      "outputHash": "1ed8b02ffe4d1fb0e32f4f55226e8f7e1866e222bf3a229dc6a2793b87a762bc"
+      "sourceHash": "398362018db59c91842a0a0477c71de998c077d444471f979b388530f3c94e41",
+      "outputHash": "398362018db59c91842a0a0477c71de998c077d444471f979b388530f3c94e41"
     },
     "skills/image-to-code/references/quality-packs-and-response.md": {
       "source": ".agents/skills/image-to-code/references/quality-packs-and-response.md",
-      "sourceHash": "8667dfd1ac6ac4c4bb0340c4e8354a126f921637c05c5f1c283daf7c8fbd139f",
-      "outputHash": "8667dfd1ac6ac4c4bb0340c4e8354a126f921637c05c5f1c283daf7c8fbd139f"
+      "sourceHash": "6e3e88ea5143ac533e1bb40461cdd229cc00649168ba3f3f9582ebec3daad74d",
+      "outputHash": "6e3e88ea5143ac533e1bb40461cdd229cc00649168ba3f3f9582ebec3daad74d"
     },
     "skills/image-to-code/references/variation-engine-and-hero-rules.md": {
       "source": ".agents/skills/image-to-code/references/variation-engine-and-hero-rules.md",
-      "sourceHash": "9deeddd2ab2b02ae9c8e732dfea84a940c6327e4de977ca35eb022a8b2d8b676",
-      "outputHash": "9deeddd2ab2b02ae9c8e732dfea84a940c6327e4de977ca35eb022a8b2d8b676"
+      "sourceHash": "45d5ee95e63159c0627eb3a73934c83d2c2ae28437bfe5634306b8462e28711b",
+      "outputHash": "45d5ee95e63159c0627eb3a73934c83d2c2ae28437bfe5634306b8462e28711b"
     },
     "skills/image-to-code/SKILL.md": {
       "source": ".agents/skills/image-to-code/SKILL.md",
-      "sourceHash": "9d1f909b2dd5578aa9797dfea760e50231b788a76b322173ffb5ebd651960946",
-      "outputHash": "a0b57a088a7364eb4d59c7dd2465ab550b8ff572f712bcdb93bbd6cd76ad5972"
+      "sourceHash": "bd1ada87973c5a3c164b281189f2f3234e41b4c417e65f6fbbf5884443f3aacc",
+      "outputHash": "4d1b0f1352cb2d88313776b8de66cade6b557cb6da6a289c67985ea33a1bf2fe"
     },
     "skills/imagegen-frontend-web/references/art-direction-and-examples.md": {
       "source": ".agents/skills/imagegen-frontend-web/references/art-direction-and-examples.md",
@@ -28618,8 +28650,8 @@
     },
     "skills/motionsites-web-builder/references/assets.md": {
       "source": ".agents/skills/motionsites-web-builder/references/assets.md",
-      "sourceHash": "9154441a16f20f750e18d935d38e2f0318e8f5aa04cc6ff3ace0f5c783304513",
-      "outputHash": "466f420d3b15fe5758ea2e33e82b081770d5276c88b129ab06a8dd3a2aed6d79"
+      "sourceHash": "f0fd88eb59687951040c13447ef9185083048e4b060c17c2905116f5297f4e0b",
+      "outputHash": "fe3f9577587a8f64c5268600ba267e0e0fe22835849210984606e2d7e99e0fe9"
     },
     "skills/motionsites-web-builder/references/builders.md": {
       "source": ".agents/skills/motionsites-web-builder/references/builders.md",
@@ -28628,8 +28660,8 @@
     },
     "skills/motionsites-web-builder/references/craft.md": {
       "source": ".agents/skills/motionsites-web-builder/references/craft.md",
-      "sourceHash": "c263d5a821cd5376834d547cb3c675c0bc953134920d7005c5f707300862ff9f",
-      "outputHash": "c263d5a821cd5376834d547cb3c675c0bc953134920d7005c5f707300862ff9f"
+      "sourceHash": "50ea1026bc5e489fae5c2b33aca24b3ce66d7b73e63b85ad092b95de21d11274",
+      "outputHash": "50ea1026bc5e489fae5c2b33aca24b3ce66d7b73e63b85ad092b95de21d11274"
     },
     "skills/motionsites-web-builder/references/review.md": {
       "source": ".agents/skills/motionsites-web-builder/references/review.md",
@@ -28643,48 +28675,48 @@
     },
     "skills/motionsites-web-builder/references/techniques/3d-and-webgl.md": {
       "source": ".agents/skills/motionsites-web-builder/references/techniques/3d-and-webgl.md",
-      "sourceHash": "ce8fdd7f79d2a2793393589305c5f00200a23427767f232aadd3c7c6d374af5e",
-      "outputHash": "ce8fdd7f79d2a2793393589305c5f00200a23427767f232aadd3c7c6d374af5e"
+      "sourceHash": "998be60f56aab41dcc2c09b752b7736dd31380240007ff30bd0a6169986e6d9e",
+      "outputHash": "998be60f56aab41dcc2c09b752b7736dd31380240007ff30bd0a6169986e6d9e"
     },
     "skills/motionsites-web-builder/references/techniques/depth-and-interaction.md": {
       "source": ".agents/skills/motionsites-web-builder/references/techniques/depth-and-interaction.md",
-      "sourceHash": "76af94cdc8b6491e54f47c3690df93f6ae31321fb4c6606670c573a73e44c2eb",
-      "outputHash": "76af94cdc8b6491e54f47c3690df93f6ae31321fb4c6606670c573a73e44c2eb"
+      "sourceHash": "94a348403dc1aff49d57bbfec66f89bf3f5dc38525e04429425123892298928c",
+      "outputHash": "94a348403dc1aff49d57bbfec66f89bf3f5dc38525e04429425123892298928c"
     },
     "skills/motionsites-web-builder/references/techniques/INDEX.md": {
       "source": ".agents/skills/motionsites-web-builder/references/techniques/INDEX.md",
-      "sourceHash": "bd51610c911507ca31f58f120661a1edddf9bc40355b8661cd20c56978c64884",
-      "outputHash": "bd51610c911507ca31f58f120661a1edddf9bc40355b8661cd20c56978c64884"
+      "sourceHash": "2ae76c73b8a35838ee07b582b9d531835833b660d2676461c07a1aead7198159",
+      "outputHash": "2ae76c73b8a35838ee07b582b9d531835833b660d2676461c07a1aead7198159"
     },
     "skills/motionsites-web-builder/references/techniques/layout-and-ui.md": {
       "source": ".agents/skills/motionsites-web-builder/references/techniques/layout-and-ui.md",
-      "sourceHash": "31f976e7c11f41a27f5692838fd246b33307ebd806783b9581aae5abe3dd9738",
-      "outputHash": "31f976e7c11f41a27f5692838fd246b33307ebd806783b9581aae5abe3dd9738"
+      "sourceHash": "8ef5c7b61e7358770d5bcd6e60206062a15aee514de64e95165e4b211dc0d819",
+      "outputHash": "8ef5c7b61e7358770d5bcd6e60206062a15aee514de64e95165e4b211dc0d819"
     },
     "skills/motionsites-web-builder/references/techniques/scroll.md": {
       "source": ".agents/skills/motionsites-web-builder/references/techniques/scroll.md",
-      "sourceHash": "5e0c8ee2da9decd8f0014259ce86384b64642d0e0b7a56a54d13675a2fac5423",
-      "outputHash": "5e0c8ee2da9decd8f0014259ce86384b64642d0e0b7a56a54d13675a2fac5423"
+      "sourceHash": "3ec1ade3c310765b32b597292c86573bda777caa36f24dcc9d03d8d54b33d0dc",
+      "outputHash": "3ec1ade3c310765b32b597292c86573bda777caa36f24dcc9d03d8d54b33d0dc"
     },
     "skills/motionsites-web-builder/references/techniques/surfaces-and-buttons.md": {
       "source": ".agents/skills/motionsites-web-builder/references/techniques/surfaces-and-buttons.md",
-      "sourceHash": "2923de3d50f4971a8c7a7c5abe8e57813831efe2baa9194061dcefd8b83e8936",
-      "outputHash": "2923de3d50f4971a8c7a7c5abe8e57813831efe2baa9194061dcefd8b83e8936"
+      "sourceHash": "d083b3677aec8b388ccb757785d229487ff30a7714ea468fb859fe3df9e28957",
+      "outputHash": "d083b3677aec8b388ccb757785d229487ff30a7714ea468fb859fe3df9e28957"
     },
     "skills/motionsites-web-builder/references/techniques/type-and-text-motion.md": {
       "source": ".agents/skills/motionsites-web-builder/references/techniques/type-and-text-motion.md",
-      "sourceHash": "c1c8fedfe88ba0a85a1612ef3ae6f18909aac040e78dbd77451d548fd687bff7",
-      "outputHash": "c1c8fedfe88ba0a85a1612ef3ae6f18909aac040e78dbd77451d548fd687bff7"
+      "sourceHash": "8c3e7f1b2fa0b6b078e117e1145c8c7166e9dc883d2f71e5f1dd067607f82024",
+      "outputHash": "8c3e7f1b2fa0b6b078e117e1145c8c7166e9dc883d2f71e5f1dd067607f82024"
     },
     "skills/motionsites-web-builder/references/techniques/video-and-media.md": {
       "source": ".agents/skills/motionsites-web-builder/references/techniques/video-and-media.md",
-      "sourceHash": "6f3f003cdc4c237e97916ca4e9e099d8dfb9cb459fbea2c03a1fd3378ae41cfa",
-      "outputHash": "6f3f003cdc4c237e97916ca4e9e099d8dfb9cb459fbea2c03a1fd3378ae41cfa"
+      "sourceHash": "2bcd4f9aed7e15ff5bc59d499becf200bdeaec3dbbab58bda84d67553b2f2464",
+      "outputHash": "2bcd4f9aed7e15ff5bc59d499becf200bdeaec3dbbab58bda84d67553b2f2464"
     },
     "skills/motionsites-web-builder/SKILL.md": {
       "source": ".agents/skills/motionsites-web-builder/SKILL.md",
-      "sourceHash": "34b707c65b76552ea3a8e97671b6d3af9174c236daaff08c405ba573cc64d4af",
-      "outputHash": "bac1048d153ce0fe7def5eba05d5b8a0325f42ea0befae1946403681cdd6aaaa"
+      "sourceHash": "9870a7238689e817075de316a402898b04d6721ee80fa05e8d5a03f3af96135f",
+      "outputHash": "b1e5189c44a77449626e4acaceca9fb25d5f0e1ec224d43242149b73d59a572a"
     },
     "skills/move-37/LICENSE": {
       "source": ".agents/skills/move-37/LICENSE",
@@ -28973,8 +29005,8 @@
     },
     "skills/prompt-enhancer/SKILL.md": {
       "source": ".agents/skills/prompt-enhancer/SKILL.md",
-      "sourceHash": "5253393b4a827f7b4abfabfe53db9ec8781f1307b3dbd98e7ac2bfe4bac17d73",
-      "outputHash": "6e87ae16ad88ea89eb2f24bfc65e6a42cbc2ded25fb0389e52161da724b81fb3"
+      "sourceHash": "5650d61c9134b190f4401f248775c4422b50ab9ac3e976808032b1ab86e3331b",
+      "outputHash": "1cc6f3f346764a4ca3201dd55e755f6921672a29cfa617dfb1e4b66dcd840238"
     },
     "skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md": {
       "source": ".agents/skills/prompt-enhancer-backend/references/systems-correctness-vocabulary.md",
@@ -28993,8 +29025,8 @@
     },
     "skills/prompt-enhancer-frontend/SKILL.md": {
       "source": ".agents/skills/prompt-enhancer-frontend/SKILL.md",
-      "sourceHash": "343719e3bad6f2a2d0fa6b43dbdbfc30bcdf5173d931d93ff48041559d2a55af",
-      "outputHash": "c512aaf219f4c9be0bbc0ef85b4bffe7a9bf883578cf88d1777c37d6919c0ab7"
+      "sourceHash": "64a0203644f6c0f080405bb611510214f303af65f275b8b4a25342dd02b4aa36",
+      "outputHash": "9f4a99fbd43dd38e61b2e639c5e4f09a6d83a116298b974bf998e6c4103c1485"
     },
     "skills/python-patterns/SKILL.md": {
       "source": ".agents/skills/python-patterns/SKILL.md",
@@ -29443,8 +29475,8 @@
     },
     "skills/scrollytelling/references/patterns.md": {
       "source": ".agents/skills/scrollytelling/references/patterns.md",
-      "sourceHash": "5ea4e0846e38aa2c7d36878871d89dea8dee31c8a1d4d95cb8e62a2d62025527",
-      "outputHash": "5ea4e0846e38aa2c7d36878871d89dea8dee31c8a1d4d95cb8e62a2d62025527"
+      "sourceHash": "96436cf5ebd440103d9c1060a7d7b52654bde43e6f38380af50e1b426e3cb16f",
+      "outputHash": "96436cf5ebd440103d9c1060a7d7b52654bde43e6f38380af50e1b426e3cb16f"
     },
     "skills/scrollytelling/SKILL.md": {
       "source": ".agents/skills/scrollytelling/SKILL.md",
@@ -29796,6 +29828,16 @@
       "sourceHash": "59d6af76ff6055f8cd25f915f6cf8058a9b31aa2c6d3c4d5402188dac0e2345a",
       "outputHash": "59d6af76ff6055f8cd25f915f6cf8058a9b31aa2c6d3c4d5402188dac0e2345a"
     },
+    "skills/seo-audit/references/audit-checklist.md": {
+      "source": ".agents/skills/seo-audit/references/audit-checklist.md",
+      "sourceHash": "a08ab00c221b7276d21991e847f0339ddb10c3b6cce938433a5ae8b63b11e513",
+      "outputHash": "a08ab00c221b7276d21991e847f0339ddb10c3b6cce938433a5ae8b63b11e513"
+    },
+    "skills/seo-audit/references/findings-format.md": {
+      "source": ".agents/skills/seo-audit/references/findings-format.md",
+      "sourceHash": "68a0f13f12f1d424194ec82abaa78278cd83d2ef6b5c0493b63b6f202c0e4109",
+      "outputHash": "68a0f13f12f1d424194ec82abaa78278cd83d2ef6b5c0493b63b6f202c0e4109"
+    },
     "skills/seo-audit/references/health-index-rubric.md": {
       "source": ".agents/skills/seo-audit/references/health-index-rubric.md",
       "sourceHash": "7b74ffdca9053c245a0258b9968515d4f4c829fa1752da033f19c2d321985a59",
@@ -29803,8 +29845,8 @@
     },
     "skills/seo-audit/SKILL.md": {
       "source": ".agents/skills/seo-audit/SKILL.md",
-      "sourceHash": "c6152eb2d2d8ef4157cf5dd94091cca21edcb25ff9078b91c056aad7dd206dd7",
-      "outputHash": "2999dce3175c1f0a01ec4537659c9e840fc76368fbcbf1af9af3794a034cc309"
+      "sourceHash": "3f86b894c23db9cd0b1b4e530280ce84ffe6987a26dea1c73fd012eb5ab3f569",
+      "outputHash": "21fc91fc899fcc506fde0a57726b6d68ff2da096d5dc94a6a59f6695e61e9ad0"
     },
     "skills/spec-driven-delivery/SKILL.md": {
       "source": ".agents/skills/spec-driven-delivery/SKILL.md",
@@ -29813,8 +29855,8 @@
     },
     "skills/starting-brandnew/SKILL.md": {
       "source": ".agents/skills/starting-brandnew/SKILL.md",
-      "sourceHash": "347be1783ec4d524694da64bcbd13d011bfbfdcdfa0d4708bf976c97ae8906cb",
-      "outputHash": "44517efed8b1fa0e6c30fc1cbcb384335b974e7bfba5fa28cb72ad16571cda9f"
+      "sourceHash": "d97772095adda6ef3f757f4308d0844ef7992b0ba93ad5cffd48d37413d0a0f2",
+      "outputHash": "e7977ead453e836d3699d031ac29fd1591caaabde636c5e6c01e624568b7c1be"
     },
     "skills/starting-existing/SKILL.md": {
       "source": ".agents/skills/starting-existing/SKILL.md",
@@ -29883,8 +29925,8 @@
     },
     "skills/tailwind-patterns/SKILL.md": {
       "source": ".agents/skills/tailwind-patterns/SKILL.md",
-      "sourceHash": "8739f32154e362fc71539bf33d55c7d526edfd0b056ae9c3bbd422034b277a4f",
-      "outputHash": "4bac7197f76a8c6275306c5d86aa3bca0776997ad703aec08df98f0e4e1941f8"
+      "sourceHash": "f20938b1cea02a54c5ad4e717dd81c6fa8cd670dcff29b1c66b2417ed1c2f1ff",
+      "outputHash": "81d8efd488553f2f023119e28f77649067d8a02dc9aa78ad209d1f1e01241d90"
     },
     "skills/test-driven-development/SKILL.md": {
       "source": ".agents/skills/test-driven-development/SKILL.md",
@@ -29943,8 +29985,8 @@
     },
     "skills/ui-styling/references/shadcn-accessibility.md": {
       "source": ".agents/skills/ui-styling/references/shadcn-accessibility.md",
-      "sourceHash": "a22cd4ccf82b635b2b2c4f12416a0c4f7edcd825d219d6089450fa797a0d9511",
-      "outputHash": "a22cd4ccf82b635b2b2c4f12416a0c4f7edcd825d219d6089450fa797a0d9511"
+      "sourceHash": "e50b47d6c2c121036426dd340203e21ac46cade19313ae4767cad57feb9d2efe",
+      "outputHash": "e50b47d6c2c121036426dd340203e21ac46cade19313ae4767cad57feb9d2efe"
     },
     "skills/ui-styling/references/shadcn-components.md": {
       "source": ".agents/skills/ui-styling/references/shadcn-components.md",
@@ -29953,23 +29995,23 @@
     },
     "skills/ui-styling/references/shadcn-theming.md": {
       "source": ".agents/skills/ui-styling/references/shadcn-theming.md",
-      "sourceHash": "d17d641474221123ff0e0288043ca2f2dab3ac96908a19eed28d82f9e58865ed",
-      "outputHash": "d17d641474221123ff0e0288043ca2f2dab3ac96908a19eed28d82f9e58865ed"
+      "sourceHash": "fd3ec449828685100fd3ab9c216ee464ea2e0309fc1a8ade00660a558519e32b",
+      "outputHash": "fd3ec449828685100fd3ab9c216ee464ea2e0309fc1a8ade00660a558519e32b"
     },
     "skills/ui-styling/references/tailwind-customization.md": {
       "source": ".agents/skills/ui-styling/references/tailwind-customization.md",
-      "sourceHash": "4c5adeed6263a274f74f6eb2c816ca420fd6ef4f35683582988bacd404799afe",
-      "outputHash": "4c5adeed6263a274f74f6eb2c816ca420fd6ef4f35683582988bacd404799afe"
+      "sourceHash": "53fb5fe37cea8a7bc22bcba7f6067ca783183b5122de0b6f11aab02535329909",
+      "outputHash": "53fb5fe37cea8a7bc22bcba7f6067ca783183b5122de0b6f11aab02535329909"
     },
     "skills/ui-styling/references/tailwind-responsive.md": {
       "source": ".agents/skills/ui-styling/references/tailwind-responsive.md",
-      "sourceHash": "8d00ae620df26daea4623c7bf996d6e612e09d359305fcfa2b40cab757ed840c",
-      "outputHash": "8d00ae620df26daea4623c7bf996d6e612e09d359305fcfa2b40cab757ed840c"
+      "sourceHash": "2bc06a18ad296b753e47fd7f07165048405da1b6233058812e9ed53dfe1b3bdb",
+      "outputHash": "2bc06a18ad296b753e47fd7f07165048405da1b6233058812e9ed53dfe1b3bdb"
     },
     "skills/ui-styling/references/tailwind-utilities.md": {
       "source": ".agents/skills/ui-styling/references/tailwind-utilities.md",
-      "sourceHash": "aba1c40ef84f43beea142ae310371e332541f39d973df90a71f1854823effda1",
-      "outputHash": "aba1c40ef84f43beea142ae310371e332541f39d973df90a71f1854823effda1"
+      "sourceHash": "01f18bfd4b68a6a18442737dabbaa2c28efc1e143f7b7f12cb1e8e07976dcfb2",
+      "outputHash": "01f18bfd4b68a6a18442737dabbaa2c28efc1e143f7b7f12cb1e8e07976dcfb2"
     },
     "skills/ui-styling/scripts/requirements.txt": {
       "source": ".agents/skills/ui-styling/scripts/requirements.txt",
@@ -30008,8 +30050,8 @@
     },
     "skills/ui-styling/SKILL.md": {
       "source": ".agents/skills/ui-styling/SKILL.md",
-      "sourceHash": "016484a288872c4e85e75df6a4d3d3cc45ebb9a0c97d3af70afd9205b68ff793",
-      "outputHash": "378e7687605cf46afd6cc10dbf42628f1bddc295bae158c4723154f5ac4ffefd"
+      "sourceHash": "52f4a3787a1bd590d60db09f7aa4e1a072114eef4126f45080cf8de48294dcbc",
+      "outputHash": "60b91a10ea4eda7649702359c9b8a090529d4e418543916f81a0df20389b1c81"
     },
     "skills/unslop/agents/openai.yaml": {
       "source": ".agents/skills/unslop/agents/openai.yaml",
@@ -30268,13 +30310,13 @@
     },
     "CLAUDE.md": {
       "source": "AGENTS.md",
-      "sourceHash": "a55b9220266655a320e85dd58ac861f782900567e09d16f0c54bb8fe34721ea1",
+      "sourceHash": "2e33d45a7459e8c01ddba8931dcb452a9a69d7ee34bdb7408eaa4a72fb0b454e",
       "outputHash": "4bb5008f23f23f870d84515f97ef72c473f08611d1f49f986609c04057734e98"
     },
     "CLAUDE.designer.md": {
       "source": "AGENTS.md",
-      "sourceHash": "a55b9220266655a320e85dd58ac861f782900567e09d16f0c54bb8fe34721ea1",
-      "outputHash": "89c8399290d4c6d5d63fae64e892da6d48931aadce86496eb3730b0c2828172f"
+      "sourceHash": "2e33d45a7459e8c01ddba8931dcb452a9a69d7ee34bdb7408eaa4a72fb0b454e",
+      "outputHash": "31e83403288f4a6d3c5b275957d29f92994547300c312b5244cdf6e94cb317c9"
     }
   }
 }

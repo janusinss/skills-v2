@@ -55,7 +55,7 @@ Golden rule for every entrance: the **rest state is visible**. Hide only through
   <span class="in-blur" style="display:block;--d:420ms">second line</span>
 </h1>
 <p class="in-fade" style="--d:700ms">Supporting copy…</p>
-<a class="btn in-fade" style="--d:850ms" href="#">Primary action</a>
+<a class="btn in-fade" style="--d:850ms" href="/start">Primary action</a>
 ```
 `both` keeps elements hidden only during their delay; if animations never run, everything stays visible. Gate the sequence on fonts to avoid a re-layout mid-animation:
 ```css
@@ -74,7 +74,7 @@ const rise = (delay = 0) => ({
   animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
   transition: { duration: 1.1, delay, ease: [0.16, 1, 0.3, 1] },
 });
-<motion.h1 {...rise(0.25)}>…</motion.h1>
+<MotionConfig reducedMotion="user"><motion.h1 {...rise(0.25)}>…</motion.h1></MotionConfig>
 // lists: variants with custom index -> delay: i * 0.12
 ```
 **GSAP variant:** `gsap.timeline({defaults:{ease:'power3.out'}}).from('.name',{opacity:0,y:50,duration:1.2,delay:.1}).from('.blur-in',{opacity:0,y:20,filter:'blur(10px)',duration:1,stagger:.1},.3)`.
@@ -195,12 +195,15 @@ The word spans are created by the script, so without JS the headline simply show
 
 **Framer Motion variant**
 ```tsx
-{words.map((w, i) => (
-  <motion.span key={i} style={{ display: 'inline-block', marginRight: '0.28em' }}
-    initial={{ filter: 'blur(10px)', opacity: 0, y: 50 }}
-    animate={inView ? { filter: ['blur(10px)', 'blur(5px)', 'blur(0px)'], opacity: [0, 0.5, 1], y: [50, -5, 0] } : undefined}
-    transition={{ duration: 0.7, times: [0, 0.5, 1], ease: 'easeOut', delay: i * 0.1 }}>{w}</motion.span>
-))}
+// reducedMotion="user" keeps only the opacity change when the visitor asks for less motion
+<MotionConfig reducedMotion="user">
+  {words.map((w, i) => (
+    <motion.span key={i} style={{ display: 'inline-block', marginRight: '0.28em' }}
+      initial={{ filter: 'blur(10px)', opacity: 0, y: 50 }}
+      animate={inView ? { filter: ['blur(10px)', 'blur(5px)', 'blur(0px)'], opacity: [0, 0.5, 1], y: [50, -5, 0] } : undefined}
+      transition={{ duration: 0.7, times: [0, 0.5, 1], ease: 'easeOut', delay: i * 0.1 }}>{w}</motion.span>
+  ))}
+</MotionConfig>
 ```
 
 ---
@@ -226,7 +229,7 @@ The word spans are created by the script, so without JS the headline simply show
 </h1>
 ```
 ```css
-.mask-lines{margin:0;font:600 clamp(2rem,9vw,9rem)/.88 Inter,sans-serif;text-transform:uppercase;text-align:right;letter-spacing:-.02em}
+.mask-lines{margin:0;font:600 clamp(2rem,9vw,9rem)/.88 var(--font-body,system-ui),sans-serif;text-transform:uppercase;text-align:right;letter-spacing:-.02em}
 .ml{display:block;overflow:hidden;padding:.06em .15em .14em;margin:-.06em -.15em -.14em}
 .ml>span{display:block;animation:ml-up .7s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.4s + var(--i) * .14s)}
 @keyframes ml-up{from{transform:translateY(110%)}}
@@ -307,24 +310,23 @@ document.querySelectorAll('[data-split-text]').forEach((el) => {
 
 ## 5. Serif-italic accent words inside a headline
 
-**What / when:** One to three words of a headline switch to an italic display serif, a touch larger and in a muted tone. The headline gains a spoken emphasis and an editorial voice. One of the most reliable premium signals; use it whenever a headline has a natural key phrase.
+**What / when:** One to three words of a headline switch to an italic display serif, a touch larger and in a muted tone. The headline gains a spoken emphasis and an editorial voice. Use it only when the brief or `DESIGN.md` asks for it: a single italic word in a sans headline is now a common AI tell, and [anti-ai-slop](../../../anti-ai-slop/SKILL.md) rejects it as a default.
 
 **Premium parameters**
-- Sans base: Inter 500, `letter-spacing:-.045em`, `line-height:1.12`. Accent: Instrument Serif italic 400 at `1.08em` (serif x-height is smaller), `letter-spacing:-.03em`.
+- Sans base: a grotesk at 500, `letter-spacing:-.045em`, `line-height:1.12`. Accent: a serif with a true italic, 400 at `1.08em` (serif x-height is smaller), `letter-spacing:-.03em`.
 - Accent colour is **muted, not brighter**: `#9a9a9a` on black, `#6F6F6F` on white, or `rgba(255,255,255,.6–.8)`. A contrasting hue also works (deep green `#336443` with sage `#85AB8B`).
 - Inverse version: an all-serif headline (`line-height:.95`, `letter-spacing ≈ -.025em`) with the italic words greyed out.
 - Tone-only variant: no italics, just `<em class="not-italic">` in the muted foreground.
 - Optional sharpen-in: the accent starts at `opacity .35, blur(4px)` and focuses over 1.2 s after its line lands (.72 s).
-- Pairings: Inter + Instrument Serif; Poppins + Source Serif 4 italic; Barlow body with an all-italic Instrument Serif display; Playfair Display italic as the accent.
+- Pairings: take both faces from `DESIGN.md`; pick a serif with a true italic.
 
 **Implementation**
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <h1 class="mixed">Ship <em>calmer software</em><br>in half the time.</h1>
 ```
 ```css
-.mixed{font:500 clamp(36px,4.4vw,76px)/1.12 Inter,system-ui,sans-serif;letter-spacing:-.045em;color:#fff;text-align:center}
-.mixed em{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:1.08em;
+.mixed{font:500 clamp(36px,4.4vw,76px)/1.12 var(--font-body,system-ui),sans-serif;letter-spacing:-.045em;color:#fff;text-align:center;text-wrap:balance}
+.mixed em{font-family:var(--font-accent,Georgia),serif;font-style:italic;font-weight:400;font-size:1.08em;
   letter-spacing:-.03em;color:#9a9a9a;animation:em-sharpen 1.2s cubic-bezier(.16,1,.3,1) .72s both}
 @keyframes em-sharpen{from{opacity:.35;filter:blur(4px)}}
 @media (prefers-reduced-motion:reduce){.mixed em{animation:none}}
@@ -353,7 +355,7 @@ document.querySelectorAll('[data-split-text]').forEach((el) => {
 @media (prefers-reduced-motion:reduce){.text-shine{animation:none;background-position:30% center}}
 ```
 ```html
-<h1 style="font:600 clamp(40px,7vw,72px)/.9 Inter,sans-serif;letter-spacing:-.025em">Your workflow.<br><span class="text-shine">Reimagined</span></h1>
+<h1 style="font:600 clamp(40px,7vw,72px)/.9 var(--font-body,system-ui),sans-serif;letter-spacing:-.025em">Your workflow.<br><span class="text-shine">Reimagined</span></h1>
 ```
 Keep `color:transparent` together with `-webkit-text-fill-color` (engines differ). Theme `::selection` so selected gradient text stays readable.
 
@@ -461,11 +463,11 @@ document.querySelectorAll('[data-scramble-hover]').forEach((el) => scrambleOnHov
 .replies{display:flex;flex-wrap:wrap;row-gap:4px;opacity:0;transform:translateY(8px);transition:opacity .4s ease,transform .4s ease}
 .replies.is-in{opacity:1;transform:none}
 .reply{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;border-radius:999px;cursor:pointer;
-  background:#fff;color:#000;border:1px solid rgba(0,0,0,.1);font-size:clamp(13px,1.2vw,15px);
+  background:#fff;color:#0a0a0b;border:1px solid rgba(0,0,0,.1);font-size:clamp(13px,1.2vw,15px);
   padding:.3em 1.25em;margin:0 .2em .4em;transition:background-color .2s,color .2s}
-.reply:hover{background:#000;color:#fff}
+.reply:hover{background:#0a0a0b;color:#fff}
 .reply--outline{background:transparent;color:#fff;border-color:#fff}
-.reply--outline:hover{background:#fff;color:#000}
+.reply--outline:hover{background:#fff;color:#0a0a0b}
 @media (prefers-reduced-motion:reduce){.tw__caret{animation:none}}
 ```
 ```js
@@ -505,7 +507,7 @@ document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('clic
 
 ## 9. Rotating word slot (zero-reflow)
 
-**What / when:** One word inside a sentence cycles through alternatives ("A ___ based in …"), set in an italic serif accent. Also used for the cycling word in a preloader. Adds personality without extra copy.
+**What / when:** One word inside a sentence cycles through alternatives ("A ___ based in …"), set in the page's accent face. Also used for the cycling word in a preloader. Adds personality without extra copy.
 
 **Premium parameters:** interval **2 s** (sentence) / **900 ms** (preloader); enter `opacity 0, translateY(8px)` → rest in **0.4 s ease-out**, exit upward (preloader travels ±20 px). All words are stacked in one grid cell, so the slot is as wide as the longest word and the sentence never reflows.
 
@@ -516,7 +518,7 @@ document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('clic
 </span><span class="sr-only">designer, developer, founder and writer</span> based somewhere nice.</p>
 ```
 ```css
-.rotator{display:inline-grid;vertical-align:bottom;font-family:'Instrument Serif',serif;font-style:italic}
+.rotator{display:inline-grid;vertical-align:bottom;font-family:var(--font-accent,inherit);font-style:italic}
 .rotator>span{grid-area:1/1;justify-self:center;opacity:0;transform:translateY(8px);transition:opacity .4s ease-out,transform .4s ease-out}
 .rotator>span.is-active{opacity:1;transform:none}
 .rotator>span.is-leaving{opacity:0;transform:translateY(-8px)}
@@ -668,7 +670,7 @@ Scattered words:
 </section>
 ```
 ```css
-.scatter{position:relative;height:100vh;height:100dvh;overflow:hidden;background:#000;color:#fff}
+.scatter{position:relative;height:100vh;height:100dvh;overflow:hidden;background:#0a0a0b;color:#fff}
 .scatter__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .scatter h1{margin:0;font:inherit}
 .scatter__w{position:absolute;margin:0;font-size:14vw;font-weight:500;line-height:.95;letter-spacing:-.04em}
@@ -784,7 +786,7 @@ Counter preloader:
 </div>
 ```
 ```css
-.loader{position:fixed;inset:0;z-index:9999;background:#0a0a0a;color:#f5f5f5;transition:opacity .6s ease,visibility .6s}
+.loader{position:fixed;inset:0;z-index:100;background:#0a0a0a;color:#f5f5f5;transition:opacity .6s ease,visibility .6s}
 .loader.is-done{opacity:0;visibility:hidden}
 .loader__eyebrow{position:absolute;top:32px;left:32px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#888}
 .loader__word{position:absolute;inset:0;display:grid;place-items:center;opacity:.8;font:italic 400 clamp(2.25rem,6vw,4.5rem)/1 'Instrument Serif',serif}

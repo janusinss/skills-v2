@@ -36,6 +36,7 @@ Wait for the answer before running installation. Modes are partitioned cleanly v
   - **Agents (`6` lean subagents)**: `explorer`, `architect`, `code-reviewer`, `agent-evaluator`, `build-resolver`, `e2e-runner`.
   - **Skills, Rules & Resources**: `45` cross-edition skills (`47` in AGY including `nano-banana-assets` & `nano-banana-parallax`; `49` in Codex including `$swarm`, `$frontend`, `$ui-always`, `$motion`; `20` shared + `25` Designer-only including `starting-brandnew`, `starting-existing`, and `seo-audit`), creative rules (`4` ongoing / `5` incl. `install.md`: `frontend.md`, `UI_Always.md`, `MOTION.md`, plus shared `swarm.md`), and `resources/creative-libraries/` (`interaction-catalog.md`, Lenis, GSAP). Zero backend, pentest, Harness, or `learned-invariants.md` files.
   - **Policy & Commands**: Designer `AGENTS.md`/`CLAUDE.md` (`.codex/AGENTS.designer.md` / `.claude/CLAUDE.designer.md` with 4-Stage Creative Web Delivery Loop) and `7` Claude commands (`4` shared + `3` Designer-only: `/frontend`, `/ui-always`, `/motion`).
+- **Photo Library (`--photos full|lite|none`)**: Designer installs copy the bundled photographs into the target. `full` (default) is `537` files, about `66 MB`; `lite` keeps one size of each selected frame, `246` files, about `17 MB`; `none` skips them. On `--resume`, photos are opt-in: pass `--photos full|lite` to add or upgrade them. A tier already chosen for the project is kept.
 - **No Hooks Opt-Out (`--no-hooks`)**: Skips active `hooks.json` / `.claude/settings.json` hook installation and disables `.git/hooks/pre-commit`.
 
 ## Identify the source and target
@@ -61,7 +62,7 @@ node install.mjs --edition claude --mode harness --target "C:/Projects/my-projec
 node install.mjs --edition claude --mode designer --target "C:/Projects/my-project" --profile all
 ```
 
-Supported flags: `--edition agy|codex|claude`, `--mode harness|designer` (`normal` alias supported), `--target <absolute-dir>`, `--profile <name>` (Codex/Claude), `--no-hooks`, `--dry-run`, `--resume`.
+Supported flags: `--edition agy|codex|claude`, `--mode harness|designer` (`normal` alias supported), `--target <absolute-dir>`, `--profile <name>` (Codex/Claude), `--photos full|lite|none` (Designer mode), `--no-hooks`, `--dry-run`, `--resume`.
 
 ## GPT / CODEX
 

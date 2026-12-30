@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundleRoot, sourceRoot, repoRoot, filesIn, assertNoSymlinkAncestors, within, sha256, slash, json, verifyBundleFiles } from './lib.mjs';
 import { planGitignore, applyGitignore } from './gitignore.mjs';
+import { normalizePhotos } from '../photo-library.mjs';
 
 export function resolveTarget(target, root = bundleRoot) {
   if (!target || !path.isAbsolute(target)) throw new Error('--target must be an absolute project directory');
@@ -296,10 +297,11 @@ export function parseArgs(args) {
   const options = {};
   for (let index = 0; index < args.length; index++) {
     const value = args[index];
-    if (value === '--target' || value === '--profile' || value === '--mode') {
+    if (value === '--target' || value === '--profile' || value === '--mode' || value === '--photos') {
       if (!args[index + 1] || args[index + 1].startsWith('--')) throw new Error(`${value} requires a value`);
       const nextValue = args[++index];
       if (value === '--mode') options.mode = normalizeMode(nextValue);
+      else if (value === '--photos') options.photos = normalizePhotos(nextValue);
       else options[value.slice(2)] = nextValue;
     } else if (value === '--dry-run') options.dryRun = true;
     else if (value === '--include-hooks') options.includeHooks = true;

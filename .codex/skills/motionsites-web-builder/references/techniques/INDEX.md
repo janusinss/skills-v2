@@ -4,9 +4,9 @@
 
 ## How to choose a signature
 
-Pick **one signature technique per page**: the single idea the page will be remembered for (a real 3D object, a scrubbed film, a giant word behind a cut-out, a pinned cinematic stage). Then add **2–4 supporting techniques** that stay quiet: an entrance (blur-rise), one material (liquid glass), one type move (a serif accent), and a reveal for the sections below. **Never stack five effects** in one viewport; if two techniques compete for the same attention (spotlight + magnet + parallax), cut one. Allow at most **one heavy** technique per page and let the media or the signature carry the motion: everything else should feel inevitable, not busy. Typical sets:
-- **Cinematic video hero:** background video layer + edge-blend scrim + liquid glass + blur-rise + serif accent.
-- **Product object:** 3D model hero + floating pill nav + blur-rise + count-up stats.
+Pick **one signature technique per page**: the single idea the page will be remembered for (a real 3D object, a scrubbed film, a giant word behind a cut-out, a pinned cinematic stage). Then add **2–4 supporting techniques** that stay quiet: an entrance (blur-rise), one material, one type move, and a reveal for the sections below. **Never stack five effects** in one viewport; if two techniques compete for the same attention (spotlight + magnet + parallax), cut one. Allow at most **one heavy** technique per page and let the media or the signature carry the motion: everything else should feel inevitable, not busy. Typical sets:
+- **Cinematic video hero:** background video layer + edge-blend scrim + blur-rise + one material finish.
+- **Product object:** 3D model hero + studio lighting + a masked entrance + a scroll-linked detail view.
 - **Editorial portfolio:** giant display type + split-text entrance + magnetic hover + scroll-linked word reveal + stacking cards.
 
 ## Techniques
@@ -31,11 +31,11 @@ Pick **one signature technique per page**: the single idea the page will be reme
 | Animated gradient border ring | surfaces-and-buttons.md | One CTA must pull the eye without changing the layout | light |
 | Media card hover (icon-to-label pill, zoom, veil) | surfaces-and-buttons.md | Case-study and work grids | light |
 | Texture overlays (grain, noise type, halftone, dot grid) | surfaces-and-buttons.md | Flat colour, gradients or video banding look too digital | light |
-| Staggered blur-rise load choreography | type-and-text-motion.md | Every hero entrance (the default) | light |
+| Staggered blur-rise load choreography | type-and-text-motion.md | A hero whose parts should arrive in reading order | light |
 | Fail-safe entrance system with a motion vocabulary | type-and-text-motion.md | Rich single-file choreography that must never leave a blank page | light |
 | Word-by-word blur-in headline | type-and-text-motion.md | A big italic-serif headline over video should "exhale" in | light |
 | Split-text entrances (masked lines/words, char cascade) | type-and-text-motion.md | Giant display words or stacked statements rising out of a slot | light |
-| Serif-italic accent words | type-and-text-motion.md | Almost any headline with a natural key phrase | light |
+| Serif-italic accent words | type-and-text-motion.md | Only when the brief or `DESIGN.md` asks for it | light |
 | Gradient-clipped text (metallic, shine sweep) | type-and-text-motion.md | Name-as-hero metal type, or one "magic" word in a headline | light |
 | Scramble / decode text | type-and-text-motion.md | AI, tech or sci-fi brands with monospace type | light |
 | Typewriter with zero-reflow caret + depth-of-field lead-in | type-and-text-motion.md | An assistant/persona voice or a typed contact headline | light |

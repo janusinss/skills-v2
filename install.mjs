@@ -21,6 +21,7 @@ import {
 import { applyGitignore } from './tools/codex/gitignore.mjs';
 import { installBundle as installCodexBundle, setupAgentBrowser } from './tools/codex/install.mjs';
 import { installBundle as installClaudeBundle } from './tools/claude/install.mjs';
+import { installPhotoLibrary, normalizePhotos } from './tools/photo-library.mjs';
 
 const modesPath = path.join(repoRoot, 'tools', 'modes.json');
 const modeConfig = JSON.parse(fs.readFileSync(modesPath, 'utf8'));
@@ -660,6 +661,10 @@ export function installAgy(options, execute = spawnSync) {
     manifest = updated;
   }
 
+  const photoSetup = installPhotoLibrary({ target: destination, dataDir: '.agents', manifestPath, manifest, photos: options.photos, resume: Boolean(options.resume), dryRun: Boolean(options.dryRun) });
+  manifest = photoSetup.manifest;
+  const photos = photoSetup.photos;
+
   if (options.dryRun || manifest.setup?.status === 'complete') {
     return {
       edition: 'agy',
@@ -668,6 +673,7 @@ export function installAgy(options, execute = spawnSync) {
       hookSet: installedHookSet,
       files: Object.keys(manifest.files).length + 2,
       gitignore,
+      photos,
       dryRun: Boolean(options.dryRun),
       setup: manifest.setup?.status || 'pending'
     };
@@ -725,6 +731,7 @@ export function installAgy(options, execute = spawnSync) {
       hookSet: completed.hookSet || installedHookSet,
       files: Object.keys(completed.files).length + 2,
       gitignore,
+      photos,
       dryRun: false,
       setup: completed.setup
     };
@@ -737,11 +744,12 @@ export function parseArgs(args) {
   const options = {};
   for (let index = 0; index < args.length; index++) {
     const value = args[index];
-    if (value === '--edition' || value === '--mode' || value === '--target' || value === '--profile') {
+    if (value === '--edition' || value === '--mode' || value === '--target' || value === '--profile' || value === '--photos') {
       if (!args[index + 1] || args[index + 1].startsWith('--')) throw new Error(`${value} requires a value`);
       const nextValue = args[++index];
       if (value === '--edition') options.edition = normalizeEdition(nextValue);
       else if (value === '--mode') options.mode = normalizeMode(nextValue);
+      else if (value === '--photos') options.photos = normalizePhotos(nextValue);
       else options[value.slice(2)] = nextValue;
     } else if (value === '--no-hooks') {
       options.includeHooks = false;
@@ -784,6 +792,7 @@ Options:
   --mode <harness|designer>      Hook & policy mode: harness (pure engineering harness hooks + git pre-commit + engineering rules/skills + 10 agents, default) or designer (pure creative UI/UX hooks + creative rules/skills/resources + 6 agents; alias: normal)
   --target <absolute-dir>        Target project directory
   --profile <name>               Profile for codex/claude (all, minimal, frontend, backend, security, fullstack)
+  --photos <full|lite|none>      Designer photo library: full (default, ~66 MB), lite (1200px only, ~17 MB), or none; opt-in with --resume
   --no-hooks                     Disable all active hooks
   --dry-run                      Preview without writing files or installing dependencies
   --resume                       Resume an incomplete installation or update .gitignore

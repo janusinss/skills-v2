@@ -40,7 +40,7 @@ Hero compositions, navigation, menus, proof elements, carousels and other compon
 @media (max-width:900px){.hero{padding:20px 20px 64px}.stats-foot{flex-direction:column;gap:16px;padding:0 20px max(28px,env(safe-area-inset-bottom))}}
 
 /* D. Swiss corner layout */
-.swiss{min-height:100dvh;display:flex;flex-direction:column;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#000}
+.swiss{min-height:100dvh;display:flex;flex-direction:column;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:#0a0a0b}
 .swiss-stats{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:clamp(20px,4vw,40px);padding:32px clamp(20px,4vw,48px);text-align:right}
 .swiss-stats .num{font-size:clamp(1.5rem,5vw,3.5rem);letter-spacing:-.02em;line-height:1}
 .swiss-stats .num .plus{font-size:.5em;vertical-align:top;color:var(--accent,#5E0ED7)}
@@ -58,7 +58,7 @@ Hero compositions, navigation, menus, proof elements, carousels and other compon
   border-radius:48px;background:#fff;border:1px solid rgb(226 232 240/.5);box-shadow:0 40px 100px -20px rgba(0,0,0,.03)}
 .frame>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.05);pointer-events:none}
 .frame-copy{position:relative;z-index:20;max-width:560px;padding:clamp(48px,5vw,64px) clamp(32px,5vw,64px) 0}
-.frame-copy h1{margin:0;font:500 clamp(42px,4vw,56px)/1.05 Outfit,Inter,sans-serif;letter-spacing:-.03em;color:#0a1b33}
+.frame-copy h1{margin:0;font:500 clamp(42px,4vw,56px)/1.05 Outfit,var(--font-body,system-ui),sans-serif;letter-spacing:-.03em;color:#0a1b33}
 .frame-copy p{font-size:15px;line-height:1.6;color:#64748b}
 
 /* G. Split glass panel */
@@ -157,9 +157,9 @@ Height-query token sets (alternative or complement):
 **Implementation**
 ```html
 <header class="topbar">
-  <a class="logo-disc liquid-glass" href="#" aria-label="Home">a</a>
+  <a class="logo-disc liquid-glass" href="/" aria-label="Home">a</a>
   <nav class="nav-pill liquid-glass" aria-label="Primary">
-    <a href="#" aria-current="page">Home</a><a href="#">Work</a><a href="#">Studio</a><a href="#">Journal</a>
+    <a href="/" aria-current="page">Home</a><a href="/work">Work</a><a href="/studio">Studio</a><a href="/journal">Journal</a>
     <a class="nav-cta" href="#start">Start a project <span aria-hidden="true">↗</span></a>
   </nav>
   <span class="topbar-spacer" aria-hidden="true"></span>
@@ -171,14 +171,14 @@ Height-query token sets (alternative or complement):
   font:italic 400 24px/1 'Instrument Serif',serif}
 .nav-pill{display:flex;align-items:center;gap:2px;padding:6px;border-radius:999px}
 .nav-pill a{padding:8px 12px;border-radius:999px;font:500 14px/1 system-ui,sans-serif;color:rgb(255 255 255/.9);text-decoration:none}
-.nav-pill .nav-cta{margin-left:4px;padding:8px 14px;background:#fff;color:#000;white-space:nowrap}
+.nav-pill .nav-cta{margin-left:4px;padding:8px 14px;background:#fff;color:#0a0a0b;white-space:nowrap}
 .topbar-spacer{justify-self:end;width:48px;height:48px}
 @media (max-width:767px){.nav-pill{display:none}}
 
 /* (c) three-dot active indicator on a white pill */
 .nav-white{display:flex;align-items:center;justify-content:space-around;height:clamp(44px,5.2vw,48px);max-width:430px;flex:1;padding:4px 8px;
   border-radius:999px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.16)}
-.nav-white a{position:relative;padding:10px 12px;color:#2e2e2e;opacity:.5;text-decoration:none;font:500 clamp(13px,1.4vw,15px)/1 Inter,sans-serif;letter-spacing:-.01em;transition:opacity .2s}
+.nav-white a{position:relative;padding:10px 12px;color:#2e2e2e;opacity:.5;text-decoration:none;font:500 clamp(13px,1.4vw,15px)/1 var(--font-body,system-ui),sans-serif;letter-spacing:-.01em;transition:opacity .2s}
 .nav-white a:hover{opacity:.75}
 .nav-white a[aria-current=page]{opacity:1}
 .nav-white a[aria-current=page]::after{content:"";position:absolute;left:50%;bottom:5px;width:3px;height:3px;border-radius:50%;
@@ -189,12 +189,12 @@ Height-query token sets (alternative or complement):
   background:rgb(255 255 255/.9);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);
   border:1px solid rgb(226 232 240/.4);box-shadow:0 12px 40px rgba(0,0,0,.08);animation:dock-in .7s cubic-bezier(.22,1,.36,1) .5s both}
 @keyframes dock-in{from{opacity:0;transform:translateY(16px)}}
-.dock a{padding:8px 14px;font:600 12px/1 Inter,sans-serif;color:#64748b;text-decoration:none}
+.dock a{padding:8px 14px;font:600 12px/1 var(--font-body,system-ui),sans-serif;color:#64748b;text-decoration:none}
 .dock a:hover{color:#0a1b33}
 .dock .dock-cta{background:#fff;color:#0a1b33;border:1px solid rgb(226 232 240/.6);border-radius:999px;box-shadow:0 1px 2px rgb(0 0 0/.05)}
 
 /* (e) editorial text nav */
-.nav-text{display:flex;font-size:23px;color:#000}
+.nav-text{display:flex;font-size:23px;color:#0a0a0b}
 .nav-text a{color:inherit;text-decoration:none;transition:opacity .2s}
 .nav-text a:hover{opacity:.6}
 .nav-text .sep{opacity:.4;white-space:pre}
@@ -209,22 +209,22 @@ Height-query token sets (alternative or complement):
 **What / when:** The nav is part of the show: a 48 px glass square with a hamburger springs open sideways into a ~290 px capsule revealing 2–4 links, while the logo sits in its own glass pill beside it and a solid CTA pill sits right. For minimal heroes where a full link row would be noise.
 
 **Premium parameters**
-- Capsule 48 px tall, radius 14 px, `rgba(255,255,255,.15)` + `blur(12px)`; width `48 → 290px` with a spring (stiffness 350, damping 28 ≈ `cubic-bezier(.34,1.25,.64,1)` over ~0.55 s).
-- The toggle shrinks `48 → 36px`, radius `14 → 11px`, and gains `rgba(255,255,255,.1)`; links fade and slide `x 15 → 0` after ~120 ms.
+- Capsule 48 px tall, radius 14 px, `rgba(255,255,255,.15)` + `blur(12px)`; revealed `48 → 290px` with a `clip-path` spring (stiffness 350, damping 28 ≈ `cubic-bezier(.34,1.25,.64,1)` over ~0.55 s).
+- The toggle scales `48 → 36px` and gains `rgba(255,255,255,.1)`; links fade and slide `x 15 → 0` after ~120 ms.
 - Compact 3-bar icon: `18×12` box, 1.5 px bars, open offsets `±5.25px` + `±45deg`, slight overshoot.
-- Mobile: everything 36 px / radius 10 px; the logo pill collapses to width 0 while the capsule takes 100 %, or switch to the bottom sheet in technique 5.
+- Mobile: everything 44 px / radius 12 px; the logo and CTA step aside while the open capsule takes the full width, or switch to the bottom sheet in technique 5.
 
 **Implementation**
 ```html
 <nav class="capnav" aria-label="Primary">
-  <a class="cap cap--logo" href="#">Brand</a>
+  <a class="cap cap--logo" href="/">Brand</a>
   <div class="cap cap--menu" data-open="false">
     <button class="cap__toggle" aria-expanded="false" aria-controls="cap-links" aria-label="Menu">
       <span class="cap__bars" aria-hidden="true"><i></i><i></i><i></i></span>
     </button>
     <div class="cap__links" id="cap-links"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></div>
   </div>
-  <a class="cap-cta" href="#">Get started</a>
+  <a class="cap-cta" href="/start">Get started</a>
 </nav>
 ```
 ```css
@@ -233,17 +233,17 @@ Height-query token sets (alternative or complement):
   background:rgba(255,255,255,.15);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .cap--logo{padding:0 20px;font-size:16px;font-weight:500;letter-spacing:-.02em;text-decoration:none;transition:transform .2s,background .2s}
 .cap--logo:hover{transform:scale(1.02);background:rgba(255,255,255,.22)}
-.cap--menu{width:48px;overflow:hidden;transition:width .55s cubic-bezier(.34,1.25,.64,1)}
-.cap--menu[data-open="true"]{width:290px}
+.cap--menu{flex:1 1 290px;min-width:48px;max-width:290px;clip-path:inset(0 calc(100% - 48px) 0 0 round 14px);transition:clip-path .55s cubic-bezier(.34,1.25,.64,1)}
+.cap--menu[data-open="true"]{clip-path:inset(0 0 0 0 round 14px)}
 .cap__toggle{flex:none;width:48px;height:48px;border:0;border-radius:14px;background:transparent;color:inherit;display:grid;place-items:center;
-  cursor:pointer;transition:width .3s,height .3s,border-radius .3s,background .3s,margin .3s}
-.cap--menu[data-open="true"] .cap__toggle{width:36px;height:36px;border-radius:11px;margin-left:6px;background:rgba(255,255,255,.1)}
+  cursor:pointer;transition:transform .3s,background .3s}
+.cap--menu[data-open="true"] .cap__toggle{transform:scale(.75);background:rgba(255,255,255,.1)}
 .cap__links{display:flex;gap:20px;padding:0 20px;white-space:nowrap;opacity:0;transform:translateX(15px);visibility:hidden;
   transition:opacity .3s,transform .3s,visibility 0s .3s}
 .cap--menu[data-open="true"] .cap__links{opacity:1;transform:none;visibility:visible;transition-delay:.12s,.12s,0s}
 .cap__links a{color:rgba(255,255,255,.85);text-decoration:none;font-size:16px}
 .cap__links a:hover{color:#fff}
-.cap-cta{margin-left:auto;height:48px;display:inline-flex;align-items:center;padding:0 24px;border-radius:999px;background:#fff;color:#000;
+.cap-cta{margin-left:auto;height:48px;display:inline-flex;align-items:center;flex:none;white-space:nowrap;padding:0 24px;border-radius:999px;background:#fff;color:#0a0a0b;
   text-decoration:none;transition:transform .2s,background .2s}
 .cap-cta:hover{transform:scale(1.03);background:#e2e2e6}
 .cap__bars{position:relative;width:18px;height:12px}
@@ -252,8 +252,8 @@ Height-query token sets (alternative or complement):
 [aria-expanded="true"] .cap__bars i:nth-child(1){transform:translateY(5.25px) rotate(45deg)}
 [aria-expanded="true"] .cap__bars i:nth-child(2){opacity:0;transform:scaleX(0)}
 [aria-expanded="true"] .cap__bars i:nth-child(3){transform:translateY(-5.25px) rotate(-45deg)}
-@media (max-width:640px){.cap,.cap__toggle,.cap-cta{height:36px}.cap,.cap__toggle{border-radius:10px}.cap__toggle{width:36px}
-  .cap--menu{width:36px}.capnav:has(.cap--menu[data-open="true"]) .cap--logo{display:none}.cap--menu[data-open="true"]{width:100%}}
+@media (max-width:640px){.cap,.cap__toggle,.cap-cta{height:44px}.cap,.cap__toggle{border-radius:12px}.cap__toggle{width:44px}.cap-cta{padding:0 16px}
+  .cap--menu{min-width:44px;clip-path:inset(0 calc(100% - 44px) 0 0 round 12px)}.capnav:has(.cap--menu[data-open="true"]) :is(.cap--logo,.cap-cta){display:none}.cap--menu[data-open="true"]{max-width:none}}
 @media (prefers-reduced-motion:reduce){.cap--menu,.cap__links,.cap__bars i{transition-duration:.01s}}
 ```
 ```js
@@ -353,7 +353,7 @@ body.menu-open{overflow:hidden}
 <div class="sheet" id="mobile-menu">
   <div class="sheet__backdrop" data-menu-close></div>
   <div class="sheet__panel" role="dialog" aria-modal="true" aria-label="Menu">
-    <a href="#" style="--i:0">Projects</a><a href="#" style="--i:1">Studio</a><a href="#" style="--i:2">Journal</a>
+    <a href="/projects" style="--i:0">Projects</a><a href="/studio" style="--i:1">Studio</a><a href="/journal" style="--i:2">Journal</a>
   </div>
 </div>
 ```
@@ -373,9 +373,8 @@ body.menu-open{overflow:hidden}
 **2-line burger** (light pages):
 ```css
 .burger2{display:flex;flex-direction:column;align-items:flex-end;gap:6px;background:none;border:0;padding:8px;cursor:pointer}
-.burger2 i{display:block;width:32px;height:1.5px;background:#000;transition:width .3s,transform .3s}
-.burger2:hover i:first-child{width:24px}.burger2:hover i:last-child{width:40px}
-[aria-expanded="true"].burger2 i{width:32px}
+.burger2 i{display:block;width:32px;height:1.5px;background:#000;transition:transform .3s}
+.burger2:hover i:first-child{transform:translateX(4px) scaleX(.75)}.burger2:hover i:last-child{transform:translateX(-4px) scaleX(1.25)}
 [aria-expanded="true"].burger2 i:first-child{transform:translateY(3.75px) rotate(45deg)}
 [aria-expanded="true"].burger2 i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
 ```
@@ -405,14 +404,14 @@ body.menu-open{overflow:hidden}
 .trust{--s:clamp(36px,4.5vw,42px);display:inline-flex;align-items:center;margin-bottom:clamp(16px,2.5vh,26px)}
 .coin{position:relative;width:var(--s);height:var(--s);flex:none;border-radius:50%;padding:5px;
   background:#28282a;border:1px solid rgba(255,255,255,.4);transition:transform .35s cubic-bezier(.22,1,.36,1)}
-.coin>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:#111;font:700 calc(var(--s) * .34)/1 Inter,sans-serif}
+.coin>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;color:#111;font:700 calc(var(--s) * .34)/1 var(--font-body,system-ui),sans-serif}
 .coin+.coin{margin-left:calc(var(--s) * -.42)}
 .coin:nth-child(1){z-index:1}.coin:nth-child(2){z-index:2}.coin:nth-child(3){z-index:4}
 .trust:hover .coin:nth-child(1),.trust:hover .coin:nth-child(3){transform:translateY(-2px)}
 .trust:hover .coin:nth-child(2){transform:translateY(-4px)}
 .trust-pill{position:relative;z-index:3;display:inline-flex;align-items:center;height:var(--s);
   margin-left:calc(var(--s) * -.42);padding:0 16px 0 calc(var(--s) * .58);border-radius:999px;
-  background:#28282a;border:1px solid rgba(255,255,255,.4);color:#c4c2c3;font:500 clamp(12px,1.4vw,13.5px)/1 Inter,sans-serif;white-space:nowrap}
+  background:#28282a;border:1px solid rgba(255,255,255,.4);color:#c4c2c3;font:500 clamp(12px,1.4vw,13.5px)/1 var(--font-body,system-ui),sans-serif;white-space:nowrap}
 @media (max-width:420px){.trust{--s:34px}}
 ```
 
@@ -452,14 +451,14 @@ body.menu-open{overflow:hidden}
 .chips legend{padding:0;font-size:24px;font-weight:500;letter-spacing:-.02em;margin-bottom:8px}
 .hint{margin:0 0 32px;color:#738273}
 .chip-row{display:flex;flex-wrap:wrap;gap:10px}
-.chip{display:inline-flex;align-items:center;padding:10px 20px;border-radius:999px;cursor:pointer;font:500 15px/1 Inter,sans-serif;
+.chip{display:inline-flex;align-items:center;padding:10px 20px;border-radius:999px;cursor:pointer;font:500 15px/1 var(--font-body,system-ui),sans-serif;
   background:#fff;color:#1C2E1E;border:1px solid #F1F3F1;transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s,transform .15s}
 .chip:hover{background:rgb(241 243 241/.55)}
 .chip:active{transform:scale(.96)}
 .chip[aria-pressed=true]{background:#1C2E1E;color:#fff;border-color:#1C2E1E;box-shadow:0 4px 6px -1px rgb(2 44 34/.05)}
 .chip .check{width:0;height:14px;margin-left:0;opacity:0;transform:scale(0) rotate(-45deg);
   fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
-  transition:width .35s cubic-bezier(.34,1.56,.64,1),margin-left .35s cubic-bezier(.34,1.56,.64,1),opacity .2s ease,transform .45s cubic-bezier(.34,1.56,.64,1)}
+  transition:opacity .2s ease,transform .45s cubic-bezier(.34,1.56,.64,1)}
 .chip[aria-pressed=true] .check{width:14px;margin-left:8px;opacity:1;transform:none}
 .summary{margin-top:20px}
 .summary-empty{margin:0;font-size:12px;font-style:italic;opacity:.5}
@@ -512,7 +511,7 @@ body.menu-open{overflow:hidden}
   </div>
   <div class="app-body">
     <aside class="app-side">
-      <button class="app-compose">✦ Compose</button>
+      <button type="button" class="app-compose">Compose</button>
       <a class="app-nav is-active">Inbox <b>12</b></a><a class="app-nav">Starred <b>3</b></a><a class="app-nav">Sent</a>
     </aside>
     <section class="app-list">
@@ -520,7 +519,7 @@ body.menu-open{overflow:hidden}
       <!-- 5 more rows -->
     </section>
     <article class="app-reader">
-      <div class="ai-summary"><b>✦ Summary</b> Three decisions need your input; the rest is informational.</div>
+      <div class="ai-summary"><b>Summary</b> Three decisions need your input; the rest is informational.</div>
       <p>Hi all, a quick summary of the quarter…</p>
     </article>
   </div>
@@ -534,7 +533,7 @@ body.menu-open{overflow:hidden}
 .app-title{position:absolute;left:50%;translate:-50% 0;font-size:12px;color:rgb(255 255 255/.5)}
 .app-body{display:grid;grid-template-columns:3fr 4fr 5fr;height:520px}
 .app-side{padding:16px;background:rgb(0 0 0/.3);border-right:1px solid rgb(255 255 255/.1);display:flex;flex-direction:column;gap:4px}
-.app-compose{margin-bottom:12px;padding:8px 12px;border:0;border-radius:8px;background:#fff;color:#000;font-weight:600;font-size:12px;text-align:left}
+.app-compose{margin-bottom:12px;padding:8px 12px;border:0;border-radius:8px;background:#fff;color:#0a0a0b;font-weight:600;font-size:12px;text-align:left}
 .app-nav{display:flex;justify-content:space-between;padding:6px 10px;border-radius:6px;color:rgb(255 255 255/.6)}
 .app-nav.is-active{background:rgb(255 255 255/.1);color:#fff}
 .app-list{border-right:1px solid rgb(255 255 255/.1);overflow:hidden}
@@ -572,7 +571,7 @@ The mockup is decorative: give the window `aria-hidden="true"` (or `role="img"` 
   transition:transform .6s cubic-bezier(.22,1,.36,1),background .6s cubic-bezier(.22,1,.36,1),border-color .6s cubic-bezier(.22,1,.36,1)}
 .plan::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgb(255 255 255/.1) 0%,transparent 50%)}
 @media (hover:hover){.plan:hover{background:rgb(15 15 15/.6);border-color:rgb(34 211 238/.7);transform:translateY(-12px) scale(1.01)}}
-.plan .btn-plan{margin-top:auto;align-self:center;padding:10px 32px;border:0;border-radius:100px;background:#fff;color:#000;font-weight:600}
+.plan .btn-plan{margin-top:auto;align-self:center;padding:10px 32px;border:0;border-radius:100px;background:#fff;color:#0a0a0b;font-weight:600}
 @media (max-width:1024px){
   .plans{display:flex;gap:16px;max-width:none;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
     margin-inline:calc(-1 * var(--gutter));padding:0 var(--gutter) 8px;scroll-padding-inline:var(--gutter);scrollbar-width:none}
@@ -580,7 +579,7 @@ The mockup is decorative: give the window `aria-hidden="true"` (or `role="img"` 
   .plan{flex:0 0 min(320px,82vw);scroll-snap-align:center;min-height:520px}
 }
 .toggle{position:relative;width:52px;height:28px;padding:0;border:0;border-radius:999px;background:#fff;cursor:pointer;transition:background .3s cubic-bezier(.4,0,.2,1)}
-.toggle::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#000;
+.toggle::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#0a0a0b;
   transition:transform .3s cubic-bezier(.4,0,.2,1),background .3s cubic-bezier(.4,0,.2,1)}
 .toggle[aria-checked=true]{background:rgb(255 255 255/.2)}
 .toggle[aria-checked=true]::after{transform:translateX(24px);background:#fff}
@@ -616,8 +615,8 @@ The mockup is decorative: give the window `aria-hidden="true"` (or `role="img"` 
 ```
 ```css
 .marquee{overflow:hidden;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
-          mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  -webkit-mask-image:linear-gradient(90deg,transparent,#0a0a0b 12%,#0a0a0b 88%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#0a0a0b 12%,#0a0a0b 88%,transparent)}
 .marquee__track{display:flex;width:max-content;animation:marquee var(--dur,20s) linear infinite}
 .marquee__group{display:flex;align-items:center;flex:none;gap:var(--gap,64px);padding-right:var(--gap,64px)}
 .marquee__group>img{width:137px;height:40px;object-fit:contain;opacity:.5}
@@ -629,7 +628,7 @@ The mockup is decorative: give the window `aria-hidden="true"` (or `role="img"` 
 @media (max-width:768px){.marquee--images .marquee__group>img{height:280px}}
 /* giant text */
 .marquee--text{--gap:0px}
-.marquee--text .marquee__group{white-space:nowrap;font:500 clamp(3rem,10vw,9rem)/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:-.04em}
+.marquee--text .marquee__group{white-space:nowrap;font:500 clamp(3rem,10vw,9rem)/1 var(--font-body,system-ui),sans-serif;text-transform:uppercase;letter-spacing:-.04em}
 /* hover-bloom logo card */
 .logo-card{position:relative;overflow:hidden;flex:none;width:160px;height:96px;border-radius:999px;display:grid;place-items:center;
   background:#fff;border:1px solid rgb(226 232 240/.6);box-shadow:0 1px 2px rgb(0 0 0/.05);transition:border-color .3s}

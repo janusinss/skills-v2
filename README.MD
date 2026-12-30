@@ -168,6 +168,7 @@ node tools/verify-modes.mjs --with-browser  # include live browser, motion, and 
 # Update target workspace .gitignore or re-verify installation
 node tools/codex/install.mjs --target "C:/Projects/my-project" --resume
 node tools/claude/install.mjs --target "C:/Projects/my-project" --resume
+node tools/claude/install.mjs --target "C:/Projects/my-project" --resume --photos full  # add the Designer photo library
 
 # Individual repository checks (also aggregated by tools/check-all.mjs)
 node tools/codex/validate.mjs --source

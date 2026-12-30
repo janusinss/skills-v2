@@ -113,9 +113,9 @@ Use proper HTML elements:
 <button>Click me</button>
 <nav><a href="/">Home</a></nav>
 
-// Avoid: Div soup
-<div onClick={handler}>Click me</div>
 ```
+
+Avoid click handlers on a `div`: it has no role, focus, or keyboard support.
 
 ### ARIA Labels
 
@@ -394,8 +394,8 @@ Always provide visible focus indicators:
 
 **Custom focus styles:**
 ```tsx
-<a href="#" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:underline">
-  Link
+<a href="/docs" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:underline">
+  Documentation
 </a>
 ```
 
@@ -410,21 +410,20 @@ Always provide visible focus indicators:
 
 ## Motion and Animation
 
-Respect reduced motion preference:
+Reset the components that move, not every element:
 
 ```css
 @media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .panel-enter {
+    animation: none;
+    transform: none;
   }
 }
 ```
 
 In components:
 ```tsx
-<div className="transition-all motion-reduce:transition-none">
+<div className="transition-transform motion-reduce:transition-none">
   Respects user preference
 </div>
 ```

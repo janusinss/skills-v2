@@ -20,7 +20,7 @@ Turns any product concept (web app, CLI, SDK, mobile app, data pipeline, or plat
 
 ## 5-Phase Pipeline
 
-1. **Scope & Direction**: Classify product type, actors, and core loop (`Trigger -> Action -> Mutation -> Value`). When Web UI exists (Designer Mode), select Track (`A`|`B`|`C`), `impeccable` Mode (`Persuade`|`Operate`|`Read`|`Experience`), `./DESIGN.md` source (`start.mjs deal` / `extract-taste` Remix), anti-50/50 hero archetype, and 3-5 Variant Lab mechanics (`motionsites-web-builder`).
+1. **Scope & Direction**: Classify product type, actors, and core loop (`Trigger -> Action -> Mutation -> Value`). When Web UI exists (Designer Mode), select Track (`A`|`B`|`C`), `impeccable` Mode (`Persuade`|`Operate`|`Read`|`Experience`), `./DESIGN.md` source (`start.mjs deal` / `extract-taste` Remix), anti-50/50 hero archetype, and Variant Lab contenders when the signature is open (`motionsites-web-builder`).
 2. **Feature Matrix (P0-P3)**: P0 Atomic MVP (build first), P1 Core Workflows, P2 Admin/RBAC/Audit, P3 Queues/Webhooks/Scale.
 3. **Entities & State Machines**: UUID PKs, `organization_id`/`user_id` FKs, targeted indexes, valid transitions guarded by `BEGIN`/`COMMIT`/`ROLLBACK` and `SELECT ... FOR UPDATE` or version/ETag locks.
 4. **Journeys & Mode Delegation**: Cover primary, exception, and admin flows across 5 states (`Success`, `Failure`, `Empty`, `Loading`, `403`).
