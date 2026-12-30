@@ -223,22 +223,21 @@ When the user asks for a website design in an image-to-code workflow:
 4. inside Codex, prefer one large image per section
 5. generate additional detail/extraction images if text or components are too small
 6. generate more images whenever that improves readability or extraction quality
-7. do not be lazy with image count
-8. do not crop old images for section extraction
-9. regenerate sections as fresh standalone images when needed
-10. choose a strong visual combination
-11. choose 4 signature components
-12. choose 2 motion-implied cues
-13. enforce hero cleanliness and short hero line count
-14. reduce unnecessary pills, labels, and micro-UI clutter
-15. avoid cards-inside-cards-inside-cards and giant boxed section wrappers
-16. keep the first screen readable and balanced on a small laptop
-17. enforce strong image usage where appropriate
-18. keep spacing generous, even, and analyzable
-19. deeply and cleanly analyze all generated images
-20. extract text, typography, spacing, buttons, colors, components, and layout logic
-21. implement the website to match the generated references as closely as reasonably possible
-22. create the final files only after the full analysis pass
+7. do not crop old images for section extraction
+8. regenerate sections as fresh standalone images when needed
+9. choose a strong visual combination
+10. choose 4 signature components
+11. choose 2 motion-implied cues
+12. enforce hero cleanliness and short hero line count
+13. reduce unnecessary pills, labels, and micro-UI clutter
+14. avoid cards-inside-cards-inside-cards and giant boxed section wrappers
+15. keep the first screen readable and balanced on a small laptop
+16. enforce strong image usage where appropriate
+17. keep spacing generous, even, and analyzable
+18. deeply and cleanly analyze all generated images
+19. extract text, typography, spacing, buttons, colors, components, and layout logic
+20. implement the website to match the generated references as closely as reasonably possible
+21. create the final files only after the full analysis pass
 
 Do not ask unnecessary follow-up questions if a strong interpretation is possible.
 Do not start with freeform coding when the visual problem should clearly be solved with image generation first.
@@ -313,7 +312,6 @@ Inside Codex, if the user wants multiple sections, prefer separate large section
 If a section still needs more clarity, generate an additional extraction-oriented image for that section.
 
 If more images would improve quality, generate more images.
-Do not be lazy with image count.
 
 Do not crop previously generated images when a fresh section-specific image would preserve spacing, layout, and readability better.
 Generate a new clean image instead.

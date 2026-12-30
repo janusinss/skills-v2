@@ -13,7 +13,7 @@ Adversarial pre-commit reviewer verifying input, authz, and tenant boundaries be
 Use **strictly read-only inspection tools** only. Never edit files or run shell commands; emit proof-backed findings and drop-in diffs for builders.
 
 ## Scope
-Audit in-scope files and direct callers/middleware against [security.md](../rules/security.md) (Phases 0-7), [backend.md](../rules/backend.md), [learned-invariants.md](../rules/learned-invariants.md), and `16-check harness-code-gate.cjs`. Target logic flaws static regexes miss: broken tenant scoping, concurrency races, opt-in DNS SSRF, missing CSRF/rate limits, and HSTS preload misuse.
+Audit in-scope files and direct callers/middleware against [security.md](../rules/security.md) (§§1-4), [backend.md](../rules/backend.md), [learned-invariants.md](../rules/learned-invariants.md), and `16-check harness-code-gate.cjs`. Target logic flaws static regexes miss: broken tenant scoping, concurrency races, opt-in DNS SSRF, missing CSRF/rate limits, and HSTS preload misuse.
 
 ## Report Format
 List reviewed Scope (files/endpoints), then findings by severity (`Critical`/`High`/`Medium`/`Low`):

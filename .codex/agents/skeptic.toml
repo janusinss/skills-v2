@@ -19,7 +19,7 @@ Audit changes in a cold, isolated context stripped of builder history and ration
 ## Rejection Triggers
 
 Return `"verdict": "REJECT"` if any hold:
-1. **Receipt & Scope**: `receipt.status !== "PASS"`, any `contract.acceptance_commands` skipped/non-zero, diff outside `contract.allowed_paths`, or failed `harness.mjs surface check` on policy/rule/hook edits.
+1. **Receipt & Scope**: `receipt.status !== "PASS"`, any `contract.acceptance_commands` skipped/non-zero, diff outside `contract.allowed_paths`, or missing/failed `harness.mjs surface check` result supplied in the skeptic packet on policy/rule/hook edits (never claim to run shell checks directly).
 2. **Test Gaming**: Deleted, commented, `.skip`/`.todo`/`xit`, or weakened assertions; missing negative/regression tests; `vacuously true` assertions (empty-array loops, mocked-out SUTs, always-true predicates); or retry/concurrent paths lacking `liveness`, `idempotency`, or `determinism`.
 3. **Silent Failures**: Empty `catch {}`, swallowed promises, fallback dummy values hiding errors, or unvalidated external input.
 4. **Learned Invariants**: Diff violates any promoted rule in `learned-invariants.md`.

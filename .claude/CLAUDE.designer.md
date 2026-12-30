@@ -17,7 +17,7 @@ Instructions, operating rules, and creative UI/UX workspace routing for Anthropi
 - **Audits**: [UI_Always §7](.claude/rules/UI_Always.md#7-browser-verification-policy) (`320/375/768/1280/1440px`) via [pw](.claude/skills/playwright-skill/SKILL.md)+[ab](.claude/skills/agent-browser/SKILL.md). No scratch `.js`; `scratch/` shots; `e2e-runner` CI.
 
 ## 4. `/swarm` & Model Routing
-- **Scope Lock (`/swarm`)**: Spawn all 6 Designer roles (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via native `Agent` (`isolation: "worktree"` for writers) with pointer-only refs (`scratch/` + `Screenshot: <abs-path> | <10 words>`); follow [.claude/rules/swarm.md](.claude/rules/swarm.md).
+- **Scope Lock (`/swarm`)**: Spawn only the Designer roles the task needs, from these 6 (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via native `Agent` (`isolation: "worktree"` for writers) with pointer-only refs (`scratch/` + `Screenshot: <abs-path> | <10 words>`); follow [.claude/rules/swarm.md](.claude/rules/swarm.md).
 - **Coordinator**: Run `/swarm` on `sonnet` (omit command `model:`); reserve `Agent(model: "opus")` for Strike-2 after 2 failed attempts.
 
 | Rung | Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
