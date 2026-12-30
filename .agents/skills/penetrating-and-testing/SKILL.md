@@ -1,6 +1,6 @@
 ---
 name: penetrating-and-testing
-description: "Authorized Strix scans, exploit PoCs, and pre-release journey QA. Use for dynamic pentests or release checks."
+description: "Authorized Strix scans, defensive security verification, and pre-release journey QA. Use for dynamic security checks or releases."
 license: MIT
 ---
 

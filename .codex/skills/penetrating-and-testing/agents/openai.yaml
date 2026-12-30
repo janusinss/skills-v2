@@ -1,4 +1,4 @@
 interface:
   display_name: "Penetrating And Testing"
-  short_description: "Authorized Strix scans, exploit PoCs, and pre-release..."
+  short_description: "Authorized Strix scans, defensive security verification, and..."
   default_prompt: "Use $penetrating-and-testing for the relevant part of this task."

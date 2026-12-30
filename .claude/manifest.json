@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "b5267599debc0cfe76a31adb0d869fac416902792e0c44fd363aecb4c53c6e23",
+    "digest": "1000c42149d8a7944fa26488e026e2853780dd68d4cdc31dab64f257c61c5bf5",
     "files": {
       ".agents/agents/agent-evaluator.md": "3a746a22f4ef20c3180a452671c1f614c9bd17ea6a526018da147ad81c2adf23",
       ".agents/agents/architect.md": "96202d96c54b6f4be19bd7dfdb0760c2be16645f34b3e364a22283f3987c7520",
@@ -12,8 +12,8 @@
       ".agents/agents/code-reviewer.md": "0da89e5d7d1545ddad752be57cc60320d811483671e5a391f6d6e755ca5cf30f",
       ".agents/agents/e2e-runner.md": "449d73a8bdabd60621478affdfca9c15f8f8f8c980d99ac8758208b08f84d469",
       ".agents/agents/explorer.md": "e424e1e1e5b3dc1d1f843399a085ddc1c596069d7faf52ad283097b08253bbc1",
-      ".agents/agents/penetration-tester.md": "46f3dcecc036776b0ed98b04631bd37080c0af69a701f3d0adc63e7eaf9bed64",
-      ".agents/agents/security-auditor.md": "90a7546312f6fac15771c4f4ad6002f51521aca229a561b58e0b50eda4274c18",
+      ".agents/agents/penetration-tester.md": "f271e20afe96d026850430c6a7950806c2b9889d5843a234607073d697f3db0b",
+      ".agents/agents/security-auditor.md": "b2285587803d7683bbb113eccc399d6b243d471a23569b8cacaf98bdfe26fb37",
       ".agents/agents/skeptic.md": "a0807fb64b3384e3bf6c27a7fd2b6b7bb73776b6cc892dd2c2cd9536523335bf",
       ".agents/agents/tdd-guide.md": "c8964bc04d78caf742c03c12dfea9f6ad47ce3d719f126ba212a99b9da28dc6e",
       ".agents/hooks.example.json": "abede512c2cc4fefbccae8507a7a418e2f3c76ca1f50f7d0cde3c318e55ce132",
@@ -317,7 +317,7 @@
       ".agents/rules/frontend.md": "437dee110e950eb33a6510d2ca82534a020cb0bfa39bd86cd2745c3fd8dde7a2",
       ".agents/rules/install.md": "bd2a975df919755b71394ae8a2155fbb3e0d0d297b5cde3cafa1937f458ed1fb",
       ".agents/rules/learned-invariants.md": "6be6075446082369d13a423844ace3528636a2766b4400f643401c80aa7004f6",
-      ".agents/rules/security.md": "6bfa66a50e6602c8f7bf687e5319acf383929f935b4ab682c53c7aa0a26a8f63",
+      ".agents/rules/security.md": "ea4c9a9d343789574175b4bfd89643b71ec7133bf3bab3791195054c5f15700f",
       ".agents/rules/swarm.md": "81dc4aab1978df463a4adfcf5f67979272d45fa72031b3b562f07685906c0f35",
       ".agents/scripts/agy-hook-runner.cjs": "9cd6bf61238853624fdc8dc2c7372a82b1460db9e818985a0ffbc3d32ff1432f",
       ".agents/scripts/swarm-stop-guard.cjs": "5669c2531149390236b67a1f334999337d158f2b9c9c5df31ddbb13a2c5e9c32",
@@ -5533,7 +5533,7 @@
       ".agents/skills/git-pushing/scripts/smart_commit.sh": "d6bd181dc261debf05d02915ff6cff7b2fd18b19b8654b6987b3802d70359b50",
       ".agents/skills/go-concurrency-patterns/SKILL.md": "d4193e70e0a32e00ccea4760b9313556ae6af4b2beb5c23c4d38ef8ed004bb38",
       ".agents/skills/go-concurrency-patterns/resources/implementation-playbook.md": "68f9619f672c4912c7cb8c498fad824bf1fc0b3f763455d3c26cf7e9842ffca6",
-      ".agents/skills/image-to-code/SKILL.md": "e53c0bab0e23019ded79547bd1c37f6a0c366a3323af68d864cec1462d6c5488",
+      ".agents/skills/image-to-code/SKILL.md": "9d1f909b2dd5578aa9797dfea760e50231b788a76b322173ffb5ebd651960946",
       ".agents/skills/image-to-code/references/extraction-and-implementation-rules.md": "1ed8b02ffe4d1fb0e32f4f55226e8f7e1866e222bf3a229dc6a2793b87a762bc",
       ".agents/skills/image-to-code/references/quality-packs-and-response.md": "f47f8267ed1df354aa3d3ee93f471be50de7c7f4a38e4bf6716b752a80c873e0",
       ".agents/skills/image-to-code/references/variation-engine-and-hero-rules.md": "9deeddd2ab2b02ae9c8e732dfea84a940c6327e4de977ca35eb022a8b2d8b676",
@@ -5662,8 +5662,8 @@
       ".agents/skills/nextjs-best-practices/SKILL.md": "e6b653f967c161eb04e86a4484a6db80d23a0c20c8110e8f4074e895e5a6aa1f",
       ".agents/skills/nodejs-best-practices/SKILL.md": "c912fe7f542c06bb43537af57777087c2cf636aea4729e0811bafc6c3ea7fe66",
       ".agents/skills/observability-engineer/SKILL.md": "f28e336cc49aef9ea2c5640cf016bace3fbee7fa7dcd2cd14eff690b49b74409",
-      ".agents/skills/penetrating-and-testing/SKILL.md": "3b099b6800b0a4f237f576979c9f0e347f4898decba63545c65002a5fa33f219",
-      ".agents/skills/penetration-testing-with-strix/SKILL.md": "d74558edd439d441dcca2df8e9e24de96b66c3f85c7dfb09419dde84898fa7c0",
+      ".agents/skills/penetrating-and-testing/SKILL.md": "abb438b0310c8052136a31834f7b47127795a11ff6bed8bd7b9578d663088a6d",
+      ".agents/skills/penetration-testing-with-strix/SKILL.md": "a13e28578337591c2b507e221e8c620fa568f866e2d23880a3e66549f9237168",
       ".agents/skills/performance-profiling/SKILL.md": "e084c4787a29cf51bf0023706ac7ef777de6455102bf430ad692dc9f88f11743",
       ".agents/skills/playwright-skill/API_REFERENCE.md": "948e778e15e24d453219be6e05889416f088b59469818875f728d97a4ad17603",
       ".agents/skills/playwright-skill/SKILL.md": "bf64ac1f13a4a447f377acd687d9c1b91952f6055cae13d76cf8ceca1befa4a8",
@@ -5823,7 +5823,7 @@
       ".agents/skills/security-audit/PROTOCOLS-RPC-AND-MESSAGING.md": "58473f98f70b6de1ae09d4b5f720bccd4ee96b5a0ffe795818d90cf335cdb961",
       ".agents/skills/security-audit/RECONNAISSANCE.md": "4ce32a57c992780aad9d31485e20566949b97921a7da64e7d35a55de18a74a12",
       ".agents/skills/security-audit/RESOURCE-EXHAUSTION-AND-AVAILABILITY.md": "70eecfd82e8226d63405c6e69bff9aaba2b37069761caf0b9d94027858c89095",
-      ".agents/skills/security-audit/SKILL.md": "345e0bd9b7d6c9bbee9106c07e178f8673f2113817a0fdd26671f3f33f8ceb6d",
+      ".agents/skills/security-audit/SKILL.md": "e94fb2cea30067b989c7b143a6645c5dd9f82d98eab32c653913901e7b2210e5",
       ".agents/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md": "81a9548ba685b0393ecb3aadfb9a50160c6e17ed39eefb1098d252f42a99d0a7",
       ".agents/skills/security-audit/THREAT-MODEL.md": "a917b91fbc19a1e9cbdf2594fe26bb5c2bfda55e6240963880bbea1ed8a59ed0",
       ".agents/skills/security-audit/UNIT-REVIEW.md": "8d898b0a97ceb4f7ba19acd86ff47ce3184c42dfe7736f4c51e29915ff991fa8",
@@ -5902,7 +5902,7 @@
       ".agents/skills/starting-brandnew/SKILL.md": "347be1783ec4d524694da64bcbd13d011bfbfdcdfa0d4708bf976c97ae8906cb",
       ".agents/skills/starting-existing/SKILL.md": "5e014e02f06154d58ac74b26a89a2b9efaa1398a96876a297c9dd83541ccae61",
       ".agents/skills/systematic-debugging/CREATION-LOG.md": "8e303984dbbecb064fdd5fb7a4179ad6448605152a8508a30a6a47bfbc347050",
-      ".agents/skills/systematic-debugging/SKILL.md": "b3fa918a01290e7bb5c3bedf8347dd89bfb8af2d94e2b85630fa9b093aa0f780",
+      ".agents/skills/systematic-debugging/SKILL.md": "330fa87fff98e8b159da341274f482c7a2e2f0816ba99f4f2a9ddfbde8b394de",
       ".agents/skills/systematic-debugging/condition-based-waiting-example.ts": "3b3c9a69cdcb0d1432a9415355017708d263c46ce40e1b342c7153f54ce35e15",
       ".agents/skills/systematic-debugging/condition-based-waiting.md": "8216dfa7b998a26db6e7d8a6ca402b54007e85935bbbce9d10dea5c85f6ef696",
       ".agents/skills/systematic-debugging/defense-in-depth.md": "699a39eea90a7ba67c854dd30cb7792ab9be45079dbf465b43bd4664ea9d2814",
@@ -5916,7 +5916,7 @@
       ".agents/skills/tailwind-patterns/SKILL.md": "8739f32154e362fc71539bf33d55c7d526edfd0b056ae9c3bbd422034b277a4f",
       ".agents/skills/test-driven-development/SKILL.md": "d842d6fd69c5da8e2147297aac0ad61252e9c7f75df0a8560c7a24837303706c",
       ".agents/skills/test-driven-development/testing-anti-patterns.md": "16d50387e73bcf8ca1a3096a589421c62ac2d4ed84df8e2121c95b016c6f0030",
-      ".agents/skills/top-web-vulnerabilities/SKILL.md": "03abd39e68b5fa217193e31f3ac301885729ba40ce4dd21db86e767edc0fea4d",
+      ".agents/skills/top-web-vulnerabilities/SKILL.md": "164499a5b99b0763f8c508e75d11cc9152e8479d6aad360030799c4b7d1d860e",
       ".agents/skills/top-web-vulnerabilities/references/detailed-guide.md": "8a98a4a3adeb40871acea0d69736ccc697d6e70dbfae97aabc50f6235e2c43cd",
       ".agents/skills/typescript-expert/SKILL.md": "b077ab00aa2809fa85b19ca4fc74fbaedd668407e95ca774940b107451294638",
       ".agents/skills/typescript-expert/references/tsconfig-strict.json": "baa3936ec045998a5b751166cc118ce9e9c7877f583562e75849f0a1d8bc59ac",
@@ -6018,13 +6018,13 @@
     },
     "agents/penetration-tester.md": {
       "source": ".agents/agents/penetration-tester.md",
-      "sourceHash": "46f3dcecc036776b0ed98b04631bd37080c0af69a701f3d0adc63e7eaf9bed64",
-      "outputHash": "e6bc881f8400ca5c21d3b374ef8b55843d6f07615f92bdd0b235a55764daae09"
+      "sourceHash": "f271e20afe96d026850430c6a7950806c2b9889d5843a234607073d697f3db0b",
+      "outputHash": "c915d5e102f6720d88b2978acacecaab251abd31f247e9c446671204abea2e05"
     },
     "agents/security-auditor.md": {
       "source": ".agents/agents/security-auditor.md",
-      "sourceHash": "90a7546312f6fac15771c4f4ad6002f51521aca229a561b58e0b50eda4274c18",
-      "outputHash": "a45c43505dca1ca9c02e1a893d59bf4841b2ffa177379f69cfb0184aec58271b"
+      "sourceHash": "b2285587803d7683bbb113eccc399d6b243d471a23569b8cacaf98bdfe26fb37",
+      "outputHash": "9547cadc25a6407f356e9f179d80cfbc6ca664b9d4332e12dbdfaf8c26789174"
     },
     "agents/skeptic.md": {
       "source": ".agents/agents/skeptic.md",
@@ -7528,8 +7528,8 @@
     },
     "rules/security.md": {
       "source": ".agents/rules/security.md",
-      "sourceHash": "6bfa66a50e6602c8f7bf687e5319acf383929f935b4ab682c53c7aa0a26a8f63",
-      "outputHash": "170271c83100a0c056eb8615d6e358d40d956fb6cfd187e0f7fe8df5edec63b5"
+      "sourceHash": "ea4c9a9d343789574175b4bfd89643b71ec7133bf3bab3791195054c5f15700f",
+      "outputHash": "90c369635dd81694419e3a23299474a7f920a5623aa19e71a0dbcfa236780aa7"
     },
     "rules/UI_Always.md": {
       "source": ".agents/rules/UI_Always.md",
@@ -28163,8 +28163,8 @@
     },
     "skills/image-to-code/SKILL.md": {
       "source": ".agents/skills/image-to-code/SKILL.md",
-      "sourceHash": "e53c0bab0e23019ded79547bd1c37f6a0c366a3323af68d864cec1462d6c5488",
-      "outputHash": "ce13091b5b05ae78f4432d40a97d54655d547c6e999197dba02ac4c027d7d248"
+      "sourceHash": "9d1f909b2dd5578aa9797dfea760e50231b788a76b322173ffb5ebd651960946",
+      "outputHash": "a0b57a088a7364eb4d59c7dd2465ab550b8ff572f712bcdb93bbd6cd76ad5972"
     },
     "skills/imagegen-frontend-web/references/art-direction-and-examples.md": {
       "source": ".agents/skills/imagegen-frontend-web/references/art-direction-and-examples.md",
@@ -28723,13 +28723,13 @@
     },
     "skills/penetrating-and-testing/SKILL.md": {
       "source": ".agents/skills/penetrating-and-testing/SKILL.md",
-      "sourceHash": "3b099b6800b0a4f237f576979c9f0e347f4898decba63545c65002a5fa33f219",
-      "outputHash": "e576c230af76f6eb4fe6b8cdde5e8d7ad4f0dde062b46760f518d36f49a806e5"
+      "sourceHash": "abb438b0310c8052136a31834f7b47127795a11ff6bed8bd7b9578d663088a6d",
+      "outputHash": "d6a66e2c0f02221b5347e0cc3ecaf5c7f25b9210cbcfc0a97a87ba75f5065969"
     },
     "skills/penetration-testing-with-strix/SKILL.md": {
       "source": ".agents/skills/penetration-testing-with-strix/SKILL.md",
-      "sourceHash": "d74558edd439d441dcca2df8e9e24de96b66c3f85c7dfb09419dde84898fa7c0",
-      "outputHash": "ed05539816ac4e1d2f35e14bfa5d51451e24c25b45291bf40ec7f16dd30d9803"
+      "sourceHash": "a13e28578337591c2b507e221e8c620fa568f866e2d23880a3e66549f9237168",
+      "outputHash": "cc9fc1e771869eea9539db0009e22640ee0db7850ab8f541a5320357e6873151"
     },
     "skills/performance-profiling/SKILL.md": {
       "source": ".agents/skills/performance-profiling/SKILL.md",
@@ -29668,8 +29668,8 @@
     },
     "skills/security-audit/SKILL.md": {
       "source": ".agents/skills/security-audit/SKILL.md",
-      "sourceHash": "345e0bd9b7d6c9bbee9106c07e178f8673f2113817a0fdd26671f3f33f8ceb6d",
-      "outputHash": "345e0bd9b7d6c9bbee9106c07e178f8673f2113817a0fdd26671f3f33f8ceb6d"
+      "sourceHash": "e94fb2cea30067b989c7b143a6645c5dd9f82d98eab32c653913901e7b2210e5",
+      "outputHash": "e94fb2cea30067b989c7b143a6645c5dd9f82d98eab32c653913901e7b2210e5"
     },
     "skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md": {
       "source": ".agents/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md",
@@ -29858,8 +29858,8 @@
     },
     "skills/systematic-debugging/SKILL.md": {
       "source": ".agents/skills/systematic-debugging/SKILL.md",
-      "sourceHash": "b3fa918a01290e7bb5c3bedf8347dd89bfb8af2d94e2b85630fa9b093aa0f780",
-      "outputHash": "f5a78745fa785bd79b7ff2d81cd09b99e15c6110b8f0aa43a650823e69ad279f"
+      "sourceHash": "330fa87fff98e8b159da341274f482c7a2e2f0816ba99f4f2a9ddfbde8b394de",
+      "outputHash": "07761c3098ea6e8245876b4256631d58a78d1201698bd05b829074695d10579a"
     },
     "skills/systematic-debugging/test-academic.md": {
       "source": ".agents/skills/systematic-debugging/test-academic.md",
@@ -29903,8 +29903,8 @@
     },
     "skills/top-web-vulnerabilities/SKILL.md": {
       "source": ".agents/skills/top-web-vulnerabilities/SKILL.md",
-      "sourceHash": "03abd39e68b5fa217193e31f3ac301885729ba40ce4dd21db86e767edc0fea4d",
-      "outputHash": "919366166817c139edf6a857bb50a05d62063e71b0ded6163e0eebb82b0241b3"
+      "sourceHash": "164499a5b99b0763f8c508e75d11cc9152e8479d6aad360030799c4b7d1d860e",
+      "outputHash": "76d766fbad2e75a8b670e14708bf443a3192a085f797512c257313c28d1f459b"
     },
     "skills/typescript-expert/references/tsconfig-strict.json": {
       "source": ".agents/skills/typescript-expert/references/tsconfig-strict.json",
@@ -30248,8 +30248,8 @@
     },
     "profiles.json": {
       "source": "tools/claude/profiles.json",
-      "sourceHash": "50043b3a5042a0da310984b9f66677220a6bdceecd69ab28ab79ffbfff2252dc",
-      "outputHash": "50043b3a5042a0da310984b9f66677220a6bdceecd69ab28ab79ffbfff2252dc"
+      "sourceHash": "7556436c1966e19e9de2da3e075080f0cce86161156c22447b20ee47b32bd422",
+      "outputHash": "7556436c1966e19e9de2da3e075080f0cce86161156c22447b20ee47b32bd422"
     },
     "project.gitignore": {
       "source": "tools/claude/project.gitignore",
@@ -30269,7 +30269,7 @@
     "CLAUDE.md": {
       "source": "AGENTS.md",
       "sourceHash": "a55b9220266655a320e85dd58ac861f782900567e09d16f0c54bb8fe34721ea1",
-      "outputHash": "beb25818ce77c81862c4ca296a1ee7010763c94065adcfc867da12e75110008a"
+      "outputHash": "117a083e99646cecae6ae114964d9e61b6d69afcf4a35e94983f7c5fbd988e96"
     },
     "CLAUDE.designer.md": {
       "source": "AGENTS.md",

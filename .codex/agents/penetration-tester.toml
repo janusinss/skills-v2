@@ -1,5 +1,5 @@
 name = "penetration-tester"
-description = "Specialist subagent for dynamic security testing, Strix vulnerability validation, exploit PoC verification, and automated security test suites based on the penetrating-and-testing skill."
+description = "Specialist subagent for authorized dynamic security verification, Strix vulnerability validation, and automated security negative-test suites based on the penetrating-and-testing skill."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 sandbox_mode = "workspace-write"

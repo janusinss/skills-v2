@@ -1,6 +1,6 @@
 ---
 name: penetration-tester
-description: "Specialist subagent for dynamic security testing, Strix vulnerability validation, exploit PoC verification, and automated security test suites based on the penetrating-and-testing skill."
+description: "Specialist subagent for authorized dynamic security verification, Strix vulnerability validation, and automated security negative-test suites based on the penetrating-and-testing skill."
 tier: builder
 model_tier: codex
 reasoning_effort: high

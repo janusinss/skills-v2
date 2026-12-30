@@ -24,7 +24,7 @@
     "python-patterns", "python-testing-patterns", "async-python-patterns",
     "fastapi-templates", "django-pro", "go-concurrency-patterns", "observability-engineer", "test-driven-development",
     "e2e-testing-patterns", "docker-expert", "playwright-skill", "agent-browser",
-    "archify", "untangle-codebase", "mcp-builder", "chrome-extensions", "penetrating-and-testing", "git-pushing"
+    "archify", "untangle-codebase", "mcp-builder", "chrome-extensions", "git-pushing"
   ],
   "security": [
     "concise-planning", "spec-driven-delivery", "deep-research", "systematic-debugging", "code-review-checklist", "lint-and-validate", "agent-self-evaluation", "learn", "swarm",

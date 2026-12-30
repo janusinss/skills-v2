@@ -102,7 +102,7 @@ Interpretation:
 - Prefer readability over squeezing too much into one image.
 - In Codex, bias strongly toward larger, more analyzable section images.
 - If more images would improve extraction quality, generate more images.
-- Do not be lazy with image count.
+- Match the reference image count 1:1 without omitting assets.
 - Default away from nested containers, excessive pills, tiny labels, and dashboard clutter.
 
 ---
@@ -132,7 +132,7 @@ The code is the translation layer.
 
 Generate enough images to make the design truly readable and extractable.
 
-Do not be lazy with image count.
+Match the reference image count 1:1 without omitting assets.
 
 If more images would improve:
 - text readability

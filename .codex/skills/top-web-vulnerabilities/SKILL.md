@@ -1,6 +1,6 @@
 ---
 name: "top-web-vulnerabilities"
-description: "Assess 100 critical web flaws across SQLi, auth, SSRF, and XSS. Use for web vulnerability review."
+description: "Triage 100 critical web flaws across SQLi, auth, SSRF, and XSS. Use for defensive web vulnerability triage and code review."
 metadata:
   upstream-risk: "offensive"
   upstream-source: "community"

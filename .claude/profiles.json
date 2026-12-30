@@ -26,7 +26,7 @@
     "postgres-best-practices", "auth-implementation-patterns", "nodejs-best-practices", "python-patterns",
     "python-testing-patterns", "async-python-patterns", "fastapi-templates", "django-pro",
     "go-concurrency-patterns", "observability-engineer", "test-driven-development",
-    "e2e-testing-patterns", "docker-expert", "archify", "untangle-codebase", "mcp-builder", "chrome-extensions", "penetrating-and-testing"
+    "e2e-testing-patterns", "docker-expert", "archify", "untangle-codebase", "mcp-builder", "chrome-extensions"
   ],
   "security": [
     "concise-planning", "spec-driven-delivery", "deep-research", "systematic-debugging", "code-review-checklist", "lint-and-validate",

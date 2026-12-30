@@ -75,9 +75,9 @@ Both the Codex and Claude Code installers accept `--profile <name>` to install t
 | **`all`** | 77 | Every skill, rule and subagent. |
 | **`minimal`** | 27 | `concise-planning`, `spec-driven-delivery`, `deep-research`, `systematic-debugging`, `code-review-checklist`, +22 more |
 | **`frontend`** | 51 | `concise-planning`, `spec-driven-delivery`, `deep-research`, `systematic-debugging`, `code-review-checklist`, +46 more |
-| **`backend`** | 43 | `concise-planning`, `spec-driven-delivery`, `deep-research`, `systematic-debugging`, `code-review-checklist`, +38 more |
+| **`backend`** | 42 | `concise-planning`, `spec-driven-delivery`, `deep-research`, `systematic-debugging`, `code-review-checklist`, +37 more |
 | **`security`** | 21 | `concise-planning`, `spec-driven-delivery`, `deep-research`, `systematic-debugging`, `code-review-checklist`, +16 more |
-| **`fullstack`** | 73 | `concise-planning`, `spec-driven-delivery`, `deep-research`, `systematic-debugging`, `code-review-checklist`, +68 more |
+| **`fullstack`** | 72 | `concise-planning`, `spec-driven-delivery`, `deep-research`, `systematic-debugging`, `code-review-checklist`, +67 more |
 <!-- /generated:profiles -->
 
 ---
@@ -95,8 +95,8 @@ Domain-specific subagents configured for background task delegation:
 | **`code-reviewer`** | Cold-context read-only code review specialist covering correctness, security, maintainability, stack idioms, and silent failure hunting. |
 | **`e2e-runner`** | End-to-end testing specialist using Playwright Test for persistent committed CI E2E suites paired with Vercel Agent Browser for flow discovery. |
 | **`explorer`** | Fast Reflex-tier reconnaissance subagent for rapid file discovery, symbol localization, and call-site mapping. |
-| **`penetration-tester`** | Specialist subagent for dynamic security testing, Strix vulnerability validation, exploit PoC verification, and automated security test suites based on the penetrating-and-testing skill. |
-| **`security-auditor`** | Specialist subagent for conducting adversarial pre-commit security audits, vulnerability detection, and exploit defense reviews based on security.md. |
+| **`penetration-tester`** | Specialist subagent for authorized dynamic security verification, Strix vulnerability validation, and automated security negative-test suites based on the penetrating-and-testing skill. |
+| **`security-auditor`** | Specialist subagent for conducting defensive pre-commit source-code security audits, vulnerability detection, and hardening reviews based on security.md. |
 | **`skeptic`** | Cold-Context Adversarial Skeptic for independent pre-merge verification. |
 | **`tdd-guide`** | Test-Driven Development specialist enforcing write-tests-first methodology. |
 <!-- /generated:agents -->

@@ -1,7 +1,7 @@
 > Codex guidance for the relevant parts of the requested task. Preserve the user's scope and existing project conventions. Examples require the installed tool's supported syntax; a skill or rule does not grant permissions or install its dependencies.
 
 
-# Application Security & Exploit Defense
+# Application Security & Source-Code Hardening
 
 Apply to auth, routing, APIs, uploads, headers, configs. Mesh: [backend.md](backend.md), [learned-invariants.md](learned-invariants.md), [penetrating-and-testing](../skills/penetrating-and-testing/SKILL.md). Mechanical checks (SQLi, XSS, cmd injection, deserialization, CORS wildcard+credentials, secrets/weak crypto, cookies/headers, SSRF fetch, timing-unsafe compare, stack leaks, `req.destroy()` on data, uncaught URL parse): **16-check `harness-code-gate.cjs`**. Agents: `AGENTS.md` §4.
 
@@ -25,4 +25,4 @@ Apply to auth, routing, APIs, uploads, headers, configs. Mesh: [backend.md](back
 ## 4. Verification & Handoff
 - **Deps & Negative Tests**: Run `npm`/`pip`/`composer`/`cargo` audit or `govulncheck` (High/Critical block unless accepted). Test `401` unauth, `404`/`403` cross-tenant, `400` unknown keys/injection/invalid dates, `413` overflow, headers, `429` bursts.
 - **Static Audit Router (`security-audit`)**: Run `node .codex/skills/security-audit/advise.cjs --repo <checkout>`; route PR diffs -> [DIFF-REVIEW.md](../skills/security-audit/DIFF-REVIEW.md), module audits -> [UNIT-REVIEW.md](../skills/security-audit/UNIT-REVIEW.md), pre-build -> [THREAT-MODEL.md](../skills/security-audit/THREAT-MODEL.md) + [FRAMEWORK-DEFAULTS.md](../skills/security-audit/FRAMEWORK-DEFAULTS.md).
-- **Pentest**: Route Strix + [strix-fix](../skills/fix-security-vulnerabilities-with-strix/SKILL.md) to [penetrating-and-testing](../skills/penetrating-and-testing/SKILL.md).
+- **Dynamic Security Verification**: Route Strix + [strix-fix](../skills/fix-security-vulnerabilities-with-strix/SKILL.md) to [penetrating-and-testing](../skills/penetrating-and-testing/SKILL.md).

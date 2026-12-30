@@ -1,6 +1,6 @@
 ---
 name: security-auditor
-description: "Specialist subagent for conducting adversarial pre-commit security audits, vulnerability detection, and exploit defense reviews based on security.md."
+description: "Specialist subagent for conducting defensive pre-commit source-code security audits, vulnerability detection, and hardening reviews based on security.md."
 tier: brain
 model: pro
 tools:

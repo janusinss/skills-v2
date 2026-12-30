@@ -1,4 +1,4 @@
 interface:
   display_name: "Security Audit"
-  short_description: "Run static security audits on codebases, APIs, and CLIs. Use..."
+  short_description: "Run static source-code security audits on codebases, APIs,..."
   default_prompt: "Use $security-audit for the relevant part of this task."

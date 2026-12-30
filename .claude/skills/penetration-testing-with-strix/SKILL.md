@@ -1,6 +1,6 @@
 ---
 name: penetration-testing-with-strix
-description: "Run an authorized penetration test with Strix and report evidence of exploitable vulnerabilities in web apps, APIs, or repositories."
+description: "Run authorized Strix dynamic security verification on apps, APIs, or repos and report validated security findings."
 license: Apache-2.0
 ---
 

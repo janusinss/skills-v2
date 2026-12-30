@@ -1,6 +1,6 @@
 ---
 name: "security-audit"
-description: "Run static security audits on codebases, APIs, and CLIs. Use for code; PoC exploits use Strix."
+description: "Run static source-code security audits on codebases, APIs, and CLIs. Use for code review; dynamic checks use Strix."
 license: "MIT"
 ---
 

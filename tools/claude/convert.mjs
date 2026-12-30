@@ -4,7 +4,7 @@ import { parseFrontmatter, slash, sourceRoot } from './lib.mjs';
 
 const descriptions = {
   'impeccable': 'Design, review, and polish frontend interfaces using Impeccable playbooks. Use for UI, typography, layout, accessibility, or interaction work.',
-  'penetration-testing-with-strix': 'Run an authorized penetration test with Strix and report evidence of exploitable vulnerabilities in web apps, APIs, or repositories.',
+  'penetration-testing-with-strix': 'Run authorized Strix dynamic security verification on apps, APIs, or repos and report validated security findings.',
   'playwright-skill': 'Automate and verify websites with Playwright. Use for browser interactions, screenshots, responsive checks, or testing user journeys.',
   'prompt-enhancer': 'Deconstruct concepts into domain-adaptive P0-P3 product architecture, data models, PRODUCT.md specs, and execution-ready Master Prompts.',
   'prompt-enhancer-frontend': 'Expand UI concepts into exhaustive P0-P3 page/component matrices, interaction states, responsive journeys, and frontend Master Prompts.',
@@ -431,6 +431,12 @@ export function generateClaudeMd(agentsMdText, mode = 'harness') {
 
   // Rewrite .agents/ and .codex/ paths to .claude/
   result = rewritePathsToClaude(result);
+
+  // Use defensive routing label for penetrating-and-testing in generated CLAUDE.md
+  result = result.replaceAll(
+    '[pentest](.claude/skills/penetrating-and-testing/SKILL.md)',
+    '[sec-verify](.claude/skills/penetrating-and-testing/SKILL.md)'
+  );
 
   // Collapse excess blank lines
   result = result.replace(/\n{3,}/g, '\n\n');

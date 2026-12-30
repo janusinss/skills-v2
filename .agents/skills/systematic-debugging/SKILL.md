@@ -233,7 +233,7 @@ If you catch yourself thinking:
 - "Is that not happening?" - You assumed without verifying
 - "Will it show us...?" - You should have added evidence gathering
 - "Stop guessing" - You're proposing fixes without understanding
-- "Ultrathink this" - Question fundamentals, not just symptoms
+- "Question root assumptions, not just symptoms" - You're chasing symptoms instead of fundamentals
 - "We're stuck?" (frustrated) - Your approach isn't working
 
 **When you see these:** Stop and return to Phase 1.
