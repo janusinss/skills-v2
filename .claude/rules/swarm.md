@@ -1,4 +1,4 @@
-# Swarm Orchestration & Advisor-First Model Routing (Claude Code)
+# Swarm Orchestration & Sonnet-First Model Routing (Claude Code)
 
 Apply when running `/swarm`, orchestrating parallel `Agent` subagents, or assigning specialist models in Claude Code (VS Code Extension or Desktop App).
 
@@ -12,23 +12,23 @@ Apply when running `/swarm`, orchestrating parallel `Agent` subagents, or assign
 
 ## 2. Coordinator Policy (UI Lead)
 
-- **UI Model & Advisor**: Run `/swarm` coordinator on `sonnet` with user-global `"advisorModel": "opus"` in `~/.claude/settings.json`.
+- **UI Model**: Run `/swarm` coordinator on `sonnet`.
 - **Protect Effort & Prompt Cache**: Keep user UI effort and omit `model:` from `/swarm` frontmatter (prevents double prompt-cache invalidation and turn-2 revert on non-Sonnet sessions).
 - **Coordinator Scope**: Decompose tasks, assign exclusive file ownership, synthesize findings, resolve Strike-2 failures, and deliver the final report.
 
-## 3. Advisor-First Subagent Model Routing
+## 3. Sonnet-First Subagent Model Routing
 
 Default to Skills for stack checklists; lean specialist agents under [.claude/agents/](../agents) pin `model:` and `effort:` frontmatter to this table (zero `model: opus` frontmatter):
 
 | Rung | Model & Effort | Agents |
 | :--- | :--- | :--- |
-| **Rung 1 (Architects)** | `model: sonnet`, `effort: high` (+ Opus advisor) | `architect` |
-| **Rung 2 (Reviewers, Evaluators, Security, Skeptic & Complex Builders)** | `model: sonnet`, `effort: high` (+ Opus advisor) | `code-reviewer`, `agent-evaluator`, `security-auditor`, `skeptic`, `tdd-guide`, `penetration-tester` |
-| **Rung 3 (Routine Builders & Build Resolvers)** | `model: sonnet`, `effort: medium` (+ Opus advisor) | `build-resolver`, `e2e-runner` |
+| **Rung 1 (Architects)** | `model: sonnet`, `effort: high` | `architect` |
+| **Rung 2 (Reviewers, Evaluators, Security, Skeptic & Complex Builders)** | `model: sonnet`, `effort: high` | `code-reviewer`, `agent-evaluator`, `security-auditor`, `skeptic`, `tdd-guide`, `penetration-tester` |
+| **Rung 3 (Routine Builders & Build Resolvers)** | `model: sonnet`, `effort: medium` | `build-resolver`, `e2e-runner` |
 | **Rung 4 (Explorer / Recon)** | `model: haiku`, `effort: high` | `explorer` |
-| **Strike-2 Exception (Per-Invocation Escalation)** | `Agent(model: "opus")` only after Opus advisor fails twice | Any specialist on Strike-2 after two failed advisor attempts |
+| **Strike-2 Exception (Per-Invocation Escalation)** | `Agent(model: "opus")` only after two failed attempts at the same problem | Any specialist on Strike-2 |
 
-- **Zero `model: opus` Frontmatter**: Prevents Opus-on-Opus overlap (`advisor >= executor`) across `/swarm` and `@agent` calls. `haiku` subagents (`explorer`) also inherit `advisorModel`.
+- **Zero `model: opus` Frontmatter**: Reserves Opus for explicit Strike-2 escalation across `/swarm` and `@agent` calls.
 - **Precedence (Claude Code v2.1.251+)**: `Agent` tool `model:` > frontmatter `model:` > `CLAUDE_CODE_SUBAGENT_MODEL` > parent model. Never set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`.
 
 ## 4. Closure Guard (`SubagentStop` Hook)

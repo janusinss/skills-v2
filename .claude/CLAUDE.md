@@ -17,13 +17,13 @@ Instructions, operating rules, and engineering workspace routing for Anthropic C
 
 ## 4. `/swarm` & Model Routing
 - **Routing**: Skills for checklists; [.claude/agents/](.claude/agents/) via `@<agent>` or `/swarm`, `/learn`, `/plan`, `/tdd`, `/audit`, `/review`, `/eval`, `/contract`, `/verify`, `/flywheel`; parallel `Agent` (`isolation: "worktree"` for writers) per [.claude/rules/swarm.md](.claude/rules/swarm.md).
-- **Coordinator**: `/swarm` on `sonnet` (omit command `model:`) + `"advisorModel": "opus"` in `~/.claude/settings.json`; zero `model: opus` frontmatter; reserve `Agent(model: "opus")` for Strike-2 after 2 advisor fails.
+- **Coordinator**: `/swarm` on `sonnet` (omit command `model:`); zero `model: opus` frontmatter; reserve `Agent(model: "opus")` for Strike-2 after 2 failed attempts.
 
 | Rung | Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
 | :--- | :--- | :--- |
-| **1** | `sonnet`, `high` (+ Opus advisor) | `architect` |
-| **2** | `sonnet`, `high` (+ Opus advisor) | `code-reviewer`, `agent-evaluator`, `security-auditor`, `skeptic`, `tdd-guide`, `penetration-tester` |
-| **3** | `sonnet`, `medium` (+ Opus advisor) | `build-resolver`, `e2e-runner` |
+| **1** | `sonnet`, `high` | `architect` |
+| **2** | `sonnet`, `high` | `code-reviewer`, `agent-evaluator`, `security-auditor`, `skeptic`, `tdd-guide`, `penetration-tester` |
+| **3** | `sonnet`, `medium` | `build-resolver`, `e2e-runner` |
 | **4** | `haiku`, `high` (read-only) | `explorer` |
 
 - **Guard**: `SubagentStop` (`node .claude/scripts/swarm-subagent-guard.cjs`) verifies reported files/findings.

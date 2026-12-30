@@ -289,16 +289,16 @@ export function convertSkill(text, sourceFile) {
 }
 
 const claudeAgentConfigMap = {
-  // Rung 1 — Architects (Advisor-First: sonnet high + inherited Opus advisor)
+  // Rung 1 — Architects (Sonnet-First: sonnet high)
   'architect': { model: 'sonnet', effort: 'high' },
-  // Rung 2 — Reviewers, Evaluators, Security, Skeptic & Complex Builders (Advisor-First: sonnet high + inherited Opus advisor)
+  // Rung 2 — Reviewers, Evaluators, Security, Skeptic & Complex Builders (Sonnet-First: sonnet high)
   'code-reviewer': { model: 'sonnet', effort: 'high' },
   'agent-evaluator': { model: 'sonnet', effort: 'high' },
   'security-auditor': { model: 'sonnet', effort: 'high' },
   'skeptic': { model: 'sonnet', effort: 'high' },
   'tdd-guide': { model: 'sonnet', effort: 'high' },
   'penetration-tester': { model: 'sonnet', effort: 'high' },
-  // Rung 3 — Routine Builders & Build Resolvers (Advisor-First: sonnet medium + inherited Opus advisor)
+  // Rung 3 — Routine Builders & Build Resolvers (Sonnet-First: sonnet medium)
   'build-resolver': { model: 'sonnet', effort: 'medium' },
   'e2e-runner': { model: 'sonnet', effort: 'medium' },
   // Rung 4 — Explorer / Recon
@@ -364,13 +364,13 @@ export function convertAgent(text, sourceFile) {
 }
 
 const claudeHarnessRoutingBlock = `- **Routing**: Skills for checklists; [.claude/agents/](.claude/agents/) via \`@<agent>\` or \`/swarm\`, \`/learn\`, \`/plan\`, \`/tdd\`, \`/audit\`, \`/review\`, \`/eval\`, \`/contract\`, \`/verify\`, \`/flywheel\`; parallel \`Agent\` (\`isolation: "worktree"\` for writers) per [.claude/rules/swarm.md](.claude/rules/swarm.md).
-- **Coordinator**: \`/swarm\` on \`sonnet\` (omit command \`model:\`) + \`"advisorModel": "opus"\` in \`~/.claude/settings.json\`; zero \`model: opus\` frontmatter; reserve \`Agent(model: "opus")\` for Strike-2 after 2 advisor fails.
+- **Coordinator**: \`/swarm\` on \`sonnet\` (omit command \`model:\`); zero \`model: opus\` frontmatter; reserve \`Agent(model: "opus")\` for Strike-2 after 2 failed attempts.
 
 | Rung | Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
 | :--- | :--- | :--- |
-| **1** | \`sonnet\`, \`high\` (+ Opus advisor) | \`architect\` |
-| **2** | \`sonnet\`, \`high\` (+ Opus advisor) | \`code-reviewer\`, \`agent-evaluator\`, \`security-auditor\`, \`skeptic\`, \`tdd-guide\`, \`penetration-tester\` |
-| **3** | \`sonnet\`, \`medium\` (+ Opus advisor) | \`build-resolver\`, \`e2e-runner\` |
+| **1** | \`sonnet\`, \`high\` | \`architect\` |
+| **2** | \`sonnet\`, \`high\` | \`code-reviewer\`, \`agent-evaluator\`, \`security-auditor\`, \`skeptic\`, \`tdd-guide\`, \`penetration-tester\` |
+| **3** | \`sonnet\`, \`medium\` | \`build-resolver\`, \`e2e-runner\` |
 | **4** | \`haiku\`, \`high\` (read-only) | \`explorer\` |
 
 - **Guard**: \`SubagentStop\` (\`node .claude/scripts/swarm-subagent-guard.cjs\`) verifies reported files/findings.
@@ -379,13 +379,13 @@ const claudeHarnessRoutingBlock = `- **Routing**: Skills for checklists; [.claud
 - **Independent Judgment**: Do independent thinking in multi-agent reviews; verify claims directly rather than blindly deferring to another agent's objection.`;
 
 const claudeDesignerRoutingBlock = `- **Scope Lock (\`/swarm\`)**: Spawn all 6 Designer roles (\`explorer\`, \`build-resolver\`, \`e2e-runner\`, \`architect\`, \`code-reviewer\`, \`agent-evaluator\`) via native \`Agent\` (\`isolation: "worktree"\` for writers) with pointer-only refs (\`scratch/\` + \`Screenshot: <abs-path> | <10 words>\`); follow [.claude/rules/swarm.md](.claude/rules/swarm.md).
-- **Coordinator**: Run \`/swarm\` on \`sonnet\` (omit command \`model:\`) + user-global \`"advisorModel": "opus"\`; reserve \`Agent(model: "opus")\` for Strike-2 after 2 advisor fails.
+- **Coordinator**: Run \`/swarm\` on \`sonnet\` (omit command \`model:\`); reserve \`Agent(model: "opus")\` for Strike-2 after 2 failed attempts.
 
 | Rung | Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
 | :--- | :--- | :--- |
-| **1** | \`sonnet\`, \`high\` (+ Opus advisor) | \`architect\` |
-| **2** | \`sonnet\`, \`high\` (+ Opus advisor) | \`code-reviewer\`, \`agent-evaluator\` |
-| **3** | \`sonnet\`, \`medium\` (+ Opus advisor) | \`build-resolver\`, \`e2e-runner\` |
+| **1** | \`sonnet\`, \`high\` | \`architect\` |
+| **2** | \`sonnet\`, \`high\` | \`code-reviewer\`, \`agent-evaluator\` |
+| **3** | \`sonnet\`, \`medium\` | \`build-resolver\`, \`e2e-runner\` |
 | **4** | \`haiku\`, \`high\` (read-only) | \`explorer\` |
 
 - **Guard**: \`SubagentStop\` runs \`node .claude/scripts/swarm-subagent-guard.cjs\`.

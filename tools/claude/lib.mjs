@@ -144,7 +144,7 @@ export function checkClaudeAgent(frontmatter, filename) {
   const expectedName = path.basename(filename, '.md');
   if (typeof name !== 'string' || name !== expectedName) errors.push(`name ${JSON.stringify(name)} must match filename ${expectedName}`);
   if (typeof description !== 'string' || !description.trim()) errors.push('description must be a non-empty string');
-  if (frontmatter.model === 'opus') errors.push('agent frontmatter must not pin model: opus (Advisor-First policy)');
+  if (frontmatter.model === 'opus') errors.push('agent frontmatter must not pin model: opus (Sonnet-First policy; use Agent(model: "opus") for Strike-2 escalation)');
   if (frontmatter.tools !== undefined) {
     const toolList = Array.isArray(frontmatter.tools) ? frontmatter.tools : String(frontmatter.tools).split(',').map(t => t.trim());
     for (const tool of toolList) {

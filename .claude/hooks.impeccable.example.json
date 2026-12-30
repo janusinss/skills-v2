@@ -7,13 +7,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/scripts/designer-hook.cjs impeccable",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/designer-hook.cjs\" impeccable",
             "timeout": 5,
             "statusMessage": "Checking UI changes"
           },
           {
             "type": "command",
-            "command": "node .claude/scripts/designer-hook.cjs craft-gate-edit",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/designer-hook.cjs\" craft-gate-edit",
             "timeout": 5,
             "statusMessage": "Checking UI craft and anti-slop rules"
           }
@@ -25,25 +25,25 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/scripts/designer-hook.cjs impeccable",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/designer-hook.cjs\" impeccable",
             "timeout": 30,
             "statusMessage": "Design deep pass"
           },
           {
             "type": "command",
-            "command": "node .claude/scripts/designer-hook.cjs craft-gate-stop",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/designer-hook.cjs\" craft-gate-stop",
             "timeout": 15,
             "statusMessage": "Running deterministic designer craft and slop gate"
           },
           {
             "type": "command",
-            "command": "node .claude/scripts/designer-hook.cjs tasteskill-gate",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/designer-hook.cjs\" tasteskill-gate",
             "timeout": 600,
             "statusMessage": "Running tasteskill frontend gate"
           },
           {
             "type": "command",
-            "command": "node .claude/scripts/designer-hook.cjs avoid-ai-writing",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/designer-hook.cjs\" avoid-ai-writing",
             "timeout": 15,
             "statusMessage": "Checking modified Markdown prose (avoid-ai-writing)"
           }
@@ -56,7 +56,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/scripts/swarm-subagent-guard.cjs",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/swarm-subagent-guard.cjs\"",
             "timeout": 10,
             "statusMessage": "Validating subagent completion report"
           }

@@ -109,7 +109,7 @@ Claude Code exports `4` shared commands in both modes, `8` Harness-only commands
   - `/plan <task>`: Invoke `@architect` for atomic implementation planning and trade-off blueprints.
   - `/review`: Invoke `@code-reviewer` for cold-context correctness, stack idiom, and silent-failure checks.
   - `/eval`: Invoke `@agent-evaluator` to grade delivery quality on a 1-5 scale against unmodified baselines.
-  - `/swarm <task>`: Run a non-CLI parallel Agent swarm (VS Code / Desktop) with worktree isolation and Advisor-First Sonnet/Haiku + Opus advisor routing (no `model:` frontmatter; Strike-2 `opus` escalation; `10` agents in Harness, `6` in Designer).
+  - `/swarm <task>`: Run a non-CLI parallel Agent swarm (VS Code / Desktop) with worktree isolation and Sonnet-First Sonnet/Haiku routing (no `model:` frontmatter; Strike-2 `opus` escalation; `10` agents in Harness, `6` in Designer).
 - **Harness-only (`8`)**:
   - `/contract <task>`: Initialize a pre-flight task contract and adaptive worktree via `explorer`, `architect`, and `harness.mjs`.
   - `/tdd <task>`: Invoke `@tdd-guide` to author failing tests before writing code.
@@ -135,7 +135,7 @@ Claude Code exports `4` shared commands in both modes, `8` Harness-only commands
 | [`backend.md`](.agents/rules/backend.md) | Harness (Data Layer) | Backend Skill Dispatch Matrix, service/repository layers, connection pooling, `archify` ERDs, transactions. |
 | [`security.md`](.agents/rules/security.md) | Harness (Auth & APIs) | 8 defensive hardening phases (Phases 0–7), Auth & Safety caution, Argon2id/bcrypt, CSRF tokens, strict CORS, error suppression. |
 | [`learned-invariants.md`](.agents/rules/learned-invariants.md) | Harness (Memory Flywheel) | Dual-polarity (`regression` + `exemplar`) flywheel, `SessionStart` brief (`--cue` scoring), `flywheel test`/`prune`/`--graduate`, and `/learn` (`$learn`). |
-| [`swarm.md`](.agents/rules/swarm.md) | Shared (`/swarm` / `$swarm`) | Edition-native parallel orchestration: AGY Gemini pool (5-rung Neon XHigh/High + Helium XHigh/High/Medium, or opt-in Helium XHigh capped to Helium High/Medium; `swarm-stop-guard.cjs`), Claude Code parallel Agent worktrees (Advisor-First Sonnet/Haiku + Opus advisor, `SubagentStop` `swarm-subagent-guard.cjs`), and Codex Multi-Agent V2 (GPT-6.2 Astra/Sol, `.codex/agents/*.toml`, `.codex/config.toml`). |
+| [`swarm.md`](.agents/rules/swarm.md) | Shared (`/swarm` / `$swarm`) | Edition-native parallel orchestration: AGY Gemini pool (5-rung Neon XHigh/High + Helium XHigh/High/Medium, or opt-in Helium XHigh capped to Helium High/Medium; `swarm-stop-guard.cjs`), Claude Code parallel Agent worktrees (Sonnet-First Sonnet/Haiku with Strike-2 Opus escalation, `SubagentStop` `swarm-subagent-guard.cjs`), and Codex Multi-Agent V2 (GPT-6.2 Astra/Sol, `.codex/agents/*.toml`, `.codex/config.toml`). |
 | [`install.md`](.agents/rules/install.md) | Shared (Onboarding) | Interactive setup router (AGY / Codex / Claude + HARNESS MODE / DESIGNER MODE; removed from target after setup). |
 
 ---

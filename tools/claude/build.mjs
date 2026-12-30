@@ -32,12 +32,12 @@ import {
 
 const customCommands = {
   'swarm.md': `---
-description: Coordinate parallel Agent subagents with disjoint file ownership, worktree isolation, and Advisor-First lean roster routing
+description: Coordinate parallel Agent subagents with disjoint file ownership, worktree isolation, and Sonnet-First lean roster routing
 ---
 Follow [.claude/rules/swarm.md](.claude/rules/swarm.md) to orchestrate parallel \`Agent\` subagents for: $ARGUMENTS.
-1. Run the coordinator on \`sonnet\` (preserving the user's UI effort; zero \`model:\` frontmatter) with \`"advisorModel": "opus"\` configured in user-global \`~/.claude/settings.json\`.
+1. Run the coordinator on \`sonnet\` (preserving the user's UI effort; zero \`model:\` frontmatter).
 2. Decompose the task into disjoint file-ownership slices and launch parallel writers with \`isolation: "worktree"\` (read-only scouts, reviewers, and evaluators run without worktree isolation).
-3. Route specialists by Advisor-First frontmatter defaults (\`Rung 1–2: sonnet high\`, \`Rung 3: sonnet medium\`, \`Rung 4: haiku high\`, inheriting user \`"advisorModel": "opus"\`), reserving per-invocation \`Agent(model: "opus")\` strictly for Strike-2 escalations after Opus advisor guidance.
+3. Route specialists by Sonnet-First frontmatter defaults (\`Rung 1–2: sonnet high\`, \`Rung 3: sonnet medium\`, \`Rung 4: haiku high\`), reserving per-invocation \`Agent(model: "opus")\` strictly for Strike-2 escalations after two failed attempts at the same problem.
 4. Rely on the native \`SubagentStop\` hook (\`node .claude/scripts/swarm-subagent-guard.cjs\`) for completion reporting, integrate completed worktree changes, and run verification before finishing.
 `,
   'plan.md': `---
@@ -154,6 +154,11 @@ function pruneEmptyDirs(dir, isRoot = true) {
   return false;
 }
 
+/** Anchor hook scripts to the project root: hooks run in Claude's current directory, which may be a subfolder. */
+function claudeHookCommand(script, action = '') {
+  return `node "\${CLAUDE_PROJECT_DIR}/.claude/scripts/${script}"${action ? ` ${action}` : ''}`;
+}
+
 /** Build native Claude Code hooks JSON independently of AGY's hooks.md schema. */
 function buildClaudeHooks({ designer = false } = {}) {
   const subagentStop = [
@@ -162,7 +167,7 @@ function buildClaudeHooks({ designer = false } = {}) {
       hooks: [
         {
           type: 'command',
-          command: 'node .claude/scripts/swarm-subagent-guard.cjs',
+          command: claudeHookCommand('swarm-subagent-guard.cjs'),
           timeout: 10,
           statusMessage: 'Validating subagent completion report'
         }
@@ -180,13 +185,13 @@ function buildClaudeHooks({ designer = false } = {}) {
             hooks: [
               {
                 type: 'command',
-                command: 'node .claude/scripts/designer-hook.cjs impeccable',
+                command: claudeHookCommand('designer-hook.cjs', 'impeccable'),
                 timeout: 5,
                 statusMessage: 'Checking UI changes'
               },
               {
                 type: 'command',
-                command: 'node .claude/scripts/designer-hook.cjs craft-gate-edit',
+                command: claudeHookCommand('designer-hook.cjs', 'craft-gate-edit'),
                 timeout: 5,
                 statusMessage: 'Checking UI craft and anti-slop rules'
               }
@@ -198,25 +203,25 @@ function buildClaudeHooks({ designer = false } = {}) {
             hooks: [
               {
                 type: 'command',
-                command: 'node .claude/scripts/designer-hook.cjs impeccable',
+                command: claudeHookCommand('designer-hook.cjs', 'impeccable'),
                 timeout: 30,
                 statusMessage: 'Design deep pass'
               },
               {
                 type: 'command',
-                command: 'node .claude/scripts/designer-hook.cjs craft-gate-stop',
+                command: claudeHookCommand('designer-hook.cjs', 'craft-gate-stop'),
                 timeout: 15,
                 statusMessage: 'Running deterministic designer craft and slop gate'
               },
               {
                 type: 'command',
-                command: 'node .claude/scripts/designer-hook.cjs tasteskill-gate',
+                command: claudeHookCommand('designer-hook.cjs', 'tasteskill-gate'),
                 timeout: 600,
                 statusMessage: 'Running tasteskill frontend gate'
               },
               {
                 type: 'command',
-                command: 'node .claude/scripts/designer-hook.cjs avoid-ai-writing',
+                command: claudeHookCommand('designer-hook.cjs', 'avoid-ai-writing'),
                 timeout: 15,
                 statusMessage: 'Checking modified Markdown prose (avoid-ai-writing)'
               }
@@ -237,7 +242,7 @@ function buildClaudeHooks({ designer = false } = {}) {
           hooks: [
             {
               type: 'command',
-              command: 'node .claude/scripts/memory-brief.cjs',
+              command: claudeHookCommand('memory-brief.cjs'),
               timeout: 10,
               statusMessage: 'Loading active memory brief'
             }
@@ -250,7 +255,7 @@ function buildClaudeHooks({ designer = false } = {}) {
           hooks: [
             {
               type: 'command',
-              command: 'node .claude/scripts/harness-hook.cjs sensor',
+              command: claudeHookCommand('harness-hook.cjs', 'sensor'),
               timeout: 5,
               statusMessage: 'Checking harness contract scope'
             }
@@ -263,13 +268,13 @@ function buildClaudeHooks({ designer = false } = {}) {
           hooks: [
             {
               type: 'command',
-              command: 'node .claude/scripts/harness-hook.cjs sensor',
+              command: claudeHookCommand('harness-hook.cjs', 'sensor'),
               timeout: 5,
               statusMessage: 'Auditing post-edit scope boundary'
             },
             {
               type: 'command',
-              command: 'node .claude/scripts/harness-hook.cjs code-gate-edit',
+              command: claudeHookCommand('harness-hook.cjs', 'code-gate-edit'),
               timeout: 5,
               statusMessage: 'Checking backend, security, and test quality gates'
             }
@@ -281,13 +286,13 @@ function buildClaudeHooks({ designer = false } = {}) {
           hooks: [
             {
               type: 'command',
-              command: 'node .claude/scripts/harness-hook.cjs verify',
+              command: claudeHookCommand('harness-hook.cjs', 'verify'),
               timeout: 10,
               statusMessage: 'Verifying harness receipt & progress checkpoint'
             },
             {
               type: 'command',
-              command: 'node .claude/scripts/harness-hook.cjs code-gate-stop',
+              command: claudeHookCommand('harness-hook.cjs', 'code-gate-stop'),
               timeout: 15,
               statusMessage: 'Running deterministic harness code gate'
             }

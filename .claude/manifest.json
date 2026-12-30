@@ -30138,8 +30138,8 @@
     },
     "commands/swarm.md": {
       "source": null,
-      "sourceHash": "8edd819d38b051e871d0c330bab973aa99a92c6d18fe7f3666fac2186d5324d8",
-      "outputHash": "8edd819d38b051e871d0c330bab973aa99a92c6d18fe7f3666fac2186d5324d8"
+      "sourceHash": "87e7c636e50989fc190a2253e50d774c6afd789ee65e98090f349ec242aa7ccb",
+      "outputHash": "87e7c636e50989fc190a2253e50d774c6afd789ee65e98090f349ec242aa7ccb"
     },
     "commands/plan.md": {
       "source": null,
@@ -30213,13 +30213,13 @@
     },
     "rules/swarm.md": {
       "source": "tools/claude/templates/rules/swarm.md",
-      "sourceHash": "906fe8726116f0145362af00b82a6e82493d469909b63900e206005405c6fdc2",
-      "outputHash": "6f1719e2b8a7d1b8566943556178205054b8aaec8b4571b93ac0874a85ccba28"
+      "sourceHash": "13eee72f82dfc813b568a9e90417f885cf2cb11c5167ff13f5b54e73edab971c",
+      "outputHash": "5bb49d14237bf37a3af71ae2786c274cfe4b86f57aea6507bd5e78f4eebbf6bf"
     },
     "swarm.designer.md": {
       "source": "tools/claude/templates/rules/swarm.md",
-      "sourceHash": "906fe8726116f0145362af00b82a6e82493d469909b63900e206005405c6fdc2",
-      "outputHash": "a9c76243fb556d2e428fc71e97be29267c7cbf917478694f32ee2d6714d5f3c9"
+      "sourceHash": "13eee72f82dfc813b568a9e90417f885cf2cb11c5167ff13f5b54e73edab971c",
+      "outputHash": "5c9341ec26467784fe0f02da55133f27d5433fdb7e2f6e42e29c8476267f47e1"
     },
     "scripts/swarm-subagent-guard.cjs": {
       "source": "tools/claude/templates/scripts/swarm-subagent-guard.cjs",
@@ -30259,22 +30259,22 @@
     "hooks.example.json": {
       "source": ".agents/hooks.example.json",
       "sourceHash": "abede512c2cc4fefbccae8507a7a418e2f3c76ca1f50f7d0cde3c318e55ce132",
-      "outputHash": "dca38f196fbc8ae8cbea7e3cfe8d6589210201c9e6903aec9e4694c58aa68fd8"
+      "outputHash": "8e7e2a2de03209efe1845173aa1f8bf5f9cc3db6da24b922caa71748fb710ea6"
     },
     "hooks.impeccable.example.json": {
       "source": ".agents/hooks.example.json",
       "sourceHash": "abede512c2cc4fefbccae8507a7a418e2f3c76ca1f50f7d0cde3c318e55ce132",
-      "outputHash": "574e7afe2497d528dfe1b6b13911805cc3275b31db0627a0e2f410a326c9b4e1"
+      "outputHash": "2c94f193be55b96e14956db1dff650e78a6707468ba496d9c9253d5eed0cbbc5"
     },
     "CLAUDE.md": {
       "source": "AGENTS.md",
       "sourceHash": "a55b9220266655a320e85dd58ac861f782900567e09d16f0c54bb8fe34721ea1",
-      "outputHash": "117a083e99646cecae6ae114964d9e61b6d69afcf4a35e94983f7c5fbd988e96"
+      "outputHash": "dc099a578e3aacc4e46142505d7411c6386c8fe8e5b10f49594192b0abb540e3"
     },
     "CLAUDE.designer.md": {
       "source": "AGENTS.md",
       "sourceHash": "a55b9220266655a320e85dd58ac861f782900567e09d16f0c54bb8fe34721ea1",
-      "outputHash": "e3b907977a99de81486d75c181461555af1e47352eaa8dac43464c39f91cfac5"
+      "outputHash": "1172be092a1d8490ed665095ec7e5264f50b8dabf89829dfc9f0744aaeee7849"
     }
   }
 }
