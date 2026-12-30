@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { exportBundle, normalizeMode, parseArgs as parseExportArgs, resolveTarget, planCodexConfigToml, applyCodexConfigToml } from './export.mjs';
 import { bundleRoot, assertNoSymlinkAncestors, within, payloadHash, payloadHashCached, json, isRecord } from './lib.mjs';
 import { planGitignore, applyGitignore } from './gitignore.mjs';
-import { installPhotoLibrary } from '../photo-library.mjs';
+import { installPhotoLibrary, planPhotoLibrary } from '../photo-library.mjs';
 
 const installRule = '.codex/rules/install.md';
 const playwrightRunner = '.codex/skills/playwright-skill/run.js';
@@ -183,7 +183,7 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
   let exported;
   if (!options.resume) {
     exported = exportBundle(options, root);
-    if (options.dryRun) return { ...exported, setup: 'Playwright, Chromium, and agent-browser setup when the profile includes playwright-skill or agent-browser', removesAfterSuccess: [installRule] };
+    if (options.dryRun) return { ...exported, photos: planPhotoLibrary({ catalogPath: exported._photoCatalog, photos: options.photos }), setup: 'Playwright, Chromium, and agent-browser setup when the profile includes playwright-skill or agent-browser', removesAfterSuccess: [installRule] };
   }
   const installation = (!options.resume && exported?._installState) ? exported._installState : readInstallation(target);
   const manifestPath = installation.manifestPath;

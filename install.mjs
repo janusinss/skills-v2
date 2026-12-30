@@ -21,7 +21,7 @@ import {
 import { applyGitignore } from './tools/codex/gitignore.mjs';
 import { installBundle as installCodexBundle, setupAgentBrowser } from './tools/codex/install.mjs';
 import { installBundle as installClaudeBundle } from './tools/claude/install.mjs';
-import { installPhotoLibrary, normalizePhotos } from './tools/photo-library.mjs';
+import { installPhotoLibrary, normalizePhotos, photoCatalog, planPhotoLibrary } from './tools/photo-library.mjs';
 
 const modesPath = path.join(repoRoot, 'tools', 'modes.json');
 const modeConfig = JSON.parse(fs.readFileSync(modesPath, 'utf8'));
@@ -588,6 +588,7 @@ export function installAgy(options, execute = spawnSync) {
     const { entries, installManifest } = planAgyEntries(destination, requestedMode, requestedIncludeHooks);
     const ignorePlan = planAgyGitignore(destination);
     if (options.dryRun) {
+      const catalogPath = photoCatalog(requestedMode, '.agents', entries.map(({ relative }) => ({ relative, source: path.join(repoRoot, relative) })));
       return {
         edition: 'agy',
         target: destination,
@@ -596,6 +597,7 @@ export function installAgy(options, execute = spawnSync) {
         hookSet: requestedHookSet,
         files: entries.length + 2,
         gitignore: { ...ignorePlan.record, action: ignorePlan.action },
+        photos: planPhotoLibrary({ catalogPath, photos: options.photos }),
         dryRun: true,
         setup: 'Playwright, Chromium, and agent-browser setup',
         removesAfterSuccess: [agyInstallRule]

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundleRoot, sourceRoot, repoRoot, filesIn, assertNoSymlinkAncestors, within, sha256, slash, json, verifyBundleFiles } from './lib.mjs';
 import { planGitignore, applyGitignore } from './gitignore.mjs';
-import { normalizePhotos } from '../photo-library.mjs';
+import { normalizePhotos, photoCatalog } from '../photo-library.mjs';
 
 export function resolveTarget(target, root = bundleRoot) {
   if (!target || !path.isAbsolute(target)) throw new Error('--target must be an absolute project directory');
@@ -268,7 +268,9 @@ export function exportBundle(options, root = bundleRoot) {
   }
   if (options.dryRun) {
     const configPlan = planCodexConfigToml(plan.target, root);
-    return { target: plan.target, profile: plan.profile, mode: plan.mode, topLevelSkills: plan.topLevelSkills, includeHooks: plan.includeHooks, hookSet: plan.hookSet, files: plan.entries.length + 2, gitignore: { ...plan.gitignore.record, action: plan.gitignore.action }, configToml: { path: configPlan.path, action: configPlan.action }, dryRun: true };
+    const preview = { target: plan.target, profile: plan.profile, mode: plan.mode, topLevelSkills: plan.topLevelSkills, includeHooks: plan.includeHooks, hookSet: plan.hookSet, files: plan.entries.length + 2, gitignore: { ...plan.gitignore.record, action: plan.gitignore.action }, configToml: { path: configPlan.path, action: configPlan.action }, dryRun: true };
+    Object.defineProperty(preview, '_photoCatalog', { value: photoCatalog(plan.mode, '.codex', plan.entries), enumerable: false });
+    return preview;
   }
   const hashes = {};
   for (const entry of plan.entries) {
