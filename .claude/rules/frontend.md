@@ -27,7 +27,7 @@
 - **Scale & CTA:** Keep body sizes few and the primary action singular per section. Display `<=6rem`/`-0.04em` on `Operate`/`Read`; on `Persuade`/`Experience`, size to the composition and check wrapping at `320px`.
 
 ## Stage 3: Gates & 3-Axis Audit
-- Hooks run `impeccable`, the **32-check `designer-craft-gate.cjs`**, the Markdown prose gate, and Track A `gate.mjs` (if armed) at Stop; act on their findings instead of re-running them. Run `copy-lint.mjs` on new page copy.
+- Hooks run `impeccable`, the **32-check `designer-craft-gate.cjs`**, the Markdown prose gate, and Track A `gate.mjs` (if armed) at Stop; act on their findings instead of re-running them. Where hooks are off (`--no-hooks`), run those gates yourself once before finishing. Run `copy-lint.mjs` on new page copy.
 - **Squint Check:** verify variant hierarchy & identity lock via [impeccable/reference/live.md](../skills/impeccable/reference/live.md) (Phase D; Notan is extension-only `ext-v1.5.6`, not CLI).
 - **Cold Visual Loop:** Full 4-Stage builds only; procedure in [UI_Always §7](UI_Always.md#7-browser-verification-policy).
 - Execute **3-Axis QA** at `320/375/768/1280/1440px` ([UI_Always §7](UI_Always.md#7-browser-verification-policy)) + `agent-evaluator`.

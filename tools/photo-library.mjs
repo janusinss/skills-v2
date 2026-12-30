@@ -50,6 +50,7 @@ function writeRecord(manifestPath, manifest, record) {
 export function installPhotoLibrary({ target, dataDir, manifestPath, manifest, photos, resume = false, dryRun = false, sourceRoot = path.join(repoRoot, '.agents') }) {
   const catalogKey = `${dataDir}/${PHOTO_DIR}/photos.json`;
   if (!['designer', 'normal'].includes(manifest.mode) || !manifest.files[catalogKey]) {
+    if (photos && photos !== 'none') console.error(`--photos ${photos} ignored: this install does not include design-taste-frontend (Designer mode).`);
     return { manifest, photos: { tier: 'none', status: 'not included' } };
   }
   const recorded = isRecord(manifest.photoLibrary) ? manifest.photoLibrary.tier : undefined;

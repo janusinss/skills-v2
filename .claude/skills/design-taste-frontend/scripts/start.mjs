@@ -1335,7 +1335,7 @@ if (cmd === 'deal') {
     if (leadsFor(typeof opt('trade') === 'string' ? opt('trade') : '') === 0) {
       heroHas = [...assets].filter(a => a !== 'photo').join(',') || 'ground';
       // (it names --has photo, which was given: the photographs stay for the sections; r15 smoke plan, G)
-      leadNote = '--has photo came without a count (pictures:<n>), the brief names no photographs of the client\'s own, and the photo library holds no frame that may open a ' + opt('trade') + ' page: the photographs stay for the sections, and the hero and its picture idea were dealt from those that need no photograph. Once a hero photograph is in hand (the client\'s, or a stand-in found with photos.mjs search and fetched), plan again with --redeal --has photo,pictures:<n> to deal the photograph heroes.';
+      leadNote = '--has photo came without a count (pictures:<n>), the brief names no photographs of the client\'s own, and the photo library installed here holds no frame that may open a ' + opt('trade') + ' page: the photographs stay for the sections, and the hero and its picture idea were dealt from those that need no photograph. Once a hero photograph is in hand (the client\'s, or a stand-in found with photos.mjs search and fetched), plan again with --redeal --has photo,pictures:<n> to deal the photograph heroes.';
     }
   }
   // the page's one picture idea is dealt first and decides the hero (references/picture-idea.md, fix-32a): the hero is

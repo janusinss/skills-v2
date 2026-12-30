@@ -359,7 +359,9 @@ export function parseArgs(args) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    console.log(json(exportBundle(parseArgs(process.argv.slice(2)))));
+    const options = parseArgs(process.argv.slice(2));
+    if (options.photos) throw new Error('--photos applies to installs; the exporter never copies photographs. Use install.mjs instead.');
+    console.log(json(exportBundle(options)));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

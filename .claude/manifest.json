@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "792ea090167443ea0972f179b7dbb0d210dfd8a563580d2c9926755ddc9c3e20",
+    "digest": "0771dddcf8c5e38be995cd847ddd63e835cde3583c7641ec1d2b645a9c3020c6",
     "files": {
       ".agents/agents/agent-evaluator.md": "3a746a22f4ef20c3180a452671c1f614c9bd17ea6a526018da147ad81c2adf23",
       ".agents/agents/architect.md": "96202d96c54b6f4be19bd7dfdb0760c2be16645f34b3e364a22283f3987c7520",
@@ -314,7 +314,7 @@
       ".agents/rules/MOTION.md": "51ef4312cfb84a5681c9c3134eaef6ea36f843b322b43fa872ce7be1722b352e",
       ".agents/rules/UI_Always.md": "1806f77212fe8d371223c33c02d7b47c6e8716600970b295eb33b502870d410b",
       ".agents/rules/backend.md": "e3f7fc12e48dcd026b75ee009211ac8e907fe637963c93e5372ed1333381bea8",
-      ".agents/rules/frontend.md": "839ba7e56362c3f447e049cbaceebcc063add122a52a9f4dad9a2e85925838ef",
+      ".agents/rules/frontend.md": "629e64820df36f0ce0c6965bb4a93890b0aa6dd5a5d63a7379454533bf29fbd7",
       ".agents/rules/install.md": "bd2a975df919755b71394ae8a2155fbb3e0d0d297b5cde3cafa1937f458ed1fb",
       ".agents/rules/learned-invariants.md": "6be6075446082369d13a423844ace3528636a2766b4400f643401c80aa7004f6",
       ".agents/rules/security.md": "ea4c9a9d343789574175b4bfd89643b71ec7133bf3bab3791195054c5f15700f",
@@ -5385,7 +5385,7 @@
       ".agents/skills/design-taste-frontend/scripts/paint.mjs": "fe76f95a96080ad5f491f965aac66269494974587861eb4f4a3e0b2c86940d80",
       ".agents/skills/design-taste-frontend/scripts/part-fixtures.mjs": "fe914d36b86b1ce608b184a4007e9e40140a523176f5feca58a45037467eb654",
       ".agents/skills/design-taste-frontend/scripts/perf.mjs": "d637af277a23f4d1c2f0ab6f7e020d6e95e4c9053622d6ce76b7949feabe52d9",
-      ".agents/skills/design-taste-frontend/scripts/photos.mjs": "b69d7ac15a257e0858337716b26cd4d2b8d1def7f459189460dd1a7bac2ffe36",
+      ".agents/skills/design-taste-frontend/scripts/photos.mjs": "70c4fbcfdb05e7632e4173a49755f8cc95e1501a31931e44c3caaccf14128862",
       ".agents/skills/design-taste-frontend/scripts/picture-idea.mjs": "7c4bd220d8ba6c5f0ecea695b8c4a4b39e0f9c8f20328854722dfd0878a6068e",
       ".agents/skills/design-taste-frontend/scripts/picture-phone-checks.mjs": "8b7b685c80036c629e927c689eddc424ae382ea1a5db16315eccb59d6ab67550",
       ".agents/skills/design-taste-frontend/scripts/place-address.mjs": "539dd01ca9bef060ddb85b64a66b47a2ca06b8d02c541eb3388b9f9af84d6b2d",
@@ -5399,7 +5399,7 @@
       ".agents/skills/design-taste-frontend/scripts/shoot.mjs": "a3f42fd55743c6255a3378d2278b91d92d17b4b09b205f35fd7756f1e56bf8f4",
       ".agents/skills/design-taste-frontend/scripts/sign.mjs": "0e87613e85bc83f71bfe4de65f708f6fe186abbd33b2ddaddcc6f99ba43809f4",
       ".agents/skills/design-taste-frontend/scripts/slip-checks.mjs": "0609bfc2f3f342db03531d097f7e76cef07f499ebff64f7b6b0e5543c98c6487",
-      ".agents/skills/design-taste-frontend/scripts/start.mjs": "74819cac2f1e24e227c5eb5c236a744c3b0751d978ace8721dec723e851935d1",
+      ".agents/skills/design-taste-frontend/scripts/start.mjs": "ee0e44ff64a766151c8d54aab08b69e1acbeea301922eb37524ae70a44e3d74b",
       ".agents/skills/design-taste-frontend/scripts/still-finish.mjs": "08e043d546e5a79d7936ce537ad89414114bdfbb6ca76efb043a3498a0d4fcfa",
       ".agents/skills/design-taste-frontend/scripts/story-check.mjs": "2d8b6dba7126c4dd4acee017494d727dd08795f80e8b391fa54f1010d7ee8e46",
       ".agents/skills/design-taste-frontend/scripts/story-motion.mjs": "5aa2742f506d099e7e8053c630400bf8a4ca800a141bf3a5c1f76169cf6632e8",
@@ -7515,8 +7515,8 @@
     },
     "rules/frontend.md": {
       "source": ".agents/rules/frontend.md",
-      "sourceHash": "839ba7e56362c3f447e049cbaceebcc063add122a52a9f4dad9a2e85925838ef",
-      "outputHash": "a833a95698bd1811ccc17914447c332123af34e882b769bff38b9d5327fcbe6f"
+      "sourceHash": "629e64820df36f0ce0c6965bb4a93890b0aa6dd5a5d63a7379454533bf29fbd7",
+      "outputHash": "4508287a35915165d002b78eafcd2aad1bf506acc8bb0cf42bfa3ec33fd803ca"
     },
     "rules/install.md": {
       "source": "tools/claude/templates/rules/install.md",
@@ -27415,8 +27415,8 @@
     },
     "skills/design-taste-frontend/scripts/photos.mjs": {
       "source": ".agents/skills/design-taste-frontend/scripts/photos.mjs",
-      "sourceHash": "b69d7ac15a257e0858337716b26cd4d2b8d1def7f459189460dd1a7bac2ffe36",
-      "outputHash": "b69d7ac15a257e0858337716b26cd4d2b8d1def7f459189460dd1a7bac2ffe36"
+      "sourceHash": "70c4fbcfdb05e7632e4173a49755f8cc95e1501a31931e44c3caaccf14128862",
+      "outputHash": "70c4fbcfdb05e7632e4173a49755f8cc95e1501a31931e44c3caaccf14128862"
     },
     "skills/design-taste-frontend/scripts/picture-idea.mjs": {
       "source": ".agents/skills/design-taste-frontend/scripts/picture-idea.mjs",
@@ -27485,8 +27485,8 @@
     },
     "skills/design-taste-frontend/scripts/start.mjs": {
       "source": ".agents/skills/design-taste-frontend/scripts/start.mjs",
-      "sourceHash": "74819cac2f1e24e227c5eb5c236a744c3b0751d978ace8721dec723e851935d1",
-      "outputHash": "74819cac2f1e24e227c5eb5c236a744c3b0751d978ace8721dec723e851935d1"
+      "sourceHash": "ee0e44ff64a766151c8d54aab08b69e1acbeea301922eb37524ae70a44e3d74b",
+      "outputHash": "ee0e44ff64a766151c8d54aab08b69e1acbeea301922eb37524ae70a44e3d74b"
     },
     "skills/design-taste-frontend/scripts/still-finish.mjs": {
       "source": ".agents/skills/design-taste-frontend/scripts/still-finish.mjs",

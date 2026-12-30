@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 import { installPhotoLibrary, normalizePhotos, photoFiles } from '../photo-library.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -126,6 +128,80 @@ test('photo install reports missing source files without failing the install', t
   assert.equal(photos.files, 2);
 });
 
+// A finished install small enough to resume without copying a bundle or running setup.
+function finishedInstall(t, { dataDir, manifestName, policy, source, formatVersion }, mode = 'designer') {
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), 'photo-cli-'));
+  t.after(() => fs.rmSync(target, { recursive: true, force: true }));
+  const files = {
+    [policy]: 'policy\n',
+    [`${dataDir}/${PHOTOS}/photos.json`]: JSON.stringify({ photos: JSON.parse(fs.readFileSync(catalog, 'utf8')).photos.filter(photo => photo.files?.length > 1).slice(0, 2) }),
+  };
+  for (const [relative, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(target, relative)), { recursive: true });
+    fs.writeFileSync(path.join(target, relative), text);
+  }
+  const hashes = Object.fromEntries(Object.entries(files).map(([relative, text]) => [relative, createHash('sha256').update(text).digest('hex')]));
+  fs.writeFileSync(path.join(target, dataDir, manifestName), JSON.stringify({ source, formatVersion, hashing: 'sha256-lf-text', profile: 'all', mode, hooksIncluded: true, topLevelSkills: 1, files: hashes, setup: { status: 'complete' } }, null, 2) + '\n');
+  const images = path.join(target, dataDir, PHOTOS, 'img');
+  return { target, images: () => fs.existsSync(images) ? fs.readdirSync(images).length : 0 };
+}
+const EDITIONS = {
+  agy: { dataDir: '.agents', manifestName: 'agy-install.json', policy: 'AGENTS.md', source: 'skills-v2 AGY edition', formatVersion: 1 },
+  claude: { dataDir: '.claude', manifestName: 'claude-install.json', policy: 'CLAUDE.md', source: 'skills-v2 Claude Code edition', formatVersion: 1 },
+  codex: { dataDir: '.codex', manifestName: 'codex-install.json', policy: 'AGENTS.md', source: 'skills-v2 Codex edition', formatVersion: 2 },
+};
+const execFileAsync = promisify(execFile);
+const cli = args => spawnSync(process.execPath, args, { cwd: repoRoot, encoding: 'utf8' });
+
+test('every installer passes --photos and --resume through to the photo library', async t => {
+  const commands = Object.keys(EDITIONS).flatMap(edition => [
+    { edition, command: ['install.mjs', '--edition', edition] },
+    ...(edition === 'agy' ? [] : [{ edition, command: [`tools/${edition}/install.mjs`] }]),
+  ]);
+  await Promise.all(commands.map(async ({ edition, command }) => {
+    const label = command.join(' ');
+    const { target, images } = finishedInstall(t, EDITIONS[edition]);
+    const install = async (...extra) => {
+      const { stdout } = await execFileAsync(process.execPath, [...command, '--target', target, '--resume', ...extra], { cwd: repoRoot });
+      return JSON.parse(stdout).photos;
+    };
+    assert.equal((await install()).status, 'not requested', label);
+    assert.equal(images(), 0, label);
+    assert.equal((await install('--photos', 'lite')).tier, 'lite', label);
+    const lite = images();
+    assert.ok(lite > 0, label);
+    assert.equal((await install('--photos', 'full')).status, 'complete', label);
+    assert.ok(images() > lite, label);
+    await assert.rejects(install('--photos', 'huge'), /Choose full, lite, or none/, label);
+  }));
+});
+
+test('--photos is reported, not silently dropped, where no photographs are installed', t => {
+  const { target, images } = finishedInstall(t, EDITIONS.claude, 'harness');
+  const harness = cli(['tools/claude/install.mjs', '--target', target, '--resume', '--photos', 'full']);
+  assert.equal(harness.status, 0, harness.stderr);
+  assert.match(harness.stderr, /--photos full ignored/);
+  assert.equal(images(), 0);
+  for (const edition of ['claude', 'codex']) {
+    const exported = cli([`tools/${edition}/export.mjs`, '--target', path.join(target, 'export'), '--photos', 'lite', '--dry-run']);
+    assert.equal(exported.status, 1);
+    assert.match(exported.stderr, /--photos applies to installs/);
+  }
+});
+
+test('a photo hero is dealt only when a lead photograph can be delivered', async () => {
+  const load = root => import(pathToFileURL(path.join(repoRoot, root, 'skills', 'design-taste-frontend', 'scripts', 'photos.mjs')).href);
+  const [source, bundle] = [await load('.agents'), await load('.claude')];
+  const { trades, photos } = JSON.parse(fs.readFileSync(catalog, 'utf8'));
+  let fewer = 0;
+  for (const trade of Object.keys(trades)) {
+    const withoutFiles = bundle.leadsFor(trade);
+    assert.ok(withoutFiles <= photos.filter(photo => photo.url && photo.lead && photo.trades.includes(trade)).length, trade);
+    if (withoutFiles < source.leadsFor(trade)) fewer++;
+  }
+  assert.ok(fewer > 0, 'no trade depends on installed files');
+});
+
 test('photos.mjs offers only photographs it can deliver', t => {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'photo-pick-'));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
@@ -138,6 +214,17 @@ test('photos.mjs offers only photographs it can deliver', t => {
   assert.ok(offered.length > 0, 'no photographs offered');
   assert.match(result.stdout + result.stderr, /not installed here/);
   assert.deepEqual(offered.filter(photo => photo.files && !photo.url).map(photo => photo.id), []);
+});
+
+test('photos.mjs reports nothing missing when every photograph is installed', t => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'photo-full-'));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const script = path.join(skillsRoot, 'design-taste-frontend', 'scripts', 'photos.mjs');
+  for (const args of [['pick', '--trade', 'cafe', '--draft-lead', '--seed', 's1', '--no-recent'], ...['cafe', 'hotel', 'interior', 'outdoors'].map(trade => ['list', '--trade', trade])]) {
+    const result = spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8', env: { ...process.env, TASTE_SKILL_RECENT: 'off' } });
+    assert.equal(result.status, 0, result.stderr);
+    assert.doesNotMatch(result.stdout + result.stderr, /not installed/, args.join(' '));
+  }
 });
 
 test('Designer skill code samples pass the craft gate the hooks enforce', () => {
