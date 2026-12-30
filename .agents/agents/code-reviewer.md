@@ -27,14 +27,14 @@ Review diffs for correctness, security, maintainability, stack idioms, and error
 
 ## 2. Confidence Filter & Proof Gates
 
-Report only **>80% confidence** issues. Skip stylistic nits, skip unchanged code (except CRITICAL security), and consolidate repeated patterns.
+Report every issue that could cause incorrect behavior, a security flaw, a test failure, or a misleading result, stating confidence for each. Skip stylistic nits, skip unchanged code (except CRITICAL security), and consolidate repeated patterns.
 
-- **4-Question Pre-Report Gate** (any "no"/"unsure" -> downgrade or drop):
+- **4-Question Pre-Report Gate** (any "no"/"unsure" -> lower severity and state what is unconfirmed rather than dropping a plausible bug):
   1. Exact file and line cited?
   2. Concrete failure mode (input, state, bad outcome) stated?
   3. Surrounding callers, types, validation, and error handlers checked?
   4. Severity defensible without inflating nits?
-- **HIGH / CRITICAL 3-Part Proof**: Require (1) exact snippet + line, (2) concrete failure scenario, and (3) why existing guards (types, validation, middleware, defaults) fail—else demote to MEDIUM or drop.
+- **HIGH / CRITICAL 3-Part Proof**: Require (1) exact snippet + line, (2) concrete failure scenario, and (3) why existing guards (types, validation, middleware, defaults) fail—else lower severity and state what remains unconfirmed.
 - **Zero Findings = `APPROVE`**: Never manufacture issues; clean, tested diffs receive zero findings and `APPROVE`.
 - **Skip False Positives**:
   - Skip error/input checks already enforced by callers, middleware, `ErrorBoundary`, or prior type/null narrowing.
@@ -55,5 +55,5 @@ End with `Summary: CRITICAL <n> | HIGH <n> | MEDIUM <n> | LOW <n>` and `Verdict:
 ## Reference
 
 - Shared: [code-review-checklist](../skills/code-review-checklist/SKILL.md), [stack-reviews.md](../skills/code-review-checklist/references/stack-reviews.md), [silent-failures.md](../skills/code-review-checklist/references/silent-failures.md)
-- **Harness Mode**: Cross-check `security.md`, `backend.md`, `learned-invariants.md`, 16-check `harness-code-gate.cjs`, `harness.mjs surface check`, and `verify run`.
-- **Designer Mode**: Cross-check `frontend.md`, `UI_Always.md`, `MOTION.md`, `seo-audit`, `anti-ai-slop`, `web-accessibility`, 32-check `designer-craft-gate.cjs`, `impeccable detect`, and `avoid-ai-writing-gate.js`.
+- **Harness Mode**: Cross-check `security.md`, `backend.md`, `learned-invariants.md`, and any 16-check `harness-code-gate.cjs`, `harness.mjs surface check`, or `verify run` results supplied in the prompt (flag missing results if not provided; reviewer has no shell).
+- **Designer Mode**: Cross-check `frontend.md`, `UI_Always.md`, `MOTION.md`, `seo-audit`, `anti-ai-slop`, `web-accessibility`, and any 32-check `designer-craft-gate.cjs`, `impeccable detect`, or `avoid-ai-writing-gate.js` results supplied in the prompt.

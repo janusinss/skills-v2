@@ -43,22 +43,22 @@ Follow [.claude/rules/swarm.md](.claude/rules/swarm.md) to orchestrate parallel 
   'plan.md': `---
 description: Deconstruct a feature or refactoring task into atomic steps using @architect
 ---
-Invoke the @architect subagent to create a Phase 1 implementation checklist for: $ARGUMENTS. Follow the operating rules in CLAUDE.md (Action-first on Line 1, numbered bounded atomic steps, max 5 items per group).
+Invoke the @architect subagent to create a full implementation checklist for: $ARGUMENTS. Follow the operating rules in CLAUDE.md (Action-first on Line 1, numbered bounded atomic steps).
 `,
   'tdd.md': `---
 description: Author failing unit and integration tests before implementation using @tdd-guide
 ---
-Invoke the @tdd-guide subagent to author Phase 2 test specifications for: $ARGUMENTS. Enforce RED state before writing feature code.
+Invoke the @tdd-guide subagent to author failing tests for: $ARGUMENTS. Enforce RED state before writing feature code.
 `,
   'audit.md': `---
 description: Run adversarial security and silent-failure audit using @security-auditor and @code-reviewer
 ---
-Run a defensive audit on recent changes. First, invoke @security-auditor to check for injection, auth, and OWASP vulnerabilities. Then invoke @code-reviewer for a silent-failure pass (applying [.claude/skills/code-review-checklist/references/silent-failures.md](.claude/skills/code-review-checklist/references/silent-failures.md)) to catch swallowed errors and missing telemetry.
+Run a defensive audit on recent changes. Pass the full diff and changed file paths in both reviewers' prompts because neither @security-auditor nor @code-reviewer has shell access. First, invoke @security-auditor to check for injection, auth, and OWASP vulnerabilities. Then invoke @code-reviewer for a silent-failure pass (applying [.claude/skills/code-review-checklist/references/silent-failures.md](.claude/skills/code-review-checklist/references/silent-failures.md)) to catch swallowed errors and missing telemetry.
 `,
   'review.md': `---
 description: Review code quality, stack conventions, and silent failures using @code-reviewer
 ---
-Invoke @code-reviewer to review code quality, stack conventions, and silent failures on recent changes.
+Invoke @code-reviewer to review code quality, stack conventions, and silent failures on recent changes. Pass the full diff, changed file paths, and any gate/verification results in @code-reviewer's prompt because @code-reviewer has no shell access.
 - In Harness Mode, also verify \`harness.mjs surface check --edition claude\` and active contract receipts.
 - In Designer Mode, also cross-check \`designer-craft-gate.cjs\`, \`impeccable detect\`, and \`avoid-ai-writing-gate.js\` findings.
 `,

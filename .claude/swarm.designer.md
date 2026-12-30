@@ -38,5 +38,5 @@ Default to Skills for stack checklists; lean specialist agents under [.claude/ag
 
 ## 5. Designer Scope Lock & Pointer Refs
 
-- **6 Designer Roles Only**: Inside `/swarm`, spawn all roles (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via native `Agent` (`isolation: "worktree"` for writers) with zero untracked spawns.
+- **6 Designer Roles Only**: Inside `/swarm`, spawn only the Designer roles the task needs, from these 6 (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via native `Agent` (`isolation: "worktree"` for writers) with zero untracked spawns.
 - **Pointer-Only Reports**: Write long notes to `scratch/<topic>.md` and flag visuals as `Screenshot: <abs-path> | <10 words>`.

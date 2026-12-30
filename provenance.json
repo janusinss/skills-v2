@@ -287,7 +287,7 @@
       "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4); SKILL.md split into references/ (verbatim, skills-v2 phase 4)",
-      "contentHash": "fbe924d30d96c015cc5273da9cb552fb1a6959f5d83c22dc6510d42239b2aeee"
+      "contentHash": "795f7f65dc9dae4af7a3fd819ee65855eceeac36be8cc76d03269c6e451a8122"
     },
     "imagegen-frontend-web": {
       "source": "Leonxlnx/imagegen-skills",
@@ -295,7 +295,7 @@
       "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
       "license": "MIT",
       "modified": "description rewritten (skills-v2 phase 4); SKILL.md split verbatim into references/ in skills-v2",
-      "contentHash": "dc0bc4b0187f6abe871eae8f6896c9db9f6eec1a3008f349d46d7fa1e6b10161"
+      "contentHash": "c46d3d8aab303d8e833c8ec9ab82fbef0a5dd720003a8f7ef154a890648bee12"
     },
     "impeccable": {
       "source": "pbakaus/impeccable",
@@ -327,7 +327,7 @@
       "commit": "2c5958ecac7cee2b583967a2c4981d0f4a75c579",
       "license": "Apache-2.0",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "410b6120ebb3ab4dc6e196cf4072cd8f970444296e70b037c42427fa333ce47f"
+      "contentHash": "8bceca49465bdbcff09c425e74b6280057feca115cc14f4a1b43cb0087fb37fb"
     },
     "modern-web-guidance": {
       "source": "GoogleChrome/modern-web-guidance",
@@ -495,7 +495,7 @@
       "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "1e78bf8a988159f7be458e5c2abe7f2639ea4bf2f952c3b2e016c62f38f9cdc0"
+      "contentHash": "bdd05ebdf5f7490940865d993024bfbb849236ed73f70bbebd291262dae4d7cb"
     },
     "react-patterns": {
       "source": "sickn33/antigravity-awesome-skills",

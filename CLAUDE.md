@@ -27,7 +27,7 @@ Instructions, operating rules, and engineering workspace routing for Anthropic C
 | **4** | `haiku`, `high` (read-only) | `explorer` |
 
 - **Guard**: `SubagentStop` (`node .claude/scripts/swarm-subagent-guard.cjs`) verifies reported files/findings.
-- **Triggers**: `@explorer` (`>=3` files) -> `@architect` -> `@tdd-guide`/`@build-resolver`/`@e2e-runner` -> `@code-reviewer`+`@security-auditor` (+`@penetration-tester` auth/API/input) -> `@skeptic`/`@agent-evaluator`.
+- **Triggers**: Handle small searches/edits directly; delegate sizeable or independent work (`@explorer`/`@architect`/`@tdd-guide`/`@build-resolver`/`@e2e-runner`); Full path finishes with `@code-reviewer`+`@security-auditor` (+`@penetration-tester` auth/API/input) -> `@skeptic`/`@agent-evaluator`.
 - **Test Cadence**: Run tests for changed files once and the full suite once at the end; skip extra benchmarks or re-running passing tests unless asked.
 - **Independent Judgment**: Do independent thinking in multi-agent reviews; verify claims directly rather than blindly deferring to another agent's objection.
 

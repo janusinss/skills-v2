@@ -240,6 +240,18 @@ export function adaptMarkdown(text, sourceFile) {
     }
   }
 
+  if (sourceFile) {
+    const normalizedSource = slash(sourceFile);
+    if (
+      normalizedSource.endsWith('/rules/learned-invariants.md') ||
+      normalizedSource === 'rules/learned-invariants.md' ||
+      normalizedSource.endsWith('/skills/learn/SKILL.md') ||
+      normalizedSource === 'skills/learn/SKILL.md'
+    ) {
+      result = result.replaceAll('gemini-helium-high', 'sonnet');
+    }
+  }
+
   // Rewrite root command examples from .agents/ or .codex/ to .claude/
   return rewritePathsToClaude(result, { preserveInvocationLine: true });
 }
@@ -374,11 +386,11 @@ const claudeHarnessRoutingBlock = `- **Routing**: Skills for checklists; [.claud
 | **4** | \`haiku\`, \`high\` (read-only) | \`explorer\` |
 
 - **Guard**: \`SubagentStop\` (\`node .claude/scripts/swarm-subagent-guard.cjs\`) verifies reported files/findings.
-- **Triggers**: \`@explorer\` (\`>=3\` files) -> \`@architect\` -> \`@tdd-guide\`/\`@build-resolver\`/\`@e2e-runner\` -> \`@code-reviewer\`+\`@security-auditor\` (+\`@penetration-tester\` auth/API/input) -> \`@skeptic\`/\`@agent-evaluator\`.
+- **Triggers**: Handle small searches/edits directly; delegate sizeable or independent work (\`@explorer\`/\`@architect\`/\`@tdd-guide\`/\`@build-resolver\`/\`@e2e-runner\`); Full path finishes with \`@code-reviewer\`+\`@security-auditor\` (+\`@penetration-tester\` auth/API/input) -> \`@skeptic\`/\`@agent-evaluator\`.
 - **Test Cadence**: Run tests for changed files once and the full suite once at the end; skip extra benchmarks or re-running passing tests unless asked.
 - **Independent Judgment**: Do independent thinking in multi-agent reviews; verify claims directly rather than blindly deferring to another agent's objection.`;
 
-const claudeDesignerRoutingBlock = `- **Scope Lock (\`/swarm\`)**: Spawn all 6 Designer roles (\`explorer\`, \`build-resolver\`, \`e2e-runner\`, \`architect\`, \`code-reviewer\`, \`agent-evaluator\`) via native \`Agent\` (\`isolation: "worktree"\` for writers) with pointer-only refs (\`scratch/\` + \`Screenshot: <abs-path> | <10 words>\`); follow [.claude/rules/swarm.md](.claude/rules/swarm.md).
+const claudeDesignerRoutingBlock = `- **Scope Lock (\`/swarm\`)**: Spawn only the Designer roles the task needs, from these 6 (\`explorer\`, \`build-resolver\`, \`e2e-runner\`, \`architect\`, \`code-reviewer\`, \`agent-evaluator\`) via native \`Agent\` (\`isolation: "worktree"\` for writers) with pointer-only refs (\`scratch/\` + \`Screenshot: <abs-path> | <10 words>\`); follow [.claude/rules/swarm.md](.claude/rules/swarm.md).
 - **Coordinator**: Run \`/swarm\` on \`sonnet\` (omit command \`model:\`); reserve \`Agent(model: "opus")\` for Strike-2 after 2 failed attempts.
 
 | Rung | Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
@@ -461,7 +473,7 @@ export function formatDesignerSwarmRule(text) {
       .replace(new RegExp(`\\s*\`${agent}\``, 'g'), '');
   }
   if (!result.includes('Screenshot:')) {
-    result = result.trimEnd() + '\n\n## 5. Designer Scope Lock & Pointer Refs\n\n- **6 Designer Roles Only**: Inside `/swarm`, spawn all roles (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via native `Agent` (`isolation: "worktree"` for writers) with zero untracked spawns.\n- **Pointer-Only Reports**: Write long notes to `scratch/<topic>.md` and flag visuals as `Screenshot: <abs-path> | <10 words>`.\n';
+    result = result.trimEnd() + '\n\n## 5. Designer Scope Lock & Pointer Refs\n\n- **6 Designer Roles Only**: Inside `/swarm`, spawn only the Designer roles the task needs, from these 6 (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via native `Agent` (`isolation: "worktree"` for writers) with zero untracked spawns.\n- **Pointer-Only Reports**: Write long notes to `scratch/<topic>.md` and flag visuals as `Screenshot: <abs-path> | <10 words>`.\n';
   }
   return result.trimEnd() + '\n';
 }

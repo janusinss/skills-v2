@@ -44,11 +44,11 @@ Create 10 human-readable questions requiring ONLY READ-ONLY, INDEPENDENT, NON-DE
 
 ### Core Requirements
 
-1. **Questions MUST be independent**
+1. **Questions should be independent**
    - Each question should NOT depend on the answer to any other question
    - Should not assume prior write operations from processing another question
 
-2. **Questions MUST require ONLY NON-DESTRUCTIVE AND IDEMPOTENT tool use**
+2. **Questions should require only non-destructive and idempotent tool use**
    - Should not instruct or require modifying state to arrive at the correct answer
 
 3. **Questions must be REALISTIC, CLEAR, CONCISE, and COMPLEX**
@@ -206,8 +206,8 @@ After understanding the API and tools, USE the MCP server tools:
 - Will NOT read the code of the MCP server implementation itself
 - Parallelize this step with individual sub-agents pursuing independent explorations
 - Ensure each subagent is only performing READ-ONLY, NON-DESTRUCTIVE, and IDEMPOTENT operations
-- BE CAREFUL: SOME TOOLS may return LOTS OF DATA which would cause you to run out of CONTEXT
-- Make INCREMENTAL, SMALL, AND TARGETED tool calls for exploration
+- Be careful: some tools may return large payloads that can exhaust context
+- Make incremental, small, and targeted tool calls for exploration
 - In all tool call requests, use the `limit` parameter to limit results (<10)
 - Use pagination
 
@@ -485,7 +485,7 @@ positional arguments:
 optional arguments:
   -h, --help            Show help message
   -t, --transport       Transport type: stdio, sse, or http (default: stdio)
-  -m, --model           Claude model to use (default: claude-3-7-sonnet-20250219)
+  -m, --model           Claude model to use (default: claude-sonnet-5-6)
   -o, --output          Output file for report (default: print to stdout)
 
 stdio options:
@@ -596,7 +596,7 @@ If many evaluations fail:
 ### Timeout Issues
 
 If tasks are timing out:
-- Use a more capable model (e.g., `claude-3-7-sonnet-20250219`)
+- Use a more capable model (e.g., `claude-opus-5-6`)
 - Check if tools are returning too much data
 - Verify pagination is working correctly
 - Consider simplifying complex questions
