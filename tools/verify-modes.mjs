@@ -2109,10 +2109,10 @@ try {
     : null;
   const claudePostCmds = extractCommands(claudeSettingsJson?.hooks?.PostToolUse);
   const claudeStopCmds = extractCommands(claudeSettingsJson?.hooks?.Stop);
-  if (!claudePostCmds.some(c => c.includes('harness-hook.cjs code-gate-edit'))) {
+  if (!claudePostCmds.includes('node "${CLAUDE_PROJECT_DIR}/.claude/scripts/harness-hook.cjs" code-gate-edit')) {
     hookWiringFailures.push('Claude .claude/settings.json PostToolUse missing harness-hook.cjs code-gate-edit');
   }
-  if (!claudeStopCmds.some(c => c.includes('harness-hook.cjs code-gate-stop'))) {
+  if (!claudeStopCmds.includes('node "${CLAUDE_PROJECT_DIR}/.claude/scripts/harness-hook.cjs" code-gate-stop')) {
     hookWiringFailures.push('Claude .claude/settings.json Stop missing harness-hook.cjs code-gate-stop');
   }
 

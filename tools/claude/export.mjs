@@ -48,6 +48,19 @@ export function resolveHooksSourceFile(mode = 'harness', root = bundleRoot) {
 
 const stripBom = text => text.replace(/^\uFEFF/, '');
 
+/** Rewrite cwd-relative bundle hook commands from older installs so a re-merge upgrades them instead of duplicating them. */
+function upgradeLegacyHookCommands(groups) {
+  const legacy = /^node \.claude\/scripts\/((?:designer-hook|harness-hook|memory-brief|swarm-subagent-guard)\.cjs)( [a-z-]+)?$/;
+  return groups.map(group => (isRecord(group) && Array.isArray(group.hooks)
+    ? {
+        ...group,
+        hooks: group.hooks.map(hook => (isRecord(hook) && typeof hook.command === 'string'
+          ? { ...hook, command: hook.command.replace(legacy, (_, script, action = '') => `node "\${CLAUDE_PROJECT_DIR}/.claude/scripts/${script}"${action}`) }
+          : hook))
+      }
+    : group));
+}
+
 export function applyClaudeSettingsHooks(target, root = bundleRoot, modeOrOptions = 'harness') {
   const opts = typeof modeOrOptions === 'string' ? { mode: modeOrOptions } : (modeOrOptions || {});
   const mode = normalizeMode(opts.mode || 'harness');
@@ -71,7 +84,7 @@ export function applyClaudeSettingsHooks(target, root = bundleRoot, modeOrOption
   const existingHooks = isRecord(existing.hooks) ? { ...existing.hooks } : {};
   for (const [event, entries] of Object.entries(bundleHooks)) {
     if (!Array.isArray(entries)) continue;
-    const currentList = Array.isArray(existingHooks[event]) ? [...existingHooks[event]] : [];
+    const currentList = Array.isArray(existingHooks[event]) ? upgradeLegacyHookCommands(existingHooks[event]) : [];
     const seen = new Set(currentList.map(item => JSON.stringify(item)));
     for (const item of entries) {
       const serialized = JSON.stringify(item);

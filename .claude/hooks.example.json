@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/scripts/memory-brief.cjs",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/memory-brief.cjs\"",
             "timeout": 10,
             "statusMessage": "Loading active memory brief"
           }
@@ -20,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/scripts/harness-hook.cjs sensor",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/harness-hook.cjs\" sensor",
             "timeout": 5,
             "statusMessage": "Checking harness contract scope"
           }
@@ -33,13 +33,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/scripts/harness-hook.cjs sensor",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/harness-hook.cjs\" sensor",
             "timeout": 5,
             "statusMessage": "Auditing post-edit scope boundary"
           },
           {
             "type": "command",
-            "command": "node .claude/scripts/harness-hook.cjs code-gate-edit",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/harness-hook.cjs\" code-gate-edit",
             "timeout": 5,
             "statusMessage": "Checking backend, security, and test quality gates"
           }
@@ -51,13 +51,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/scripts/harness-hook.cjs verify",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/harness-hook.cjs\" verify",
             "timeout": 10,
             "statusMessage": "Verifying harness receipt & progress checkpoint"
           },
           {
             "type": "command",
-            "command": "node .claude/scripts/harness-hook.cjs code-gate-stop",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/harness-hook.cjs\" code-gate-stop",
             "timeout": 15,
             "statusMessage": "Running deterministic harness code gate"
           }
@@ -70,7 +70,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/scripts/swarm-subagent-guard.cjs",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/scripts/swarm-subagent-guard.cjs\"",
             "timeout": 10,
             "statusMessage": "Validating subagent completion report"
           }

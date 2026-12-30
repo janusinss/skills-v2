@@ -18,13 +18,13 @@ Instructions, operating rules, and creative UI/UX workspace routing for Anthropi
 
 ## 4. `/swarm` & Model Routing
 - **Scope Lock (`/swarm`)**: Spawn all 6 Designer roles (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via native `Agent` (`isolation: "worktree"` for writers) with pointer-only refs (`scratch/` + `Screenshot: <abs-path> | <10 words>`); follow [.claude/rules/swarm.md](.claude/rules/swarm.md).
-- **Coordinator**: Run `/swarm` on `sonnet` (omit command `model:`) + user-global `"advisorModel": "opus"`; reserve `Agent(model: "opus")` for Strike-2 after 2 advisor fails.
+- **Coordinator**: Run `/swarm` on `sonnet` (omit command `model:`); reserve `Agent(model: "opus")` for Strike-2 after 2 failed attempts.
 
 | Rung | Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
 | :--- | :--- | :--- |
-| **1** | `sonnet`, `high` (+ Opus advisor) | `architect` |
-| **2** | `sonnet`, `high` (+ Opus advisor) | `code-reviewer`, `agent-evaluator` |
-| **3** | `sonnet`, `medium` (+ Opus advisor) | `build-resolver`, `e2e-runner` |
+| **1** | `sonnet`, `high` | `architect` |
+| **2** | `sonnet`, `high` | `code-reviewer`, `agent-evaluator` |
+| **3** | `sonnet`, `medium` | `build-resolver`, `e2e-runner` |
 | **4** | `haiku`, `high` (read-only) | `explorer` |
 
 - **Guard**: `SubagentStop` runs `node .claude/scripts/swarm-subagent-guard.cjs`.
