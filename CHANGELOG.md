@@ -2,6 +2,27 @@
 
 All notable changes are recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.5.0] - 2027-01-02
+
+### Added
+- Added free, CLI-first `firecrawl-local` (`FIRECRAWL_CLOUD=off`, zero cloud fallbacks) to `skills.shared` across `.agents/`, `.claude/`, and `.codex/` (`80` top-level AGY / `78` Claude Code / `84` Codex skills, `0` orphans), linked in `.agents/rules/backend.md` and `.agents/rules/frontend.md`, plus the 4-state `--with-firecrawl` installer flow (`tools/lib/firecrawl-install.mjs`) and offline MCP setup in `INSTALL.md`.
+- Added Designer skills `find-references` (`ibelick/skills@301548b6`, MIT) and `responsive-strategy` (`batuhankarasakal/Skills@63f63a8a`, MIT), plus bundled Designer photo library installation across AGY, Claude Code, and Codex (`tools/photo-library.mjs`, `--photos full|lite|none`, opt-in `--resume`, dry-run preview, and deliverable-only picker counts).
+- Migrated 5 rules to standalone skills (`13 -> 8` rules): converted `starting-brandnew`, `starting-existing`, and `penetrating-and-testing` to MIT skills, merged `seo.md` into `seo-audit`, and consolidated `nano-banana.md` into AGY-only `engine-router-and-qa.md`.
+- Extracted shared parser libraries `tools/lib/markdown-comments.mjs` and `tools/lib/gitignore-merge.mjs` wired across Claude and Codex builders, and added `12` test suites (`71` unit, regression, invariant, and seeded 600-case property tests in `tools/tests/*.test.mjs`) wired into `tools/check-all.mjs` and CI.
+- Added fail-closed `tools/check-orphans.mjs` (pairwise disjoint `tools/modes.json` bucket checks and 100% disk bijection) and cross-edition `agy-dart` / `.agents/` / `.toml` leak guards in `tools/{claude,codex}/validate.mjs`.
+
+### Changed
+- Migrated Claude Code agents, swarm rules, and policies to Opus (`low`/`medium` workers; coordinator inherits effort) + Haiku (`low`, `explorer.md` only), lifting the `model: opus` ban while banning `model: sonnet` and worker `effort: high|max` in `tools/claude/lib.mjs`.
+- Anchored Claude Code hook commands to `"${CLAUDE_PROJECT_DIR}/.claude/scripts/..."`, dropped deprecated Advisor routing, added Claude 5.6 Turn-0 cyber/verification guardrails, and resolved `/doctor` prompt-audit findings.
+- Widened Designer visual range (code-drawn SVG, Canvas, and 3D ranked alongside photography in `code-drawn-visuals.md`), split heavy `SKILL.md` files (`unslop`, `brandkit`, `3d-web-experience`, `image-to-code`, `ui-styling`, `tailwind-patterns`, `prompt-enhancer-frontend`, `seo-audit`, `content-creator`, and 7 Harness/Shared skills) via progressive disclosure, and synced upstream `impeccable` and `agent-browser` updates.
+- Accelerated inner-loop tooling and installers in pure Node 22: deferred missing-key eviction with `ctimeMs` stat-tuple v4 and worker-thread `prewarmRepoPassAsync` in `tools/hash-cache.mjs`, bounded parallel file/photo I/O and read-free `--dry-run` in `install.mjs` and `tools/photo-library.mjs`, worker-thread test sharding in `tools/check-all.mjs`, and bounded concurrent staging with quiet-phase micro-benchmark isolation in `tools/verify-modes.mjs` (`62/62`).
+- Preserved all 6 compiled policy byte caps with zero cross-edition leaks (`AGY(harness)` `2,817 / 3,072 B`, `AGY(designer)` `3,561 / 3,584 B`, `CLAUDE.md` `3,697 / 4,096 B`, `CLAUDE.designer.md` `3,994 / 4,096 B`, `.codex/AGENTS.md` `3,727 / 4,096 B`, `.codex/AGENTS.designer.md` `3,482 / 4,096 B`).
+
+### Fixed
+- Fixed `tools/tests/hash-cache-prune.test.mjs` sandbox subprocesses inheriting `SKILLS_NO_CACHE=1` in CI, which previously skipped writing `.cache/repo-hash-cache.json` inside temp sandboxes.
+- Fixed `56` craft-gate-failing code samples across Designer skill docs, switched `tools/lint-skills.mjs` to check all `.agents/skills/*` including AGY-only skills, joined `\`-continued shell lines in `tools/scan-skills.mjs`, and replaced raw `includes()` orphan checks with fence-safe `runOrphanSkillCheck()`.
+- Fixed `.agents/skills/lint-and-validate/scripts/lint_runner.py` overwriting `"node"` with `"python"` on polyglot repositories, closed `20` cross-mode Codex/Claude seam leaks (`.toml` `.agents/` paths, stale README counts, Codex model leaks), and switched manifest digest checks in `tools/{claude,codex}/validate.mjs` to `crypto.timingSafeEqual`.
+
 ## [2.4.1] - 2026-12-06
 
 ### Added

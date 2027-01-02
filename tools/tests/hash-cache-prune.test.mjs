@@ -54,8 +54,12 @@ function runSubprocessBatch(scripts, cwd) {
   return new Promise((resolve, reject) => {
     const stdoutChunks = [];
     const stderrChunks = [];
+    const childEnv = { ...process.env };
+    delete childEnv.SKILLS_NO_CACHE;
+    delete childEnv.SKILLS_CACHE_READONLY;
     const child = spawn(process.execPath, ['--input-type=module', '-e', runner, JSON.stringify(scripts)], {
       cwd,
+      env: childEnv,
       shell: false,
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
