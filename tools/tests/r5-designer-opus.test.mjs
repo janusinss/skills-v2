@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatAgyPolicy } from '../../install.mjs';
@@ -117,32 +118,51 @@ test('Policies and frontend rules contain zero standalone ALL-CAPS directives or
   }
 });
 
-test('unslop progressive-disclosure split stays <= 6,500 B with valid links across all 3 editions', () => {
+test('unslop progressive-disclosure split stays <= 6,500 B with valid links across all 3 editions', async () => {
   assert.equal(EDITIONS.length, 3);
   assert.equal(UNSLOP_NEW_REFS.length, 4);
-  for (const edition of EDITIONS) {
+  const existsCache = new Map();
+  const existsCached = abs => {
+    let ok = existsCache.get(abs);
+    if (ok === undefined) {
+      ok = fs.existsSync(abs);
+      existsCache.set(abs, ok);
+    }
+    return ok;
+  };
+  const checkLinksCached = async (fileAbs, relLabel) => {
+    const text = await fsp.readFile(fileAbs, 'utf8');
+    const targets = extractRelativeMarkdownLinks(text);
+    for (const target of targets) {
+      const resolved = path.resolve(path.dirname(fileAbs), target);
+      assert.ok(existsCached(resolved), `${relLabel}: broken link "${target}" -> ${resolved}`);
+    }
+    return { text, count: targets.length };
+  };
+  const counts = await Promise.all(EDITIONS.map(async edition => {
     const unslopDir = path.join(repoRoot, edition, 'skills', 'unslop');
     const skillAbs = path.join(unslopDir, 'SKILL.md');
     const relSkill = `${edition}/skills/unslop/SKILL.md`;
-    assert.ok(fs.existsSync(skillAbs), `missing ${relSkill}`);
-    const bytes = Buffer.byteLength(fs.readFileSync(skillAbs, 'utf8'), 'utf8');
+    assert.ok(existsCached(skillAbs), `missing ${relSkill}`);
+    const { text: skillText, count: skillLinks } = await checkLinksCached(skillAbs, relSkill);
+    const bytes = Buffer.byteLength(skillText, 'utf8');
     assert.ok(bytes > 0 && bytes <= 6500, `${relSkill} is ${bytes} B (> 6,500 B cap)`);
-    let verifiedLinks = assertLinksResolve(skillAbs, relSkill);
 
     const refsDir = path.join(unslopDir, 'references');
-    assert.ok(fs.existsSync(refsDir), `missing ${edition}/skills/unslop/references/`);
+    assert.ok(existsCached(refsDir), `missing ${edition}/skills/unslop/references/`);
     for (const reqRef of UNSLOP_NEW_REFS) {
       const refAbs = path.join(refsDir, reqRef);
-      assert.ok(fs.existsSync(refAbs), `missing ${edition}/skills/unslop/references/${reqRef}`);
+      assert.ok(existsCached(refAbs), `missing ${edition}/skills/unslop/references/${reqRef}`);
     }
 
-    const mdRefs = fs.readdirSync(refsDir).filter(name => name.endsWith('.md'));
+    const mdRefs = (await fsp.readdir(refsDir)).filter(name => name.endsWith('.md'));
     assert.ok(mdRefs.length >= UNSLOP_NEW_REFS.length, `${edition}/skills/unslop/references/ missing markdown refs`);
-    for (const name of mdRefs) {
-      verifiedLinks += assertLinksResolve(path.join(refsDir, name), `${edition}/skills/unslop/references/${name}`);
-    }
+    const refCounts = await Promise.all(mdRefs.map(name => checkLinksCached(path.join(refsDir, name), `${edition}/skills/unslop/references/${name}`)));
+    const verifiedLinks = skillLinks + refCounts.reduce((acc, r) => acc + r.count, 0);
     assert.ok(verifiedLinks > 0, `${edition}/skills/unslop must contain verified relative markdown links`);
-  }
+    return verifiedLinks;
+  }));
+  assert.equal(counts.length, 3);
 });
 
 test('Claude-only Opus 5.6 guardrails stay scoped to Claude policies and respect all byte caps', () => {

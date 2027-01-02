@@ -1,0 +1,4 @@
+interface:
+  display_name: "Firecrawl Local"
+  short_description: "CLI-first local Markdown scraping, site mapping,..."
+  default_prompt: "Use $firecrawl-local for the relevant part of this task."

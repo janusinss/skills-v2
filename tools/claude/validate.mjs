@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -11,6 +12,8 @@ import {
   checkClaudeAgent,
   snapshotSource,
   payloadHashCached,
+  payloadData,
+  sha256,
   slash,
   json,
   isRecord,
@@ -19,6 +22,7 @@ import {
   getAgyOnlyRules
 } from './lib.mjs';
 import { getValidateCache, statCached, existsCached, readJsonCached, cacheKeyFor, markHashCacheDirty } from '../hash-cache.mjs';
+import { runConcurrent } from '../lib/fs-batch.mjs';
 
 const POLICY_MAX_BYTES = 8192;
 const VALIDATE_CACHE_VERSION = 1;
@@ -237,7 +241,7 @@ function isOppositeModeLink(link, fromFile, dataRoot, installedMode, modes) {
   return false;
 }
 
-export function validateClaudeBundle(root = bundleRoot, { checkSource = false, checkManifest = true } = {}) {
+export function validateClaudeBundle(root = bundleRoot, { checkSource = false, checkManifest = true, _prehashedInstalled = null } = {}) {
   const errors = [];
   const warnings = [];
   const skills = [];
@@ -584,6 +588,8 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
     }
     if (installed.files !== undefined && !isRecord(installed.files)) {
       errors.push('Invalid installation files record');
+    } else if (_prehashedInstalled) {
+      errors.push(..._prehashedInstalled.errors);
     } else {
       for (const [relative, hash] of Object.entries(installed.files || {})) {
         const absolute = path.join(root, relative);
@@ -647,6 +653,48 @@ export function validateClaudeBundle(root = bundleRoot, { checkSource = false, c
   };
 }
 
+export async function validateClaudeBundleAsync(root = bundleRoot, { checkSource = false, checkManifest = true, concurrency = 32 } = {}) {
+  let _prehashedInstalled = null;
+  if (checkManifest) {
+    const dataRoot = fs.existsSync(path.join(root, 'skills'))
+      ? root
+      : fs.existsSync(path.join(root, '.claude/skills'))
+        ? path.join(root, '.claude')
+        : path.join(root, '.agents');
+    const installationPath = path.join(dataRoot, 'claude-install.json');
+    if (fs.existsSync(installationPath)) {
+      try {
+        const parsed = JSON.parse((await fsp.readFile(installationPath, 'utf8')).replace(/^\uFEFF/, ''));
+        if (isRecord(parsed) && isRecord(parsed.files)) {
+          const entries = Object.entries(parsed.files);
+          const rootPrefix = path.resolve(root).endsWith(path.sep) ? path.resolve(root) : path.resolve(root) + path.sep;
+          const isWin = process.platform === 'win32';
+          const hashErrors = [];
+          await runConcurrent(entries, concurrency, async ([relative, hash]) => {
+            const isSimple = !relative.includes('..') && !relative.includes('\\') && !relative.startsWith('/');
+            const absolute = isSimple
+              ? (isWin ? rootPrefix + (relative.includes('/') ? relative.replaceAll('/', '\\') : relative) : rootPrefix + relative)
+              : path.join(root, relative);
+            let buf;
+            try { buf = await fsp.readFile(absolute); } catch {
+              hashErrors.push(`Installed file differs from manifest: ${relative}`);
+              return;
+            }
+            const actual = sha256(payloadData(buf));
+            if (actual !== hash) {
+              hashErrors.push(`Installed file differs from manifest: ${relative}`);
+            }
+          });
+          _prehashedInstalled = { errors: hashErrors };
+        }
+      } catch {
+        // Defer malformed claude-install.json reporting to validateClaudeBundle
+      }
+    }
+  }
+  return validateClaudeBundle(root, { checkSource, checkManifest, _prehashedInstalled });
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = process.argv.slice(2);
@@ -659,7 +707,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         targetRoot = path.resolve(args[++i]);
       } else throw new Error('Usage: node tools/claude/validate.mjs [--source] [--target <path>]');
     }
-    const result = validateClaudeBundle(targetRoot, { checkSource });
+    const result = await validateClaudeBundleAsync(targetRoot, { checkSource });
     console.log(json({ ...result, warnings: result.warnings.slice(0, 12), warningCount: result.warnings.length }));
     if (result.errors.length) process.exitCode = 1;
   } catch (error) {

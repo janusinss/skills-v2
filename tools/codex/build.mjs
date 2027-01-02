@@ -292,6 +292,11 @@ export function buildBundle() {
       add(`agents/${agentName}.toml`, generateCodexAgentToml(adapted, agentName), source);
     } else if (source.endsWith('.md')) {
       add(originalRelative, adaptMarkdown(fs.readFileSync(source, 'utf8'), source, duplicates), source);
+    } else if (source.endsWith('.toml')) {
+      const text = fs.readFileSync(source, 'utf8')
+        .replace(/(^|[\s"'`(=:\[!]|!\/|\.\/)\.agents\/(skills|rules|resources|agents)(\/|[)\]#\s]|$)/gm, '$1.codex/$2$3')
+        .replace(/(^|[\s"'`(=:\[!]|!\\|\.\\)\.agents\\(skills|rules|resources|agents)(\\|[)\]#\s]|$)/gm, '$1.codex\\$2$3');
+      add(originalRelative, text, source);
     } else add(originalRelative, fs.readFileSync(source), source);
   }
 

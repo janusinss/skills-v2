@@ -29,12 +29,12 @@ Wait for the answer before running installation. Modes are partitioned cleanly v
 - **HARNESS MODE (`--mode harness`)**: Pure engineering harness:
   - **Hooks**: Harness-only lifecycle hooks from `hooks.example.json` (`SessionStart` Active Memory Brief via `agy-hook-runner.cjs memory-brief` / `memory-brief.cjs`, `PreToolUse` scope sensor via `harness.mjs sensor check-file`, `PostToolUse` scope sensor + `harness-code-gate.cjs`, and `Stop` receipt check + `harness-code-gate.cjs`, routed through cross-platform `harness-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` `harness-post-edit-bundle`/`harness-stop-bundle` on AGY, plus `swarm-stop-guard.cjs` on AGY and `SubagentStop` `swarm-subagent-guard.cjs` on Claude) and chains `.git/hooks/pre-commit` when `.git` is present. Zero Impeccable, `design-taste-frontend`, `designer-craft-gate.cjs`, or `avoid-ai-writing` hooks.
   - **Agents (`10` lean subagents)**: `6` shared (`explorer`, `architect`, `code-reviewer`, `agent-evaluator`, `build-resolver`, `e2e-runner`) + `4` Harness-only (`security-auditor`, `skeptic`, `tdd-guide`, `penetration-tester`).
-  - **Skills & Rules**: `52` skills (`55` in Codex including `$swarm`, `$backend`, `$security`; `20` shared + `32` Harness-only including `learn`, `continuous-agent-loop`, and `penetrating-and-testing`) and `4` ongoing engineering rules (`5` incl. `install.md`: `backend.md`, `security.md`, `learned-invariants.md`, plus shared `swarm.md`). Zero `creative-libraries`.
+  - **Skills & Rules**: `53` skills (`56` in Codex including `$swarm`, `$backend`, `$security`; `21` shared + `32` Harness-only including `learn`, `continuous-agent-loop`, and `penetrating-and-testing`) and `4` ongoing engineering rules (`5` incl. `install.md`: `backend.md`, `security.md`, `learned-invariants.md`, plus shared `swarm.md`). Zero `creative-libraries`.
   - **Policy & Commands**: Full Harness `AGENTS.md`/`CLAUDE.md` (with 6-Stage Self-Improving Harness Lifecycle) and `12` Claude commands (`4` shared + `8` Harness-only). This is the default for non-interactive CI flags when `--mode` is omitted.
 - **DESIGNER MODE (`--mode designer`, alias `--mode normal`)**: Pure creative UI/UX web design:
   - **Hooks**: Designer-only hooks from `hooks.impeccable.example.json` (`impeccable`, `designer-craft-gate.cjs`, `design-taste-frontend` `gate.mjs`, and `avoid-ai-writing` `avoid-ai-writing-gate.js`, routed through cross-platform `designer-hook.cjs` on Codex/Claude and `agy-hook-runner.cjs` `craft-gate-edit-bundle`/`craft-gate-stop-bundle` on AGY, plus `swarm-stop-guard.cjs` on AGY and `SubagentStop` `swarm-subagent-guard.cjs` on Claude). Zero `harness.mjs`, `harness-code-gate.cjs`, `harness-hook.cjs`, `SessionStart`, `PreToolUse`, or `.git/hooks/pre-commit` hooks.
   - **Agents (`6` lean subagents)**: `explorer`, `architect`, `code-reviewer`, `agent-evaluator`, `build-resolver`, `e2e-runner`.
-  - **Skills, Rules & Resources**: `45` cross-edition skills (`47` in AGY including `nano-banana-assets` & `nano-banana-parallax`; `49` in Codex including `$swarm`, `$frontend`, `$ui-always`, `$motion`; `20` shared + `25` Designer-only including `starting-brandnew`, `starting-existing`, and `seo-audit`), creative rules (`4` ongoing / `5` incl. `install.md`: `frontend.md`, `UI_Always.md`, `MOTION.md`, plus shared `swarm.md`), and `resources/creative-libraries/` (`interaction-catalog.md`, Lenis, GSAP). Zero backend, pentest, Harness, or `learned-invariants.md` files.
+  - **Skills, Rules & Resources**: `46` cross-edition skills (`48` in AGY including `nano-banana-assets` & `nano-banana-parallax`; `50` in Codex including `$swarm`, `$frontend`, `$ui-always`, `$motion`; `21` shared + `25` Designer-only including `starting-brandnew`, `starting-existing`, `seo-audit`, plus shared `firecrawl-local`), creative rules (`4` ongoing / `5` incl. `install.md`: `frontend.md`, `UI_Always.md`, `MOTION.md`, plus shared `swarm.md`), and `resources/creative-libraries/` (`interaction-catalog.md`, Lenis, GSAP). Zero backend, pentest, Harness, or `learned-invariants.md` files.
   - **Policy & Commands**: Designer `AGENTS.md`/`CLAUDE.md` (`.codex/AGENTS.designer.md` / `.claude/CLAUDE.designer.md` with 4-Stage Creative Web Delivery Loop) and `7` Claude commands (`4` shared + `3` Designer-only: `/frontend`, `/ui-always`, `/motion`).
 - **Photo Library (`--photos full|lite|none`)**: Designer installs copy the bundled photographs into the target. `full` (default) is `537` files, about `66 MB`; `lite` keeps one size of each selected frame, `246` files, about `17 MB`; `none` skips them. On `--resume`, photos are opt-in: pass `--photos full|lite` to add or upgrade them. A tier already chosen for the project is kept.
 - **No Hooks Opt-Out (`--no-hooks`)**: Skips active `hooks.json` / `.claude/settings.json` hook installation and disables `.git/hooks/pre-commit`.
@@ -62,7 +62,7 @@ node install.mjs --edition claude --mode harness --target "C:/Projects/my-projec
 node install.mjs --edition claude --mode designer --target "C:/Projects/my-project" --profile all
 ```
 
-Supported flags: `--edition agy|codex|claude`, `--mode harness|designer` (`normal` alias supported), `--target <absolute-dir>`, `--profile <name>` (Codex/Claude), `--photos full|lite|none` (Designer mode), `--no-hooks`, `--dry-run`, `--resume`.
+Supported flags: `--edition agy|codex|claude`, `--mode harness|designer` (`normal` alias supported), `--target <absolute-dir>`, `--profile <name>` (Codex/Claude), `--photos full|lite|none` (Designer mode), `--no-hooks`, `--dry-run`, `--resume`, `--with-firecrawl`.
 
 ## GPT / CODEX
 
@@ -78,8 +78,8 @@ node tools/codex/install.mjs --target "C:/Projects/my-project" --profile all --m
 
 Running `node tools/codex/install.mjs` directly in an interactive TTY without `--mode` prompts for HARNESS MODE vs DESIGNER MODE (non-TTY/CI invocations default to `harness` without blocking).
 
-The installer verifies and copies the mode-filtered committed bundle (`83` top-level / `104` discoverable manifests across the full Codex catalog under `--profile all`: `77` cross-edition + `6` Codex rule/swarm wrappers + `21` nested), creating:
-- `.codex/skills/`: `55` skills in Harness mode (`20` shared + `32` Harness-only + `$swarm`, `$backend`, `$security`) or `49` top-level / `70` discoverable in Designer mode (`20` shared + `25` Designer-only + `$swarm`, `$frontend`, `$ui-always`, `$motion`), intersected with any smaller named `--profile`.
+The installer verifies and copies the mode-filtered committed bundle (`84` top-level / `105` discoverable manifests across the full Codex catalog under `--profile all`: `78` cross-edition + `6` Codex rule/swarm wrappers + `21` nested), creating:
+- `.codex/skills/`: `56` skills in Harness mode (`21` shared + `32` Harness-only + `$swarm`, `$backend`, `$security`) or `50` top-level / `71` discoverable in Designer mode (`21` shared + `25` Designer-only + `$swarm`, `$frontend`, `$ui-always`, `$motion`), intersected with any smaller named `--profile`.
 - `.codex/rules/`: Mode-filtered rules (including `.codex/rules/swarm.md`; Designer mode exports `swarm.designer.md` as `swarm.md` without Harness-only agent names).
 - `.codex/agents/`: `.md` plus lean native `.codex/agents/*.toml` role profiles (`10` in Harness mode, `6` in Designer mode).
 - `.codex/resources/`: `creative-libraries/` in Designer mode only (omitted in Harness mode).
@@ -131,8 +131,8 @@ node tools/claude/install.mjs --target "C:/Projects/my-project" --profile all --
 Running `node tools/claude/install.mjs` directly in an interactive TTY without `--mode` prompts for HARNESS MODE vs DESIGNER MODE (non-TTY/CI invocations default to `harness` without blocking).
 
 The installer verifies and copies the mode-filtered committed bundle into the target workspace:
-- `.claude/skills/`: Mode-filtered skills (`52` in Harness mode; `45` in Designer mode), discoverable via `/skill-name` inside Claude Code.
-- `.claude/agents/`: Lean subagents (`10` in Harness mode; `6` in Designer mode) with native Claude tools (`Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob`) and Sonnet-First model defaults (`sonnet` for Rungs 1–3, `haiku` for `explorer`, Strike-2 `opus` escalation).
+- `.claude/skills/`: Mode-filtered skills (`53` in Harness mode; `46` in Designer mode), discoverable via `/skill-name` inside Claude Code.
+- `.claude/agents/`: Lean subagents (`10` in Harness mode; `6` in Designer mode) with native Claude tools (`Read`, `Write`, `Edit`, `Bash`, `Grep`, `Glob`) and Opus + Haiku model defaults (`opus` at `low`/`medium` for workers, reviewers, and monitors; `haiku` at `low` for `explorer` and quick non-coding tasks; coordinator inherits user Opus effort).
 - `.claude/commands/`: `4` shared commands (`/swarm`, `/plan`, `/review`, `/eval`) in both modes, plus `8` Harness-only commands (`/contract`, `/tdd`, `/audit`, `/verify`, `/flywheel`, `/learn`, `/backend`, `/security`) and `3` Designer-only commands (`/frontend`, `/ui-always`, `/motion`) = `12` total in Harness mode, `7` in Designer mode (`starting-brandnew`, `starting-existing`, `penetrating-and-testing`, and `seo-audit` are invoked as skills).
 - `.claude/rules/`: Mode-filtered workspace rules (`4` ongoing / `5` incl. `install.md` in Harness mode; `4` ongoing / `5` incl. `install.md` in Designer mode, with `swarm.designer.md` exported as `swarm.md`).
 - `.claude/resources/`: Creative libraries and reference catalogs (`creative-libraries/`, including `interaction-catalog.md`) in Designer mode only.
@@ -147,6 +147,80 @@ The installer verifies and copies the mode-filtered committed bundle into the ta
 It creates or merges the root `.gitignore` using `.claude/project.gitignore`, protecting `.claude/*` while preserving rules, agents, commands, and `CLAUDE.md`. Mode (`harness` or `designer`) and `hookSet` are recorded in `.claude/claude-install.json`. When the profile includes `playwright-skill` or `agent-browser`, it installs local Playwright and Chromium dependencies, verifies headless browser execution, and checks or installs the `agent-browser` CLI and its browser runtime non-fatally. On failure, retry with `--resume` to complete setup without re-copying existing files.
 
 Open Claude Code (`claude`) in the target project to verify skill and command discovery.
+
+## Firecrawl Local (100% Free / Offline-Safe)
+
+The optional `firecrawl-local` CLI powers the `firecrawl-local` skill for Markdown scraping, site mapping, bounded crawling, and local PDF/Office parsing with zero API keys and zero cloud fallbacks.
+
+### Prerequisite check
+
+```powershell
+# Windows PowerShell
+firecrawl-local --version
+cargo --version
+where.exe cl.exe gcc clang cc
+```
+
+```bash
+# POSIX (bash / zsh / sh)
+firecrawl-local --version
+cargo --version
+which gcc clang cc
+```
+
+### Smart idempotent installer (`--with-firecrawl`)
+
+Pass `--with-firecrawl` to `install.mjs`, `tools/codex/install.mjs`, or `tools/claude/install.mjs`. Normal installs without `--with-firecrawl` spawn zero extra child processes.
+
+```powershell
+node install.mjs --edition agy --mode harness --target "C:/Projects/my-project" --with-firecrawl
+node tools/codex/install.mjs --target "C:/Projects/my-project" --profile all --mode harness --with-firecrawl
+node tools/claude/install.mjs --target "C:/Projects/my-project" --profile all --mode harness --with-firecrawl
+```
+
+The installer evaluates a pure 4-state decision (`planFirecrawlInstall`):
+- **`skip-installed`**: `firecrawl-local --version` already succeeds on `PATH` — skips reinstall.
+- **`warn-path`**: binary exists in `%USERPROFILE%\.cargo\bin\firecrawl-local.exe` (Windows) or `$HOME/.cargo/bin/firecrawl-local` (POSIX) — skips rebuild and prints the exact `PATH` fix.
+- **`install-cargo`**: `--with-firecrawl` is set and both `cargo` and a C linker (`cl.exe`, `gcc`, `clang`, or `cc`) are available — runs `cargo install firecrawl-local --locked`.
+- **`skip-missing-prereqs`**: not requested or missing `cargo`/C linker — prints concise manual commands and **never fails** core installation or auto-downloads Visual Studio Build Tools.
+
+The installer **never** runs `firecrawl-local init` automatically (which can write `FIRECRAWL_CLOUD=auto` to `~/.claude.json` and register always-on MCP schemas).
+
+### Free / offline CLI usage & toggles
+
+```powershell
+# Windows PowerShell — HTTP-only (no browser launch)
+$env:FIRECRAWL_CLOUD="off"; $env:FIRECRAWL_LOCAL_BROWSER="never"; firecrawl-local scrape "https://docs.example.com" --markdown
+
+# Windows PowerShell — reuse system Chrome/Chromium for JS-rendered pages
+$env:FIRECRAWL_CLOUD="off"; $env:FIRECRAWL_CHROME_PATH="C:\Program Files\Google\Chrome\Application\chrome.exe"; firecrawl-local scrape "https://app.example.com/docs" --markdown
+```
+
+```bash
+# POSIX — HTTP-only (no browser launch)
+FIRECRAWL_CLOUD=off FIRECRAWL_LOCAL_BROWSER=never firecrawl-local scrape "https://docs.example.com" --markdown
+
+# POSIX — reuse system Chrome/Chromium for JS-rendered pages
+FIRECRAWL_CLOUD=off FIRECRAWL_CHROME_PATH="/usr/bin/chromium" firecrawl-local scrape "https://app.example.com/docs" --markdown
+```
+
+### Optional manual MCP snippet (CLI-first recommended)
+
+Prefer direct CLI calls to avoid Turn-0 MCP schema token overhead. If you explicitly want MCP integration, add it manually with `FIRECRAWL_CLOUD` locked to `"off"`:
+
+```json
+{
+  "mcpServers": {
+    "firecrawl-local": {
+      "command": "firecrawl-local",
+      "args": ["mcp"],
+      "env": {
+        "FIRECRAWL_CLOUD": "off"
+      }
+    }
+  }
+}
+```
 
 ## Codex instruction files
 

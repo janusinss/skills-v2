@@ -12,7 +12,7 @@ Harness Mode workflow for capturing verified winning playbooks (`exemplar`) and 
 - **Raw Evidence Only (Meta-Harness)**: Extract lessons from raw `.harness/evals/raw-logs/`, `.harness/receipts/<task_id>.json`, `git diff`, test logs, Skeptic JSON, `evaluate.py --json`, or explicit user corrections — never compressed chat summaries.
 - **Shift-Left Priority (Harness^2)**: Encode every verified lesson at the lowest-maintenance tier: (1) deterministic check in `harness-code-gate.cjs` / linter / test, (2) on-demand skill (`project-<domain>/SKILL.md`), (3) `<1-line` invariant with strip-on-compile `<!-- why: ... | repro: ... | expires: ... -->` comment.
 - **Clean Base H0 & Zero Auto-Bloat**: Keep `learned-invariants.md` §§3-5 empty in base H0 without per-task drift; never append reflections to `AGENTS.md` or `CLAUDE.md`. Keep project lessons and `project-*` skills local to target repos.
-- **Dual Polarity & Strike-2 Probing**: Record both `regression` and `exemplar` (`>= 4.5/5` outcome). At Strike-2, run contrastive 2-candidate probing on `gemini-helium-high` before escalating: `harness.mjs probe --task <id> --candidates 2 --model gemini-helium-high` (`--status` / `--cleanup`).
+- **Dual Polarity & Strike-2 Probing**: Record both `regression` and `exemplar` (`>= 4.5/5` outcome). At Strike-2, run contrastive 2-candidate probing on `gpt-6.2-sol` before escalating: `harness.mjs probe --task <id> --candidates 2 --model gpt-6.2-sol` (`--status` / `--cleanup`).
 
 ## 4-Step Harness Flywheel Loop
 

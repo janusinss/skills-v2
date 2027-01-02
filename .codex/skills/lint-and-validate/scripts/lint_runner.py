@@ -26,16 +26,18 @@ except:
 
 
 def detect_project_type(project_path: Path) -> dict:
-    """Detect project type and available linters."""
+    """Detect project type(s) and available linters."""
+    types = []
     result = {
         "type": "unknown",
+        "types": types,
         "linters": []
     }
 
     # Node.js project
     package_json = project_path / "package.json"
     if package_json.exists():
-        result["type"] = "node"
+        types.append("node")
         try:
             pkg = json.loads(package_json.read_text(encoding='utf-8'))
             scripts = pkg.get("scripts", {})
@@ -43,7 +45,8 @@ def detect_project_type(project_path: Path) -> dict:
 
             # Check for lint script
             if "lint" in scripts:
-                result["linters"].append({"name": "npm lint", "cmd": ["npm", "run", "lint"]})
+                npm_bin = "npm.cmd" if os.name == "nt" else "npm"
+                result["linters"].append({"name": "npm lint", "cmd": [npm_bin, "run", "lint"]})
             elif "eslint" in deps:
                 result["linters"].append({"name": "eslint", "cmd": [str(project_path / "node_modules" / ".bin" / ("eslint.cmd" if os.name == "nt" else "eslint")), "."]})
 
@@ -56,7 +59,7 @@ def detect_project_type(project_path: Path) -> dict:
 
     # Python project
     if (project_path / "pyproject.toml").exists() or (project_path / "requirements.txt").exists():
-        result["type"] = "python"
+        types.append("python")
 
         # Check for ruff
         result["linters"].append({"name": "ruff", "cmd": ["ruff", "check", "."]})
@@ -64,6 +67,11 @@ def detect_project_type(project_path: Path) -> dict:
         # Check for mypy
         if (project_path / "mypy.ini").exists() or (project_path / "pyproject.toml").exists():
             result["linters"].append({"name": "mypy", "cmd": ["mypy", "."]})
+
+    if len(types) == 1:
+        result["type"] = types[0]
+    elif len(types) > 1:
+        result["type"] = "+".join(types)
 
     return result
 
@@ -121,6 +129,8 @@ def main():
         print(str(error), file=sys.stderr)
         sys.exit(2)
     print(f"Type: {project_info['type']}")
+    if len(project_info["types"]) > 1:
+        print(f"Types: {', '.join(project_info['types'])}")
     print(f"Linters: {len(project_info['linters'])}")
     print("-"*60)
 
@@ -130,6 +140,7 @@ def main():
             "script": "lint_runner",
             "project": str(project_path),
             "type": project_info["type"],
+            "types": project_info["types"],
             "checks": [],
             "passed": False,
             "status": "not-checked",
@@ -168,6 +179,7 @@ def main():
         "script": "lint_runner",
         "project": str(project_path),
         "type": project_info["type"],
+        "types": project_info["types"],
         "checks": results,
         "passed": all_passed
     }

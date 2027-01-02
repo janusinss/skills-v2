@@ -257,6 +257,14 @@
       "modified": "description rewritten + operational guardrails added in skills-v2",
       "contentHash": "797df6f108284211294b5a036db8e6bbae14bffd9096d74a3aa812312d431f14"
     },
+    "firecrawl-local": {
+      "source": "original",
+      "sourceType": "original",
+      "commit": null,
+      "license": "MIT",
+      "modified": "description/references updated in skills-v2",
+      "contentHash": "032b72fabf6d7cfa9782681fd93a43e643eb7f4a1a4a35370ce8d9adc6825622"
+    },
     "fix-security-vulnerabilities-with-strix": {
       "source": "usestrix/strix",
       "sourceType": "github",
@@ -319,7 +327,7 @@
       "commit": "03be34ae9e08822f6ba5b3df3daf4198945129b0",
       "license": "MIT",
       "modified": "description/references updated in skills-v2",
-      "contentHash": "4329eb64de5b3efa02aceb8fbe2d4d1c28296077c83eb7823ccdb80c5a141f25"
+      "contentHash": "c04d31acb600af044fd8658c41ed768f9105203ce2ac65e5ed42fd3f6af7af94"
     },
     "mcp-builder": {
       "source": "anthropics/skills",

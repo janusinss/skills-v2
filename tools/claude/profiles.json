@@ -15,7 +15,7 @@
     "image-to-code", "imagegen-frontend-web", "impeccable", "motionsites-web-builder", "programmatic-seo", "prompt-enhancer-frontend", "responsive-strategy",
     "scrollytelling", "seo-audit", "starting-brandnew", "starting-existing", "tailwind-patterns", "ui-styling",
     "unslop", "web-accessibility",
-    "learn", "e2e-testing-patterns", "archify", "untangle-codebase", "chrome-extensions"
+    "learn", "e2e-testing-patterns", "archify", "untangle-codebase", "firecrawl-local", "chrome-extensions"
   ],
   "backend": [
     "concise-planning", "spec-driven-delivery", "deep-research", "systematic-debugging", "code-review-checklist", "lint-and-validate",
@@ -26,7 +26,7 @@
     "postgres-best-practices", "auth-implementation-patterns", "nodejs-best-practices", "python-patterns",
     "python-testing-patterns", "async-python-patterns", "fastapi-templates", "django-pro",
     "go-concurrency-patterns", "observability-engineer", "test-driven-development",
-    "e2e-testing-patterns", "docker-expert", "archify", "untangle-codebase", "mcp-builder", "chrome-extensions"
+    "e2e-testing-patterns", "docker-expert", "archify", "untangle-codebase", "mcp-builder", "firecrawl-local", "chrome-extensions"
   ],
   "security": [
     "concise-planning", "spec-driven-delivery", "deep-research", "systematic-debugging", "code-review-checklist", "lint-and-validate",

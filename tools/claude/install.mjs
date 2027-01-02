@@ -1,13 +1,16 @@
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import readline from 'node:readline/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { exportBundle, applyClaudeSettingsHooks, normalizeMode, parseArgs as parseExportArgs, resolveTarget } from './export.mjs';
-import { bundleRoot, assertNoSymlinkAncestors, within, payloadHash, payloadHashCached, json, isRecord } from './lib.mjs';
+import { exportBundleAsync, applyClaudeSettingsHooks, normalizeMode, parseArgs as parseExportArgs, resolveTarget } from './export.mjs';
+import { bundleRoot, assertNoSymlinkAncestors, within, payloadHash, json, isRecord } from './lib.mjs';
 import { planGitignore, applyGitignore } from './gitignore.mjs';
 import { setupAgentBrowser } from '../codex/install.mjs';
 import { installPhotoLibrary, planPhotoLibrary } from '../photo-library.mjs';
+import { setupFirecrawlLocal } from '../lib/firecrawl-install.mjs';
+import { runConcurrent } from '../lib/fs-batch.mjs';
 
 const installRule = '.claude/rules/install.md';
 const playwrightRunner = '.claude/skills/playwright-skill/run.js';
@@ -16,10 +19,10 @@ const harnessRunner = '.claude/skills/continuous-agent-loop/scripts/harness.mjs'
 const verificationMarker = 'PLAYWRIGHT_VERIFIED_OK';
 const verificationScript = `const browser = await helpers.launchBrowser('chromium', { headless: true }); try { const page = await browser.newPage(); await page.setContent('<title>Claude Code setup</title>'); if (await page.title() !== 'Claude Code setup') throw new Error('Browser verification failed'); console.log('${verificationMarker}'); } finally { await browser.close(); }`;
 
-function readInstallation(target) {
+async function readInstallation(target) {
   const manifestPath = path.join(target, '.claude/claude-install.json');
   assertNoSymlinkAncestors(manifestPath);
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8').replace(/^\uFEFF/, ''));
+  const manifest = JSON.parse((await fsp.readFile(manifestPath, 'utf8')).replace(/^\uFEFF/, ''));
   if (
     manifest.source !== 'skills-v2 Claude Code edition' ||
     manifest.formatVersion !== 1 ||
@@ -32,23 +35,32 @@ function readInstallation(target) {
   if (manifest.setup?.status !== 'complete' && !manifest.files[installRule]) {
     throw new Error('Missing installation rule in the installation record');
   }
+  const checkedParents = new Set();
+  const entries = [];
   for (const [relative, hash] of Object.entries(manifest.files)) {
     const absolute = path.resolve(target, relative);
     if (path.isAbsolute(relative) || !within(target, absolute) || !/^[a-f0-9]{64}$/.test(hash)) {
       throw new Error(`Invalid installation record: ${relative}`);
     }
-    assertNoSymlinkAncestors(path.dirname(absolute));
+    const parent = path.dirname(absolute);
+    if (!checkedParents.has(parent)) {
+      assertNoSymlinkAncestors(parent);
+      checkedParents.add(parent);
+    }
+    entries.push({ relative, hash, absolute });
+  }
+  await runConcurrent(entries, 32, async ({ relative, hash, absolute }) => {
     let st = null;
     try {
-      st = fs.lstatSync(absolute);
+      st = await fsp.lstat(absolute);
       if (st.isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${absolute}`);
     } catch (error) {
       if (error?.code !== 'ENOENT') throw error;
     }
-    if (!st || !st.isFile() || payloadHashCached(absolute, st) !== hash) {
+    if (!st || !st.isFile() || payloadHash(await fsp.readFile(absolute)) !== hash) {
       throw new Error(`Installed file changed or missing: ${relative}. Preserve it before retrying setup.`);
     }
-  }
+  });
   return { manifestPath, manifest };
 }
 
@@ -144,17 +156,17 @@ function finishSetup(target, manifestPath, manifest, playwright, gitHook, agentB
   return completed;
 }
 
-export function installBundle(options, root = bundleRoot, execute = spawnSync) {
+export async function installBundle(options, root = bundleRoot, execute = spawnSync) {
   const target = resolveTarget(options.target, root);
   let exported;
   if (!options.resume) {
-    exported = exportBundle(options, root);
+    exported = await exportBundleAsync(options, root);
     if (options.dryRun) {
-      return { ...exported, photos: planPhotoLibrary({ catalogPath: exported._photoCatalog, photos: options.photos }), setup: 'Playwright, Chromium, and agent-browser setup when the profile includes playwright-skill or agent-browser', removesAfterSuccess: [installRule] };
+      return { ...exported, photos: planPhotoLibrary({ catalogPath: exported._photoCatalog, photos: options.photos }), setup: 'Playwright, Chromium, and agent-browser setup when the profile includes playwright-skill or agent-browser', removesAfterSuccess: [installRule], ...(options.withFirecrawl ? { firecrawl: setupFirecrawlLocal({ withFirecrawl: true, dryRun: true, execute }) } : {}) };
     }
   }
 
-  const installation = (!options.resume && exported?._installState) ? exported._installState : readInstallation(target);
+  const installation = (!options.resume && exported?._installState) ? exported._installState : await readInstallation(target);
   const manifestPath = installation.manifestPath;
   let manifest = installation.manifest;
   if (
@@ -191,7 +203,7 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
     manifest = updated;
   }
 
-  const photoSetup = installPhotoLibrary({ target: target, dataDir: '.claude', manifestPath, manifest, photos: options.photos, resume: Boolean(options.resume), dryRun: Boolean(options.dryRun) });
+  const photoSetup = await installPhotoLibrary({ target: target, dataDir: '.claude', manifestPath, manifest, photos: options.photos, resume: Boolean(options.resume), dryRun: Boolean(options.dryRun) });
   manifest = photoSetup.manifest;
   const photos = photoSetup.photos;
 
@@ -207,7 +219,8 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
       gitignore,
       photos,
       dryRun: Boolean(options.dryRun),
-      setup: manifest.setup?.status || 'pending'
+      setup: manifest.setup?.status || 'pending',
+      ...(options.withFirecrawl ? { firecrawl: setupFirecrawlLocal({ withFirecrawl: true, dryRun: Boolean(options.dryRun), execute }) } : {})
     };
   }
 
@@ -259,6 +272,7 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
     }
     const gitHook = installGitPreCommitHook(execute, target, manifest);
     const completed = finishSetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser);
+    const firecrawl = options.withFirecrawl ? setupFirecrawlLocal({ withFirecrawl: true, dryRun: false, execute }) : undefined;
     return {
       target,
       profile: completed.profile,
@@ -269,7 +283,8 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
       gitignore,
       photos,
       dryRun: false,
-      setup: completed.setup
+      setup: completed.setup,
+      ...(firecrawl ? { firecrawl } : {})
     };
   } catch (error) {
     throw new Error(`${error.message}\nSetup is incomplete; the installed ${installRule} is retained. Retry from the source checkout with node tools/claude/install.mjs --target ${JSON.stringify(target)} --resume.`, { cause: error });
@@ -277,10 +292,13 @@ export function installBundle(options, root = bundleRoot, execute = spawnSync) {
 }
 
 export function parseArgs(args) {
-  return {
-    ...parseExportArgs(args.filter(value => value !== '--resume')),
+  const withFirecrawl = args.includes('--with-firecrawl');
+  const parsed = {
+    ...parseExportArgs(args.filter(value => value !== '--resume' && value !== '--with-firecrawl')),
     resume: args.includes('--resume')
   };
+  if (withFirecrawl) parsed.withFirecrawl = true;
+  return parsed;
 }
 
 async function resolveInteractiveCliOptions(options) {
@@ -318,7 +336,7 @@ async function resolveInteractiveCliOptions(options) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const cliOptions = await resolveInteractiveCliOptions(parseArgs(process.argv.slice(2)));
-    console.log(json(installBundle(cliOptions)));
+    console.log(json(await installBundle(cliOptions)));
   } catch (error) {
     console.error(error.stack || error.message);
     if (error.cause) console.error('Caused by:', error.cause.stack || error.cause.message || error.cause);

@@ -18,6 +18,7 @@ const KNOWN_UPSTREAMS = {
   'deep-research': { source: 'google-gemini/demolab', sourceType: 'github', license: 'Apache-2.0' },
   'extract-taste': { source: 'ibelick/skills', sourceType: 'github', license: 'MIT' },
   'find-references': { source: 'ibelick/skills', sourceType: 'github', license: 'MIT' },
+  'firecrawl-local': { source: 'original', sourceType: 'original', license: 'MIT' },
   'impeccable': { source: 'pbakaus/impeccable', sourceType: 'github', license: 'Apache-2.0' },
   'learn': { source: 'original', sourceType: 'original', license: 'MIT' },
   'mcp-builder': { source: 'anthropics/skills', sourceType: 'github', license: 'Apache-2.0' },

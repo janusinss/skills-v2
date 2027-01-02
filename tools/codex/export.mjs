@@ -1,9 +1,11 @@
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundleRoot, sourceRoot, repoRoot, filesIn, assertNoSymlinkAncestors, within, sha256, slash, json, verifyBundleFiles } from './lib.mjs';
+import { bundleRoot, sourceRoot, repoRoot, filesIn, assertNoSymlinkAncestors, within, sha256, slash, json, verifyBundleFiles, verifyBundleFilesAsync } from './lib.mjs';
 import { planGitignore, applyGitignore } from './gitignore.mjs';
 import { normalizePhotos, photoCatalog } from '../photo-library.mjs';
+import { mkdirLeafDirsAsync, runConcurrent } from '../lib/fs-batch.mjs';
 
 export function resolveTarget(target, root = bundleRoot) {
   if (!target || !path.isAbsolute(target)) throw new Error('--target must be an absolute project directory');
@@ -98,11 +100,50 @@ export function planExport({ target, profile = 'all', includeHooks = true, mode 
     if (all.includes(core) && allowedSkills.has(core) && !selected.includes(core)) selected.push(core);
   }
   const entries = [];
+  const missingDirs = new Set();
+  const checkedDirs = new Set();
+  const isWin = process.platform === 'win32';
+  const checkOutputPath = output => {
+    const lastSep = output.lastIndexOf(path.sep);
+    const parent = lastSep > 0 ? output.slice(0, lastSep) : destination;
+    if (missingDirs.has(parent)) return;
+    if (!checkedDirs.has(parent)) {
+      const missingChain = [];
+      const existingChain = [];
+      let current = parent;
+      for (;;) {
+        if (checkedDirs.has(current) || missingDirs.has(current)) break;
+        try {
+          if (fs.lstatSync(current).isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${current}`);
+          existingChain.push(current);
+        } catch (error) {
+          if (error?.code !== 'ENOENT') throw error;
+          missingChain.push(current);
+        }
+        const next = path.dirname(current);
+        if (next === current) break;
+        current = next;
+      }
+      for (const dir of existingChain) checkedDirs.add(dir);
+      for (const dir of missingChain) missingDirs.add(dir);
+      if (missingDirs.has(parent)) return;
+    }
+    try {
+      const st = fs.lstatSync(output);
+      if (st.isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${output}`);
+      throw new Error(`Destination already exists: ${output}. Export to a new directory or review and merge manually.`);
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
+  };
+  const destPrefix = destination.endsWith(path.sep) ? destination : destination + path.sep;
   const add = (source, relative) => {
-    const output = path.resolve(destination, relative);
-    if (!within(destination, output)) throw new Error(`Export path escapes its target: ${relative}`);
-    assertNoSymlinkAncestors(output);
-    if (fs.existsSync(output)) throw new Error(`Destination already exists: ${output}. Export to a new directory or review and merge manually.`);
+    const isSimple = !relative.includes('..') && !relative.includes('\\') && !relative.startsWith('/') && !relative.includes('/./');
+    const output = isSimple
+      ? (isWin ? destPrefix + (relative.includes('/') ? relative.replaceAll('/', '\\') : relative) : destPrefix + relative)
+      : path.resolve(destination, relative);
+    if (!isSimple && !within(destination, output)) throw new Error(`Export path escapes its target: ${relative}`);
+    checkOutputPath(output);
     entries.push({ source, destination: output, relative });
   };
   const agentsSource = resolvedMode === 'designer'
@@ -144,7 +185,14 @@ export function planExport({ target, profile = 'all', includeHooks = true, mode 
   }
   for (const skill of selected) {
     const directory = path.join(root, 'skills', skill);
-    for (const source of filesIn(directory)) add(source, slash(path.join('.codex/skills', skill, path.relative(directory, source))));
+    const dirPrefix = directory.endsWith(path.sep) ? directory : directory + path.sep;
+    const dirPrefixLen = dirPrefix.length;
+    const relSkillPrefix = `.codex/skills/${skill}/`;
+    for (const source of filesIn(directory)) {
+      const subRaw = source.startsWith(dirPrefix) ? source.slice(dirPrefixLen) : path.relative(directory, source);
+      const sub = subRaw.includes('\\') ? subRaw.replaceAll('\\', '/') : subRaw;
+      add(source, relSkillPrefix + sub);
+    }
   }
   const configExample = path.join(root, 'config.example.toml');
   if (fs.existsSync(configExample)) add(configExample, '.codex/config.example.toml');
@@ -261,10 +309,21 @@ export function applyCodexConfigToml(target, root = bundleRoot) {
 
 export function exportBundle(options, root = bundleRoot) {
   const plan = planExport(options, root);
-  const selectedRelatives = new Set(plan.entries.map(entry => slash(path.relative(root, entry.source))));
+  const resolvedRoot = path.resolve(root);
+  const rootPrefix = resolvedRoot.endsWith(path.sep) ? resolvedRoot : resolvedRoot + path.sep;
+  const rootPrefixLen = rootPrefix.length;
+  const fastRel = src => {
+    if (src.startsWith(rootPrefix)) {
+      const r = src.slice(rootPrefixLen);
+      return r.includes('\\') ? r.replaceAll('\\', '/') : r;
+    }
+    return slash(path.relative(root, src));
+  };
+  const entryRels = plan.entries.map(entry => fastRel(entry.source));
+  const selectedRelatives = new Set(entryRels);
   const { manifest, files } = verifyBundleFiles(root, { onlyRelatives: selectedRelatives, loadBuffers: !options.dryRun });
-  for (const entry of plan.entries) {
-    if (!files.has(slash(path.relative(root, entry.source)))) throw new Error(`Unverified bundle file: ${entry.source}`);
+  for (let i = 0; i < entryRels.length; i++) {
+    if (!files.has(entryRels[i])) throw new Error(`Unverified bundle file: ${plan.entries[i].source}`);
   }
   if (options.dryRun) {
     const configPlan = planCodexConfigToml(plan.target, root);
@@ -273,10 +332,16 @@ export function exportBundle(options, root = bundleRoot) {
     return preview;
   }
   const hashes = {};
-  for (const entry of plan.entries) {
-    const bundleRelative = slash(path.relative(root, entry.source));
+  const createdDirs = new Set();
+  for (let i = 0; i < plan.entries.length; i++) {
+    const entry = plan.entries[i];
+    const bundleRelative = entryRels[i];
     const data = files.get(bundleRelative);
-    fs.mkdirSync(path.dirname(entry.destination), { recursive: true });
+    const parent = path.dirname(entry.destination);
+    if (!createdDirs.has(parent)) {
+      fs.mkdirSync(parent, { recursive: true });
+      createdDirs.add(parent);
+    }
     // Exclusive creation also prevents overwriting a file created after preflight.
     fs.writeFileSync(entry.destination, data, { flag: 'wx' });
     hashes[entry.relative] = manifest.files?.[bundleRelative]?.outputHash ?? sha256(data);
@@ -287,6 +352,65 @@ export function exportBundle(options, root = bundleRoot) {
   // them outside immutable payload hashes so later user edits remain valid.
   const installManifestData = { source: 'skills-v2 Codex edition', formatVersion: 2, hashing: 'sha256-lf-text', profile: plan.profile, mode: plan.mode, topLevelSkills: plan.topLevelSkills, hooksIncluded: plan.includeHooks, hookSet: plan.hookSet, gitignore: plan.gitignore.record, files: hashes };
   fs.writeFileSync(plan.installManifest, json(installManifestData), { flag: 'wx' });
+  const result = { target: plan.target, profile: plan.profile, mode: plan.mode, topLevelSkills: plan.topLevelSkills, includeHooks: plan.includeHooks, hookSet: plan.hookSet, files: plan.entries.length + 2, gitignore, configToml, dryRun: false };
+  Object.defineProperty(result, '_installState', {
+    value: { manifestPath: plan.installManifest, manifest: installManifestData },
+    enumerable: false,
+  });
+  return result;
+}
+
+export async function exportBundleAsync(options, root = bundleRoot) {
+  const plan = planExport(options, root);
+  const resolvedRoot = path.resolve(root);
+  const rootPrefix = resolvedRoot.endsWith(path.sep) ? resolvedRoot : resolvedRoot + path.sep;
+  const rootPrefixLen = rootPrefix.length;
+  const fastRel = src => {
+    if (src.startsWith(rootPrefix)) {
+      const r = src.slice(rootPrefixLen);
+      return r.includes('\\') ? r.replaceAll('\\', '/') : r;
+    }
+    return slash(path.relative(root, src));
+  };
+  const entryRels = plan.entries.map(entry => fastRel(entry.source));
+  const selectedRelatives = new Set(entryRels);
+  const preverified = options._preverifiedBundle;
+  const { manifest, files } = (preverified && !options.dryRun)
+    ? preverified
+    : await verifyBundleFilesAsync(root, { onlyRelatives: selectedRelatives, loadBuffers: !options.dryRun });
+  for (let i = 0; i < entryRels.length; i++) {
+    if (!files.has(entryRels[i])) throw new Error(`Unverified bundle file: ${plan.entries[i].source}`);
+  }
+  if (options.dryRun) {
+    const configPlan = planCodexConfigToml(plan.target, root);
+    const preview = { target: plan.target, profile: plan.profile, mode: plan.mode, topLevelSkills: plan.topLevelSkills, includeHooks: plan.includeHooks, hookSet: plan.hookSet, files: plan.entries.length + 2, gitignore: { ...plan.gitignore.record, action: plan.gitignore.action }, configToml: { path: configPlan.path, action: configPlan.action }, dryRun: true };
+    Object.defineProperty(preview, '_photoCatalog', { value: photoCatalog(plan.mode, '.codex', plan.entries), enumerable: false });
+    return preview;
+  }
+  await mkdirLeafDirsAsync(plan.entries.map(entry => entry.destination), plan.target, 16);
+  const hashValues = new Array(plan.entries.length);
+  await runConcurrent(plan.entries, 24, async (entry, i) => {
+    const bundleRelative = entryRels[i];
+    const data = files.get(bundleRelative);
+    // Exclusive creation also prevents overwriting a file created after preflight.
+    if (data !== null) {
+      await fsp.writeFile(entry.destination, data, { flag: 'wx' });
+      hashValues[i] = manifest.files?.[bundleRelative]?.outputHash ?? sha256(data);
+    } else {
+      await fsp.copyFile(entry.source, entry.destination, fs.constants.COPYFILE_EXCL);
+      hashValues[i] = manifest.files[bundleRelative].outputHash;
+    }
+  });
+  const hashes = {};
+  for (let i = 0; i < plan.entries.length; i++) {
+    hashes[plan.entries[i].relative] = hashValues[i];
+  }
+  const gitignore = applyGitignore(plan.gitignore);
+  const configToml = applyCodexConfigToml(plan.target, root);
+  // .gitignore and .codex/config.toml are shared project configuration. Record
+  // them outside immutable payload hashes so later user edits remain valid.
+  const installManifestData = { source: 'skills-v2 Codex edition', formatVersion: 2, hashing: 'sha256-lf-text', profile: plan.profile, mode: plan.mode, topLevelSkills: plan.topLevelSkills, hooksIncluded: plan.includeHooks, hookSet: plan.hookSet, gitignore: plan.gitignore.record, files: hashes };
+  await fsp.writeFile(plan.installManifest, json(installManifestData), { flag: 'wx' });
   const result = { target: plan.target, profile: plan.profile, mode: plan.mode, topLevelSkills: plan.topLevelSkills, includeHooks: plan.includeHooks, hookSet: plan.hookSet, files: plan.entries.length + 2, gitignore, configToml, dryRun: false };
   Object.defineProperty(result, '_installState', {
     value: { manifestPath: plan.installManifest, manifest: installManifestData },
@@ -317,7 +441,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   try {
     const options = parseArgs(process.argv.slice(2));
     if (options.photos) throw new Error('--photos applies to installs; the exporter never copies photographs. Use install.mjs instead.');
-    console.log(json(exportBundle(options)));
+    console.log(json(await exportBundleAsync(options)));
   }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }

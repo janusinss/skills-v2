@@ -103,13 +103,13 @@ test('Claude policies drop deprecated advisor references and keep proportional/s
   }
 });
 
-test('Claude edition converts gemini-helium-high to sonnet without mutating AGY SSOT', () => {
+test('Claude edition converts gemini-helium-high to opus without mutating AGY SSOT', () => {
   const claudeFiles = ['.claude/rules/learned-invariants.md', '.claude/skills/learn/SKILL.md'];
   assert.equal(claudeFiles.length, 2);
   for (const rel of claudeFiles) {
     const { text } = readRel(rel);
     assert.equal(text.includes('gemini-helium-high'), false, `${rel} must not leak gemini-helium-high`);
-    assert.equal(text.includes('sonnet'), true, `${rel} must map builder model to sonnet`);
+    assert.equal(text.includes('opus'), true, `${rel} must map builder model to opus`);
   }
 
   const agyFiles = ['.agents/rules/learned-invariants.md', '.agents/skills/learn/SKILL.md'];

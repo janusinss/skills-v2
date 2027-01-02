@@ -8,12 +8,15 @@ import {
   payloadHashCached,
   rawHashCached,
   verifyBundleFilesFast,
+  verifyBundleFilesFastAsync,
   filesInCached,
   getCachedSourceSnapshot,
   invalidateHashCachePath,
   lstatCached,
   isVerifiedNonSymlinkDir,
   readJsonCached,
+  getVerifiedBundlePass,
+  setVerifiedBundlePass,
 } from '../hash-cache.mjs';
 
 const require = createRequire(import.meta.url);
@@ -107,6 +110,13 @@ export const payloadHash = value => sha256(payloadData(value));
 export { payloadHashCached, rawHashCached };
 
 export function verifyBundleFiles(root = bundleRoot, { loadBuffers = true, onlyRelatives = null } = {}) {
+  const resolvedRoot = path.resolve(root);
+  if (!loadBuffers) {
+    const cached = getVerifiedBundlePass(resolvedRoot);
+    if (cached && (!onlyRelatives || [...onlyRelatives].every(rel => cached.files.has(rel)))) {
+      return cached;
+    }
+  }
   const manifestFile = path.join(root, 'manifest.json');
   if (!fs.existsSync(manifestFile)) throw new Error('Missing prebuilt Codex manifest. Use a complete release checkout.');
   const manifest = readJsonCached(manifestFile);
@@ -123,7 +133,39 @@ export function verifyBundleFiles(root = bundleRoot, { loadBuffers = true, onlyR
   const allManifestKeys = Object.keys(manifest.files);
   const skills = allManifestKeys.filter(relative => relative.startsWith('skills/') && path.basename(relative) === 'SKILL.md');
   if (!skills.length || skills.length !== manifest.summary?.discoverableSkills || allManifestKeys.length !== manifest.summary?.generatedFiles) throw new Error('Bundle file or skill count differs from manifest');
-  return { manifest, files };
+  const result = { manifest, files };
+  if (!loadBuffers && !onlyRelatives) setVerifiedBundlePass(resolvedRoot, result);
+  return result;
+}
+
+export async function verifyBundleFilesAsync(root = bundleRoot, { loadBuffers = true, onlyRelatives = null, concurrency = 32 } = {}) {
+  const resolvedRoot = path.resolve(root);
+  if (!loadBuffers) {
+    const cached = getVerifiedBundlePass(resolvedRoot);
+    if (cached && (!onlyRelatives || [...onlyRelatives].every(rel => cached.files.has(rel)))) {
+      return cached;
+    }
+  }
+  const manifestFile = path.join(root, 'manifest.json');
+  if (!fs.existsSync(manifestFile)) throw new Error('Missing prebuilt Codex manifest. Use a complete release checkout.');
+  const manifest = readJsonCached(manifestFile);
+  if (manifest.generatedBy !== 'tools/codex/build.mjs' || ![1, 2].includes(manifest.formatVersion) || !isRecord(manifest.files)) throw new Error('Invalid Codex bundle manifest');
+  if (manifest.formatVersion === 2 && manifest.hashing !== 'sha256-lf-text') throw new Error('Unsupported Codex bundle hashing format');
+  const { files, errors } = await verifyBundleFilesFastAsync(root, manifest.files, {
+    useLfHashing: manifest.formatVersion === 2,
+    loadBuffers,
+    onlyRelatives,
+    assertNoSymlinkAncestors,
+    within,
+    concurrency,
+  });
+  if (errors.length) throw new Error(`Bundle integrity check failed (${errors.length} files): ${errors.slice(0, 4).join('; ')}. Use a fresh complete checkout; installation does not require rebuilding the source or fetching AGY submodules.`);
+  const allManifestKeys = Object.keys(manifest.files);
+  const skills = allManifestKeys.filter(relative => relative.startsWith('skills/') && path.basename(relative) === 'SKILL.md');
+  if (!skills.length || skills.length !== manifest.summary?.discoverableSkills || allManifestKeys.length !== manifest.summary?.generatedFiles) throw new Error('Bundle file or skill count differs from manifest');
+  const result = { manifest, files };
+  if (!loadBuffers && !onlyRelatives) setVerifiedBundlePass(resolvedRoot, result);
+  return result;
 }
 
 export function filesIn(directory) {
@@ -193,11 +235,27 @@ export function snapshotSource({ force = false } = {}) {
   // Include checked-out resource submodules, but exclude dependencies, secrets,
   // and embedded Git administration. The exporter also works from a ZIP checkout.
   return getCachedSourceSnapshot(() => {
-    const names = filesIn(sourceRoot)
-      .map(file => slash(path.relative(repoRoot, file)))
-      .filter(name => name !== '.agents/hooks.json');
-    names.push(...['AGENTS.md', 'skills-lock.json', '.gitignore', 'tools/modes.json'].filter(name => fs.existsSync(path.join(repoRoot, name))));
-    const files = Object.fromEntries(names.sort().map(name => [name, payloadHashCached(path.join(repoRoot, name), null, name)]));
+    const repoPrefix = repoRoot.endsWith(path.sep) ? repoRoot : repoRoot + path.sep;
+    const repoPrefixLen = repoPrefix.length;
+    const isWin = process.platform === 'win32';
+    const rawFiles = filesIn(sourceRoot);
+    const names = [];
+    for (let i = 0; i < rawFiles.length; i++) {
+      const file = rawFiles[i];
+      const relRaw = file.startsWith(repoPrefix) ? file.slice(repoPrefixLen) : path.relative(repoRoot, file);
+      const name = relRaw.includes('\\') ? relRaw.replaceAll('\\', '/') : relRaw;
+      if (name !== '.agents/hooks.json') names.push(name);
+    }
+    for (const extra of ['AGENTS.md', 'skills-lock.json', '.gitignore', 'tools/modes.json']) {
+      if (fs.existsSync(isWin ? repoPrefix + extra.replaceAll('/', '\\') : repoPrefix + extra)) names.push(extra);
+    }
+    names.sort();
+    const files = {};
+    for (let i = 0; i < names.length; i++) {
+      const name = names[i];
+      const fullPath = isWin ? repoPrefix + (name.includes('/') ? name.replaceAll('/', '\\') : name) : repoPrefix + name;
+      files[name] = payloadHashCached(fullPath, null, name, true);
+    }
     return { digest: sha256(json(files)), files };
   }, { force });
 }
@@ -232,6 +290,20 @@ export function assertNoSymlinkAncestors(absolute) {
 }
 
 export function within(parent, child) {
+  if (
+    typeof parent === 'string' && typeof child === 'string'
+    && path.isAbsolute(parent) && path.isAbsolute(child)
+    && !parent.includes('..') && !child.includes('..')
+    && (process.platform !== 'win32' || (!parent.includes('/') && !child.includes('/')))
+  ) {
+    const p = process.platform === 'win32' ? parent.toLowerCase() : parent;
+    const c = process.platform === 'win32' ? child.toLowerCase() : child;
+    const pNorm = p.length > 1 && p.endsWith(path.sep) ? p.slice(0, -1) : p;
+    const cNorm = c.length > 1 && c.endsWith(path.sep) ? c.slice(0, -1) : c;
+    if (cNorm === pNorm) return true;
+    const prefix = pNorm.endsWith(path.sep) ? pNorm : pNorm + path.sep;
+    if (cNorm.startsWith(prefix)) return true;
+  }
   const relative = path.relative(path.resolve(parent), path.resolve(child));
   return relative === '' || (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep));
 }

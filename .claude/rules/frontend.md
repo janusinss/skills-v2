@@ -3,7 +3,7 @@
 **Mesh:** [UI_Always](UI_Always.md) · [MOTION](MOTION.md) · [seo](../skills/seo-audit/SKILL.md) · [anti-ai-slop](../skills/anti-ai-slop/SKILL.md) · **32-check `designer-craft-gate.cjs`**.
 
 ## Lazy Specialists
-[be-delusional](../skills/be-delusional/SKILL.md) · [move-37](../skills/move-37/SKILL.md) · [be-ambitious](../skills/be-ambitious/SKILL.md) · [deep-research](../skills/deep-research/SKILL.md) · [react-perf](../skills/react-best-practices/SKILL.md) · [react](../skills/react-patterns/SKILL.md) · [next](../skills/nextjs-best-practices/SKILL.md) · [next-app](../skills/nextjs-app-router-patterns/SKILL.md) · [ts](../skills/typescript-expert/SKILL.md) · [perf](../skills/performance-profiling/SKILL.md)
+[be-delusional](../skills/be-delusional/SKILL.md) · [move-37](../skills/move-37/SKILL.md) · [be-ambitious](../skills/be-ambitious/SKILL.md) · [deep-research](../skills/deep-research/SKILL.md) · [firecrawl](../skills/firecrawl-local/SKILL.md) · [react-perf](../skills/react-best-practices/SKILL.md) · [react](../skills/react-patterns/SKILL.md) · [next](../skills/nextjs-best-practices/SKILL.md) · [next-app](../skills/nextjs-app-router-patterns/SKILL.md) · [ts](../skills/typescript-expert/SKILL.md) · [perf](../skills/performance-profiling/SKILL.md)
 
 ## Conflict Tie-Breaker Table
 | Surface | Resolution |

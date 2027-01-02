@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatAgyPolicy } from '../../install.mjs';
@@ -26,10 +27,50 @@ const CROSS_EDITION_SPLIT_SKILLS = SPLIT_SKILLS.filter((name) => name !== 'nano-
 const AGY_ONLY_LEAK_TERMS = ['agy-fast-mcp', 'agy-dart', 'read_slices', 'engine-router-and-qa.md'];
 const CLAUDE_ONLY_LEAK_TERMS = ['Test Cadence', 'Independent Judgment'];
 
+const fileCache = new Map();
+const existsCache = new Map();
+let readP = null;
+
+function existsCached(abs) {
+  let ok = existsCache.get(abs);
+  if (ok === undefined) {
+    ok = fs.existsSync(abs);
+    existsCache.set(abs, ok);
+  }
+  return ok;
+}
+
+async function readRelAsync(rel) {
+  const abs = path.join(repoRoot, rel);
+  if (fileCache.has(abs)) return fileCache.get(abs);
+  const text = await fsp.readFile(abs, 'utf8');
+  fileCache.set(abs, text);
+  existsCache.set(abs, true);
+  return text;
+}
+
+async function preloadPaths(rels) {
+  let idx = 0;
+  const worker = async () => {
+    while (idx < rels.length) {
+      const rel = rels[idx++];
+      try {
+        await readRelAsync(rel);
+      } catch {
+        existsCache.set(path.join(repoRoot, rel), false);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(16, rels.length) }, worker));
+}
+
 function readRel(rel) {
   const abs = path.join(repoRoot, rel);
-  assert.ok(fs.existsSync(abs), `missing file: ${rel}`);
-  return fs.readFileSync(abs, 'utf8');
+  if (fileCache.has(abs)) return fileCache.get(abs);
+  assert.ok(existsCached(abs), `missing file: ${rel}`);
+  const text = fs.readFileSync(abs, 'utf8');
+  fileCache.set(abs, text);
+  return text;
 }
 
 function stripFencedCode(markdown) {
@@ -37,6 +78,7 @@ function stripFencedCode(markdown) {
 }
 
 function extractRelativeMarkdownLinks(markdown) {
+  if (!markdown.includes('](')) return [];
   const withoutFences = stripFencedCode(markdown);
   const targets = [];
   for (const match of withoutFences.matchAll(/\[[^\]\n]*\]\(([^\s)]+)(?:\s+"[^"]*")?\)/g)) {
@@ -55,7 +97,13 @@ function extractReferenceMdLinks(markdown) {
   );
 }
 
-test('All 7 split SKILL.md files stay <= 6,500 B with clean prose and mirrored references', () => {
+test('All 7 split SKILL.md files stay <= 6,500 B with clean prose and mirrored references', async () => {
+  const allSplitRels = [
+    ...SPLIT_SKILLS.map(n => `.agents/skills/${n}/SKILL.md`),
+    ...CROSS_EDITION_SPLIT_SKILLS.map(n => `.claude/skills/${n}/SKILL.md`),
+    ...CROSS_EDITION_SPLIT_SKILLS.map(n => `.codex/skills/${n}/SKILL.md`),
+  ];
+  await preloadPaths(allSplitRels);
   assert.equal(SPLIT_SKILLS.length, 7);
   for (const name of SPLIT_SKILLS) {
     const relSkill = `.agents/skills/${name}/SKILL.md`;
@@ -71,7 +119,7 @@ test('All 7 split SKILL.md files stay <= 6,500 B with clean prose and mirrored r
     assert.ok(refLinks.length > 0, `${relSkill} should link to at least one references/*.md file`);
     for (const target of refLinks) {
       const resolved = path.resolve(path.dirname(skillAbs), target);
-      assert.ok(fs.existsSync(resolved), `${relSkill}: missing reference "${target}" -> ${resolved}`);
+      assert.ok(existsCached(resolved), `${relSkill}: missing reference "${target}" -> ${resolved}`);
     }
   }
 
@@ -89,20 +137,20 @@ test('All 7 split SKILL.md files stay <= 6,500 B with clean prose and mirrored r
       assert.ok(refLinks.length > 0, `${relSkill} should link to at least one references/*.md file`);
       for (const target of refLinks) {
         const resolved = path.resolve(path.dirname(skillAbs), target);
-        assert.ok(fs.existsSync(resolved), `${relSkill}: missing mirrored reference "${target}" -> ${resolved}`);
+        assert.ok(existsCached(resolved), `${relSkill}: missing mirrored reference "${target}" -> ${resolved}`);
       }
     }
   }
 
   const agyOnlyRef = path.join(repoRoot, '.agents/skills/nano-banana-parallax/references/engine-router-and-qa.md');
-  assert.ok(fs.existsSync(agyOnlyRef), 'missing AGY-only nano-banana-parallax engine-router-and-qa.md');
+  assert.ok(existsCached(agyOnlyRef), 'missing AGY-only nano-banana-parallax engine-router-and-qa.md');
   assert.equal(
-    fs.existsSync(path.join(repoRoot, '.claude/skills/nano-banana-parallax')),
+    existsCached(path.join(repoRoot, '.claude/skills/nano-banana-parallax')),
     false,
     'AGY-only nano-banana-parallax leaked into .claude/skills/',
   );
   assert.equal(
-    fs.existsSync(path.join(repoRoot, '.codex/skills/nano-banana-parallax')),
+    existsCached(path.join(repoRoot, '.codex/skills/nano-banana-parallax')),
     false,
     'AGY-only nano-banana-parallax leaked into .codex/skills/',
   );
@@ -131,15 +179,28 @@ test('Zero stale agy-fast-mcp, WebFetch, or /abs/path/ markdown link regressions
   }
 });
 
-test('Zero broken relative markdown links across all 79 .agents/skills/*/SKILL.md files', () => {
-  const skillsRoot = path.join(repoRoot, '.agents/skills');
-  const skillDirs = fs
-    .readdirSync(skillsRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(skillsRoot, entry.name, 'SKILL.md')))
-    .map((entry) => entry.name)
-    .sort();
+test('Zero broken relative markdown links across all active .agents/skills/*/SKILL.md files', async () => {
+  const modes = JSON.parse(await readRelAsync('tools/modes.json'));
+  const agyExtra = modes?.editionExtraSkills?.agy || {};
+  const expectedSkills = new Set([
+    ...(Array.isArray(modes?.skills?.shared) ? modes.skills.shared : []),
+    ...(Array.isArray(modes?.skills?.harnessOnly) ? modes.skills.harnessOnly : []),
+    ...(Array.isArray(modes?.skills?.designerOnly) ? modes.skills.designerOnly : []),
+    ...(Array.isArray(agyExtra.shared) ? agyExtra.shared : []),
+    ...(Array.isArray(agyExtra.harnessOnly) ? agyExtra.harnessOnly : []),
+    ...(Array.isArray(agyExtra.designerOnly) ? agyExtra.designerOnly : []),
+  ]);
 
-  assert.equal(skillDirs.length, 79, `expected 79 skills in .agents/skills/, found ${skillDirs.length}`);
+  const skillsRoot = path.join(repoRoot, '.agents/skills');
+  const skillEnts = (await fsp.readdir(skillsRoot, { withFileTypes: true })).filter(e => e.isDirectory()).map(e => e.name).sort();
+  await preloadPaths(skillEnts.map(name => `.agents/skills/${name}/SKILL.md`));
+  const skillDirs = skillEnts.filter(name => existsCached(path.join(skillsRoot, name, 'SKILL.md')));
+
+  assert.equal(
+    skillDirs.length,
+    expectedSkills.size,
+    `expected ${expectedSkills.size} skills from tools/modes.json, found ${skillDirs.length}`,
+  );
 
   let checkedLinks = 0;
   for (const name of skillDirs) {
@@ -150,7 +211,7 @@ test('Zero broken relative markdown links across all 79 .agents/skills/*/SKILL.m
     for (const target of targets) {
       checkedLinks += 1;
       const resolved = path.resolve(path.dirname(skillAbs), target);
-      assert.ok(fs.existsSync(resolved), `${relSkill}: broken relative link "${target}" -> ${resolved}`);
+      assert.ok(existsCached(resolved), `${relSkill}: broken relative link "${target}" -> ${resolved}`);
     }
   }
   assert.ok(checkedLinks > 0, 'expected to verify at least one relative markdown link across skills');

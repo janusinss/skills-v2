@@ -1,13 +1,15 @@
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { Worker } from 'node:worker_threads';
+import { run as runNodeTests } from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   repoRoot,
   beginReadOnlyPass,
   endReadOnlyPass,
-  prewarmFilesInAsync,
-  prewarmLstatAsync,
+  prewarmRepoPassAsync,
   readJsonCached,
   getValidateCache,
   statCached,
@@ -15,18 +17,28 @@ import {
   markHashCacheDirty,
   flushHashCache,
   isCacheDisabled,
+  filesInCached,
+  payloadDataFast,
+  sha256,
+  setCachedSourceSnapshot,
+  getVerifiedBundlePass,
 } from './hash-cache.mjs';
 import {
   bundleRoot as codexBundleRoot,
   sourceRoot,
   snapshotSource,
   parseSkill,
+  verifyBundleFilesAsync as verifyCodexBundleAsync,
 } from './codex/lib.mjs';
 import { validateBundle as validateCodexBundle } from './codex/validate.mjs';
-import { bundleRoot as claudeBundleRoot } from './claude/lib.mjs';
+import {
+  bundleRoot as claudeBundleRoot,
+  verifyBundleFilesAsync as verifyClaudeBundleAsync,
+} from './claude/lib.mjs';
 import { validateClaudeBundle } from './claude/validate.mjs';
+import { runConcurrent } from './lib/fs-batch.mjs';
 import { checkProvenance } from './provenance.mjs';
-import { runScanSkills } from './scan-skills.mjs';
+import { runScanSkills, createSkillScanner } from './scan-skills.mjs';
 import { runLintSkills } from './lint-skills.mjs';
 import { runOrphanSkillCheck } from './check-orphans.mjs';
 
@@ -121,50 +133,29 @@ function checkReadmeSync() {
   return { ok: errors.length === 0, agents: agents.length, profiles: profileRows.length, errors };
 }
 
-export function runRegressionTests({ testsDir = path.join(repoRoot, 'tools', 'tests') } = {}) {
-  const start = performance.now();
-  const finish = ({ ok, files = 0, tests = 0, passed = 0, failed = 0, errors = [] }) => ({
-    ok,
-    ms: Math.round((performance.now() - start) * 10) / 10,
-    files,
-    tests,
-    passed,
-    failed,
-    errors,
-  });
-
+function collectRegressionTestFiles(testsDir) {
   if (!fs.existsSync(testsDir)) {
-    return finish({ ok: false, errors: [`regression tests directory not found: ${testsDir}`] });
+    return { error: `regression tests directory not found: ${testsDir}` };
   }
-
   let entries;
   try {
     entries = fs.readdirSync(testsDir, { withFileTypes: true });
   } catch (error) {
-    return finish({ ok: false, errors: [`failed to read regression tests directory ${testsDir}: ${error.message}`] });
+    return { error: `failed to read regression tests directory ${testsDir}: ${error.message}` };
   }
-
   const testFiles = entries
     .filter(entry => entry.isFile() && entry.name.endsWith('.test.mjs'))
     .map(entry => entry.name)
     .sort()
     .map(name => path.join(testsDir, name));
-
   if (testFiles.length === 0) {
-    return finish({ ok: false, errors: [`no *.test.mjs files found in ${testsDir}`] });
+    return { error: `no *.test.mjs files found in ${testsDir}` };
   }
+  return { testFiles };
+}
 
-  const res = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...testFiles], {
-    cwd: repoRoot,
-    encoding: 'utf8',
-    shell: false,
-    maxBuffer: 10 * 1024 * 1024,
-  });
-
-  const stdout = typeof res.stdout === 'string' ? res.stdout : '';
-  const stderr = typeof res.stderr === 'string' ? res.stderr : '';
+function summarizeTapRegressionResult({ stdout, stderr, status, signal, error, files, start }) {
   const lines = stdout.split(/\r?\n/);
-
   const summary = { tests: 0, pass: 0, fail: 0, cancelled: 0, skipped: 0 };
   for (const line of lines) {
     const match = line.match(/^# (tests|pass|fail|cancelled|skipped) (\d+)$/);
@@ -174,22 +165,20 @@ export function runRegressionTests({ testsDir = path.join(repoRoot, 'tools', 'te
   }
 
   const errors = [];
-  if (res.error) {
-    errors.push(`spawn error: ${res.error.message}`);
+  if (error) {
+    errors.push(`spawn error: ${error.message}`);
   }
-  if (res.signal) {
-    errors.push(`process terminated by signal: ${res.signal}`);
+  if (signal) {
+    errors.push(`process terminated by signal: ${signal}`);
   }
-  if (res.status !== 0) {
-    errors.push(`node --test exited with status ${res.status}`);
+  if (status !== 0) {
+    errors.push(`node --test exited with status ${status}`);
   }
-
   for (const line of lines) {
     if (/^\s*not ok\b/.test(line)) {
       errors.push(line.trim());
     }
   }
-
   if (summary.tests === 0) {
     errors.push('TAP summary reported 0 tests');
   }
@@ -202,19 +191,391 @@ export function runRegressionTests({ testsDir = path.join(repoRoot, 'tools', 'te
   if (summary.pass !== summary.tests) {
     errors.push(`TAP summary pass mismatch: passed=${summary.pass}, tests=${summary.tests}, skipped=${summary.skipped}`);
   }
-
   if (errors.length > 0 && stderr.trim()) {
     errors.push(`stderr: ${stderr.trim().slice(0, 1000)}`);
   }
 
-  return finish({
+  return {
     ok: errors.length === 0,
-    files: testFiles.length,
+    ms: Math.round((performance.now() - start) * 10) / 10,
+    files,
     tests: summary.tests,
     passed: summary.pass,
     failed: summary.fail,
     errors,
+  };
+}
+
+function childTestEnv() {
+  return { ...process.env, SKILLS_CACHE_READONLY: '1' };
+}
+
+export function runRegressionTests({ testsDir = path.join(repoRoot, 'tools', 'tests') } = {}) {
+  const start = performance.now();
+  const collected = collectRegressionTestFiles(testsDir);
+  if (collected.error) {
+    return {
+      ok: false,
+      ms: Math.round((performance.now() - start) * 10) / 10,
+      files: 0,
+      tests: 0,
+      passed: 0,
+      failed: 0,
+      errors: [collected.error],
+    };
+  }
+
+  const res = spawnSync(process.execPath, ['--test', '--test-concurrency=6', '--test-reporter=tap', ...collected.testFiles], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    shell: false,
+    windowsHide: true,
+    maxBuffer: 10 * 1024 * 1024,
+    env: childTestEnv(),
   });
+
+  return summarizeTapRegressionResult({
+    stdout: typeof res.stdout === 'string' ? res.stdout : '',
+    stderr: typeof res.stderr === 'string' ? res.stderr : '',
+    status: res.status,
+    signal: res.signal,
+    error: res.error,
+    files: collected.testFiles.length,
+    start,
+  });
+}
+
+const TEST_WORKER_SOURCE = `
+import { parentPort, workerData } from 'node:worker_threads';
+import { run } from 'node:test';
+
+const { files, argvFile } = workerData;
+if (argvFile) process.argv[1] = argvFile;
+let tests = 0;
+let passed = 0;
+let failed = 0;
+let skipped = 0;
+let cancelled = 0;
+const errors = [];
+
+const stream = run({ files, isolation: 'none', concurrency: false });
+for await (const event of stream) {
+  if (event.type === 'test:pass' && event.data.details?.type !== 'suite') {
+    tests++;
+    if (event.data.skip) {
+      skipped++;
+    } else {
+      passed++;
+    }
+  } else if (event.type === 'test:fail' && event.data.details?.type !== 'suite') {
+    tests++;
+    if (event.data.details?.error?.code === 'ERR_TEST_FAILURE' && /cancelled/i.test(String(event.data.details?.error?.failureType || ''))) {
+      cancelled++;
+    }
+    failed++;
+    const errMsg = event.data.details?.error?.message || event.data.details?.error?.failureType || 'failed';
+    errors.push(\`\${event.data.name}: \${errMsg}\`);
+  }
+}
+parentPort.postMessage({ tests, passed, failed, skipped, cancelled, errors });
+`;
+
+function partitionTestFiles(testFiles) {
+  const inProcessFiles = [];
+  const buckets = [[], [], [], []]; // 4 balanced shards (~1.15-1.21s each; avoids 7-worker oversubscription with r9)
+  for (const file of testFiles) {
+    const base = path.basename(file);
+    if (base.startsWith('r9-')) inProcessFiles.push(file);
+    else if (base === 'property-parsers.test.mjs' || base.startsWith('r5-')) buckets[0].push(file);
+    else if (base === 'hash-cache-prune.test.mjs' || base === 'r8-claude-hook-paths-advisor.test.mjs' || base === 'gate-fixtures.test.mjs') buckets[1].push(file);
+    else if (base === 'invariants.test.mjs' || base.startsWith('r4-')) buckets[2].push(file);
+    else buckets[3].push(file);
+  }
+  const toShard = bucket => ({
+    files: bucket,
+    argvFile: bucket.find(f => path.basename(f) === 'gate-fixtures.test.mjs') || null,
+  });
+  return {
+    inProcessFiles,
+    shards: buckets.filter(b => b.length > 0).map(toShard),
+  };
+}
+
+async function runInProcessTestFiles(files) {
+  let tests = 0;
+  let passed = 0;
+  let failed = 0;
+  let skipped = 0;
+  let cancelled = 0;
+  const errors = [];
+  if (!files.length) return { tests, passed, failed, skipped, cancelled, errors };
+  const stream = runNodeTests({ files, isolation: 'none', concurrency: false });
+  for await (const event of stream) {
+    if (event.type === 'test:pass' && event.data.details?.type !== 'suite') {
+      tests++;
+      if (event.data.skip) {
+        skipped++;
+      } else {
+        passed++;
+      }
+    } else if (event.type === 'test:fail' && event.data.details?.type !== 'suite') {
+      tests++;
+      if (event.data.details?.error?.code === 'ERR_TEST_FAILURE' && /cancelled/i.test(String(event.data.details?.error?.failureType || ''))) {
+        cancelled++;
+      }
+      failed++;
+      const errMsg = event.data.details?.error?.message || event.data.details?.error?.failureType || 'failed';
+      errors.push(`${event.data.name}: ${errMsg}`);
+    }
+  }
+  return { tests, passed, failed, skipped, cancelled, errors };
+}
+
+const R9_WORKER_SOURCE = `
+import { parentPort, workerData } from 'node:worker_threads';
+import { run } from 'node:test';
+
+const { files, hashCacheUrl } = workerData;
+const hc = await import(hashCacheUrl);
+let resolveReady;
+const readyPromise = new Promise(resolve => { resolveReady = resolve; });
+hc.beginReadOnlyPass();
+hc.setPassBundlesReadyPromise(readyPromise);
+parentPort.once('message', (msg) => {
+  if (msg && Array.isArray(msg.verifiedBundles)) {
+    for (const b of msg.verifiedBundles) {
+      const filesMap = new Map();
+      for (let i = 0; i < b.keys.length; i++) filesMap.set(b.keys[i], null);
+      hc.setVerifiedBundlePass(b.root, { manifest: b.manifest, files: filesMap });
+    }
+  }
+  if (msg && msg.sourceRoot && Array.isArray(msg.sourceFiles)) {
+    hc.setPassFilesInCache(msg.sourceRoot, msg.sourceFiles);
+  }
+  resolveReady();
+});
+
+let tests = 0;
+let passed = 0;
+let failed = 0;
+let skipped = 0;
+let cancelled = 0;
+const errors = [];
+try {
+  const stream = run({ files, isolation: 'none', concurrency: false });
+  for await (const event of stream) {
+    if (event.type === 'test:pass' && event.data.details?.type !== 'suite') {
+      tests++;
+      if (event.data.skip) skipped++;
+      else passed++;
+    } else if (event.type === 'test:fail' && event.data.details?.type !== 'suite') {
+      tests++;
+      if (event.data.details?.error?.code === 'ERR_TEST_FAILURE' && /cancelled/i.test(String(event.data.details?.error?.failureType || ''))) {
+        cancelled++;
+      }
+      failed++;
+      const errMsg = event.data.details?.error?.message || event.data.details?.error?.failureType || 'failed';
+      errors.push(\`\${event.data.name}: \${errMsg}\`);
+    }
+  }
+} finally {
+  hc.endReadOnlyPass();
+}
+parentPort.postMessage({ tests, passed, failed, skipped, cancelled, errors });
+`;
+
+function startR9Worker(files, workerEnv) {
+  let settled = false;
+  let stderr = '';
+  let worker = null;
+  let resolveDone;
+  const promise = new Promise((resolve) => { resolveDone = resolve; });
+  const finish = (payload) => {
+    if (settled) return;
+    settled = true;
+    resolveDone(payload);
+  };
+  const hashCacheUrl = pathToFileURL(path.join(repoRoot, 'tools', 'hash-cache.mjs')).href;
+  try {
+    worker = new Worker(R9_WORKER_SOURCE, {
+      eval: true,
+      type: 'module',
+      workerData: { files, hashCacheUrl },
+      env: workerEnv,
+      stdout: true,
+      stderr: true,
+    });
+  } catch (error) {
+    finish({ tests: 0, passed: 0, failed: 1, skipped: 0, cancelled: 0, errors: [`r9 worker spawn error: ${error.message}`] });
+    return { promise, notifyReady: () => {} };
+  }
+  if (worker.stderr) {
+    worker.stderr.setEncoding('utf8');
+    worker.stderr.on('data', chunk => { if (stderr.length < 2000) stderr += chunk; });
+  }
+  if (worker.stdout) worker.stdout.resume();
+  const stopWorker = () => {
+    worker.terminate().then(undefined, (termError) => {
+      if (process.env.DEBUG) {
+        console.error(`[check-all] r9 worker terminate warning: ${termError?.message || termError}`);
+      }
+    });
+  };
+  worker.once('message', (msg) => { stopWorker(); finish(msg); });
+  worker.once('error', (error) => { stopWorker(); finish({ tests: 0, passed: 0, failed: 1, skipped: 0, cancelled: 0, errors: [`r9 worker error: ${error.message}`] }); });
+  worker.once('exit', (code) => {
+    if (settled) return;
+    finish({
+      tests: 0,
+      passed: 0,
+      failed: 1,
+      skipped: 0,
+      cancelled: 0,
+      errors: [`r9 worker exited unexpectedly with code ${code}${stderr.trim() ? `: ${stderr.trim().slice(0, 500)}` : ''}`],
+    });
+  });
+  return {
+    promise,
+    notifyReady(payload) {
+      if (!settled && worker) {
+        try {
+          worker.postMessage(payload || {});
+        } catch (err) {
+          if (process.env.DEBUG) {
+            console.error(`[check-all] r9 worker postMessage warning: ${err?.message || err}`);
+          }
+        }
+      }
+    },
+  };
+}
+
+function runWorkerShardsAsync(shards, workerEnv) {
+  return Promise.all(shards.map(({ files, argvFile }, shardIndex) => new Promise((resolve) => {
+    let settled = false;
+    let stderr = '';
+    const finish = (payload) => {
+      if (settled) return;
+      settled = true;
+      resolve(payload);
+    };
+    let worker;
+    try {
+      worker = new Worker(TEST_WORKER_SOURCE, {
+        eval: true,
+        type: 'module',
+        workerData: { files, argvFile },
+        env: workerEnv,
+        stdout: true,
+        stderr: true,
+      });
+    } catch (error) {
+      finish({ tests: 0, passed: 0, failed: 1, skipped: 0, cancelled: 0, errors: [`shard ${shardIndex} spawn error: ${error.message}`] });
+      return;
+    }
+    if (worker.stderr) {
+      worker.stderr.setEncoding('utf8');
+      worker.stderr.on('data', chunk => {
+        if (stderr.length < 2000) stderr += chunk;
+      });
+    }
+    if (worker.stdout) {
+      worker.stdout.resume();
+    }
+    const stopWorker = (target) => {
+      target.terminate().then(undefined, (termError) => {
+        if (process.env.DEBUG) {
+          console.error(`[check-all] worker terminate warning: ${termError?.message || termError}`);
+        }
+      });
+    };
+    worker.once('message', (msg) => {
+      stopWorker(worker);
+      finish(msg);
+    });
+    worker.once('error', (error) => {
+      stopWorker(worker);
+      finish({ tests: 0, passed: 0, failed: 1, skipped: 0, cancelled: 0, errors: [`shard ${shardIndex} worker error: ${error.message}`] });
+    });
+    worker.once('exit', (code) => {
+      if (settled) return;
+      finish({
+        tests: 0,
+        passed: 0,
+        failed: 1,
+        skipped: 0,
+        cancelled: 0,
+        errors: [`shard ${shardIndex} exited unexpectedly with code ${code}${stderr.trim() ? `: ${stderr.trim().slice(0, 500)}` : ''}`],
+      });
+    });
+  })));
+}
+
+function aggregateRegressionResults(results, fileCount, start) {
+  let tests = 0;
+  let passed = 0;
+  let failed = 0;
+  let skipped = 0;
+  let cancelled = 0;
+  const errors = [];
+  for (const r of results) {
+    tests += r.tests || 0;
+    passed += r.passed || 0;
+    failed += r.failed || 0;
+    skipped += r.skipped || 0;
+    cancelled += r.cancelled || 0;
+    if (Array.isArray(r.errors) && r.errors.length) errors.push(...r.errors);
+  }
+  if (tests === 0) errors.push('regression runner reported 0 tests');
+  if (failed > 0) errors.push(`regression runner reported ${failed} failed test(s)`);
+  if (cancelled > 0) errors.push(`regression runner reported ${cancelled} cancelled test(s)`);
+  if (skipped > 0) errors.push(`regression runner reported ${skipped} skipped test(s)`);
+  if (passed !== tests) errors.push(`regression runner pass mismatch: passed=${passed}, tests=${tests}, skipped=${skipped}`);
+
+  return {
+    ok: errors.length === 0,
+    ms: Math.round((performance.now() - start) * 10) / 10,
+    files: fileCount,
+    tests,
+    passed,
+    failed,
+    errors,
+  };
+}
+
+export function runRegressionTestsAsync({ testsDir = path.join(repoRoot, 'tools', 'tests'), inProcess = false } = {}) {
+  const start = performance.now();
+  const collected = collectRegressionTestFiles(testsDir);
+  if (collected.error) {
+    return Promise.resolve({
+      ok: false,
+      ms: Math.round((performance.now() - start) * 10) / 10,
+      files: 0,
+      tests: 0,
+      passed: 0,
+      failed: 0,
+      errors: [collected.error],
+    });
+  }
+
+  const workerEnv = childTestEnv();
+  if (!inProcess) {
+    const shards = [
+      { files: collected.testFiles.filter(f => path.basename(f).startsWith('r9-')), argvFile: null },
+      ...partitionTestFiles(collected.testFiles).shards,
+    ].filter(s => s.files.length > 0);
+    return runWorkerShardsAsync(shards, workerEnv).then(results =>
+      aggregateRegressionResults(results, collected.testFiles.length, start)
+    );
+  }
+
+  const { inProcessFiles, shards } = partitionTestFiles(collected.testFiles);
+  return Promise.all([
+    runWorkerShardsAsync(shards, workerEnv),
+    runInProcessTestFiles(inProcessFiles),
+  ]).then(([shardResults, inProcResult]) =>
+    aggregateRegressionResults([...shardResults, inProcResult], collected.testFiles.length, start)
+  );
 }
 
 function timed(fn) {
@@ -224,62 +585,147 @@ function timed(fn) {
   return { value, ms };
 }
 
-function collectManifestPaths(bundleRoot) {
-  const manifestPath = path.join(bundleRoot, 'manifest.json');
-  if (!fs.existsSync(manifestPath)) return [];
-  try {
-    const manifest = readJsonCached(manifestPath);
-    if (!manifest || typeof manifest.files !== 'object' || !manifest.files) return [];
-    const resolvedRoot = path.resolve(bundleRoot);
-    const rootPrefix = resolvedRoot.endsWith(path.sep) ? resolvedRoot : resolvedRoot + path.sep;
-    const isWin = process.platform === 'win32';
-    return Object.keys(manifest.files).map(rel =>
-      (!rel.includes('..') && !rel.includes('\\') && !rel.startsWith('/'))
-        ? (isWin ? rootPrefix + rel.replaceAll('/', '\\') : rootPrefix + rel)
-        : path.resolve(resolvedRoot, rel)
-    );
-  } catch {
-    return [];
+async function computeSourceSnapshotAsync(concurrency = 48, onSourceFile = null) {
+  const repoPrefix = repoRoot.endsWith(path.sep) ? repoRoot : repoRoot + path.sep;
+  const repoPrefixLen = repoPrefix.length;
+  const srcPrefix = sourceRoot.endsWith(path.sep) ? sourceRoot : sourceRoot + path.sep;
+  const isWin = process.platform === 'win32';
+  const rawFiles = filesInCached(sourceRoot);
+  const names = [];
+  for (let i = 0; i < rawFiles.length; i++) {
+    const file = rawFiles[i];
+    const relRaw = file.startsWith(repoPrefix) ? file.slice(repoPrefixLen) : path.relative(repoRoot, file);
+    const name = relRaw.includes('\\') ? relRaw.replaceAll('\\', '/') : relRaw;
+    if (name !== '.agents/hooks.json') names.push(name);
   }
+  for (const extra of ['AGENTS.md', 'skills-lock.json', '.gitignore', 'tools/modes.json']) {
+    if (fs.existsSync(isWin ? repoPrefix + extra.replaceAll('/', '\\') : repoPrefix + extra)) names.push(extra);
+  }
+  names.sort();
+  const hashes = new Array(names.length);
+  await runConcurrent(names, concurrency, async (name, i) => {
+    const fullPath = isWin ? repoPrefix + (name.includes('/') ? name.replaceAll('/', '\\') : name) : repoPrefix + name;
+    const buf = await fsp.readFile(fullPath);
+    if (onSourceFile && fullPath.startsWith(srcPrefix)) onSourceFile(name, buf);
+    hashes[i] = sha256(payloadDataFast(buf));
+  });
+  const files = {};
+  for (let i = 0; i < names.length; i++) files[names[i]] = hashes[i];
+  const snapshot = { digest: sha256(JSON.stringify(files, null, 2) + '\n'), files };
+  setCachedSourceSnapshot(snapshot);
+  return snapshot;
 }
 
 export async function runAllChecks({ checkSource = true } = {}) {
   const totalStart = performance.now();
+  const cold = isCacheDisabled();
   beginReadOnlyPass();
   try {
-    // Overlap async directory walks with concurrent batch-lstat of bundle manifests
-    // in libuv's threadpool so downstream sync checks hit RAM instead of serial syscalls.
-    const prewarmStart = performance.now();
-    const bundlePaths = [
-      ...collectManifestPaths(codexBundleRoot),
-      ...collectManifestPaths(claudeBundleRoot),
-      ...['AGENTS.md', 'skills-lock.json', '.gitignore', 'tools/modes.json'].map(n => path.join(repoRoot, n)),
-    ];
-    const [[sourceFiles]] = await Promise.all([
-      prewarmFilesInAsync([
-        sourceRoot,
-        path.join(codexBundleRoot, 'skills'),
-        path.join(claudeBundleRoot, 'skills'),
-      ]),
-      prewarmLstatAsync(bundlePaths, 64),
-    ]);
-    await prewarmLstatAsync(sourceFiles, 64);
-    const allStatTargetsCount = bundlePaths.length + sourceFiles.length;
-    const prewarmMs = Math.round((performance.now() - prewarmStart) * 10) / 10;
+    const regressionStart = performance.now();
+    const testsDir = path.join(repoRoot, 'tools', 'tests');
+    const collected = collectRegressionTestFiles(testsDir);
+    const partitioned = collected.error ? null : partitionTestFiles(collected.testFiles);
 
-    // Compute the source snapshot ONCE and share it across codex/validate,
-    // claude/validate, and provenance checks in this single Node process.
-    const snap = timed(() => snapshotSource());
+    // On warm runs, launch ONLY the dedicated r9 worker at t=0 alongside the 4-worker
+    // ioPrewarm so r9's 15 non-preview tests overlap ioPrewarm + validators with minimal
+    // NTFS/CPU contention; once claudeValidate finishes, share the real verified bundle
+    // proofs with r9 and launch all 7 balanced shards concurrently.
+    const r9Worker = (!cold && partitioned && partitioned.inProcessFiles.length > 0)
+      ? startR9Worker(partitioned.inProcessFiles, childTestEnv())
+      : null;
+
+    let snap;
+    let coldScan = null;
+    let codex;
+    let claude;
+    let prewarmMs = 0;
+    let allStatTargetsCount = 0;
+    try {
+      // Parallel worker-thread directory walk + lstat pass across source + both bundles
+      // so downstream checks hit RAM for every walk and stat.
+      const prewarmStart = performance.now();
+      const extraPaths = ['AGENTS.md', 'skills-lock.json', '.gitignore', 'tools/modes.json'].map(n => path.join(repoRoot, n));
+      ({ statFiles: allStatTargetsCount } = await prewarmRepoPassAsync(
+        [sourceRoot, codexBundleRoot, claudeBundleRoot],
+        { extraFiles: extraPaths, workers: 4 }
+      ));
+      prewarmMs = Math.round((performance.now() - prewarmStart) * 10) / 10;
+
+      // On cold --no-cache runs, compute sourceSnapshot, scan every source file in-memory
+      // (avoiding a 5s second read pass), and verify both bundles concurrently via async I/O.
+      if (cold) {
+        const scanner = createSkillScanner();
+        const hooksJsonPath = path.join(sourceRoot, 'hooks.json');
+        const snapStart = performance.now();
+        const [sourceSnapshot] = await Promise.all([
+          computeSourceSnapshotAsync(48, (rel, buf) => scanner.scanBuffer(rel, buf)),
+          verifyCodexBundleAsync(codexBundleRoot, { loadBuffers: false, concurrency: 48 }),
+          verifyClaudeBundleAsync(claudeBundleRoot, { loadBuffers: false, concurrency: 48 }),
+        ]);
+        // .agents/hooks.json is excluded from snapshotSource; scan it explicitly for parity.
+        if (fs.existsSync(hooksJsonPath)) {
+          scanner.scanBuffer('.agents/hooks.json', fs.readFileSync(hooksJsonPath));
+        }
+        scanner.findings.sort();
+        snap = { value: sourceSnapshot, ms: Math.round((performance.now() - snapStart) * 10) / 10 };
+        coldScan = { value: { findings: scanner.findings }, ms: 0.1 };
+      } else {
+        snap = timed(() => snapshotSource());
+      }
+
+      codex = timed(() => validateCodexBundle(codexBundleRoot, { checkSource }));
+      claude = timed(() => validateClaudeBundle(claudeBundleRoot, { checkSource }));
+    } finally {
+      if (r9Worker) {
+        const verifiedBundles = [];
+        for (const bundleDir of [codexBundleRoot, claudeBundleRoot]) {
+          const verified = getVerifiedBundlePass(bundleDir);
+          if (verified && verified.manifest && verified.files) {
+            verifiedBundles.push({ root: bundleDir, manifest: verified.manifest, keys: [...verified.files.keys()] });
+          }
+        }
+        r9Worker.notifyReady({
+          verifiedBundles,
+          sourceRoot,
+          sourceFiles: filesInCached(sourceRoot),
+        });
+      }
+    }
     const sourceSnapshot = snap.value;
 
-    const codex = timed(() => validateCodexBundle(codexBundleRoot, { checkSource }));
-    const claude = timed(() => validateClaudeBundle(claudeBundleRoot, { checkSource }));
+    const warmShardsPromise = (!cold && partitioned)
+      ? runWorkerShardsAsync(partitioned.shards, childTestEnv())
+      : null;
+
     const prov = timed(() => checkProvenance({ sourceFilesMap: sourceSnapshot.files }));
-    const scan = timed(() => runScanSkills());
+    const scan = coldScan || timed(() => runScanSkills());
     const lint = timed(() => runLintSkills());
     const readme = timed(() => checkReadmeSync());
     const orphan = timed(() => runOrphanSkillCheck());
-    const regression = runRegressionTests();
+
+    const regression = collected.error
+      ? {
+          ok: false,
+          ms: Math.round((performance.now() - regressionStart) * 10) / 10,
+          files: 0,
+          tests: 0,
+          passed: 0,
+          failed: 0,
+          errors: [collected.error],
+        }
+      : cold
+        ? await Promise.all([
+            runWorkerShardsAsync(partitioned.shards, childTestEnv()),
+            runInProcessTestFiles(partitioned.inProcessFiles),
+          ]).then(([shardResults, inProcResult]) =>
+            aggregateRegressionResults([...shardResults, inProcResult], collected.testFiles.length, regressionStart)
+          )
+        : await Promise.all([
+            warmShardsPromise,
+            r9Worker ? r9Worker.promise : Promise.resolve({ tests: 0, passed: 0, failed: 0, skipped: 0, cancelled: 0, errors: [] }),
+          ]).then(([shardResults, inProcResult]) =>
+            aggregateRegressionResults([...shardResults, inProcResult], collected.testFiles.length, regressionStart)
+          );
 
     const checks = {
       ioPrewarm: { ok: true, ms: prewarmMs, statFiles: allStatTargetsCount },

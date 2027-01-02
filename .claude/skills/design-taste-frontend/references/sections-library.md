@@ -749,8 +749,8 @@ gets a frame that reads finished now and takes the client's file later with one 
 pages (software, gaming, hardware) and a product's CAD frame use this recipe. Fill the frame with the client's file, or a built view of the same subject. See `photos.md` for stand-ins. Record the replacement in the report.
 
 **The comment.** Every slot opens with one comment the client's team can search for:
-`
-`. The report lists
+`<!-- CLIENT FILE trailer: assets/client/trailer.mp4 (1920x1080, H.264, the 60 s trailer) and
+assets/client/trailer.jpg (its poster); stand-in poster: <spec>-<view>.webp -->`. The report lists
 each slot: its name, file, ratio and stand-in.
 
 **Trailer or motion video frame.** Its own section after the hero (or the world's section), the

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,10 +26,85 @@ const LOCKED_SKILLS = new Set([
 
 const POLICY_FILES = ['.claude/CLAUDE.md', 'CLAUDE.md', '.claude/CLAUDE.designer.md'];
 
+const fileCache = new Map();
+const existsCache = new Map();
+let prewarmP = null;
+let cachedRuleFiles = null;
+let cachedAgentFiles = null;
+let cachedSkillDirs = null;
+let cachedCjsFiles = null;
+
+function existsCached(abs) {
+  let ok = existsCache.get(abs);
+  if (ok === undefined) {
+    ok = fs.existsSync(abs);
+    existsCache.set(abs, ok);
+  }
+  return ok;
+}
+
+async function ensurePrewarmed() {
+  if (prewarmP) return prewarmP;
+  prewarmP = (async () => {
+    const [ruleEnts, agentEnts, skillEnts, scriptEnts] = await Promise.all([
+      fsp.readdir(path.join(repoRoot, '.claude/rules')).catch(() => []),
+      fsp.readdir(path.join(repoRoot, '.claude/agents')).catch(() => []),
+      fsp.readdir(path.join(repoRoot, '.claude/skills'), { withFileTypes: true }).catch(() => []),
+      fsp.readdir(path.join(repoRoot, '.claude/scripts')).catch(() => []),
+    ]);
+    cachedRuleFiles = ruleEnts.filter(n => n.endsWith('.md')).sort();
+    cachedAgentFiles = agentEnts.filter(n => n.endsWith('.md')).sort();
+    cachedCjsFiles = scriptEnts.filter(n => n.endsWith('.cjs')).sort();
+
+    const dirCandidates = skillEnts.filter(e => e.isDirectory()).map(e => e.name).sort();
+    const skillChecks = await Promise.all(dirCandidates.map(async name => {
+      const abs = path.join(repoRoot, '.claude/skills', name, 'SKILL.md');
+      try {
+        const text = await fsp.readFile(abs, 'utf8');
+        fileCache.set(abs, text);
+        existsCache.set(abs, true);
+        return name;
+      } catch {
+        existsCache.set(abs, false);
+        return null;
+      }
+    }));
+    cachedSkillDirs = skillChecks.filter(Boolean);
+
+    const otherRel = [
+      ...POLICY_FILES,
+      'tools/claude/profiles.json',
+      '.claude/profiles.json',
+      ...cachedRuleFiles.map(n => `.claude/rules/${n}`),
+      ...cachedAgentFiles.map(n => `.claude/agents/${n}`),
+      ...cachedCjsFiles.map(n => `.claude/scripts/${n}`),
+    ];
+    let idx = 0;
+    const worker = async () => {
+      while (idx < otherRel.length) {
+        const abs = path.join(repoRoot, otherRel[idx++]);
+        if (fileCache.has(abs)) continue;
+        try {
+          const text = await fsp.readFile(abs, 'utf8');
+          fileCache.set(abs, text);
+          existsCache.set(abs, true);
+        } catch {
+          existsCache.set(abs, false);
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(16, otherRel.length) }, worker));
+  })();
+  return prewarmP;
+}
+
 function readRel(rel) {
   const abs = path.join(repoRoot, rel);
-  assert.ok(fs.existsSync(abs), `missing file: ${rel}`);
-  return { abs, text: fs.readFileSync(abs, 'utf8') };
+  if (fileCache.has(abs)) return { abs, text: fileCache.get(abs) };
+  assert.ok(existsCached(abs), `missing file: ${rel}`);
+  const text = fs.readFileSync(abs, 'utf8');
+  fileCache.set(abs, text);
+  return { abs, text };
 }
 
 function extractFrontmatter(text, rel) {
@@ -48,7 +124,7 @@ function stripAllowedRepoLinkTargets(markdown, fileAbs) {
     }
     const fromFile = path.resolve(path.dirname(fileAbs), rawTarget);
     const fromRoot = path.resolve(repoRoot, rawTarget);
-    if (fs.existsSync(fromFile) || fs.existsSync(fromRoot)) {
+    if (existsCached(fromFile) || existsCached(fromRoot)) {
       return '](<verified-repo-path>)';
     }
     return full;
@@ -56,8 +132,10 @@ function stripAllowedRepoLinkTargets(markdown, fileAbs) {
 }
 
 function listMdFiles(relDir) {
+  if (relDir === '.claude/rules' && cachedRuleFiles) return cachedRuleFiles;
+  if (relDir === '.claude/agents' && cachedAgentFiles) return cachedAgentFiles;
   const absDir = path.join(repoRoot, relDir);
-  assert.ok(fs.existsSync(absDir), `missing directory: ${relDir}`);
+  assert.ok(existsCached(absDir), `missing directory: ${relDir}`);
   return fs
     .readdirSync(absDir)
     .filter((name) => name.endsWith('.md'))
@@ -65,16 +143,18 @@ function listMdFiles(relDir) {
 }
 
 function listClaudeSkillDirs() {
+  if (cachedSkillDirs) return cachedSkillDirs;
   const skillsRoot = path.join(repoRoot, '.claude/skills');
-  assert.ok(fs.existsSync(skillsRoot), 'missing directory: .claude/skills');
+  assert.ok(existsCached(skillsRoot), 'missing directory: .claude/skills');
   return fs
     .readdirSync(skillsRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(skillsRoot, entry.name, 'SKILL.md')))
+    .filter((entry) => entry.isDirectory() && existsCached(path.join(skillsRoot, entry.name, 'SKILL.md')))
     .map((entry) => entry.name)
     .sort();
 }
 
-test('Turn-0 offensive cyber classifier guard across Claude policies, rules, agents, and skills', () => {
+test('Turn-0 offensive cyber classifier guard across Claude policies, rules, agents, and skills', async () => {
+  await ensurePrewarmed();
   const positiveSamples = [
     'exploit PoC',
     'dynamic pentests',
@@ -169,7 +249,8 @@ test('Turn-0 offensive cyber classifier guard across Claude policies, rules, age
   }
 });
 
-test('Legacy /doctor prompt-audit hygiene guard across unlocked Claude surfaces', () => {
+test('Legacy /doctor prompt-audit hygiene guard across unlocked Claude surfaces', async () => {
+  await ensurePrewarmed();
   const doctorSamples = ['Do not be lazy', 'Ultrathink', 'think step by step'];
   assert.equal(doctorSamples.length, 3);
   for (const sample of doctorSamples) {
@@ -211,13 +292,9 @@ test('Legacy /doctor prompt-audit hygiene guard across unlocked Claude surfaces'
   }
 });
 
-test('Auto Mode hook compatibility guard in .claude/scripts/*.cjs', () => {
-  const scriptsDir = path.join(repoRoot, '.claude/scripts');
-  assert.ok(fs.existsSync(scriptsDir), 'missing directory: .claude/scripts');
-  const cjsFiles = fs
-    .readdirSync(scriptsDir)
-    .filter((name) => name.endsWith('.cjs'))
-    .sort();
+test('Auto Mode hook compatibility guard in .claude/scripts/*.cjs', async () => {
+  await ensurePrewarmed();
+  const cjsFiles = cachedCjsFiles || fs.readdirSync(path.join(repoRoot, '.claude/scripts')).filter((name) => name.endsWith('.cjs')).sort();
   assert.ok(cjsFiles.length > 0, '.claude/scripts should contain .cjs hook scripts');
   for (const name of cjsFiles) {
     const rel = `.claude/scripts/${name}`;
@@ -226,7 +303,8 @@ test('Auto Mode hook compatibility guard in .claude/scripts/*.cjs', () => {
   }
 });
 
-test('Profile scoping guard keeps penetrating-and-testing out of backend profile', () => {
+test('Profile scoping guard keeps penetrating-and-testing out of backend profile', async () => {
+  await ensurePrewarmed();
   const profilePaths = ['tools/claude/profiles.json', '.claude/profiles.json'];
   assert.equal(profilePaths.length, 2);
   for (const rel of profilePaths) {

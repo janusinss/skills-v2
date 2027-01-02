@@ -17,14 +17,13 @@ Instructions, operating rules, and engineering workspace routing for Anthropic C
 
 ## 4. `/swarm` & Model Routing
 - **Routing**: Skills for checklists; [.claude/agents/](.claude/agents/) via `@<agent>` or `/swarm`, `/learn`, `/plan`, `/tdd`, `/audit`, `/review`, `/eval`, `/contract`, `/verify`, `/flywheel`; parallel `Agent` (`isolation: "worktree"` for writers) per [.claude/rules/swarm.md](.claude/rules/swarm.md).
-- **Coordinator**: `/swarm` on `sonnet` (omit command `model:`); zero `model: opus` frontmatter; reserve `Agent(model: "opus")` for Strike-2 after 2 failed attempts.
+- **Coordinator (Opus + Haiku Only)**: `/swarm` inherits the user's selected Opus effort (omit `model:` and effort overrides). Workers, reviewers, and monitors use `opus` at `low` (default) or `medium` (complex/arch/sec/Strike-2), never `high` or `max`; quick non-coding tasks use `haiku`.
 
 | Rung | Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
 | :--- | :--- | :--- |
-| **1** | `sonnet`, `high` | `architect` |
-| **2** | `sonnet`, `high` | `code-reviewer`, `agent-evaluator`, `security-auditor`, `skeptic`, `tdd-guide`, `penetration-tester` |
-| **3** | `sonnet`, `medium` | `build-resolver`, `e2e-runner` |
-| **4** | `haiku`, `high` (read-only) | `explorer` |
+| **1** | `opus`, `medium` | `architect`, `security-auditor`, `skeptic`, `penetration-tester` |
+| **2** | `opus`, `low` | `code-reviewer`, `agent-evaluator`, `tdd-guide`, `build-resolver`, `e2e-runner` |
+| **3** | `haiku`, `low` (read-only) | `explorer` |
 
 - **Guard**: `SubagentStop` (`node .claude/scripts/swarm-subagent-guard.cjs`) verifies reported files/findings.
 - **Triggers**: Handle small searches/edits directly; delegate sizeable or independent work (`@explorer`/`@architect`/`@tdd-guide`/`@build-resolver`/`@e2e-runner`); Full path finishes with `@code-reviewer`+`@security-auditor` (+`@penetration-tester` auth/API/input) -> `@skeptic`/`@agent-evaluator`.

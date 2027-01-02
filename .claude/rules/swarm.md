@@ -1,4 +1,4 @@
-# Swarm Orchestration & Sonnet-First Model Routing (Claude Code)
+# Swarm Orchestration & Opus + Haiku Model Routing (Claude Code)
 
 Apply when running `/swarm`, orchestrating parallel `Agent` subagents, or assigning specialist models in Claude Code (VS Code Extension or Desktop App).
 
@@ -12,23 +12,22 @@ Apply when running `/swarm`, orchestrating parallel `Agent` subagents, or assign
 
 ## 2. Coordinator Policy (UI Lead)
 
-- **UI Model**: Run `/swarm` coordinator on `sonnet`.
-- **Protect Effort & Prompt Cache**: Keep user UI effort and omit `model:` from `/swarm` frontmatter (prevents double prompt-cache invalidation and turn-2 revert on non-Sonnet sessions).
+- **Inherit User Opus Effort**: `/swarm` coordinator inherits the user's selected Opus reasoning effort; never hardcode or override coordinator effort.
+- **Protect Prompt Cache**: Omit `model:` from `/swarm` frontmatter (prevents double prompt-cache invalidation and turn-2 revert).
 - **Coordinator Scope**: Decompose tasks, assign exclusive file ownership, synthesize findings, resolve Strike-2 failures, and deliver the final report.
 
-## 3. Sonnet-First Subagent Model Routing
+## 3. Opus + Haiku Subagent Model Routing
 
-Default to Skills for stack checklists; lean specialist agents under [.claude/agents/](../agents) pin `model:` and `effort:` frontmatter to this table (zero `model: opus` frontmatter):
+Default to Skills for stack checklists; lean specialist agents under [.claude/agents/](../agents) pin `model:` and `effort:` frontmatter to this table (Opus + Haiku only; workers, reviewers, and monitors use `low` or `medium` reasoning effort only, never `high` or `max`):
 
 | Rung | Model & Effort | Agents |
 | :--- | :--- | :--- |
-| **Rung 1 (Architects)** | `model: sonnet`, `effort: high` | `architect` |
-| **Rung 2 (Reviewers, Evaluators, Security, Skeptic & Complex Builders)** | `model: sonnet`, `effort: high` | `code-reviewer`, `agent-evaluator`, `security-auditor`, `skeptic`, `tdd-guide`, `penetration-tester` |
-| **Rung 3 (Routine Builders & Build Resolvers)** | `model: sonnet`, `effort: medium` | `build-resolver`, `e2e-runner` |
-| **Rung 4 (Explorer / Recon)** | `model: haiku`, `effort: high` | `explorer` |
-| **Strike-2 Exception (Per-Invocation Escalation)** | `Agent(model: "opus")` only after two failed attempts at the same problem | Any specialist on Strike-2 |
+| **Rung 1 (Complex, Architecture, Security & Adversarial)** | `model: opus`, `effort: medium` | `architect`, `security-auditor`, `skeptic`, `penetration-tester` |
+| **Rung 2 (Standard Workers & Reviewers)** | `model: opus`, `effort: low` | `code-reviewer`, `agent-evaluator`, `tdd-guide`, `build-resolver`, `e2e-runner` |
+| **Rung 3 (Non-Coding Quick Lookup & Triage)** | `model: haiku`, `effort: low` | `explorer` |
 
-- **Zero `model: opus` Frontmatter**: Reserves Opus for explicit Strike-2 escalation across `/swarm` and `@agent` calls.
+- **Opus Effort Cap**: Coding, implementation, verification workers, monitors, and reviewers run on `opus` at `low` (standard default) or `medium` (complex multi-file, architecture, security, adversarial, or Strike-2); never pin `high` or `max` effort.
+- **Quick Non-Coding Tasks**: Route README edits, simple doc lookups, and lightweight research/triage to `haiku`.
 - **Precedence (Claude Code v2.1.251+)**: `Agent` tool `model:` > frontmatter `model:` > `CLAUDE_CODE_SUBAGENT_MODEL` > parent model. Never set `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`.
 
 ## 4. Closure Guard (`SubagentStop` Hook)

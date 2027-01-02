@@ -1,10 +1,12 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bundleRoot, filesIn, parseSkill, checkSkill, parseYaml, checkOpenai, snapshotSource, payloadHashCached, slash, json, isRecord, verifyBundleFiles, getAgyOnlySkills, getAgyOnlyRules } from './lib.mjs';
+import { bundleRoot, filesIn, parseSkill, checkSkill, parseYaml, checkOpenai, snapshotSource, payloadHashCached, payloadData, sha256, slash, json, isRecord, verifyBundleFiles, getAgyOnlySkills, getAgyOnlyRules } from './lib.mjs';
 import { getValidateCache, statCached, existsCached, readJsonCached, cacheKeyFor, markHashCacheDirty } from '../hash-cache.mjs';
 import { loadModes, forbiddenSetForMode, normalizeMode } from './export.mjs';
+import { runConcurrent } from '../lib/fs-batch.mjs';
 
 const MAX_POLICY_BYTES = 8192;
 const VALIDATE_CACHE_VERSION = 1;
@@ -210,7 +212,7 @@ const skillLeakChecks = [
   { pattern: /`@e2e-runner`/, message: 'leaks Claude `@e2e-runner` mention' },
 ];
 
-export function validateBundle(root = bundleRoot, { checkSource = false, checkManifest = true } = {}) {
+export function validateBundle(root = bundleRoot, { checkSource = false, checkManifest = true, _prehashedInstalled = null } = {}) {
   const errors = [];
   const warnings = [];
   const skills = [];
@@ -444,6 +446,7 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
       else if (!fs.existsSync(path.join(root, '.gitignore')) || !fs.statSync(path.join(root, '.gitignore')).isFile()) errors.push('Missing project .gitignore');
     }
     if (installed.files !== undefined && !isRecord(installed.files)) errors.push('Invalid installation files record');
+    else if (_prehashedInstalled) errors.push(..._prehashedInstalled.errors);
     else for (const [relative, hash] of Object.entries(installed.files || {})) {
       const absolute = path.join(root, relative);
       let st = null;
@@ -580,6 +583,44 @@ export function validateBundle(root = bundleRoot, { checkSource = false, checkMa
   };
 }
 
+export async function validateBundleAsync(root = bundleRoot, { checkSource = false, checkManifest = true, concurrency = 32 } = {}) {
+  let _prehashedInstalled = null;
+  if (checkManifest) {
+    const dataRoot = fs.existsSync(path.join(root, 'skills')) ? root : fs.existsSync(path.join(root, '.codex/skills')) ? path.join(root, '.codex') : path.join(root, '.agents');
+    const installationPath = path.join(dataRoot, 'codex-install.json');
+    if (fs.existsSync(installationPath)) {
+      try {
+        const parsed = JSON.parse(await fsp.readFile(installationPath, 'utf8'));
+        if (isRecord(parsed) && isRecord(parsed.files)) {
+          const entries = Object.entries(parsed.files);
+          const rootPrefix = path.resolve(root).endsWith(path.sep) ? path.resolve(root) : path.resolve(root) + path.sep;
+          const isWin = process.platform === 'win32';
+          const hashErrors = [];
+          await runConcurrent(entries, concurrency, async ([relative, hash]) => {
+            const isSimple = !relative.includes('..') && !relative.includes('\\') && !relative.startsWith('/');
+            const absolute = isSimple
+              ? (isWin ? rootPrefix + (relative.includes('/') ? relative.replaceAll('/', '\\') : relative) : rootPrefix + relative)
+              : path.join(root, relative);
+            let buf;
+            try { buf = await fsp.readFile(absolute); } catch {
+              hashErrors.push(`Installed file differs from manifest: ${relative}`);
+              return;
+            }
+            const actual = sha256(payloadData(buf));
+            if (actual !== hash) {
+              hashErrors.push(`Installed file differs from manifest: ${relative}`);
+            }
+          });
+          _prehashedInstalled = { errors: hashErrors };
+        }
+      } catch {
+        // Defer malformed codex-install.json reporting to validateBundle
+      }
+    }
+  }
+  return validateBundle(root, { checkSource, checkManifest, _prehashedInstalled });
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = process.argv.slice(2);
@@ -592,7 +633,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         targetRoot = path.resolve(args[++i]);
       } else throw new Error('Usage: node tools/codex/validate.mjs [--source] [--target <path>]');
     }
-    const result = validateBundle(targetRoot, { checkSource });
+    const result = await validateBundleAsync(targetRoot, { checkSource });
     console.log(json({ ...result, warnings: result.warnings.slice(0, 12), warningCount: result.warnings.length }));
     if (result.errors.length) process.exitCode = 1;
   } catch (error) { console.error(error.message); process.exitCode = 1; }

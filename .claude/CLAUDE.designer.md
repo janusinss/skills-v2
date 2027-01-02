@@ -18,14 +18,13 @@ Instructions, operating rules, and creative UI/UX workspace routing for Anthropi
 
 ## 4. `/swarm` & Model Routing
 - **Scope Lock (`/swarm`)**: Spawn only the Designer roles the task needs, from these 6 (`explorer`, `build-resolver`, `e2e-runner`, `architect`, `code-reviewer`, `agent-evaluator`) via native `Agent` (`isolation: "worktree"` for writers) with pointer-only refs (`scratch/` + `Screenshot: <abs-path> | <10 words>`); follow [.claude/rules/swarm.md](.claude/rules/swarm.md).
-- **Coordinator**: Run `/swarm` on `sonnet` (omit command `model:`); reserve `Agent(model: "opus")` for Strike-2 after 2 failed attempts.
+- **Coordinator (Opus + Haiku Only)**: `/swarm` inherits the user's selected Opus effort (omit `model:` and effort overrides). Workers, reviewers, and monitors use `opus` at `low` (default) or `medium` (complex/arch/Strike-2), never `high` or `max`; quick non-coding tasks use `haiku`.
 
 | Rung | Model & Effort | Agents ([.claude/agents/](.claude/agents/)) |
 | :--- | :--- | :--- |
-| **1** | `sonnet`, `high` | `architect` |
-| **2** | `sonnet`, `high` | `code-reviewer`, `agent-evaluator` |
-| **3** | `sonnet`, `medium` | `build-resolver`, `e2e-runner` |
-| **4** | `haiku`, `high` (read-only) | `explorer` |
+| **1** | `opus`, `medium` | `architect` |
+| **2** | `opus`, `low` | `code-reviewer`, `agent-evaluator`, `build-resolver`, `e2e-runner` |
+| **3** | `haiku`, `low` (read-only) | `explorer` |
 
 - **Guard**: `SubagentStop` runs `node .claude/scripts/swarm-subagent-guard.cjs`.
 - **Test Cadence**: Run tests for changed files once and the full suite once at the end; skip extra benchmarks or re-running passing tests unless asked.

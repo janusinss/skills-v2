@@ -2,6 +2,7 @@
 // The bundles in git leave these files out; only this source checkout holds them,
 // so an install takes them from .agents/ and records them apart from the hashed payload.
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { assertNoSymlinkAncestors, isRecord, json, repoRoot, slash } from './codex/lib.mjs';
 
@@ -49,23 +50,50 @@ export function photoFiles(tier, catalogPath) {
   return [...new Set(names)];
 }
 
+const serializedManifests = new WeakMap();
+
 function writeRecord(manifestPath, manifest, record) {
   assertNoSymlinkAncestors(manifestPath);
-  if (json(JSON.parse(fs.readFileSync(manifestPath, 'utf8').replace(/^\u{FEFF}/u, ''))) !== json(manifest)) {
+  const expected = serializedManifests.get(manifest) ?? json(manifest);
+  const onDiskRaw = fs.readFileSync(manifestPath, 'utf8').replace(/^\u{FEFF}/u, '');
+  if (onDiskRaw !== expected && json(JSON.parse(onDiskRaw)) !== expected) {
     throw new Error('Installation record changed during photo setup');
   }
   const updated = { ...manifest, photoLibrary: record };
+  const updatedText = json(updated);
   const temporary = `${manifestPath}.photos.tmp`;
   assertNoSymlinkAncestors(temporary);
-  fs.writeFileSync(temporary, json(updated), { flag: 'wx' });
+  fs.writeFileSync(temporary, updatedText, { flag: 'wx' });
   try { fs.renameSync(temporary, manifestPath); }
   finally { if (fs.existsSync(temporary)) fs.unlinkSync(temporary); }
+  serializedManifests.set(updated, updatedText);
   return updated;
+}
+
+const PHOTO_COPY_CONCURRENCY = 16;
+
+async function runConcurrent(items, limit, worker) {
+  let index = 0;
+  let firstError = null;
+  const count = Math.min(limit, items.length);
+  if (count === 0) return;
+  await Promise.all(Array.from({ length: count }, async () => {
+    while (index < items.length && firstError === null) {
+      const i = index++;
+      try {
+        await worker(items[i], i);
+      } catch (error) {
+        if (firstError === null) firstError = error;
+        break;
+      }
+    }
+  }));
+  if (firstError !== null) throw firstError;
 }
 
 // Returns { manifest, photos }. Without --photos, a new install gets the default tier and
 // --resume only continues a tier this project already chose.
-export function installPhotoLibrary({ target, dataDir, manifestPath, manifest, photos, resume = false, dryRun = false, sourceRoot = path.join(repoRoot, '.agents') }) {
+export async function installPhotoLibrary({ target, dataDir, manifestPath, manifest, photos, resume = false, dryRun = false, sourceRoot = path.join(repoRoot, '.agents') }) {
   const catalogKey = `${dataDir}/${PHOTO_DIR}/photos.json`;
   if (!['designer', 'normal'].includes(manifest.mode) || !manifest.files[catalogKey]) {
     return { manifest, photos: notIncluded(photos) };
@@ -83,30 +111,98 @@ export function installPhotoLibrary({ target, dataDir, manifestPath, manifest, p
   let missing = 0;
   let copied = 0;
   let bytes = 0;
+  let dirExisted = false;
+  let destIsEmpty = false;
   if (names.length) {
     // Record the choice first, so --resume can finish an interrupted copy.
     if (recorded !== tier) manifest = writeRecord(manifestPath, manifest, { tier, status: 'pending' });
     assertNoSymlinkAncestors(destination);
-    fs.mkdirSync(destination, { recursive: true });
+    let destStat = null;
+    try {
+      destStat = await fsp.lstat(destination);
+      if (destStat.isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${destination}`);
+      if (!destStat.isDirectory()) throw new Error(`Refusing a non-directory photo destination: ${destination}`);
+    } catch (error) {
+      if (error?.code !== 'ENOENT') throw error;
+    }
+    if (!destStat) {
+      await fsp.mkdir(destination, { recursive: true });
+      dirExisted = false;
+      destIsEmpty = true;
+    } else {
+      dirExisted = true;
+      destIsEmpty = (await fsp.readdir(destination)).length === 0;
+    }
   }
-  for (const name of names) {
+  const atomicCopyTo = async (from, to) => {
+    const temporary = `${to}.tmp`;
+    try {
+      await fsp.copyFile(from, temporary, fs.constants.COPYFILE_EXCL);
+    } catch (error) {
+      if (error?.code !== 'EEXIST') throw error;
+      await fsp.unlink(temporary);
+      await fsp.copyFile(from, temporary, fs.constants.COPYFILE_EXCL);
+    }
+    try {
+      await fsp.rename(temporary, to);
+    } catch (error) {
+      try {
+        await fsp.unlink(temporary);
+      } catch (cleanupError) {
+        if (cleanupError?.code !== 'ENOENT') {
+          console.error(`Failed to remove temporary photo file ${temporary}: ${cleanupError.message}`);
+        }
+      }
+      throw error;
+    }
+  };
+  await runConcurrent(names, PHOTO_COPY_CONCURRENCY, async name => {
     const from = path.join(source, name);
     const to = path.join(destination, name);
-    const present = fs.lstatSync(to, { throwIfNoEntry: false });
-    if (present) {
-      if (!present.isFile()) throw new Error(`Refusing a non-file photo destination: ${to}`);
-      bytes += present.size;
-      continue;
+    const srcStat = fs.statSync(from, { throwIfNoEntry: false });
+    if (!dirExisted && destIsEmpty && !resume) {
+      if (!srcStat) { missing++; return; }
+      try {
+        await fsp.copyFile(from, to, fs.constants.COPYFILE_EXCL);
+      } catch (error) {
+        try {
+          await fsp.unlink(to);
+        } catch (cleanupError) {
+          if (cleanupError?.code !== 'ENOENT') {
+            console.error(`Failed to remove partial photo file ${to}: ${cleanupError.message}`);
+          }
+        }
+        throw error;
+      }
+      copied++;
+      bytes += srcStat.size;
+      return;
     }
-    const size = fs.statSync(from, { throwIfNoEntry: false })?.size;
-    if (size === undefined) { missing++; continue; }
-    const temporary = `${to}.tmp`;
-    fs.rmSync(temporary, { force: true });
-    fs.copyFileSync(from, temporary, fs.constants.COPYFILE_EXCL);
-    fs.renameSync(temporary, to);
+    if (!destIsEmpty) {
+      let present = null;
+      try {
+        present = await fsp.lstat(to);
+      } catch (error) {
+        if (error?.code !== 'ENOENT') throw error;
+      }
+      if (present) {
+        if (!present.isFile()) throw new Error(`Refusing a non-file photo destination: ${to}`);
+        // On --resume (or existing destination), replace a partial/truncated copy atomically.
+        if (srcStat && present.size !== srcStat.size) {
+          await atomicCopyTo(from, to);
+          copied++;
+          bytes += srcStat.size;
+          return;
+        }
+        bytes += present.size;
+        return;
+      }
+    }
+    if (!srcStat) { missing++; return; }
+    await atomicCopyTo(from, to);
     copied++;
-    bytes += size;
-  }
+    bytes += srcStat.size;
+  });
   if (missing) {
     console.error(`Photo library: ${missing} of ${names.length} files are not in ${source}. Rerun from a full source checkout with --resume to add them.`);
   }

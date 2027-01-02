@@ -8,12 +8,15 @@ import {
   payloadHashCached,
   rawHashCached,
   verifyBundleFilesFast,
+  verifyBundleFilesFastAsync,
   filesInCached,
   getCachedSourceSnapshot,
   invalidateHashCachePath,
   lstatCached,
   isVerifiedNonSymlinkDir,
   readJsonCached,
+  getVerifiedBundlePass,
+  setVerifiedBundlePass,
 } from '../hash-cache.mjs';
 
 const require = createRequire(import.meta.url);
@@ -108,7 +111,41 @@ export function filesIn(directory) {
   return filesInCached(directory);
 }
 
+const FLAT_YAML_KEY_VAL_RE = /^([A-Za-z_][A-Za-z0-9_-]*):[ \t]+(.+)$/;
+const FLAT_YAML_PLAIN_VAL_RE = /^[^'"#[\]{}|>&*!%@`\\\t\r\n]+$/;
+const FLAT_YAML_QUOTED_VAL_RE = /^"[^"\\\r\n]*"$/;
+const YAML_RESERVED_SCALAR_RE = /^(?:true|false|null|yes|no|on|off|~|[-+]?(?:\d|\.\d))$/i;
+
+function tryParseFlatYamlMapping(text) {
+  const lines = text.split(/\r?\n/);
+  const out = {};
+  let count = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    if (!raw || /^[ \t]*$/.test(raw)) continue;
+    if (raw.charCodeAt(0) === 32 || raw.charCodeAt(0) === 9) return null;
+    const m = FLAT_YAML_KEY_VAL_RE.exec(raw);
+    if (!m) return null;
+    const key = m[1];
+    const trimmed = m[2].trim();
+    if (!trimmed || Object.prototype.hasOwnProperty.call(out, key)) return null;
+    let val;
+    if (FLAT_YAML_QUOTED_VAL_RE.test(trimmed)) {
+      val = trimmed.slice(1, -1);
+    } else if (FLAT_YAML_PLAIN_VAL_RE.test(trimmed) && !trimmed.includes(': ') && !trimmed.endsWith(':') && !YAML_RESERVED_SCALAR_RE.test(trimmed)) {
+      val = trimmed;
+    } else {
+      return null;
+    }
+    out[key] = val;
+    count++;
+  }
+  return count > 0 ? out : null;
+}
+
 export function parseYaml(text, label = 'YAML') {
+  const fast = tryParseFlatYamlMapping(text);
+  if (fast) return fast;
   try {
     yamlParser ??= require('../codex/node_modules/yaml');
   } catch {
@@ -144,7 +181,8 @@ export function checkClaudeAgent(frontmatter, filename) {
   const expectedName = path.basename(filename, '.md');
   if (typeof name !== 'string' || name !== expectedName) errors.push(`name ${JSON.stringify(name)} must match filename ${expectedName}`);
   if (typeof description !== 'string' || !description.trim()) errors.push('description must be a non-empty string');
-  if (frontmatter.model === 'opus') errors.push('agent frontmatter must not pin model: opus (Sonnet-First policy; use Agent(model: "opus") for Strike-2 escalation)');
+  if (frontmatter.model === 'sonnet') errors.push('agent frontmatter must not pin model: sonnet (Opus + Haiku policy)');
+  if (frontmatter.effort === 'high' || frontmatter.effort === 'max') errors.push(`agent frontmatter must not pin effort: ${frontmatter.effort} (workers/reviewers/monitors use low or medium effort only)`);
   if (frontmatter.tools !== undefined) {
     const toolList = Array.isArray(frontmatter.tools) ? frontmatter.tools : String(frontmatter.tools).split(',').map(t => t.trim());
     for (const tool of toolList) {
@@ -156,11 +194,27 @@ export function checkClaudeAgent(frontmatter, filename) {
 
 export function snapshotSource({ force = false } = {}) {
   return getCachedSourceSnapshot(() => {
-    const names = filesIn(sourceRoot)
-      .map(file => slash(path.relative(repoRoot, file)))
-      .filter(name => name !== '.agents/hooks.json');
-    names.push(...['AGENTS.md', 'skills-lock.json', '.gitignore', 'tools/modes.json'].filter(name => fs.existsSync(path.join(repoRoot, name))));
-    const files = Object.fromEntries(names.sort().map(name => [name, payloadHashCached(path.join(repoRoot, name), null, name)]));
+    const repoPrefix = repoRoot.endsWith(path.sep) ? repoRoot : repoRoot + path.sep;
+    const repoPrefixLen = repoPrefix.length;
+    const isWin = process.platform === 'win32';
+    const rawFiles = filesIn(sourceRoot);
+    const names = [];
+    for (let i = 0; i < rawFiles.length; i++) {
+      const file = rawFiles[i];
+      const relRaw = file.startsWith(repoPrefix) ? file.slice(repoPrefixLen) : path.relative(repoRoot, file);
+      const name = relRaw.includes('\\') ? relRaw.replaceAll('\\', '/') : relRaw;
+      if (name !== '.agents/hooks.json') names.push(name);
+    }
+    for (const extra of ['AGENTS.md', 'skills-lock.json', '.gitignore', 'tools/modes.json']) {
+      if (fs.existsSync(isWin ? repoPrefix + extra.replaceAll('/', '\\') : repoPrefix + extra)) names.push(extra);
+    }
+    names.sort();
+    const files = {};
+    for (let i = 0; i < names.length; i++) {
+      const name = names[i];
+      const fullPath = isWin ? repoPrefix + (name.includes('/') ? name.replaceAll('/', '\\') : name) : repoPrefix + name;
+      files[name] = payloadHashCached(fullPath, null, name, true);
+    }
     return { digest: sha256(json(files)), files };
   }, { force });
 }
@@ -195,11 +249,32 @@ export function assertNoSymlinkAncestors(absolute) {
 }
 
 export function within(parent, child) {
+  if (
+    typeof parent === 'string' && typeof child === 'string'
+    && path.isAbsolute(parent) && path.isAbsolute(child)
+    && !parent.includes('..') && !child.includes('..')
+    && (process.platform !== 'win32' || (!parent.includes('/') && !child.includes('/')))
+  ) {
+    const p = process.platform === 'win32' ? parent.toLowerCase() : parent;
+    const c = process.platform === 'win32' ? child.toLowerCase() : child;
+    const pNorm = p.length > 1 && p.endsWith(path.sep) ? p.slice(0, -1) : p;
+    const cNorm = c.length > 1 && c.endsWith(path.sep) ? c.slice(0, -1) : c;
+    if (cNorm === pNorm) return true;
+    const prefix = pNorm.endsWith(path.sep) ? pNorm : pNorm + path.sep;
+    if (cNorm.startsWith(prefix)) return true;
+  }
   const relative = path.relative(path.resolve(parent), path.resolve(child));
   return relative === '' || (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep));
 }
 
 export function verifyBundleFiles(root = bundleRoot, { loadBuffers = true, onlyRelatives = null } = {}) {
+  const resolvedRoot = path.resolve(root);
+  if (!loadBuffers) {
+    const cached = getVerifiedBundlePass(resolvedRoot);
+    if (cached && (!onlyRelatives || [...onlyRelatives].every(rel => cached.files.has(rel)))) {
+      return cached;
+    }
+  }
   const manifestFile = path.join(root, 'manifest.json');
   if (!fs.existsSync(manifestFile)) throw new Error('Missing prebuilt Claude bundle manifest.');
   const manifest = readJsonCached(manifestFile);
@@ -215,5 +290,36 @@ export function verifyBundleFiles(root = bundleRoot, { loadBuffers = true, onlyR
   const allManifestKeys = Object.keys(manifest.files);
   const skills = allManifestKeys.filter(relative => relative.startsWith('skills/') && path.basename(relative) === 'SKILL.md');
   if (!skills.length || skills.length !== manifest.summary?.discoverableSkills || allManifestKeys.length !== manifest.summary?.generatedFiles) throw new Error('Claude bundle file or skill count differs from manifest');
-  return { manifest, files };
+  const result = { manifest, files };
+  if (!loadBuffers && !onlyRelatives) setVerifiedBundlePass(resolvedRoot, result);
+  return result;
+}
+
+export async function verifyBundleFilesAsync(root = bundleRoot, { loadBuffers = true, onlyRelatives = null, concurrency = 32 } = {}) {
+  const resolvedRoot = path.resolve(root);
+  if (!loadBuffers) {
+    const cached = getVerifiedBundlePass(resolvedRoot);
+    if (cached && (!onlyRelatives || [...onlyRelatives].every(rel => cached.files.has(rel)))) {
+      return cached;
+    }
+  }
+  const manifestFile = path.join(root, 'manifest.json');
+  if (!fs.existsSync(manifestFile)) throw new Error('Missing prebuilt Claude bundle manifest.');
+  const manifest = readJsonCached(manifestFile);
+  if (manifest.generatedBy !== 'tools/claude/build.mjs' || !isRecord(manifest.files)) throw new Error('Invalid Claude bundle manifest');
+  const { files, errors } = await verifyBundleFilesFastAsync(root, manifest.files, {
+    useLfHashing: true,
+    loadBuffers,
+    onlyRelatives,
+    assertNoSymlinkAncestors,
+    within,
+    concurrency,
+  });
+  if (errors.length) throw new Error(`Claude bundle integrity check failed (${errors.length} files): ${errors.slice(0, 4).join('; ')}`);
+  const allManifestKeys = Object.keys(manifest.files);
+  const skills = allManifestKeys.filter(relative => relative.startsWith('skills/') && path.basename(relative) === 'SKILL.md');
+  if (!skills.length || skills.length !== manifest.summary?.discoverableSkills || allManifestKeys.length !== manifest.summary?.generatedFiles) throw new Error('Claude bundle file or skill count differs from manifest');
+  const result = { manifest, files };
+  if (!loadBuffers && !onlyRelatives) setVerifiedBundlePass(resolvedRoot, result);
+  return result;
 }

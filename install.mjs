@@ -1,27 +1,28 @@
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
-import readline from 'node:readline/promises';
 import { isUtf8 } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   repoRoot,
   sourceRoot,
-  filesIn,
   assertNoSymlinkAncestors,
   within,
   payloadData,
   payloadHash,
-  payloadHashCached,
   sha256,
   slash,
   json,
   isRecord
 } from './tools/codex/lib.mjs';
 import { applyGitignore } from './tools/codex/gitignore.mjs';
-import { installBundle as installCodexBundle, setupAgentBrowser } from './tools/codex/install.mjs';
-import { installBundle as installClaudeBundle } from './tools/claude/install.mjs';
+import { stripHtmlComments } from './tools/lib/markdown-comments.mjs';
+import { prewarmFilesInAsync, getCachedPayloadHashIfHit } from './tools/hash-cache.mjs';
 import { installPhotoLibrary, normalizePhotos, photoCatalog, planPhotoLibrary } from './tools/photo-library.mjs';
+import { planFirecrawlInstall, setupFirecrawlLocal } from './tools/lib/firecrawl-install.mjs';
+
+export { planFirecrawlInstall };
 
 const modesPath = path.join(repoRoot, 'tools', 'modes.json');
 const modeConfig = JSON.parse(fs.readFileSync(modesPath, 'utf8'));
@@ -42,128 +43,6 @@ function buildModeExclusionSets(mode) {
     resources: new Set(modeConfig.resources?.[oppositeKey] || []),
     retiredAgents: new Set((modeConfig.retiredAgents || []).map(name => `${name}.md`))
   };
-}
-
-const PRESERVED_HTML_COMMENT_RE = /^<!--\s*(?:flywheel-(?:promoted-rules|exemplars|staged-rules)-(?:start|end)|reference-loading:(?:start|end)|patterns:(?:catalog|profiles)|contents:(?:start|end)|avoid-ai-writing:ignore-(?:start|end))\s*-->$/i;
-
-function stripHtmlComments(text) {
-  if (!text.includes('<!--')) return text;
-  const eol = text.includes('\r\n') ? '\r\n' : '\n';
-  const lines = text.replace(/\r\n/g, '\n').split('\n');
-  const out = [];
-  let fence = null;
-  let inComment = false;
-  let commentLineRemoved = false;
-
-  const stripLineOutsideCode = (line) => {
-    let res = '';
-    let i = 0;
-    let changed = false;
-    while (i < line.length) {
-      if (inComment) {
-        const endIdx = line.indexOf('-->', i);
-        if (endIdx === -1) return { text: res, changed: true };
-        inComment = false;
-        changed = true;
-        i = endIdx + 3;
-        continue;
-      }
-      const ch = line[i];
-      if (ch === '`') {
-        let tickEnd = i;
-        while (tickEnd < line.length && line[tickEnd] === '`') tickEnd++;
-        const tickLen = tickEnd - i;
-        const delim = '`'.repeat(tickLen);
-        let closeIdx = tickEnd;
-        while (closeIdx < line.length) {
-          const found = line.indexOf(delim, closeIdx);
-          if (found === -1) { closeIdx = -1; break; }
-          if (line[found - 1] !== '`' && line[found + tickLen] !== '`') {
-            closeIdx = found;
-            break;
-          }
-          closeIdx = found + tickLen;
-        }
-        if (closeIdx !== -1) {
-          res += line.slice(i, closeIdx + tickLen);
-          i = closeIdx + tickLen;
-          continue;
-        }
-        res += line.slice(i, tickEnd);
-        i = tickEnd;
-        continue;
-      }
-      if (ch === '<' && line.startsWith('<!--', i)) {
-        const endIdx = line.indexOf('-->', i + 4);
-        if (endIdx === -1) {
-          inComment = true;
-          return { text: res, changed: true };
-        }
-        const token = line.slice(i, endIdx + 3);
-        if (PRESERVED_HTML_COMMENT_RE.test(token)) {
-          res += token;
-          i = endIdx + 3;
-          continue;
-        }
-        changed = true;
-        const beforeSpace = res.length > 0 && (res.endsWith(' ') || res.endsWith('\t'));
-        const after = line.slice(endIdx + 3);
-        const afterSpace = after.startsWith(' ') || after.startsWith('\t');
-        const beforePunct = after.length > 0 && /^[,.;:!?)\]]/.test(after);
-        if (beforeSpace && beforePunct) {
-          res = res.replace(/[ \t]+$/, '');
-        } else if (beforeSpace && afterSpace) {
-          i = endIdx + 3 + (after.match(/^[ \t]+/)?.[0].length || 0);
-          continue;
-        }
-        i = endIdx + 3;
-        continue;
-      }
-      res += ch;
-      i++;
-    }
-    return { text: res, changed };
-  };
-
-  for (const line of lines) {
-    if (!inComment) {
-      const fenceMatch = /^ {0,3}(`{3,}|~{3,})/.exec(line);
-      if (fenceMatch) {
-        const ch = fenceMatch[1][0];
-        const len = fenceMatch[1].length;
-        if (!fence) {
-          fence = { char: ch, len };
-        } else if (fence.char === ch && len >= fence.len && /^ {0,3}(?:`{3,}|~{3,})[ \t]*$/.test(line)) {
-          fence = null;
-        }
-        out.push(line);
-        commentLineRemoved = false;
-        continue;
-      }
-    }
-    if (fence) {
-      out.push(line);
-      continue;
-    }
-    const wasInComment = inComment;
-    const { text: stripped, changed } = stripLineOutsideCode(line);
-    if (changed) {
-      if (stripped.trim() === '') {
-        commentLineRemoved = true;
-        continue;
-      }
-      out.push(wasInComment ? stripped : stripped.replace(/[ \t]+$/, ''));
-      commentLineRemoved = false;
-      continue;
-    }
-    if (commentLineRemoved && line === '' && out.length > 0 && out[out.length - 1] === '') {
-      continue;
-    }
-    out.push(line);
-    commentLineRemoved = false;
-  }
-
-  return out.join(eol);
 }
 
 function stripAgyOnlyMarkers(text) {
@@ -368,10 +247,32 @@ export function planAgyGitignore(target) {
   };
 }
 
-function readAgyInstallation(target) {
+const INSTALL_IO_CONCURRENCY = 32;
+const RESUME_VERIFY_CONCURRENCY = 32;
+
+async function runConcurrent(items, limit, worker) {
+  let index = 0;
+  let firstError = null;
+  const count = Math.min(limit, items.length);
+  if (count === 0) return;
+  await Promise.all(Array.from({ length: count }, async () => {
+    while (index < items.length && firstError === null) {
+      const i = index++;
+      try {
+        await worker(items[i], i);
+      } catch (error) {
+        if (firstError === null) firstError = error;
+        break;
+      }
+    }
+  }));
+  if (firstError !== null) throw firstError;
+}
+
+async function readAgyInstallation(target) {
   const manifestPath = path.join(target, agyManifestRelative);
   assertNoSymlinkAncestors(manifestPath);
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const manifest = JSON.parse(await fsp.readFile(manifestPath, 'utf8'));
   if (
     manifest.source !== 'skills-v2 AGY edition' ||
     manifest.formatVersion !== 1 ||
@@ -384,23 +285,32 @@ function readAgyInstallation(target) {
   if (manifest.setup?.status !== 'complete' && !manifest.files[agyInstallRule]) {
     throw new Error('Missing installation rule in the AGY installation record');
   }
+  const checkedParents = new Set();
+  const targets = [];
   for (const [relative, hash] of Object.entries(manifest.files)) {
     const absolute = path.resolve(target, relative);
     if (path.isAbsolute(relative) || !within(target, absolute) || !/^[a-f0-9]{64}$/.test(hash)) {
       throw new Error(`Invalid installation record: ${relative}`);
     }
-    assertNoSymlinkAncestors(path.dirname(absolute));
+    const parent = path.dirname(absolute);
+    if (!checkedParents.has(parent)) {
+      assertNoSymlinkAncestors(parent);
+      checkedParents.add(parent);
+    }
+    targets.push({ relative, hash, absolute });
+  }
+  await runConcurrent(targets, RESUME_VERIFY_CONCURRENCY, async ({ relative, hash, absolute }) => {
     let st = null;
     try {
-      st = fs.lstatSync(absolute);
+      st = await fsp.lstat(absolute);
       if (st.isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${absolute}`);
     } catch (error) {
       if (error?.code !== 'ENOENT') throw error;
     }
-    if (!st || !st.isFile() || payloadHashCached(absolute, st) !== hash) {
+    if (!st || !st.isFile() || payloadHash(await fsp.readFile(absolute)) !== hash) {
       throw new Error(`Installed file changed or missing: ${relative}. Preserve it before retrying setup.`);
     }
-  }
+  });
   return { manifestPath, manifest };
 }
 
@@ -460,8 +370,9 @@ function installAgyGitPreCommitHook(execute, target, manifest) {
 
 function finishAgySetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser = 'not included') {
   assertNoSymlinkAncestors(manifestPath);
-  const onDisk = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  if (json(onDisk) !== json(manifest)) throw new Error('Installation record changed during setup');
+  const expected = json(manifest);
+  const onDiskRaw = fs.readFileSync(manifestPath, 'utf8');
+  if (onDiskRaw !== expected && json(JSON.parse(onDiskRaw)) !== expected) throw new Error('Installation record changed during setup');
   const rulePath = path.join(target, agyInstallRule);
   if (!fs.existsSync(rulePath) || payloadHash(fs.readFileSync(rulePath)) !== manifest.files[agyInstallRule]) {
     throw new Error(`Installed file changed or missing: ${agyInstallRule}. Preserve it before retrying setup.`);
@@ -500,38 +411,68 @@ function finishAgySetup(target, manifestPath, manifest, playwright, gitHook, age
   return completed;
 }
 
-function planAgyEntries(destination, mode, includeHooks) {
+async function planAgyEntries(destination, mode, includeHooks, { dryRun = false } = {}) {
   const entries = [];
   const seenRelative = new Set();
-  const addEntry = (relative, data) => {
+  const checkedParents = new Set();
+  const destStat = fs.lstatSync(destination, { throwIfNoEntry: false });
+  if (destStat?.isSymbolicLink()) {
+    throw new Error(`Refusing a symlink destination: ${destination}`);
+  }
+  const destSkipCollisionCheck = !destStat || (destStat.isDirectory() && fs.readdirSync(destination).length === 0);
+  if (destSkipCollisionCheck) assertNoSymlinkAncestors(destination);
+  const destPrefix = destination.endsWith(path.sep) ? destination : destination + path.sep;
+  const isWin = process.platform === 'win32';
+  const addEntry = (relative, descriptor) => {
     if (seenRelative.has(relative)) return;
     seenRelative.add(relative);
-    const output = path.resolve(destination, relative);
-    if (!within(destination, output)) throw new Error(`Export path escapes its target: ${relative}`);
-    assertNoSymlinkAncestors(output);
-    if (fs.existsSync(output)) {
-      throw new Error(`Destination already exists: ${output}. Export to a new directory or review and merge manually.`);
+    let output;
+    if (destSkipCollisionCheck && !path.isAbsolute(relative) && !relative.includes('..') && !relative.includes('\\')) {
+      output = isWin ? destPrefix + (relative.includes('/') ? relative.replaceAll('/', '\\') : relative) : destPrefix + relative;
+    } else {
+      output = path.resolve(destination, relative);
+      if (!within(destination, output)) throw new Error(`Export path escapes its target: ${relative}`);
     }
-    entries.push({ relative, destination: output, data });
+    if (!destSkipCollisionCheck) {
+      const parent = path.dirname(output);
+      if (!checkedParents.has(parent)) {
+        assertNoSymlinkAncestors(parent);
+        checkedParents.add(parent);
+      }
+      const existing = fs.lstatSync(output, { throwIfNoEntry: false });
+      if (existing) {
+        if (existing.isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${output}`);
+        throw new Error(`Destination already exists: ${output}. Export to a new directory or review and merge manually.`);
+      }
+    }
+    entries.push({ relative, destination: output, data: null, ...descriptor });
   };
 
   const agentsPolicyPath = path.join(repoRoot, 'AGENTS.md');
   assertNoSymlinkAncestors(agentsPolicyPath);
-  const rawAgents = fs.readFileSync(agentsPolicyPath, 'utf8');
-  const targetAgents = formatAgyPolicy(rawAgents, mode);
-  addEntry('AGENTS.md', payloadData(targetAgents));
+  if (dryRun) {
+    addEntry('AGENTS.md', {});
+  } else {
+    const rawAgents = fs.readFileSync(agentsPolicyPath, 'utf8');
+    const targetAgents = formatAgyPolicy(rawAgents, mode);
+    addEntry('AGENTS.md', { data: payloadData(targetAgents) });
+  }
 
   const skillsLockPath = path.join(repoRoot, 'skills-lock.json');
   if (fs.existsSync(skillsLockPath)) {
     assertNoSymlinkAncestors(skillsLockPath);
-    addEntry('skills-lock.json', payloadData(fs.readFileSync(skillsLockPath)));
+    addEntry('skills-lock.json', dryRun ? {} : { source: skillsLockPath, transform: 'raw' });
   }
 
   const normalizedMode = normalizeMode(mode);
   const excluded = buildModeExclusionSets(normalizedMode);
 
-  for (const source of filesIn(sourceRoot)) {
-    const rel = slash(path.relative(sourceRoot, source));
+  const [sourceFiles] = await prewarmFilesInAsync([sourceRoot]);
+  const srcPrefix = sourceRoot.endsWith(path.sep) ? sourceRoot : sourceRoot + path.sep;
+  const srcPrefixLen = srcPrefix.length;
+  for (const source of sourceFiles) {
+    const rawRel = source.startsWith(srcPrefix) ? source.slice(srcPrefixLen) : path.relative(sourceRoot, source);
+    const rel = rawRel.includes('\\') ? rawRel.replaceAll('\\', '/') : rawRel;
     if (isAgyBundleExcluded(rel)) continue;
     if (normalizedMode === 'harness' && rel === 'hooks.impeccable.example.json') continue;
     if (normalizedMode === 'designer' && rel === 'hooks.example.json') continue;
@@ -542,18 +483,19 @@ function planAgyEntries(destination, mode, includeHooks) {
       if (excluded.agents.has(agentFile) || excluded.retiredAgents.has(agentFile)) continue;
     }
     if (rel.startsWith('resources/') && excluded.resources.has(rel.split('/')[1])) continue;
+    if (dryRun) {
+      addEntry(`.agents/${rel}`, {});
+      continue;
+    }
     if (normalizedMode === 'designer' && rel === 'rules/swarm.md') {
-      addEntry(`.agents/${rel}`, payloadData(stripHtmlComments(stripAgyOnlyMarkers(formatDesignerAgyRule(rel, fs.readFileSync(source, 'utf8'))))));
+      addEntry(`.agents/${rel}`, { source, rel, transform: 'designer-swarm' });
       continue;
     }
     if ((rel.startsWith('rules/') || rel.startsWith('skills/') || rel.startsWith('agents/')) && rel.endsWith('.md')) {
-      const rawText = fs.readFileSync(source, 'utf8');
-      if (rawText.includes('edition-agy-only') || rawText.includes('<!--')) {
-        addEntry(`.agents/${rel}`, payloadData(stripHtmlComments(stripAgyOnlyMarkers(rawText))));
-        continue;
-      }
+      addEntry(`.agents/${rel}`, { source, rel, transform: 'md' });
+      continue;
     }
-    addEntry(`.agents/${rel}`, payloadData(fs.readFileSync(source)));
+    addEntry(`.agents/${rel}`, { source, transform: 'raw' });
   }
 
   if (includeHooks) {
@@ -564,16 +506,26 @@ function planAgyEntries(destination, mode, includeHooks) {
     if (!fs.existsSync(hooksSource)) {
       throw new Error(`Missing ${path.basename(hooksSource)} in .agents/. Ensure the source repository is complete.`);
     }
-    addEntry('.agents/hooks.json', payloadData(fs.readFileSync(hooksSource)));
+    addEntry('.agents/hooks.json', dryRun ? {} : { source: hooksSource, transform: 'raw' });
   }
 
   const installManifest = path.join(destination, agyManifestRelative);
-  assertNoSymlinkAncestors(installManifest);
-  if (fs.existsSync(installManifest)) throw new Error(`Destination already exists: ${installManifest}`);
-  return { entries, installManifest };
+  if (!destSkipCollisionCheck) {
+    const manifestParent = path.dirname(installManifest);
+    if (!checkedParents.has(manifestParent)) {
+      assertNoSymlinkAncestors(manifestParent);
+      checkedParents.add(manifestParent);
+    }
+    const existingManifest = fs.lstatSync(installManifest, { throwIfNoEntry: false });
+    if (existingManifest) {
+      if (existingManifest.isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${installManifest}`);
+      throw new Error(`Destination already exists: ${installManifest}`);
+    }
+  }
+  return { entries, installManifest, hasEntry: rel => seenRelative.has(rel) };
 }
 
-export function installAgy(options, execute = spawnSync) {
+export async function installAgy(options, execute = spawnSync) {
   if (options.profile && options.profile !== 'all') {
     throw new Error(`AGY edition installs the full .agents/ collection and does not support partial --profile "${options.profile}".`);
   }
@@ -585,10 +537,13 @@ export function installAgy(options, execute = spawnSync) {
   let initialGitignore;
   let freshInstallation = null;
   if (!options.resume) {
-    const { entries, installManifest } = planAgyEntries(destination, requestedMode, requestedIncludeHooks);
+    const { entries, installManifest, hasEntry } = await planAgyEntries(destination, requestedMode, requestedIncludeHooks, { dryRun: Boolean(options.dryRun) });
     const ignorePlan = planAgyGitignore(destination);
     if (options.dryRun) {
-      const catalogPath = photoCatalog(requestedMode, '.agents', entries.map(({ relative }) => ({ relative, source: path.join(repoRoot, relative) })));
+      const catalogRel = '.agents/skills/design-taste-frontend/assets/photos/photos.json';
+      const catalogPath = hasEntry(catalogRel)
+        ? photoCatalog(requestedMode, '.agents', [{ relative: catalogRel, source: path.join(repoRoot, catalogRel) }])
+        : undefined;
       return {
         edition: 'agy',
         target: destination,
@@ -600,14 +555,56 @@ export function installAgy(options, execute = spawnSync) {
         photos: planPhotoLibrary({ catalogPath, photos: options.photos }),
         dryRun: true,
         setup: 'Playwright, Chromium, and agent-browser setup',
-        removesAfterSuccess: [agyInstallRule]
+        removesAfterSuccess: [agyInstallRule],
+        ...(options.withFirecrawl ? { firecrawl: setupFirecrawlLocal({ withFirecrawl: true, dryRun: true, execute }) } : {})
       };
     }
-    const hashes = {};
+    const createdDirs = new Set();
     for (const entry of entries) {
-      fs.mkdirSync(path.dirname(entry.destination), { recursive: true });
-      fs.writeFileSync(entry.destination, entry.data, { flag: 'wx' });
-      hashes[entry.relative] = sha256(entry.data);
+      createdDirs.add(path.dirname(entry.destination));
+    }
+    const dirsByDepthDesc = [...createdDirs].sort((a, b) => b.length - a.length);
+    const leafDirs = [];
+    const coveredDirs = new Set();
+    for (const dir of dirsByDepthDesc) {
+      if (coveredDirs.has(dir)) continue;
+      leafDirs.push(dir);
+      let current = path.dirname(dir);
+      while (current.length >= destination.length && !coveredDirs.has(current)) {
+        coveredDirs.add(current);
+        const parent = path.dirname(current);
+        if (parent === current) break;
+        current = parent;
+      }
+    }
+    await runConcurrent(leafDirs, 16, dir => fsp.mkdir(dir, { recursive: true }));
+    const hashValues = new Array(entries.length);
+    await runConcurrent(entries, INSTALL_IO_CONCURRENCY, async (entry, i) => {
+      if (entry.data === null && entry.transform === 'raw') {
+        const cachedHash = getCachedPayloadHashIfHit(entry.source);
+        if (cachedHash) {
+          await fsp.copyFile(entry.source, entry.destination, fs.constants.COPYFILE_EXCL);
+          hashValues[i] = cachedHash;
+          return;
+        }
+      }
+      let data = entry.data;
+      if (data === null) {
+        const rawBuf = await fsp.readFile(entry.source);
+        if (entry.transform === 'designer-swarm') {
+          data = payloadData(stripHtmlComments(stripAgyOnlyMarkers(formatDesignerAgyRule(entry.rel, rawBuf.toString('utf8')))));
+        } else if (entry.transform === 'md' && (rawBuf.includes('edition-agy-only') || rawBuf.includes('<!--'))) {
+          data = payloadData(stripHtmlComments(stripAgyOnlyMarkers(rawBuf.toString('utf8'))));
+        } else {
+          data = payloadData(rawBuf);
+        }
+      }
+      await fsp.writeFile(entry.destination, data, { flag: 'wx' });
+      hashValues[i] = sha256(data);
+    });
+    const hashes = {};
+    for (let i = 0; i < entries.length; i++) {
+      hashes[entries[i].relative] = hashValues[i];
     }
     initialGitignore = applyGitignore(ignorePlan);
     const manifestObj = {
@@ -620,7 +617,7 @@ export function installAgy(options, execute = spawnSync) {
       gitignore: ignorePlan.record,
       files: hashes
     };
-    fs.writeFileSync(
+    await fsp.writeFile(
       installManifest,
       json(manifestObj),
       { flag: 'wx' }
@@ -628,7 +625,7 @@ export function installAgy(options, execute = spawnSync) {
     freshInstallation = { manifestPath: installManifest, manifest: manifestObj };
   }
 
-  const installation = freshInstallation || readAgyInstallation(destination);
+  const installation = freshInstallation || await readAgyInstallation(destination);
   const manifestPath = installation.manifestPath;
   let manifest = installation.manifest;
   if (
@@ -663,7 +660,7 @@ export function installAgy(options, execute = spawnSync) {
     manifest = updated;
   }
 
-  const photoSetup = installPhotoLibrary({ target: destination, dataDir: '.agents', manifestPath, manifest, photos: options.photos, resume: Boolean(options.resume), dryRun: Boolean(options.dryRun) });
+  const photoSetup = await installPhotoLibrary({ target: destination, dataDir: '.agents', manifestPath, manifest, photos: options.photos, resume: Boolean(options.resume), dryRun: Boolean(options.dryRun) });
   manifest = photoSetup.manifest;
   const photos = photoSetup.photos;
 
@@ -677,7 +674,8 @@ export function installAgy(options, execute = spawnSync) {
       gitignore,
       photos,
       dryRun: Boolean(options.dryRun),
-      setup: manifest.setup?.status || 'pending'
+      setup: manifest.setup?.status || 'pending',
+      ...(options.withFirecrawl ? { firecrawl: setupFirecrawlLocal({ withFirecrawl: true, dryRun: Boolean(options.dryRun), execute }) } : {})
     };
   }
 
@@ -722,10 +720,12 @@ export function installAgy(options, execute = spawnSync) {
       }
     }
     if (manifest.files[agyPlaywrightRunner] || manifest.files[agyAgentBrowserSkill]) {
+      const { setupAgentBrowser } = await import('./tools/codex/install.mjs');
       agentBrowser = setupAgentBrowser(execute, destination);
     }
     const gitHook = installAgyGitPreCommitHook(execute, destination, manifest);
     const completed = finishAgySetup(destination, manifestPath, manifest, playwright, gitHook, agentBrowser);
+    const firecrawl = options.withFirecrawl ? setupFirecrawlLocal({ withFirecrawl: true, dryRun: false, execute }) : undefined;
     return {
       edition: 'agy',
       target: destination,
@@ -735,7 +735,8 @@ export function installAgy(options, execute = spawnSync) {
       gitignore,
       photos,
       dryRun: false,
-      setup: completed.setup
+      setup: completed.setup,
+      ...(firecrawl ? { firecrawl } : {})
     };
   } catch (error) {
     throw new Error(`${error.message}\nSetup is incomplete; the installed ${agyInstallRule} is retained. Retry from the source checkout with node install.mjs --edition agy --target ${JSON.stringify(destination)} --resume.`, { cause: error });
@@ -761,6 +762,8 @@ export function parseArgs(args) {
       options.dryRun = true;
     } else if (value === '--resume') {
       options.resume = true;
+    } else if (value === '--with-firecrawl') {
+      options.withFirecrawl = true;
     } else if (value === '--help' || value === '-h') {
       options.help = true;
     } else {
@@ -770,17 +773,19 @@ export function parseArgs(args) {
   return options;
 }
 
-export function runInstaller(options) {
+export async function runInstaller(options) {
   if (!options.edition) {
     throw new Error('--edition is required (choose agy, codex, or claude)');
   }
   const edition = normalizeEdition(options.edition);
   if (edition === 'codex') {
-    const result = installCodexBundle(options);
+    const { installBundle: installCodexBundle } = await import('./tools/codex/install.mjs');
+    const result = await installCodexBundle(options);
     return { edition: 'codex', ...result };
   }
   if (edition === 'claude') {
-    const result = installClaudeBundle(options);
+    const { installBundle: installClaudeBundle } = await import('./tools/claude/install.mjs');
+    const result = await installClaudeBundle(options);
     return { edition: 'claude', ...result };
   }
   return installAgy(options);
@@ -798,6 +803,7 @@ Options:
   --no-hooks                     Disable all active hooks
   --dry-run                      Preview without writing files or installing dependencies
   --resume                       Resume an incomplete installation or update .gitignore
+  --with-firecrawl               Opt-in idempotent firecrawl-local CLI install (never runs init)
   -h, --help                     Show this help message
 `);
 }
@@ -810,6 +816,7 @@ async function resolveInteractiveCliOptions(options) {
   const needTarget = !options.target;
   if (!needEdition && !needMode && !needTarget) return options;
 
+  const readline = await import('node:readline/promises');
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   try {
     const resolved = { ...options };
@@ -862,7 +869,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       printUsage();
     } else {
       const cliOptions = await resolveInteractiveCliOptions(parsed);
-      console.log(json(runInstaller(cliOptions)));
+      console.log(json(await runInstaller(cliOptions)));
     }
   } catch (error) {
     console.error(error.stack || error.message);
