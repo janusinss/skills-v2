@@ -6,6 +6,7 @@ import { bundleRoot, sourceRoot, repoRoot, filesIn, assertNoSymlinkAncestors, wi
 import { planGitignore, applyGitignore } from './gitignore.mjs';
 import { normalizePhotos, photoCatalog } from '../photo-library.mjs';
 import { mkdirLeafDirsAsync, runConcurrent } from '../lib/fs-batch.mjs';
+import { formatBatchEolIfNeeded } from '../lib/installer-deps.mjs';
 
 export function resolveTarget(target, root = bundleRoot) {
   if (!target || !path.isAbsolute(target)) throw new Error('--target must be an absolute project directory');
@@ -343,7 +344,7 @@ export function exportBundle(options, root = bundleRoot) {
       createdDirs.add(parent);
     }
     // Exclusive creation also prevents overwriting a file created after preflight.
-    fs.writeFileSync(entry.destination, data, { flag: 'wx' });
+    fs.writeFileSync(entry.destination, formatBatchEolIfNeeded(entry.relative, data), { flag: 'wx' });
     hashes[entry.relative] = manifest.files?.[bundleRelative]?.outputHash ?? sha256(data);
   }
   const gitignore = applyGitignore(plan.gitignore);
@@ -394,10 +395,15 @@ export async function exportBundleAsync(options, root = bundleRoot) {
     const data = files.get(bundleRelative);
     // Exclusive creation also prevents overwriting a file created after preflight.
     if (data !== null) {
-      await fsp.writeFile(entry.destination, data, { flag: 'wx' });
+      await fsp.writeFile(entry.destination, formatBatchEolIfNeeded(entry.relative, data), { flag: 'wx' });
       hashValues[i] = manifest.files?.[bundleRelative]?.outputHash ?? sha256(data);
     } else {
-      await fsp.copyFile(entry.source, entry.destination, fs.constants.COPYFILE_EXCL);
+      if (/\.(?:cmd|bat)$/i.test(entry.relative)) {
+        const rawBuf = await fsp.readFile(entry.source);
+        await fsp.writeFile(entry.destination, formatBatchEolIfNeeded(entry.relative, rawBuf), { flag: 'wx' });
+      } else {
+        await fsp.copyFile(entry.source, entry.destination, fs.constants.COPYFILE_EXCL);
+      }
       hashValues[i] = manifest.files[bundleRelative].outputHash;
     }
   });
@@ -432,16 +438,38 @@ export function parseArgs(args) {
     } else if (value === '--dry-run') options.dryRun = true;
     else if (value === '--include-hooks') options.includeHooks = true;
     else if (value === '--no-hooks') options.includeHooks = false;
+    else if (value === '--help' || value === '-h') options.help = true;
     else throw new Error(`Unknown option ${value}`);
   }
   return options;
 }
 
+function printUsage() {
+  console.log(`Usage: node tools/codex/export.mjs [options]
+
+Options:
+  --target <absolute-dir>        Target project directory
+  --profile <name>               Profile (all, minimal, frontend, backend, security, fullstack)
+  --mode <harness|designer>      Hook & policy mode: harness (default) or designer (alias: normal)
+  --photos <full|lite|none>      Install option only (rejected by export; use install.mjs)
+  --with-firecrawl               Install option only (use tools/codex/install.mjs)
+  --no-hooks                     Disable all active hooks
+  --include-hooks                Enable active hooks (default)
+  --dry-run                      Preview without writing files
+  --resume                       Install option only (use tools/codex/install.mjs)
+  -h, --help                     Show this help message
+`);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const options = parseArgs(process.argv.slice(2));
-    if (options.photos) throw new Error('--photos applies to installs; the exporter never copies photographs. Use install.mjs instead.');
-    console.log(json(await exportBundleAsync(options)));
+    if (options.help) {
+      printUsage();
+    } else {
+      if (options.photos) throw new Error('--photos applies to installs; the exporter never copies photographs. Use install.mjs instead.');
+      console.log(json(await exportBundleAsync(options)));
+    }
   }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }

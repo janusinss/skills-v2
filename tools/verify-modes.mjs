@@ -403,13 +403,17 @@ async function withMutedConsoleError(fn) {
 const fastAgyExec = (command, args = [], options = {}) => {
   const joined = command + ' ' + args.join(' ');
   if (joined.includes('install-git-hook')) return spawnSync(command, args, options);
+  if (joined.includes('PLAYWRIGHT_BUNDLED_CHROMIUM_OK')) return { status: 0, stdout: 'PLAYWRIGHT_BUNDLED_CHROMIUM_OK\n', stderr: '', error: null };
   if (joined.includes('PLAYWRIGHT_VERIFIED_OK')) return { status: 0, stdout: 'PLAYWRIGHT_VERIFIED_OK\n', stderr: '', error: null };
+  if (joined.includes('engine-probe')) return { status: 0, stdout: 'impeccable-engine 0.1.55\n', stderr: '', error: null };
   return { status: 0, stdout: '', stderr: '', error: null };
 };
 
 const fastNoHookExec = (command, args = []) => {
   const joined = command + ' ' + args.join(' ');
+  if (joined.includes('PLAYWRIGHT_BUNDLED_CHROMIUM_OK')) return { status: 0, stdout: 'PLAYWRIGHT_BUNDLED_CHROMIUM_OK\n', stderr: '', error: null };
   if (joined.includes('PLAYWRIGHT_VERIFIED_OK')) return { status: 0, stdout: 'PLAYWRIGHT_VERIFIED_OK\n', stderr: '', error: null };
+  if (joined.includes('engine-probe')) return { status: 0, stdout: 'impeccable-engine 0.1.55\n', stderr: '', error: null };
   return { status: 0, stdout: '', stderr: '', error: null };
 };
 
@@ -3274,6 +3278,31 @@ async function runGate3(tmpRoot, _opts, { installAgy, preverifiedP, stageLimit }
         !fs.existsSync(path.join(agyDesDir, '.git', 'hooks', 'pre-commit'))
     ),
     agyStageErr ? agyStageErr.message : `mode=${agyRes?.mode}, gitHook=${agyRes?.setup?.gitHook}`
+  );
+
+  // 3.1b Verify exported/installed Designer targets preserve deterministic CRLF in impeccable.cmd (0 extra copies).
+  const crlfFailures = [];
+  for (const [label, rootDir, dotDir] of [
+    ['agy', agyDesDir, '.agents'],
+    ['claude', claudeDesDir, '.claude'],
+    ['codex', codexDesDir, '.codex'],
+  ]) {
+    const cmdPath = path.join(rootDir, dotDir, 'skills', 'impeccable', 'scripts', 'impeccable.cmd');
+    if (!fs.existsSync(cmdPath)) {
+      crlfFailures.push(`${label}: missing ${dotDir}/skills/impeccable/scripts/impeccable.cmd`);
+      continue;
+    }
+    const content = fs.readFileSync(cmdPath, 'utf8');
+    const crlf = (content.match(/\r\n/g) || []).length;
+    const bareLf = (content.match(/(?<!\r)\n/g) || []).length;
+    if (crlf === 0 || bareLf > 0) {
+      crlfFailures.push(`${label}: crlf=${crlf}, bareLf=${bareLf}`);
+    }
+  }
+  gate.check(
+    'Exported/installed Designer impeccable.cmd preserves deterministic CRLF (AGY + Claude + Codex)',
+    crlfFailures.length === 0,
+    crlfFailures.length ? crlfFailures.join('; ') : 'all 3 editions CRLF-clean'
   );
 
   // 3.2 Strict Designer Mode Purity across Claude, Codex, and AGY

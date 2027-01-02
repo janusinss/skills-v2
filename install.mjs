@@ -21,6 +21,14 @@ import { stripHtmlComments } from './tools/lib/markdown-comments.mjs';
 import { prewarmFilesInAsync, getCachedPayloadHashIfHit } from './tools/hash-cache.mjs';
 import { installPhotoLibrary, normalizePhotos, photoCatalog, planPhotoLibrary } from './tools/photo-library.mjs';
 import { planFirecrawlInstall, setupFirecrawlLocal } from './tools/lib/firecrawl-install.mjs';
+import {
+  formatBatchEolIfNeeded,
+  setupPlaywrightBrowser,
+  setupAgentBrowser,
+  installHarnessGitPreCommitHook,
+  prewarmImpeccable,
+  runStep
+} from './tools/lib/installer-deps.mjs';
 
 export { planFirecrawlInstall };
 
@@ -314,61 +322,7 @@ async function readAgyInstallation(target) {
   return { manifestPath, manifest };
 }
 
-function runStep(execute, command, args, options, label) {
-  const { forwardStdoutToStderr, ...spawnOptions } = options || {};
-  const result = execute(command, args, { windowsHide: true, ...spawnOptions });
-  if (forwardStdoutToStderr && result?.stdout) {
-    process.stderr.write(result.stdout);
-  }
-  if (result.error || result.status !== 0) {
-    throw new Error(`${label} failed: ${result.error?.message || result.stderr?.trim() || result.signal || `exit ${result.status}`}`);
-  }
-  return result;
-}
-
-function verifyRunner(execute, target, runnerPath) {
-  return execute(process.execPath, [path.join(target, runnerPath), '-e', verificationScript], {
-    cwd: target,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe']
-  });
-}
-
-function installAgyGitPreCommitHook(execute, target, manifest) {
-  if (manifest.hooksIncluded === false) return 'disabled';
-  const mode = normalizeMode(manifest.mode || 'harness');
-  if (mode === 'designer') return 'skipped (designer mode)';
-  const gitDir = path.join(target, '.git');
-  if (!fs.existsSync(gitDir)) return 'skipped (no .git directory)';
-  const harnessPath = path.join(target, agyHarnessRunner);
-  if (!fs.existsSync(harnessPath)) return 'skipped (continuous-agent-loop missing)';
-  const preCommitPath = path.join(gitDir, 'hooks', 'pre-commit');
-  assertNoSymlinkAncestors(preCommitPath);
-  if (fs.existsSync(preCommitPath)) {
-    const existing = fs.readFileSync(preCommitPath, 'utf8');
-    if (existing.includes('pre-commit-check')) return 'active';
-    if (!existing.includes('# Installed by Self-Improving Agent Harness')) {
-      const normalized = existing.replace(/^\uFEFF/, '').replaceAll('\r\n', '\n');
-      const shebangMatch = /^(#![^\n]*)\n?/.exec(normalized);
-      const shebang = shebangMatch ? shebangMatch[1] : '#!/bin/sh';
-      const existingBody = (shebangMatch ? normalized.slice(shebangMatch[0].length) : normalized).trimEnd();
-      const prefix = existingBody.trim() ? `${shebang}\n(\n${existingBody}\n) || exit $?\n\n` : `${shebang}\n\n`;
-      const chained = `${prefix}# Installed by Self-Improving Agent Harness (harness.mjs install-git-hook)\nHARNESS_ROOT=$(cd "$(dirname "$0")/../.." 2>/dev/null && pwd || pwd)\nnode "$HARNESS_ROOT/${agyHarnessRunner}" pre-commit-check\n`;
-      fs.writeFileSync(preCommitPath, chained, { encoding: 'utf8', mode: 0o755 });
-      return 'chained';
-    }
-  }
-  runStep(
-    execute,
-    process.execPath,
-    [harnessPath, 'install-git-hook', '--cwd', target],
-    { cwd: target, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-    'Harness git pre-commit hook setup'
-  );
-  return 'installed';
-}
-
-function finishAgySetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser = 'not included') {
+function finishAgySetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser = 'not included', impeccable = undefined) {
   assertNoSymlinkAncestors(manifestPath);
   const expected = json(manifest);
   const onDiskRaw = fs.readFileSync(manifestPath, 'utf8');
@@ -390,6 +344,7 @@ function finishAgySetup(target, manifestPath, manifest, playwright, gitHook, age
       mode,
       hooks,
       gitHook,
+      ...(impeccable ? { impeccable } : {}),
       removedFiles: [agyInstallRule]
     }
   };
@@ -580,7 +535,8 @@ export async function installAgy(options, execute = spawnSync) {
     await runConcurrent(leafDirs, 16, dir => fsp.mkdir(dir, { recursive: true }));
     const hashValues = new Array(entries.length);
     await runConcurrent(entries, INSTALL_IO_CONCURRENCY, async (entry, i) => {
-      if (entry.data === null && entry.transform === 'raw') {
+      const isBatch = /\.(?:cmd|bat)$/i.test(entry.relative);
+      if (entry.data === null && entry.transform === 'raw' && !isBatch) {
         const cachedHash = getCachedPayloadHashIfHit(entry.source);
         if (cachedHash) {
           await fsp.copyFile(entry.source, entry.destination, fs.constants.COPYFILE_EXCL);
@@ -599,7 +555,7 @@ export async function installAgy(options, execute = spawnSync) {
           data = payloadData(rawBuf);
         }
       }
-      await fsp.writeFile(entry.destination, data, { flag: 'wx' });
+      await fsp.writeFile(entry.destination, formatBatchEolIfNeeded(entry.relative, data), { flag: 'wx' });
       hashValues[i] = sha256(data);
     });
     const hashes = {};
@@ -684,47 +640,36 @@ export async function installAgy(options, execute = spawnSync) {
   try {
     if (manifest.files[agyPlaywrightRunner]) {
       const skillDirectory = path.dirname(path.join(destination, agyPlaywrightRunner));
-      const hasLocalModules = fs.existsSync(path.join(skillDirectory, 'node_modules/playwright'));
-      if (!hasLocalModules) {
-        console.error('Installing local Playwright dependencies from the included lockfile...');
-        if (process.platform === 'win32') {
-          runStep(execute, process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', 'npm ci --no-audit --no-fund --prefer-offline'], { cwd: skillDirectory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], forwardStdoutToStderr: true }, 'Playwright dependency setup');
-        } else {
-          runStep(execute, 'npm', ['ci', '--no-audit', '--no-fund', '--prefer-offline'], { cwd: skillDirectory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], forwardStdoutToStderr: true }, 'Playwright dependency setup');
-        }
-      } else {
-        console.error('Local Playwright dependencies already present. Skipping npm ci.');
-      }
-      console.error('Checking for working browser installation on system...');
-      const precheck = verifyRunner(execute, destination, agyPlaywrightRunner);
-      if (precheck.stdout?.split(/\r?\n/).includes(verificationMarker)) {
-        console.error('Working browser detected on computer. Skipping Chromium download.');
-        playwright = 'verified';
-      } else {
-        if (process.env.DEBUG && precheck.stderr) console.error(`Precheck diagnostic: ${precheck.stderr.trim()}`);
-        console.error('No working browser detected. Attempting Chromium download...');
-        let downloadError = null;
-        try {
-          runStep(execute, process.execPath, [path.join(skillDirectory, 'node_modules/playwright/cli.js'), 'install', 'chromium'], { cwd: skillDirectory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], forwardStdoutToStderr: true }, 'Chromium setup');
-        } catch (err) {
-          downloadError = err;
-          console.error(`Chromium download warning: ${err.message}`);
-        }
-        console.error('Verifying the installed Playwright runner...');
-        const result = verifyRunner(execute, destination, agyPlaywrightRunner);
-        if (!result.stdout?.split(/\r?\n/).includes(verificationMarker)) {
-          if (downloadError) throw downloadError;
-          throw new Error(`Playwright verification did not return its success marker: ${result.stderr?.trim() || result.stdout?.trim() || 'unknown failure'}`);
-        }
-        playwright = 'verified';
-      }
+      playwright = setupPlaywrightBrowser({
+        execute,
+        target: destination,
+        skillDirectory,
+        runnerPath: agyPlaywrightRunner,
+        verificationScript,
+        verificationMarker,
+        stdioMode: 'pipe-forward'
+      });
     }
     if (manifest.files[agyPlaywrightRunner] || manifest.files[agyAgentBrowserSkill]) {
-      const { setupAgentBrowser } = await import('./tools/codex/install.mjs');
       agentBrowser = setupAgentBrowser(execute, destination);
     }
-    const gitHook = installAgyGitPreCommitHook(execute, destination, manifest);
-    const completed = finishAgySetup(destination, manifestPath, manifest, playwright, gitHook, agentBrowser);
+    const impeccable = prewarmImpeccable({
+      execute,
+      target: destination,
+      dataDir: '.agents',
+      mode: installedMode,
+      hooksIncluded: manifest.hooksIncluded
+    });
+    const gitHook = installHarnessGitPreCommitHook({
+      execute,
+      target: destination,
+      manifest,
+      harnessRunner: agyHarnessRunner,
+      normalizeMode,
+      assertNoSymlinkAncestors,
+      runStep
+    });
+    const completed = finishAgySetup(destination, manifestPath, manifest, playwright, gitHook, agentBrowser, impeccable);
     const firecrawl = options.withFirecrawl ? setupFirecrawlLocal({ withFirecrawl: true, dryRun: false, execute }) : undefined;
     return {
       edition: 'agy',
@@ -800,6 +745,7 @@ Options:
   --target <absolute-dir>        Target project directory
   --profile <name>               Profile for codex/claude (all, minimal, frontend, backend, security, fullstack)
   --photos <full|lite|none>      Designer photo library: full (default, ~66 MB), lite (1200px only, ~17 MB), or none; opt-in with --resume
+  --include-hooks                Enable active hooks (default)
   --no-hooks                     Disable all active hooks
   --dry-run                      Preview without writing files or installing dependencies
   --resume                       Resume an incomplete installation or update .gitignore

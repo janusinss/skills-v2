@@ -9,7 +9,16 @@ import { bundleRoot, assertNoSymlinkAncestors, within, payloadHash, json, isReco
 import { planGitignore, applyGitignore } from './gitignore.mjs';
 import { installPhotoLibrary, planPhotoLibrary } from '../photo-library.mjs';
 import { setupFirecrawlLocal } from '../lib/firecrawl-install.mjs';
+import {
+  setupPlaywrightBrowser,
+  setupAgentBrowser,
+  installHarnessGitPreCommitHook,
+  prewarmImpeccable,
+  runStep
+} from '../lib/installer-deps.mjs';
 import { runConcurrent } from '../lib/fs-batch.mjs';
+
+export { setupAgentBrowser };
 
 const installRule = '.codex/rules/install.md';
 const playwrightRunner = '.codex/skills/playwright-skill/run.js';
@@ -49,119 +58,7 @@ async function readInstallation(target) {
   return { manifestPath, manifest };
 }
 
-function runStep(execute, command, args, options, label) {
-  const result = execute(command, args, { windowsHide: true, ...options });
-  if (result.error || result.status !== 0) throw new Error(`${label} failed: ${result.error?.message || result.stderr?.trim() || result.signal || `exit ${result.status}`}`);
-  return result;
-}
-
-function verifyRunner(execute, target, runnerPath) {
-  return execute(process.execPath, [path.join(target, runnerPath), '-e', verificationScript], { cwd: target, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-}
-
-function installGitPreCommitHook(execute, target, manifest) {
-  if (manifest.hooksIncluded === false) return 'disabled';
-  const mode = normalizeMode(manifest.mode || 'harness');
-  if (mode === 'designer') return 'skipped (designer mode)';
-  const gitDir = path.join(target, '.git');
-  if (!fs.existsSync(gitDir)) return 'skipped (no .git directory)';
-  const harnessPath = path.join(target, harnessRunner);
-  if (!fs.existsSync(harnessPath)) return 'skipped (continuous-agent-loop not in profile)';
-  const preCommitPath = path.join(gitDir, 'hooks', 'pre-commit');
-  assertNoSymlinkAncestors(preCommitPath);
-  if (fs.existsSync(preCommitPath)) {
-    const existing = fs.readFileSync(preCommitPath, 'utf8');
-    if (existing.includes('pre-commit-check')) return 'active';
-    if (!existing.includes('# Installed by Self-Improving Agent Harness')) {
-      const normalized = existing.replace(/^\uFEFF/, '').replaceAll('\r\n', '\n');
-      const shebangMatch = /^(#![^\n]*)\n?/.exec(normalized);
-      const shebang = shebangMatch ? shebangMatch[1] : '#!/bin/sh';
-      const body = (shebangMatch ? normalized.slice(shebangMatch[0].length) : normalized).trimEnd();
-      const wrappedExisting = body.trim() ? `(\n${body}\n) || exit $?\n\n` : '';
-      const chained = `${shebang}\n${wrappedExisting}# Installed by Self-Improving Agent Harness (harness.mjs install-git-hook)\nHARNESS_ROOT=\$(cd "\$(dirname "\$0")/../.." 2>/dev/null && pwd || pwd)\nnode "\$HARNESS_ROOT/${harnessRunner}" pre-commit-check\n`;
-      fs.writeFileSync(preCommitPath, chained, { encoding: 'utf8', mode: 0o755 });
-      return 'chained';
-    }
-  }
-  runStep(execute, process.execPath, [harnessPath, 'install-git-hook', '--cwd', target], { cwd: target, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }, 'Harness git pre-commit hook setup');
-  return 'installed';
-}
-
-function runPlatformCmd(execute, command, args, options) {
-  if (process.platform === 'win32') {
-    const cmdLine = [command, ...args].join(' ');
-    return execute(process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', cmdLine], { windowsHide: true, ...options });
-  }
-  return execute(command, args, { windowsHide: true, ...options });
-}
-
-function formatAgentBrowserFallback(recheck, installRes) {
-  const details = [];
-  if (installRes?.error?.message) details.push(`install error: ${installRes.error.message}`);
-  else if (typeof installRes?.status === 'number' && installRes.status !== 0) details.push(`agent-browser install exited ${installRes.status}`);
-
-  const rawOut = recheck?.stdout?.trim();
-  if (rawOut) {
-    try {
-      const parsed = JSON.parse(rawOut);
-      const failing = Array.isArray(parsed?.checks)
-        ? parsed.checks.filter(check => check && (check.status === 'fail' || check.status === 'warn'))
-        : [];
-      for (const check of failing) {
-        const fix = check.fix ? ` (fix: ${check.fix})` : '';
-        details.push(`${check.id || check.category || 'check'}: ${check.message}${fix}`);
-      }
-    } catch {
-      details.push(rawOut);
-    }
-  }
-  const errText = recheck?.stderr?.trim();
-  if (errText) details.push(errText);
-  if (details.length === 0) details.push(`exit ${recheck?.status ?? installRes?.status ?? 1}`);
-  return details.join('; ');
-}
-
-export function setupAgentBrowser(execute, target) {
-  try {
-    const checkOpts = { cwd: target, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] };
-    let version = runPlatformCmd(execute, 'agent-browser', ['--version'], checkOpts);
-    if (!version || version.error || version.status !== 0) {
-      console.error('agent-browser CLI not found. Installing globally via npm...');
-      const npmInstall = runPlatformCmd(execute, 'npm', ['install', '-g', 'agent-browser', '--no-audit', '--no-fund'], { cwd: target, stdio: ['ignore', 2, 2] });
-      if (!npmInstall || npmInstall.error || npmInstall.status !== 0) {
-        console.error(`agent-browser global install warning: ${npmInstall?.error?.message || npmInstall?.stderr?.trim() || `exit ${npmInstall?.status ?? 1}`}`);
-        return 'unavailable';
-      }
-      version = runPlatformCmd(execute, 'agent-browser', ['--version'], checkOpts);
-      if (!version || version.error || version.status !== 0) {
-        console.error('agent-browser CLI still unavailable after npm install -g agent-browser.');
-        return 'unavailable';
-      }
-    }
-
-    const precheck = runPlatformCmd(execute, 'agent-browser', ['doctor', '--offline', '--quick', '--json'], checkOpts);
-    if (precheck && !precheck.error && precheck.status === 0) {
-      console.error('Working agent-browser CLI and browser detected. Skipping agent-browser install.');
-      return 'verified';
-    }
-
-    console.error('Installing browser runtime for agent-browser...');
-    const installRes = runPlatformCmd(execute, 'agent-browser', ['install'], { cwd: target, stdio: ['ignore', 2, 2] });
-    const recheck = runPlatformCmd(execute, 'agent-browser', ['doctor', '--offline', '--quick', '--json'], checkOpts);
-    if (recheck && !recheck.error && recheck.status === 0) {
-      return 'verified';
-    }
-    const reason = formatAgentBrowserFallback(recheck, installRes);
-    console.error(`agent-browser browser check warning (continuing in cli-only mode): ${reason}`);
-    console.error('Action: run `agent-browser install` then `agent-browser doctor --offline --quick` to repair the browser runtime.');
-    return 'cli-only';
-  } catch (error) {
-    console.error(`agent-browser setup warning: ${error.message}`);
-    return 'unavailable';
-  }
-}
-
-function finishSetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser = 'not included in selected profile') {
+function finishSetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser = 'not included in selected profile', impeccable = undefined) {
   assertNoSymlinkAncestors(manifestPath);
   const onDisk = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   if (json(onDisk) !== json(manifest)) throw new Error('Installation record changed during setup');
@@ -172,7 +69,7 @@ function finishSetup(target, manifestPath, manifest, playwright, gitHook, agentB
   const ruleData = fs.readFileSync(rulePath);
   const mode = normalizeMode(manifest.mode || 'harness');
   const hooks = manifest.hooksIncluded === false ? 'disabled' : mode === 'designer' ? 'impeccable' : 'active';
-  const completed = { ...manifest, files: { ...manifest.files }, setup: { status: 'complete', playwright, agentBrowser, mode, hooks, gitHook, removedFiles: [installRule] } };
+  const completed = { ...manifest, files: { ...manifest.files }, setup: { status: 'complete', playwright, agentBrowser, mode, hooks, gitHook, ...(impeccable ? { impeccable } : {}), removedFiles: [installRule] } };
   delete completed.files[installRule];
   const temporary = `${manifestPath}.setup.tmp`;
   assertNoSymlinkAncestors(temporary);
@@ -236,43 +133,36 @@ export async function installBundle(options, root = bundleRoot, execute = spawnS
   try {
     if (manifest.files[playwrightRunner]) {
       const skillDirectory = path.dirname(path.join(target, playwrightRunner));
-      const hasLocalModules = fs.existsSync(path.join(skillDirectory, 'node_modules/playwright'));
-      if (!hasLocalModules) {
-        console.error('Installing local Playwright dependencies from the included lockfile...');
-        if (process.platform === 'win32') runStep(execute, process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', 'npm ci --no-audit --no-fund --prefer-offline'], { cwd: skillDirectory, stdio: ['ignore', 2, 2] }, 'Playwright dependency setup');
-        else runStep(execute, 'npm', ['ci', '--no-audit', '--no-fund', '--prefer-offline'], { cwd: skillDirectory, stdio: ['ignore', 2, 2] }, 'Playwright dependency setup');
-      } else {
-        console.error('Local Playwright dependencies already present. Skipping npm ci.');
-      }
-      console.error('Checking for working browser installation on system...');
-      const precheck = verifyRunner(execute, target, playwrightRunner);
-      if (precheck.stdout?.split(/\r?\n/).includes(verificationMarker)) {
-        console.error('Working browser detected on computer. Skipping Chromium download.');
-        playwright = 'verified';
-      } else {
-        if (process.env.DEBUG && precheck.stderr) console.error(`Precheck diagnostic: ${precheck.stderr.trim()}`);
-        console.error('No working browser detected. Attempting Chromium download...');
-        let downloadError = null;
-        try {
-          runStep(execute, process.execPath, [path.join(skillDirectory, 'node_modules/playwright/cli.js'), 'install', 'chromium'], { cwd: skillDirectory, stdio: ['ignore', 2, 2] }, 'Chromium setup');
-        } catch (err) {
-          downloadError = err;
-          console.error(`Chromium download warning: ${err.message}`);
-        }
-        console.error('Verifying the installed Playwright runner...');
-        const result = verifyRunner(execute, target, playwrightRunner);
-        if (!result.stdout?.split(/\r?\n/).includes(verificationMarker)) {
-          if (downloadError) throw downloadError;
-          throw new Error(`Playwright verification did not return its success marker: ${result.stderr?.trim() || result.stdout?.trim() || 'unknown failure'}`);
-        }
-        playwright = 'verified';
-      }
+      playwright = setupPlaywrightBrowser({
+        execute,
+        target,
+        skillDirectory,
+        runnerPath: playwrightRunner,
+        verificationScript,
+        verificationMarker,
+        stdioMode: 'stderr'
+      });
     }
     if (manifest.files[playwrightRunner] || manifest.files[agentBrowserSkill]) {
       agentBrowser = setupAgentBrowser(execute, target);
     }
-    const gitHook = installGitPreCommitHook(execute, target, manifest);
-    const completed = finishSetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser);
+    const impeccable = prewarmImpeccable({
+      execute,
+      target,
+      dataDir: '.codex',
+      mode: installedMode,
+      hooksIncluded: manifest.hooksIncluded
+    });
+    const gitHook = installHarnessGitPreCommitHook({
+      execute,
+      target,
+      manifest,
+      harnessRunner,
+      normalizeMode,
+      assertNoSymlinkAncestors,
+      runStep
+    });
+    const completed = finishSetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser, impeccable);
     const firecrawl = options.withFirecrawl ? setupFirecrawlLocal({ withFirecrawl: true, dryRun: false, execute }) : undefined;
     const resolvedCompletedMode = normalizeMode(completed.mode || 'harness');
     return { target, profile: completed.profile, mode: resolvedCompletedMode, hookSet: completed.hookSet || (completed.hooksIncluded === false ? 'none' : resolvedCompletedMode === 'designer' ? 'impeccable' : 'harness'), topLevelSkills: completed.topLevelSkills, files: Object.keys(completed.files).length + 2, gitignore, configToml, photos, dryRun: false, setup: completed.setup, ...(firecrawl ? { firecrawl } : {}) };
@@ -320,10 +210,32 @@ async function resolveInteractiveCliOptions(options) {
   }
 }
 
+function printUsage() {
+  console.log(`Usage: node tools/codex/install.mjs [options]
+
+Options:
+  --target <absolute-dir>        Target project directory
+  --profile <name>               Profile (all, minimal, frontend, backend, security, fullstack)
+  --mode <harness|designer>      Hook & policy mode: harness (default) or designer (alias: normal)
+  --photos <full|lite|none>      Designer photo library: full (default), lite, or none
+  --with-firecrawl               Opt-in idempotent firecrawl-local CLI install (never runs init)
+  --no-hooks                     Disable all active hooks
+  --include-hooks                Enable active hooks (default)
+  --dry-run                      Preview without writing files or installing dependencies
+  --resume                       Resume an incomplete installation or update .gitignore
+  -h, --help                     Show this help message
+`);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const cliOptions = await resolveInteractiveCliOptions(parseArgs(process.argv.slice(2)));
-    console.log(json(await installBundle(cliOptions)));
+    const parsed = parseArgs(process.argv.slice(2));
+    if (parsed.help) {
+      printUsage();
+    } else {
+      const cliOptions = await resolveInteractiveCliOptions(parsed);
+      console.log(json(await installBundle(cliOptions)));
+    }
   } catch (error) {
     console.error(error.stack || error.message);
     if (error.cause) console.error('Caused by:', error.cause.stack || error.cause.message || error.cause);

@@ -255,7 +255,7 @@
       "commit": "301548b627b2415413756e85203f1cd1d47b77b4",
       "license": "MIT",
       "modified": "description rewritten + operational guardrails added in skills-v2",
-      "contentHash": "797df6f108284211294b5a036db8e6bbae14bffd9096d74a3aa812312d431f14"
+      "contentHash": "d5cb57ab193521adb3bb34685317073d15ecec1aec85035ec852bcce766cd4a8"
     },
     "firecrawl-local": {
       "source": "original",

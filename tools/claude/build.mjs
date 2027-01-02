@@ -20,6 +20,7 @@ import {
   parseFrontmatter
 } from './lib.mjs';
 import { invalidateHashCachePath } from '../hash-cache.mjs';
+import { formatBatchEolIfNeeded } from '../lib/installer-deps.mjs';
 import {
   convertSkill,
   convertAgent,
@@ -329,15 +330,16 @@ export function buildClaudeBundle() {
 
   function add(relative, content, source) {
     if (outputs.has(relative)) throw new Error(`Output collision: ${relative}`);
-    const data = payloadData(content);
+    const normalized = payloadData(content);
+    const data = formatBatchEolIfNeeded(relative, normalized);
     outputs.set(relative, data);
     const sourceRelative = source ? slash(path.relative(repoRoot, source)) : null;
     records[relative] = {
       source: sourceRelative,
       sourceHash: sourceRelative && before.files[sourceRelative] !== undefined
         ? before.files[sourceRelative]
-        : source ? payloadHashCached(source) : sha256(data),
-      outputHash: sha256(data)
+        : source ? payloadHashCached(source) : sha256(normalized),
+      outputHash: sha256(normalized)
     };
   }
 
@@ -465,7 +467,7 @@ export function buildClaudeBundle() {
     try {
       const st = fs.lstatSync(absolute);
       if (st.isSymbolicLink()) throw new Error(`Refusing a symlink destination: ${absolute}`);
-      if (st.isFile() && rawHashCached(absolute, st) === records[relative].outputHash) {
+      if (st.isFile() && rawHashCached(absolute, st) === sha256(data)) {
         unchanged = true;
       }
     } catch (error) {

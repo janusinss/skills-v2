@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bundleRoot, sourceRoot, repoRoot, filesIn, parseSkill, snapshotSource, slash, json, sha256, payloadData, payloadHash, payloadHashCached, rawHashCached, writeIfChanged, assertNoSymlinkAncestors, isBundleExcluded } from './lib.mjs';
 import { invalidateHashCachePath } from '../hash-cache.mjs';
+import { formatBatchEolIfNeeded } from '../lib/installer-deps.mjs';
 import {
   convertSkill,
   openaiMetadata,
@@ -258,13 +259,14 @@ export function buildBundle() {
 
   function add(relative, content, source) {
     if (outputs.has(relative)) throw new Error(`Output collision: ${relative}`);
-    const data = payloadData(content);
+    const normalized = payloadData(content);
+    const data = formatBatchEolIfNeeded(relative, normalized);
     outputs.set(relative, data);
     const sourceRelative = slash(path.relative(repoRoot, source));
     const sourceHash = before.files[sourceRelative] !== undefined
       ? before.files[sourceRelative]
       : payloadHashCached(source);
-    records[relative] = { source: sourceRelative, sourceHash, outputHash: sha256(data) };
+    records[relative] = { source: sourceRelative, sourceHash, outputHash: sha256(normalized) };
   }
 
   for (const source of sourceFiles) {
@@ -397,7 +399,7 @@ export function buildBundle() {
       if (currentHash !== nextOutputHash && currentHash !== previous.files?.[relative]?.outputHash) {
         throw new Error(`Edited or unowned generated file: ${relative}. Preserve it before rebuilding.`);
       }
-      if (rawHashCached(absolute, st) !== nextOutputHash) {
+      if (rawHashCached(absolute, st) !== sha256(data)) {
         toWrite.push([absolute, data]);
       }
     } else {

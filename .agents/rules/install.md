@@ -14,11 +14,11 @@ Run from source checkout (or `node install.mjs`); skip `tools/check-all.mjs` and
 - **CODEX:** Read `.codex/rules/install.md`; run `node install.mjs --edition codex --mode <harness|designer> --target <absolute-project-path> --profile all`
 - **CLAUDE:** Read `.claude/rules/install.md`; run `node install.mjs --edition claude --mode <harness|designer> --target <absolute-project-path> --profile all`
 
-Flags: `--no-hooks`, `--resume`. AGY writes `.agents/agy-install.json` and runs §3 Steps 1-5 (`tools/modes.json`).
+Flags: `--photos full|lite|none`, `--with-firecrawl`, `--dry-run`, `--no-hooks`, `--resume`, `--help`. AGY writes `.agents/agy-install.json` and runs §3 Steps 1-5 (`tools/modes.json`).
 
 ## 3. AGY Manual Fallback (No `install.mjs` / No `--resume`)
 1. **Copy & `.gitignore`**: Copy mode-filtered `.agents/` (no `evals/`/`*.test.*`), `skills-lock.json`, `AGENTS.md` (before `<!-- source-repository-only -->`, stripping opposite `<!-- mode-*-start/end -->` and Designer Harness agents in `rules/swarm.md`). Merge 10 `.gitignore` entries: `/.agents/*`, `!/.agents/rules/`, `!/.agents/agents/`, `/AGENTS.md`, `/scratch/`, `/.impeccable/`, `/.harness/`, `/.agent_worktrees/`, `/taste/*/source.*`, `/references/`.
-2. **Playwright**: Local `npm ci` (never `-g`); run Step 4 first, install Chromium only on failure:
+2. **Playwright, Chromium & Designer Engine**: Local `npm ci` (never `-g`); check Playwright's bundled Chromium first and run `install chromium` when absent (do not skip just because Edge/Chrome exists; offline fallback records `system-browser-fallback` with a repair hint). In Designer mode, pre-warm `impeccable engine-probe` (non-fatal offline).
    - **PowerShell:** `Push-Location .agents\skills\playwright-skill; npm ci --no-audit --no-fund --prefer-offline; Pop-Location`
    - **Bash:** `(cd .agents/skills/playwright-skill && npm ci --no-audit --no-fund --prefer-offline)`
    - **Chromium:** `node .agents/skills/playwright-skill/node_modules/playwright/cli.js install chromium`

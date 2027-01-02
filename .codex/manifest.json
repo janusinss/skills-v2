@@ -4,7 +4,7 @@
   "hashing": "sha256-lf-text",
   "checkedOn": "2026-10-01",
   "originalSnapshot": {
-    "digest": "8db8028d878fc20855af266b4b75e4bc9d01ec45c59009ab7e0aac1af20157f2",
+    "digest": "1ea0cd4147cb50ac51118b46332fc6de66178bb0ec38e9ebf90836d588d762fc",
     "files": {
       ".agents/agents/agent-evaluator.md": "3a746a22f4ef20c3180a452671c1f614c9bd17ea6a526018da147ad81c2adf23",
       ".agents/agents/architect.md": "96202d96c54b6f4be19bd7dfdb0760c2be16645f34b3e364a22283f3987c7520",
@@ -315,7 +315,7 @@
       ".agents/rules/UI_Always.md": "1806f77212fe8d371223c33c02d7b47c6e8716600970b295eb33b502870d410b",
       ".agents/rules/backend.md": "5bcccdb2071afa8aeea34dcb24102aa1dbfa8afab23beea117675731f1b8a3e9",
       ".agents/rules/frontend.md": "87abe1af4ef1625524a56cefa873481c9719e252ebac8fb656a202c3869e986e",
-      ".agents/rules/install.md": "bd2a975df919755b71394ae8a2155fbb3e0d0d297b5cde3cafa1937f458ed1fb",
+      ".agents/rules/install.md": "e5aa5087ae69e3626e1192b908f4df8ae091eb910f8c043dd686c79e56b06bb3",
       ".agents/rules/learned-invariants.md": "6be6075446082369d13a423844ace3528636a2766b4400f643401c80aa7004f6",
       ".agents/rules/security.md": "ea4c9a9d343789574175b4bfd89643b71ec7133bf3bab3791195054c5f15700f",
       ".agents/rules/swarm.md": "81dc4aab1978df463a4adfcf5f67979272d45fa72031b3b562f07685906c0f35",
@@ -5530,7 +5530,7 @@
       ".agents/skills/fastapi-templates/resources/implementation-playbook.md": "e9e0eff78e3de0b8255dfd116a531bb4e4aa75425f0cd885644c54a7fb1a6f77",
       ".agents/skills/find-references/LICENSE": "c615621c4cc1676ccde194e7a01b6469ba477780251bd71e007fc473a49c2c2b",
       ".agents/skills/find-references/SKILL.md": "ff947e92610e3d4e6f63beb5dadbd33c6387a28d065b32f1023878680d1def16",
-      ".agents/skills/find-references/find.mjs": "0c2d60305736792b3a211c0c2a6ba1713707b7e8a6ee3c00e290baa184d96e85",
+      ".agents/skills/find-references/find.mjs": "f4e7a97658d4a0f3df4fc004093b17bf53ccb09d903d01192ed371940bdccd43",
       ".agents/skills/find-references/paste.test.mjs": "9e8d0d6e263e092d6a00cd42746e8fc9726f96dd45da99a70f2929557353816f",
       ".agents/skills/find-references/viewer.html": "46795b1a9292f5e3b18fb04207f385946e83ab0bf3047a90ba385e22fcc7ebcb",
       ".agents/skills/firecrawl-local/SKILL.md": "294d29cadedda30142f0c23f8dec905e6ae8ae0d18d19d52ebc0e0c5c89e90e2",
@@ -28374,8 +28374,8 @@
     },
     "skills/find-references/find.mjs": {
       "source": ".agents/skills/find-references/find.mjs",
-      "sourceHash": "0c2d60305736792b3a211c0c2a6ba1713707b7e8a6ee3c00e290baa184d96e85",
-      "outputHash": "0c2d60305736792b3a211c0c2a6ba1713707b7e8a6ee3c00e290baa184d96e85"
+      "sourceHash": "f4e7a97658d4a0f3df4fc004093b17bf53ccb09d903d01192ed371940bdccd43",
+      "outputHash": "f4e7a97658d4a0f3df4fc004093b17bf53ccb09d903d01192ed371940bdccd43"
     },
     "skills/find-references/LICENSE": {
       "source": ".agents/skills/find-references/LICENSE",
@@ -30659,8 +30659,8 @@
     },
     "rules/install.md": {
       "source": "tools/codex/templates/rules/install.md",
-      "sourceHash": "8027a9efcadcc72f0be1cb1712438aaba8003e3b114ef9b1a66b0064dda32881",
-      "outputHash": "8027a9efcadcc72f0be1cb1712438aaba8003e3b114ef9b1a66b0064dda32881"
+      "sourceHash": "763aec9ad514dc0dcf8b6143b815838e93d6cbab59e0db7b0784b2dc16e173ee",
+      "outputHash": "763aec9ad514dc0dcf8b6143b815838e93d6cbab59e0db7b0784b2dc16e173ee"
     },
     "rules/learned-invariants.md": {
       "source": ".agents/rules/learned-invariants.md",

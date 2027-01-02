@@ -15,7 +15,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { dirname, extname, join, resolve, sep } from 'node:path'
+import { dirname, extname, join, resolve, sep, basename } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -41,25 +41,60 @@ async function pool(items, n, fn) {
   return out
 }
 
-function findChrome() {
-  const home = homedir()
-  const win = [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean)
-  const cached = (dir, match, tail) => {
+export function findChrome(env = process.env, home = homedir(), { includeSystem = true } = {}) {
+  const win = [env.PROGRAMFILES, env['PROGRAMFILES(X86)'], env.LOCALAPPDATA].filter(Boolean)
+  const rev = (name) => Number((name.match(/\d+/) || [0])[0])
+  const cached = (dir, match, tails) => {
     try {
-      return readdirSync(dir).filter((d) => match.test(d)).sort().reverse().map((d) => join(dir, d, ...tail))
+      return readdirSync(dir)
+        .filter((d) => match.test(d))
+        .sort((a, b) => rev(b) - rev(a))
+        .flatMap((d) => tails.map((tail) => join(dir, d, ...tail)))
     } catch {
       return []
     }
   }
-  const candidates = [
-    process.env.CHROME_PATH,
+  const pwRoots = [
+    env.PLAYWRIGHT_BROWSERS_PATH && env.PLAYWRIGHT_BROWSERS_PATH !== '0' ? env.PLAYWRIGHT_BROWSERS_PATH : null,
+    join(env.LOCALAPPDATA ?? home, 'ms-playwright'),
+    join(home, 'Library/Caches/ms-playwright'),
+    join(home, '.cache/ms-playwright'),
+  ].filter((d, i, arr) => d && arr.indexOf(d) === i)
+
+  const chromiumTails = [
+    ['chrome-win64', 'chrome.exe'],
+    ['chrome-win', 'chrome.exe'],
+    ['chrome-linux64', 'chrome'],
+    ['chrome-linux', 'chrome'],
+    ['chrome-mac-arm64', 'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing'],
+    ['chrome-mac-x64', 'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing'],
+    ['chrome-mac', 'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing'],
+    ['chrome-mac-arm64', 'Chromium.app', 'Contents', 'MacOS', 'Chromium'],
+    ['chrome-mac', 'Chromium.app', 'Contents', 'MacOS', 'Chromium'],
+  ]
+  const headlessTails = [
+    ['chrome-headless-shell-win64', 'chrome-headless-shell.exe'],
+    ['chrome-headless-shell-win32', 'chrome-headless-shell.exe'],
+    ['chrome-headless-shell-win', 'headless_shell.exe'],
+    ['chrome-headless-shell-linux64', 'chrome-headless-shell'],
+    ['chrome-headless-shell-linux', 'headless_shell'],
+    ['chrome-headless-shell-mac-arm64', 'chrome-headless-shell'],
+    ['chrome-headless-shell-mac-x64', 'chrome-headless-shell'],
+  ]
+
+  const systemCandidates = includeSystem ? [
     ...['Google Chrome', 'Chromium', 'Microsoft Edge', 'Brave Browser', 'Google Chrome Canary'].flatMap((n) => [`/Applications/${n}.app/Contents/MacOS/${n}`, `${home}/Applications/${n}.app/Contents/MacOS/${n}`]),
     ...['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'brave-browser'].flatMap((n) => [`/usr/bin/${n}`, `/snap/bin/${n}`, `/usr/local/bin/${n}`]),
     ...win.flatMap((d) => [join(d, 'Google/Chrome/Application/chrome.exe'), join(d, 'Microsoft/Edge/Application/msedge.exe'), join(d, 'BraveSoftware/Brave-Browser/Application/brave.exe')]),
-    ...cached(join(home, 'Library/Caches/ms-playwright'), /^chromium-\d/, ['chrome-mac/Chromium.app/Contents/MacOS/Chromium']),
-    ...cached(join(home, 'Library/Caches/ms-playwright'), /^chromium-\d/, ['chrome-mac-arm64/Chromium.app/Contents/MacOS/Chromium']),
-    ...cached(join(home, '.cache/ms-playwright'), /^chromium-\d/, ['chrome-linux/chrome']),
-    ...cached(join(process.env.LOCALAPPDATA ?? home, 'ms-playwright'), /^chromium-\d/, ['chrome-win/chrome.exe']),
+  ] : []
+
+  const candidates = [
+    env.CHROME_PATH,
+    ...systemCandidates,
+    ...pwRoots.flatMap((root) => [
+      ...cached(root, /^chromium-\d+$/, chromiumTails),
+      ...cached(root, /^chromium_headless_shell-\d+$/, headlessTails),
+    ]),
   ]
   return candidates.find((p) => p && existsSync(p)) ?? null
 }
@@ -69,7 +104,8 @@ async function withPage(fn) {
   const chrome = findChrome()
   if (!chrome) throw new Error('No Chrome, Chromium, Edge or Brave found. Install one, or set CHROME_PATH to its binary.')
   const profile = mkdtempSync(join(tmpdir(), 'inspo-'))
-  const browser = spawn(chrome, ['--headless=new', '--use-mock-keychain', '--password-store=basic', `--user-data-dir=${profile}`, '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--mute-audio', '--allow-file-access-from-files', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] })
+  const isHeadlessShell = /chrome-headless-shell|headless_shell/i.test(basename(chrome))
+  const browser = spawn(chrome, [...(isHeadlessShell ? [] : ['--headless=new']), '--use-mock-keychain', '--password-store=basic', `--user-data-dir=${profile}`, '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--mute-audio', '--allow-file-access-from-files', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] })
   const input = browser.stdio[3]
   const pending = new Map()
   const waiters = new Map()
@@ -610,12 +646,14 @@ end run`, captured])
   },
 }
 
-const [cmd, ...args] = process.argv.slice(2)
-if (!commands[cmd]) {
-  console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(2, 12).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'))
-  process.exit(cmd ? 1 : 0)
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [cmd, ...args] = process.argv.slice(2)
+  if (!commands[cmd]) {
+    console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(2, 12).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'))
+    process.exit(cmd ? 1 : 0)
+  }
+  commands[cmd](args).catch((e) => {
+    console.error(e.message)
+    process.exit(1)
+  })
 }
-commands[cmd](args).catch((e) => {
-  console.error(e.message)
-  process.exit(1)
-})

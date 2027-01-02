@@ -7,7 +7,13 @@ import { fileURLToPath } from 'node:url';
 import { exportBundleAsync, applyClaudeSettingsHooks, normalizeMode, parseArgs as parseExportArgs, resolveTarget } from './export.mjs';
 import { bundleRoot, assertNoSymlinkAncestors, within, payloadHash, json, isRecord } from './lib.mjs';
 import { planGitignore, applyGitignore } from './gitignore.mjs';
-import { setupAgentBrowser } from '../codex/install.mjs';
+import {
+  setupPlaywrightBrowser,
+  setupAgentBrowser,
+  installHarnessGitPreCommitHook,
+  prewarmImpeccable,
+  runStep
+} from '../lib/installer-deps.mjs';
 import { installPhotoLibrary, planPhotoLibrary } from '../photo-library.mjs';
 import { setupFirecrawlLocal } from '../lib/firecrawl-install.mjs';
 import { runConcurrent } from '../lib/fs-batch.mjs';
@@ -64,57 +70,7 @@ async function readInstallation(target) {
   return { manifestPath, manifest };
 }
 
-function runStep(execute, command, args, options, label) {
-  const result = execute(command, args, { windowsHide: true, ...options });
-  if (result.error || result.status !== 0) {
-    throw new Error(`${label} failed: ${result.error?.message || result.stderr?.trim() || result.signal || `exit ${result.status}`}`);
-  }
-  return result;
-}
-
-function verifyRunner(execute, target, runnerPath) {
-  return execute(process.execPath, [path.join(target, runnerPath), '-e', verificationScript], {
-    cwd: target,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe']
-  });
-}
-
-function installGitPreCommitHook(execute, target, manifest) {
-  if (manifest.hooksIncluded === false) return 'disabled';
-  const mode = normalizeMode(manifest.mode || 'harness');
-  if (mode === 'designer') return 'skipped (designer mode)';
-  const gitDir = path.join(target, '.git');
-  if (!fs.existsSync(gitDir)) return 'skipped (no .git directory)';
-  const harnessPath = path.join(target, harnessRunner);
-  if (!fs.existsSync(harnessPath)) return 'skipped (continuous-agent-loop not in profile)';
-  const preCommitPath = path.join(gitDir, 'hooks', 'pre-commit');
-  assertNoSymlinkAncestors(preCommitPath);
-  if (fs.existsSync(preCommitPath)) {
-    const existing = fs.readFileSync(preCommitPath, 'utf8');
-    if (existing.includes('pre-commit-check')) return 'active';
-    if (!existing.includes('# Installed by Self-Improving Agent Harness')) {
-      const normalized = existing.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
-      const shebangMatch = normalized.match(/^#![^\n]*\n/);
-      const shebang = shebangMatch ? shebangMatch[0] : '#!/bin/sh\n';
-      const body = (shebangMatch ? normalized.slice(shebang.length) : normalized).trimEnd();
-      const prefix = body ? `${shebang}(\n${body}\n) || exit $?\n\n` : `${shebang}\n`;
-      const chained = `${prefix}# Installed by Self-Improving Agent Harness (harness.mjs install-git-hook)\nHARNESS_ROOT=\$(cd "\$(dirname "\$0")/../.." 2>/dev/null && pwd || pwd)\nnode "\$HARNESS_ROOT/${harnessRunner}" pre-commit-check\n`;
-      fs.writeFileSync(preCommitPath, chained, { encoding: 'utf8', mode: 0o755 });
-      return 'chained';
-    }
-  }
-  runStep(
-    execute,
-    process.execPath,
-    [harnessPath, 'install-git-hook', '--cwd', target],
-    { cwd: target, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
-    'Harness git pre-commit hook setup'
-  );
-  return 'installed';
-}
-
-function finishSetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser = 'not included in selected profile') {
+function finishSetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser = 'not included in selected profile', impeccable = undefined) {
   assertNoSymlinkAncestors(manifestPath);
   const onDisk = JSON.parse(fs.readFileSync(manifestPath, 'utf8').replace(/^\uFEFF/, ''));
   if (json(onDisk) !== json(manifest)) throw new Error('Installation record changed during setup');
@@ -135,6 +91,7 @@ function finishSetup(target, manifestPath, manifest, playwright, gitHook, agentB
       mode,
       hooks,
       gitHook,
+      ...(impeccable ? { impeccable } : {}),
       removedFiles: [installRule]
     }
   };
@@ -229,40 +186,15 @@ export async function installBundle(options, root = bundleRoot, execute = spawnS
   try {
     if (manifest.files[playwrightRunner]) {
       const skillDirectory = path.dirname(path.join(target, playwrightRunner));
-      const hasLocalModules = fs.existsSync(path.join(skillDirectory, 'node_modules/playwright'));
-      if (!hasLocalModules) {
-        console.error('Installing local Playwright dependencies from the included lockfile...');
-        if (process.platform === 'win32') {
-          runStep(execute, process.env.ComSpec || 'cmd.exe', ['/d', '/s', '/c', 'npm ci --no-audit --no-fund --prefer-offline'], { cwd: skillDirectory, stdio: ['ignore', process.stderr, process.stderr] }, 'Playwright dependency setup');
-        } else {
-          runStep(execute, 'npm', ['ci', '--no-audit', '--no-fund', '--prefer-offline'], { cwd: skillDirectory, stdio: ['ignore', process.stderr, process.stderr] }, 'Playwright dependency setup');
-        }
-      } else {
-        console.error('Local Playwright dependencies already present. Skipping npm ci.');
-      }
-      console.error('Checking for working browser installation on system...');
-      const precheck = verifyRunner(execute, target, playwrightRunner);
-      if (precheck.stdout?.split(/\r?\n/).includes(verificationMarker)) {
-        console.error('Working browser detected on computer. Skipping Chromium download.');
-        playwright = 'verified';
-      } else {
-        if (process.env.DEBUG && precheck.stderr) console.error(`Precheck diagnostic: ${precheck.stderr.trim()}`);
-        console.error('No working browser detected. Attempting Chromium download...');
-        let downloadError = null;
-        try {
-          runStep(execute, process.execPath, [path.join(skillDirectory, 'node_modules/playwright/cli.js'), 'install', 'chromium'], { cwd: skillDirectory, stdio: ['ignore', process.stderr, process.stderr] }, 'Chromium setup');
-        } catch (err) {
-          downloadError = err;
-          console.error(`Chromium download warning: ${err.message}`);
-        }
-        console.error('Verifying the installed Playwright runner...');
-        const result = verifyRunner(execute, target, playwrightRunner);
-        if (!result.stdout?.split(/\r?\n/).includes(verificationMarker)) {
-          if (downloadError) throw downloadError;
-          throw new Error(`Playwright verification did not return its success marker: ${result.stderr?.trim() || result.stdout?.trim() || 'unknown failure'}`);
-        }
-        playwright = 'verified';
-      }
+      playwright = setupPlaywrightBrowser({
+        execute,
+        target,
+        skillDirectory,
+        runnerPath: playwrightRunner,
+        verificationScript,
+        verificationMarker,
+        stdioMode: 'stderr'
+      });
     }
     if (manifest.files[playwrightRunner] || manifest.files[agentBrowserSkill]) {
       agentBrowser = setupAgentBrowser(execute, target);
@@ -270,8 +202,23 @@ export async function installBundle(options, root = bundleRoot, execute = spawnS
     if (options.resume && manifest.hooksIncluded !== false) {
       applyClaudeSettingsHooks(target, root, { mode: installedMode });
     }
-    const gitHook = installGitPreCommitHook(execute, target, manifest);
-    const completed = finishSetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser);
+    const impeccable = prewarmImpeccable({
+      execute,
+      target,
+      dataDir: '.claude',
+      mode: installedMode,
+      hooksIncluded: manifest.hooksIncluded
+    });
+    const gitHook = installHarnessGitPreCommitHook({
+      execute,
+      target,
+      manifest,
+      harnessRunner,
+      normalizeMode,
+      assertNoSymlinkAncestors,
+      runStep
+    });
+    const completed = finishSetup(target, manifestPath, manifest, playwright, gitHook, agentBrowser, impeccable);
     const firecrawl = options.withFirecrawl ? setupFirecrawlLocal({ withFirecrawl: true, dryRun: false, execute }) : undefined;
     return {
       target,
@@ -333,10 +280,32 @@ async function resolveInteractiveCliOptions(options) {
   }
 }
 
+function printUsage() {
+  console.log(`Usage: node tools/claude/install.mjs [options]
+
+Options:
+  --target <absolute-dir>        Target project directory
+  --profile <name>               Profile (all, minimal, frontend, backend, security, fullstack)
+  --mode <harness|designer>      Hook & policy mode: harness (default) or designer (alias: normal)
+  --photos <full|lite|none>      Designer photo library: full (default), lite, or none
+  --with-firecrawl               Opt-in idempotent firecrawl-local CLI install (never runs init)
+  --no-hooks                     Disable all active hooks
+  --include-hooks                Enable active hooks (default)
+  --dry-run                      Preview without writing files or installing dependencies
+  --resume                       Resume an incomplete installation or update .gitignore
+  -h, --help                     Show this help message
+`);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const cliOptions = await resolveInteractiveCliOptions(parseArgs(process.argv.slice(2)));
-    console.log(json(await installBundle(cliOptions)));
+    const parsed = parseArgs(process.argv.slice(2));
+    if (parsed.help) {
+      printUsage();
+    } else {
+      const cliOptions = await resolveInteractiveCliOptions(parsed);
+      console.log(json(await installBundle(cliOptions)));
+    }
   } catch (error) {
     console.error(error.stack || error.message);
     if (error.cause) console.error('Caused by:', error.cause.stack || error.cause.message || error.cause);
